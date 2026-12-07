@@ -1,0 +1,133 @@
+{
+  "schema_version": "1.0.0",
+  "report_id": "529835fb-e429-4be0-812e-bc18ee86a5ee",
+  "project_id": "animationlab",
+  "artifact_id": "sha256:a01e58af5e32a21990d73fa1ca9cbaaa0f076cf8b38be3029e7056d4e1c54ba6",
+  "artifact_type": "previz",
+  "gate": "gate_a_previz",
+  "created_at": "2026-12-07T13:04:45.345+00:00",
+  "reviewer": {
+    "system": "animationlab-review",
+    "version": "1.0.0",
+    "layer1": "video-service@1.0.0/ffmpeg-7.1.6 + review-runtime@1.0.0"
+  },
+  "inputs": {
+    "media": [
+      {
+        "path": "C:\\Users\\10839\\Doubao\\chats\\2026-12-07\\new-chat-3\\video-service\\data\\videos\\review-fixtures\\bad_silent_audio.mp4",
+        "sha256": "a01e58af5e32a21990d73fa1ca9cbaaa0f076cf8b38be3029e7056d4e1c54ba6",
+        "role": "video"
+      }
+    ]
+  },
+  "technical": {
+    "probe": {
+      "duration_ms": 6000,
+      "width": 320,
+      "height": 180,
+      "fps": 30.0,
+      "video_codec": "h264",
+      "frame_count": 180,
+      "vfr": false,
+      "subtitle_streams": 0,
+      "sar": "1:1",
+      "dar": "16:9",
+      "video_bitrate_kbps": 59,
+      "audio_codec": "aac",
+      "audio_channels": 2,
+      "audio_sample_rate_hz": 48000
+    },
+    "checks": [
+      {
+        "id": "ISS-001",
+        "severity": "critical",
+        "category": "audio",
+        "layer": 1,
+        "location": {
+          "track": "audio",
+          "time_start_ms": 0,
+          "time_end_ms": 6000,
+          "frame_start": 0,
+          "frame_end": 179,
+          "shot_id": "S00"
+        },
+        "description": "音轨接近全静音：静音 5.75s，占比 95.8%。",
+        "evidence": {
+          "rule": "RULE-SILENCE",
+          "silence_ratio": 0.9583,
+          "silence_seconds": 5.75,
+          "threshold_dbfs": -45.0
+        },
+        "basis": "RULE-SILENCE",
+        "suggestion": "检查混音总线、音轨静音开关与素材采样率。",
+        "needs_human": false,
+        "confidence": 0.98
+      }
+    ]
+  },
+  "issues": [
+    {
+      "id": "ISS-001",
+      "severity": "critical",
+      "category": "audio",
+      "layer": 1,
+      "location": {
+        "track": "audio",
+        "time_start_ms": 0,
+        "time_end_ms": 6000,
+        "frame_start": 0,
+        "frame_end": 179,
+        "shot_id": "S00"
+      },
+      "description": "音轨接近全静音：静音 5.75s，占比 95.8%。",
+      "evidence": {
+        "rule": "RULE-SILENCE",
+        "silence_ratio": 0.9583,
+        "silence_seconds": 5.75,
+        "threshold_dbfs": -45.0
+      },
+      "basis": "RULE-SILENCE",
+      "suggestion": "检查混音总线、音轨静音开关与素材采样率。",
+      "needs_human": false,
+      "confidence": 0.98
+    }
+  ],
+  "aesthetic_scores": {},
+  "hard_fail": {
+    "failed": true,
+    "items": [
+      {
+        "id": "ISS-001",
+        "severity": "critical",
+        "category": "audio",
+        "layer": 1,
+        "location": {
+          "track": "audio",
+          "time_start_ms": 0,
+          "time_end_ms": 6000,
+          "frame_start": 0,
+          "frame_end": 179,
+          "shot_id": "S00"
+        },
+        "description": "音轨接近全静音：静音 5.75s，占比 95.8%。",
+        "evidence": {
+          "rule": "RULE-SILENCE",
+          "silence_ratio": 0.9583,
+          "silence_seconds": 5.75,
+          "threshold_dbfs": -45.0
+        },
+        "basis": "RULE-SILENCE",
+        "suggestion": "检查混音总线、音轨静音开关与素材采样率。",
+        "needs_human": false,
+        "confidence": 0.98
+      }
+    ]
+  },
+  "verdict": {
+    "result": "fail",
+    "technical_pass": false,
+    "gate_decision": "rework",
+    "summary": "L1 程序化评审完成：1 项问题（blocker 0 / critical 1 / major 0 / minor 0 / info 0）。技术判定：不通过。 阻断项：ISS-001 RULE-SILENCE @00:00:00.000。",
+    "next_action": "修复 blocker/critical 项后重新渲染并重跑 review-runtime。"
+  }
+}

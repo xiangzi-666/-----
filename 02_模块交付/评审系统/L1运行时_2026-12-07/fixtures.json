@@ -1,0 +1,210 @@
+{
+  "generated_at": "2026-12-07T20:58:43+08:00",
+  "data_root": "C:\\Users\\10839\\Doubao\\chats\\2026-12-07\\new-chat-3\\video-service\\data",
+  "fixtures": [
+    {
+      "case": "bad_black",
+      "inject": "black_gap_1.5s",
+      "path_windows": "C:\\Users\\10839\\Doubao\\chats\\2026-12-07\\new-chat-3\\video-service\\data\\videos\\review-fixtures\\bad_black.mp4",
+      "path_service": "videos/review-fixtures/bad_black.mp4",
+      "sha256": "7e05e42d2d820a0027a202ac08fc20a9c470d6bca843494e0764deb6a4a52821",
+      "size_bytes": 51589,
+      "video": {
+        "duration": 8.0,
+        "width": 320,
+        "height": 180,
+        "fps": 30.0,
+        "codec": "h264",
+        "pix_fmt": "yuv420p",
+        "has_audio": false
+      },
+      "frames_used": 240,
+      "job": {
+        "endpoint": "/video/encode",
+        "job_id": "778ce8bff8dc4561b7b3bd0e5cebad21",
+        "status": "succeeded",
+        "started_at": "2026-12-07T12:58:22.971+00:00",
+        "finished_at": "2026-12-07T12:58:27.436+00:00",
+        "elapsed_seconds": 4.465
+      },
+      "expect": {
+        "duration_seconds": 8.0,
+        "fps": 30.0,
+        "width": 320,
+        "height": 180,
+        "require_audio": false,
+        "expected_scene_count": 1
+      }
+    },
+    {
+      "case": "bad_freeze",
+      "inject": "freeze_7s",
+      "path_windows": "C:\\Users\\10839\\Doubao\\chats\\2026-12-07\\new-chat-3\\video-service\\data\\videos\\review-fixtures\\bad_freeze.mp4",
+      "path_service": "videos/review-fixtures/bad_freeze.mp4",
+      "sha256": "2877764e25fc721b8a045d58345ca95392261c92db15ca85dc467d2931f04c6d",
+      "size_bytes": 30089,
+      "video": {
+        "duration": 10.0,
+        "width": 320,
+        "height": 180,
+        "fps": 30.0,
+        "codec": "h264",
+        "pix_fmt": "yuv420p",
+        "has_audio": false
+      },
+      "frames_used": 300,
+      "job": {
+        "endpoint": "/video/encode",
+        "job_id": "d52e0c1e8c8440569f297983cf0b5344",
+        "status": "succeeded",
+        "started_at": "2026-12-07T12:58:28.397+00:00",
+        "finished_at": "2026-12-07T12:58:31.866+00:00",
+        "elapsed_seconds": 3.469
+      },
+      "expect": {
+        "duration_seconds": 10.0,
+        "fps": 30.0,
+        "width": 320,
+        "height": 180,
+        "require_audio": false,
+        "expected_scene_count": 1
+      }
+    },
+    {
+      "case": "bad_short",
+      "inject": "duration_6s_expected_10s",
+      "path_windows": "C:\\Users\\10839\\Doubao\\chats\\2026-12-07\\new-chat-3\\video-service\\data\\videos\\review-fixtures\\bad_short.mp4",
+      "path_service": "videos/review-fixtures/bad_short.mp4",
+      "sha256": "c602b9c1093a3bdd383285f54d3a3f46d2856b032f5de9cddcb67a73faa574f7",
+      "size_bytes": 47206,
+      "video": {
+        "duration": 6.0,
+        "width": 320,
+        "height": 180,
+        "fps": 30.0,
+        "codec": "h264",
+        "pix_fmt": "yuv420p",
+        "has_audio": false
+      },
+      "frames_used": 180,
+      "job": {
+        "endpoint": "/video/encode",
+        "job_id": "44460632b7a64866ba13140303316efa",
+        "status": "succeeded",
+        "started_at": "2026-12-07T12:58:32.468+00:00",
+        "finished_at": "2026-12-07T12:58:34.436+00:00",
+        "elapsed_seconds": 1.968
+      },
+      "expect": {
+        "duration_seconds": 10.0,
+        "fps": 30.0,
+        "width": 320,
+        "height": 180,
+        "require_audio": false,
+        "expected_scene_count": 1
+      }
+    },
+    {
+      "case": "bad_fps",
+      "inject": "fps_15_expected_30",
+      "path_windows": "C:\\Users\\10839\\Doubao\\chats\\2026-12-07\\new-chat-3\\video-service\\data\\videos\\review-fixtures\\bad_fps.mp4",
+      "path_service": "videos/review-fixtures/bad_fps.mp4",
+      "sha256": "0f25f9ea6e103a513e80295dd7d15e6e1baf28cf0e24e008a46f44c32c85e17a",
+      "size_bytes": 24142,
+      "video": {
+        "duration": 6.0,
+        "width": 320,
+        "height": 180,
+        "fps": 15.0,
+        "codec": "h264",
+        "pix_fmt": "yuv420p",
+        "has_audio": false
+      },
+      "frames_used": 90,
+      "job": {
+        "endpoint": "/video/encode",
+        "job_id": "67d3932cb4be4f2b8c5a5b0faff3fd67",
+        "status": "succeeded",
+        "started_at": "2026-12-07T12:58:35.099+00:00",
+        "finished_at": "2026-12-07T12:58:36.206+00:00",
+        "elapsed_seconds": 1.107
+      },
+      "expect": {
+        "duration_seconds": 6.0,
+        "fps": 30.0,
+        "width": 320,
+        "height": 180,
+        "require_audio": false,
+        "expected_scene_count": 1
+      }
+    },
+    {
+      "case": "bad_resolution",
+      "inject": "resolution_640x360_expected_320x180",
+      "path_windows": "C:\\Users\\10839\\Doubao\\chats\\2026-12-07\\new-chat-3\\video-service\\data\\videos\\review-fixtures\\bad_resolution.mp4",
+      "path_service": "videos/review-fixtures/bad_resolution.mp4",
+      "sha256": "442a1267adb2811e9d9f1a22b04447cd93dd907f88e258a98899d37904189c88",
+      "size_bytes": 54323,
+      "video": {
+        "duration": 6.0,
+        "width": 640,
+        "height": 360,
+        "fps": 30.0,
+        "codec": "h264",
+        "pix_fmt": "yuv420p",
+        "has_audio": false
+      },
+      "frames_used": 180,
+      "job": {
+        "endpoint": "/video/encode",
+        "job_id": "1320273c072e417ba2e9b1ad179a7b03",
+        "status": "succeeded",
+        "started_at": "2026-12-07T12:58:37.187+00:00",
+        "finished_at": "2026-12-07T12:58:40.627+00:00",
+        "elapsed_seconds": 3.44
+      },
+      "expect": {
+        "duration_seconds": 6.0,
+        "fps": 30.0,
+        "width": 320,
+        "height": 180,
+        "require_audio": false,
+        "expected_scene_count": 1
+      }
+    },
+    {
+      "case": "bad_silent_audio",
+      "inject": "audio_track_digital_silence",
+      "path_windows": "C:\\Users\\10839\\Doubao\\chats\\2026-12-07\\new-chat-3\\video-service\\data\\videos\\review-fixtures\\bad_silent_audio.mp4",
+      "path_service": "videos/review-fixtures/bad_silent_audio.mp4",
+      "sha256": "a01e58af5e32a21990d73fa1ca9cbaaa0f076cf8b38be3029e7056d4e1c54ba6",
+      "size_bytes": 53947,
+      "video": {
+        "duration": 6.0,
+        "width": 320,
+        "height": 180,
+        "fps": 30.0,
+        "codec": "h264",
+        "pix_fmt": "yuv420p",
+        "has_audio": true
+      },
+      "frames_used": 180,
+      "job": {
+        "endpoint": "/video/encode",
+        "job_id": "ab332138acbb4399b93b3f450534efbe",
+        "status": "succeeded",
+        "started_at": "2026-12-07T12:58:41.238+00:00",
+        "finished_at": "2026-12-07T12:58:43.129+00:00",
+        "elapsed_seconds": 1.891
+      },
+      "expect": {
+        "duration_seconds": 6.0,
+        "fps": 30.0,
+        "width": 320,
+        "height": 180,
+        "require_audio": true,
+        "expected_scene_count": 1
+      }
+    }
+  ]
+}

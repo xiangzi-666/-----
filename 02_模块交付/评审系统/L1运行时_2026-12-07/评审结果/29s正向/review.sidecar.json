@@ -1,0 +1,384 @@
+{
+  "sidecar_schema": "1.0.0",
+  "report_id": "0515a09a-ccd9-479b-b2ad-8fd927160aee",
+  "created_at": "2026-12-07T13:04:18.504+00:00",
+  "work_id": "W-2026-1207-29S",
+  "request_id": "REQ-L1-29S-001",
+  "preview_ref": "preview://final-compose_29s.mp4",
+  "artifact": {
+    "sha256": "5ba8e0370edb432c7c3cb56db4964799a3c4a01432426dbbe7ccfee297f62bdc",
+    "size_bytes": 1344123,
+    "path_windows": "E:\\抖音流水线\\03_证据\\成片\\final-compose_29s.mp4",
+    "path_service": "videos/review-staging/5ba8e0370edb_final-compose_29s.mp4",
+    "transport": "staged"
+  },
+  "review": {
+    "profile": "final-cut-29s",
+    "artifact_type": "final_cut",
+    "gate": "gate_b_final",
+    "layer": 1,
+    "report_schema": "E:\\AnimationLab\\review-spec\\02-review-report.schema.json",
+    "schema_version": "1.0.0",
+    "schema_valid": true,
+    "schema_errors": []
+  },
+  "video_service": {
+    "base_url": "http://127.0.0.1:8102",
+    "version": "1.0.0",
+    "ffmpeg": "ffmpeg version 7.1.6-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+    "jobs": [
+      {
+        "endpoint": "/analysis/metadata",
+        "job_id": "1cf3dbdb71834d78a88350caa763845b",
+        "status": "succeeded",
+        "started_at": "2026-12-07T13:04:02.998+00:00",
+        "finished_at": "2026-12-07T13:04:03.100+00:00",
+        "elapsed_seconds": 0.102
+      },
+      {
+        "endpoint": "/quality/check",
+        "job_id": "8b016372f3ab4b05998c70a0444c9961",
+        "status": "succeeded",
+        "started_at": "2026-12-07T13:04:03.666+00:00",
+        "finished_at": "2026-12-07T13:04:06.067+00:00",
+        "elapsed_seconds": 2.401
+      },
+      {
+        "endpoint": "/analysis/scenes",
+        "job_id": "130d7d9401564e9ebb226d64d4359c5d",
+        "status": "succeeded",
+        "started_at": "2026-12-07T13:04:06.279+00:00",
+        "finished_at": "2026-12-07T13:04:07.173+00:00",
+        "elapsed_seconds": 0.894
+      },
+      {
+        "endpoint": "/analysis/full",
+        "job_id": "14b81bee758a461cb716b2b74e71bdf7",
+        "status": "succeeded",
+        "started_at": "2026-12-07T13:04:07.622+00:00",
+        "finished_at": "2026-12-07T13:04:11.729+00:00",
+        "elapsed_seconds": 4.107
+      },
+      {
+        "endpoint": "/analysis/keyframes",
+        "job_id": "60cbf585dda44f6aabd2b386751a1fa7",
+        "status": "succeeded",
+        "started_at": "2026-12-07T13:04:12.137+00:00",
+        "finished_at": "2026-12-07T13:04:15.540+00:00",
+        "elapsed_seconds": 3.403
+      },
+      {
+        "endpoint": "/analysis/contact-sheet",
+        "job_id": "db565ff426c64a258bf5be9fb56e52f8",
+        "status": "succeeded",
+        "started_at": "2026-12-07T13:04:15.989+00:00",
+        "finished_at": "2026-12-07T13:04:18.152+00:00",
+        "elapsed_seconds": 2.163
+      }
+    ]
+  },
+  "path_mapping": {
+    "source": {
+      "windows_path": "E:\\抖音流水线\\03_证据\\成片\\final-compose_29s.mp4",
+      "service_path": "videos/review-staging/5ba8e0370edb_final-compose_29s.mp4",
+      "method": "staged",
+      "mount_container": null,
+      "staged_path": "C:\\Users\\10839\\Doubao\\chats\\2026-12-07\\new-chat-3\\video-service\\data\\videos\\review-staging\\5ba8e0370edb_final-compose_29s.mp4"
+    },
+    "subtitle": null,
+    "mounts": [
+      {
+        "windows_root": "C:\\Users\\10839\\Doubao\\chats\\2026-12-07\\new-chat-3\\video-service\\data",
+        "container_root": "/data",
+        "mode": "read-write"
+      },
+      {
+        "windows_root": "E:\\AnimationLab\\renders",
+        "container_root": "/data/renders",
+        "mode": "read-only"
+      }
+    ]
+  },
+  "expectation": {
+    "width": 960,
+    "height": 540,
+    "fps": 30.0,
+    "duration_seconds": 29.0,
+    "duration_tolerance_seconds": 0.15,
+    "duration_hard_tolerance_seconds": 1.0,
+    "frame_count": 870,
+    "frame_count_tolerance": 1,
+    "require_audio": true,
+    "require_subtitle_stream": false
+  },
+  "policy": {
+    "resolution_mismatch": "blocker",
+    "dar_mismatch": "blocker",
+    "fps_mismatch": "critical",
+    "vfr": "major",
+    "duration_over_hard": "critical",
+    "duration_over_tolerance": "major",
+    "frame_count_mismatch": "major",
+    "decode_fail": "blocker",
+    "sync_severity": "critical",
+    "black_hard_seconds": 1.0,
+    "black_over_hard": "blocker",
+    "black_short": "minor",
+    "black_ratio_max": 0.02,
+    "black_ratio_severity": "critical",
+    "freeze_hard_seconds": 2.0,
+    "freeze_over_hard": "major",
+    "freeze_short": "minor",
+    "freeze_ratio_max": 0.45,
+    "freeze_ratio_severity": "major",
+    "allow_holds": true,
+    "silence_hard_seconds": 1.5,
+    "silence_severity": "major",
+    "silence_ratio_max": 0.45,
+    "silence_ratio_severity": "major",
+    "low_loudness_dbfs": -50.0,
+    "low_loudness_severity": "major",
+    "clipping_max_samples": 100,
+    "clipping_severity": "minor",
+    "missing_audio": "critical",
+    "missing_subtitle": "blocker",
+    "scene_count_mismatch": "major",
+    "short_shot_seconds": 0.35,
+    "short_shot": "minor",
+    "still_ratio_max": 0.95,
+    "still_ratio_severity": "major",
+    "duplicate_ratio_max": 0.98,
+    "duplicate_ratio_severity": "info",
+    "unknown_qc_warn": "major"
+  },
+  "scene_summary": {
+    "scene_count": 7,
+    "cuts": [
+      4.4,
+      6.733,
+      14.0,
+      16.333,
+      23.4,
+      25.733
+    ],
+    "threshold": 15.0,
+    "scenes": [
+      {
+        "index": 0,
+        "start": 0.0,
+        "end": 4.4,
+        "duration": 4.4
+      },
+      {
+        "index": 1,
+        "start": 4.4,
+        "end": 6.733,
+        "duration": 2.333
+      },
+      {
+        "index": 2,
+        "start": 6.733,
+        "end": 14.0,
+        "duration": 7.267
+      },
+      {
+        "index": 3,
+        "start": 14.0,
+        "end": 16.333,
+        "duration": 2.333
+      },
+      {
+        "index": 4,
+        "start": 16.333,
+        "end": 23.4,
+        "duration": 7.067
+      },
+      {
+        "index": 5,
+        "start": 23.4,
+        "end": 25.733,
+        "duration": 2.333
+      },
+      {
+        "index": 6,
+        "start": 25.733,
+        "end": 29.0,
+        "duration": 3.267
+      }
+    ]
+  },
+  "coverage": {
+    "completed": [
+      "container/probe",
+      "decode/container",
+      "resolution/dar",
+      "fps/vfr",
+      "duration",
+      "frame_count",
+      "black_frames",
+      "frozen_frames",
+      "scene_boundaries",
+      "audio_presence",
+      "av_sync",
+      "silence",
+      "loudness/clipping",
+      "motion_still_ratio",
+      "brightness",
+      "duplicate_frames"
+    ],
+    "skipped": [
+      "subtitle_timeline: 未提供外挂字幕，仅检查流级存在性",
+      "subtitle_visual_ocr: L1 不读取画面文字，烧录字幕覆盖率需 L2/人工",
+      "corrupt_frame_scan(坏帧/绿帧): video-service 未提供该指标，L1 不自行解码逐帧扫描"
+    ],
+    "degraded_jobs": []
+  },
+  "evidence": [
+    {
+      "role": "quality_report",
+      "service_path": "analysis/review/0515a09a/quality-check.json",
+      "windows_path": "C:\\Users\\10839\\Doubao\\chats\\2026-12-07\\new-chat-3\\video-service\\data\\analysis\\review\\0515a09a\\quality-check.json",
+      "exists": true
+    },
+    {
+      "role": "scenes_json",
+      "service_path": "analysis/review/0515a09a/scenes/scenes.json",
+      "windows_path": "C:\\Users\\10839\\Doubao\\chats\\2026-12-07\\new-chat-3\\video-service\\data\\analysis\\review\\0515a09a\\scenes\\scenes.json",
+      "exists": true
+    },
+    {
+      "role": "full_report",
+      "service_path": "analysis/review/0515a09a/full/report.json",
+      "windows_path": "C:\\Users\\10839\\Doubao\\chats\\2026-12-07\\new-chat-3\\video-service\\data\\analysis\\review\\0515a09a\\full\\report.json",
+      "exists": true
+    },
+    {
+      "role": "contact_sheet_full",
+      "service_path": "analysis/review/0515a09a/full/contact-sheets/contact-sheet.jpg",
+      "windows_path": "C:\\Users\\10839\\Doubao\\chats\\2026-12-07\\new-chat-3\\video-service\\data\\analysis\\review\\0515a09a\\full\\contact-sheets\\contact-sheet.jpg",
+      "exists": true
+    },
+    {
+      "role": "audio_track",
+      "service_path": "analysis/review/0515a09a/full/audio/track.wav",
+      "windows_path": "C:\\Users\\10839\\Doubao\\chats\\2026-12-07\\new-chat-3\\video-service\\data\\analysis\\review\\0515a09a\\full\\audio\\track.wav",
+      "exists": true
+    },
+    {
+      "role": "contact_sheet_keyframes",
+      "service_path": "analysis/review/0515a09a/keyframes/contact-sheets/contact-sheet-60cbf585.jpg",
+      "windows_path": "C:\\Users\\10839\\Doubao\\chats\\2026-12-07\\new-chat-3\\video-service\\data\\analysis\\review\\0515a09a\\keyframes\\contact-sheets\\contact-sheet-60cbf585.jpg",
+      "exists": true
+    },
+    {
+      "role": "keyframe",
+      "service_path": "analysis/review/0515a09a/keyframes/keyframes/kf_000_00-00-01.706.png",
+      "windows_path": "C:\\Users\\10839\\Doubao\\chats\\2026-12-07\\new-chat-3\\video-service\\data\\analysis\\review\\0515a09a\\keyframes\\keyframes\\kf_000_00-00-01.706.png",
+      "exists": true
+    },
+    {
+      "role": "keyframe",
+      "service_path": "analysis/review/0515a09a/keyframes/keyframes/kf_001_00-00-03.412.png",
+      "windows_path": "C:\\Users\\10839\\Doubao\\chats\\2026-12-07\\new-chat-3\\video-service\\data\\analysis\\review\\0515a09a\\keyframes\\keyframes\\kf_001_00-00-03.412.png",
+      "exists": true
+    },
+    {
+      "role": "keyframe",
+      "service_path": "analysis/review/0515a09a/keyframes/keyframes/kf_002_00-00-05.118.png",
+      "windows_path": "C:\\Users\\10839\\Doubao\\chats\\2026-12-07\\new-chat-3\\video-service\\data\\analysis\\review\\0515a09a\\keyframes\\keyframes\\kf_002_00-00-05.118.png",
+      "exists": true
+    },
+    {
+      "role": "keyframe",
+      "service_path": "analysis/review/0515a09a/keyframes/keyframes/kf_003_00-00-06.824.png",
+      "windows_path": "C:\\Users\\10839\\Doubao\\chats\\2026-12-07\\new-chat-3\\video-service\\data\\analysis\\review\\0515a09a\\keyframes\\keyframes\\kf_003_00-00-06.824.png",
+      "exists": true
+    },
+    {
+      "role": "keyframe",
+      "service_path": "analysis/review/0515a09a/keyframes/keyframes/kf_004_00-00-08.529.png",
+      "windows_path": "C:\\Users\\10839\\Doubao\\chats\\2026-12-07\\new-chat-3\\video-service\\data\\analysis\\review\\0515a09a\\keyframes\\keyframes\\kf_004_00-00-08.529.png",
+      "exists": true
+    },
+    {
+      "role": "keyframe",
+      "service_path": "analysis/review/0515a09a/keyframes/keyframes/kf_005_00-00-10.235.png",
+      "windows_path": "C:\\Users\\10839\\Doubao\\chats\\2026-12-07\\new-chat-3\\video-service\\data\\analysis\\review\\0515a09a\\keyframes\\keyframes\\kf_005_00-00-10.235.png",
+      "exists": true
+    },
+    {
+      "role": "keyframe",
+      "service_path": "analysis/review/0515a09a/keyframes/keyframes/kf_006_00-00-11.941.png",
+      "windows_path": "C:\\Users\\10839\\Doubao\\chats\\2026-12-07\\new-chat-3\\video-service\\data\\analysis\\review\\0515a09a\\keyframes\\keyframes\\kf_006_00-00-11.941.png",
+      "exists": true
+    },
+    {
+      "role": "keyframe",
+      "service_path": "analysis/review/0515a09a/keyframes/keyframes/kf_007_00-00-13.647.png",
+      "windows_path": "C:\\Users\\10839\\Doubao\\chats\\2026-12-07\\new-chat-3\\video-service\\data\\analysis\\review\\0515a09a\\keyframes\\keyframes\\kf_007_00-00-13.647.png",
+      "exists": true
+    },
+    {
+      "role": "keyframe",
+      "service_path": "analysis/review/0515a09a/keyframes/keyframes/kf_008_00-00-15.353.png",
+      "windows_path": "C:\\Users\\10839\\Doubao\\chats\\2026-12-07\\new-chat-3\\video-service\\data\\analysis\\review\\0515a09a\\keyframes\\keyframes\\kf_008_00-00-15.353.png",
+      "exists": true
+    },
+    {
+      "role": "keyframe",
+      "service_path": "analysis/review/0515a09a/keyframes/keyframes/kf_009_00-00-17.059.png",
+      "windows_path": "C:\\Users\\10839\\Doubao\\chats\\2026-12-07\\new-chat-3\\video-service\\data\\analysis\\review\\0515a09a\\keyframes\\keyframes\\kf_009_00-00-17.059.png",
+      "exists": true
+    },
+    {
+      "role": "keyframe",
+      "service_path": "analysis/review/0515a09a/keyframes/keyframes/kf_010_00-00-18.765.png",
+      "windows_path": "C:\\Users\\10839\\Doubao\\chats\\2026-12-07\\new-chat-3\\video-service\\data\\analysis\\review\\0515a09a\\keyframes\\keyframes\\kf_010_00-00-18.765.png",
+      "exists": true
+    },
+    {
+      "role": "keyframe",
+      "service_path": "analysis/review/0515a09a/keyframes/keyframes/kf_011_00-00-20.471.png",
+      "windows_path": "C:\\Users\\10839\\Doubao\\chats\\2026-12-07\\new-chat-3\\video-service\\data\\analysis\\review\\0515a09a\\keyframes\\keyframes\\kf_011_00-00-20.471.png",
+      "exists": true
+    },
+    {
+      "role": "keyframe",
+      "service_path": "analysis/review/0515a09a/keyframes/keyframes/kf_012_00-00-22.176.png",
+      "windows_path": "C:\\Users\\10839\\Doubao\\chats\\2026-12-07\\new-chat-3\\video-service\\data\\analysis\\review\\0515a09a\\keyframes\\keyframes\\kf_012_00-00-22.176.png",
+      "exists": true
+    },
+    {
+      "role": "keyframe",
+      "service_path": "analysis/review/0515a09a/keyframes/keyframes/kf_013_00-00-23.882.png",
+      "windows_path": "C:\\Users\\10839\\Doubao\\chats\\2026-12-07\\new-chat-3\\video-service\\data\\analysis\\review\\0515a09a\\keyframes\\keyframes\\kf_013_00-00-23.882.png",
+      "exists": true
+    },
+    {
+      "role": "keyframe",
+      "service_path": "analysis/review/0515a09a/keyframes/keyframes/kf_014_00-00-25.588.png",
+      "windows_path": "C:\\Users\\10839\\Doubao\\chats\\2026-12-07\\new-chat-3\\video-service\\data\\analysis\\review\\0515a09a\\keyframes\\keyframes\\kf_014_00-00-25.588.png",
+      "exists": true
+    },
+    {
+      "role": "keyframe",
+      "service_path": "analysis/review/0515a09a/keyframes/keyframes/kf_015_00-00-27.294.png",
+      "windows_path": "C:\\Users\\10839\\Doubao\\chats\\2026-12-07\\new-chat-3\\video-service\\data\\analysis\\review\\0515a09a\\keyframes\\keyframes\\kf_015_00-00-27.294.png",
+      "exists": true
+    },
+    {
+      "role": "contact_sheet_evidence",
+      "service_path": "analysis/review/0515a09a/contact-sheets/evidence.jpg",
+      "windows_path": "C:\\Users\\10839\\Doubao\\chats\\2026-12-07\\new-chat-3\\video-service\\data\\analysis\\review\\0515a09a\\contact-sheets\\evidence.jpg",
+      "exists": true
+    }
+  ],
+  "counts": {},
+  "verdict": {
+    "result": "pass",
+    "technical_pass": true,
+    "gate_decision": "approve",
+    "summary": "L1 程序化评审完成：0 项问题（blocker 0 / critical 0 / major 0 / minor 0 / info 0）。技术判定：通过。",
+    "next_action": "L1 技术检查通过，可进入 L2/L3 语义评审或人工终审。"
+  }
+}

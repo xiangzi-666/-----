@@ -1,0 +1,140 @@
+{
+  "summary": {
+    "generated_at": "2026-12-07T21:04:45+08:00",
+    "runtime_version": "1.0.0",
+    "service_version": "1.0.0",
+    "ffmpeg": "ffmpeg version 7.1.6-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+    "total": 7,
+    "passed": 7,
+    "failed": []
+  },
+  "results": [
+    {
+      "case": "positive_29s",
+      "inject": null,
+      "exit_code": 0,
+      "passed": true,
+      "verdict": "pass",
+      "issues": [],
+      "failures": [],
+      "notes": [
+        "scene_count=7, issues=0, jobs=6"
+      ],
+      "out_dir": "E:\\AnimationLab\\review-runtime\\out\\test-runs\\positive_29s"
+    },
+    {
+      "case": "bad_black",
+      "inject": "black_gap_1.5s",
+      "exit_code": 2,
+      "passed": true,
+      "verdict": "fail",
+      "issues": [
+        {
+          "basis": "RULE-BLACK",
+          "severity": "blocker",
+          "time_start_ms": 1000,
+          "frame_start": 30,
+          "frame_end": 74
+        }
+      ],
+      "failures": [],
+      "notes": [],
+      "out_dir": "E:\\AnimationLab\\review-runtime\\out\\test-runs\\bad_black"
+    },
+    {
+      "case": "bad_freeze",
+      "inject": "freeze_7s",
+      "exit_code": 2,
+      "passed": true,
+      "verdict": "fail",
+      "issues": [
+        {
+          "basis": "RULE-FREEZE",
+          "severity": "critical",
+          "time_start_ms": 2000,
+          "frame_start": 60,
+          "frame_end": 269
+        }
+      ],
+      "failures": [],
+      "notes": [],
+      "out_dir": "E:\\AnimationLab\\review-runtime\\out\\test-runs\\bad_freeze"
+    },
+    {
+      "case": "bad_short",
+      "inject": "duration_6s_expected_10s",
+      "exit_code": 2,
+      "passed": true,
+      "verdict": "fail",
+      "issues": [
+        {
+          "basis": "RULE-DUR",
+          "severity": "critical",
+          "time_start_ms": 0,
+          "frame_start": 0,
+          "frame_end": 179
+        }
+      ],
+      "failures": [],
+      "notes": [],
+      "out_dir": "E:\\AnimationLab\\review-runtime\\out\\test-runs\\bad_short"
+    },
+    {
+      "case": "bad_fps",
+      "inject": "fps_15_expected_30",
+      "exit_code": 2,
+      "passed": true,
+      "verdict": "fail",
+      "issues": [
+        {
+          "basis": "RULE-FPS",
+          "severity": "critical",
+          "time_start_ms": 0,
+          "frame_start": 0,
+          "frame_end": 89
+        }
+      ],
+      "failures": [],
+      "notes": [],
+      "out_dir": "E:\\AnimationLab\\review-runtime\\out\\test-runs\\bad_fps"
+    },
+    {
+      "case": "bad_resolution",
+      "inject": "resolution_640x360_expected_320x180",
+      "exit_code": 2,
+      "passed": true,
+      "verdict": "fail",
+      "issues": [
+        {
+          "basis": "RULE-RES",
+          "severity": "blocker",
+          "time_start_ms": 0,
+          "frame_start": 0,
+          "frame_end": 179
+        }
+      ],
+      "failures": [],
+      "notes": [],
+      "out_dir": "E:\\AnimationLab\\review-runtime\\out\\test-runs\\bad_resolution"
+    },
+    {
+      "case": "bad_silent_audio",
+      "inject": "audio_track_digital_silence",
+      "exit_code": 2,
+      "passed": true,
+      "verdict": "fail",
+      "issues": [
+        {
+          "basis": "RULE-SILENCE",
+          "severity": "critical",
+          "time_start_ms": 0,
+          "frame_start": 0,
+          "frame_end": 179
+        }
+      ],
+      "failures": [],
+      "notes": [],
+      "out_dir": "E:\\AnimationLab\\review-runtime\\out\\test-runs\\bad_silent_audio"
+    }
+  ]
+}

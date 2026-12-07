@@ -1,0 +1,130 @@
+{
+  "schema_version": "1.0.0",
+  "report_id": "9a8c7194-cb41-4f9a-8c60-b591e09358ef",
+  "project_id": "animationlab",
+  "artifact_id": "sha256:0f25f9ea6e103a513e80295dd7d15e6e1baf28cf0e24e008a46f44c32c85e17a",
+  "artifact_type": "previz",
+  "gate": "gate_a_previz",
+  "created_at": "2026-12-07T13:04:36.249+00:00",
+  "reviewer": {
+    "system": "animationlab-review",
+    "version": "1.0.0",
+    "layer1": "video-service@1.0.0/ffmpeg-7.1.6 + review-runtime@1.0.0"
+  },
+  "inputs": {
+    "media": [
+      {
+        "path": "C:\\Users\\10839\\Doubao\\chats\\2026-12-07\\new-chat-3\\video-service\\data\\videos\\review-fixtures\\bad_fps.mp4",
+        "sha256": "0f25f9ea6e103a513e80295dd7d15e6e1baf28cf0e24e008a46f44c32c85e17a",
+        "role": "video"
+      }
+    ]
+  },
+  "technical": {
+    "probe": {
+      "duration_ms": 6000,
+      "width": 320,
+      "height": 180,
+      "fps": 15.0,
+      "video_codec": "h264",
+      "frame_count": 90,
+      "vfr": false,
+      "subtitle_streams": 0,
+      "sar": "1:1",
+      "dar": "16:9",
+      "video_bitrate_kbps": 30
+    },
+    "checks": [
+      {
+        "id": "ISS-001",
+        "severity": "critical",
+        "category": "video",
+        "layer": 1,
+        "location": {
+          "track": "video",
+          "time_start_ms": 0,
+          "time_end_ms": 6000,
+          "frame_start": 0,
+          "frame_end": 89,
+          "shot_id": "S00"
+        },
+        "description": "帧率 15.0 与规范 30.0 不符，按项目帧表播放会产生累积漂移。",
+        "evidence": {
+          "rule": "RULE-FPS",
+          "actual": 15.0,
+          "expected": 30.0,
+          "tolerance": 0.3
+        },
+        "basis": "RULE-FPS",
+        "suggestion": "以 30.0fps 重新编码，并确认帧数按整数帧对齐。",
+        "needs_human": false,
+        "confidence": 0.99
+      }
+    ]
+  },
+  "issues": [
+    {
+      "id": "ISS-001",
+      "severity": "critical",
+      "category": "video",
+      "layer": 1,
+      "location": {
+        "track": "video",
+        "time_start_ms": 0,
+        "time_end_ms": 6000,
+        "frame_start": 0,
+        "frame_end": 89,
+        "shot_id": "S00"
+      },
+      "description": "帧率 15.0 与规范 30.0 不符，按项目帧表播放会产生累积漂移。",
+      "evidence": {
+        "rule": "RULE-FPS",
+        "actual": 15.0,
+        "expected": 30.0,
+        "tolerance": 0.3
+      },
+      "basis": "RULE-FPS",
+      "suggestion": "以 30.0fps 重新编码，并确认帧数按整数帧对齐。",
+      "needs_human": false,
+      "confidence": 0.99
+    }
+  ],
+  "aesthetic_scores": {},
+  "hard_fail": {
+    "failed": true,
+    "items": [
+      {
+        "id": "ISS-001",
+        "severity": "critical",
+        "category": "video",
+        "layer": 1,
+        "location": {
+          "track": "video",
+          "time_start_ms": 0,
+          "time_end_ms": 6000,
+          "frame_start": 0,
+          "frame_end": 89,
+          "shot_id": "S00"
+        },
+        "description": "帧率 15.0 与规范 30.0 不符，按项目帧表播放会产生累积漂移。",
+        "evidence": {
+          "rule": "RULE-FPS",
+          "actual": 15.0,
+          "expected": 30.0,
+          "tolerance": 0.3
+        },
+        "basis": "RULE-FPS",
+        "suggestion": "以 30.0fps 重新编码，并确认帧数按整数帧对齐。",
+        "needs_human": false,
+        "confidence": 0.99
+      }
+    ]
+  },
+  "verdict": {
+    "result": "fail",
+    "technical_pass": false,
+    "gate_decision": "rework",
+    "summary": "L1 程序化评审完成：1 项问题（blocker 0 / critical 1 / major 0 / minor 0 / info 0）。技术判定：不通过。 阻断项：ISS-001 RULE-FPS @00:00:00.000。",
+    "next_action": "修复 blocker/critical 项后重新渲染并重跑 review-runtime。"
+  }
+}

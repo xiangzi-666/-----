@@ -1,0 +1,145 @@
+{
+  "schema_version": "1.0.0",
+  "report_id": "4265f02e-399a-4bb5-9083-db2007a9dde2",
+  "project_id": "animationlab",
+  "artifact_id": "sha256:442a1267adb2811e9d9f1a22b04447cd93dd907f88e258a98899d37904189c88",
+  "artifact_type": "previz",
+  "gate": "gate_a_previz",
+  "created_at": "2026-12-07T13:04:40.883+00:00",
+  "reviewer": {
+    "system": "animationlab-review",
+    "version": "1.0.0",
+    "layer1": "video-service@1.0.0/ffmpeg-7.1.6 + review-runtime@1.0.0"
+  },
+  "inputs": {
+    "media": [
+      {
+        "path": "C:\\Users\\10839\\Doubao\\chats\\2026-12-07\\new-chat-3\\video-service\\data\\videos\\review-fixtures\\bad_resolution.mp4",
+        "sha256": "442a1267adb2811e9d9f1a22b04447cd93dd907f88e258a98899d37904189c88",
+        "role": "video"
+      }
+    ]
+  },
+  "technical": {
+    "probe": {
+      "duration_ms": 6000,
+      "width": 640,
+      "height": 360,
+      "fps": 30.0,
+      "video_codec": "h264",
+      "frame_count": 180,
+      "vfr": false,
+      "subtitle_streams": 0,
+      "sar": "1:1",
+      "dar": "16:9",
+      "video_bitrate_kbps": 70
+    },
+    "checks": [
+      {
+        "id": "ISS-001",
+        "severity": "blocker",
+        "category": "video",
+        "layer": 1,
+        "location": {
+          "track": "video",
+          "time_start_ms": 0,
+          "time_end_ms": 6000,
+          "frame_start": 0,
+          "frame_end": 179,
+          "shot_id": "S00"
+        },
+        "description": "分辨率 640x360 与项目规范 320x180 不符。",
+        "evidence": {
+          "rule": "RULE-RES",
+          "actual": [
+            640,
+            360
+          ],
+          "expected": [
+            320,
+            180
+          ]
+        },
+        "basis": "RULE-RES",
+        "suggestion": "按 320x180 重新渲染或转码，禁止非整数倍缩放。",
+        "needs_human": false,
+        "confidence": 0.99
+      }
+    ]
+  },
+  "issues": [
+    {
+      "id": "ISS-001",
+      "severity": "blocker",
+      "category": "video",
+      "layer": 1,
+      "location": {
+        "track": "video",
+        "time_start_ms": 0,
+        "time_end_ms": 6000,
+        "frame_start": 0,
+        "frame_end": 179,
+        "shot_id": "S00"
+      },
+      "description": "分辨率 640x360 与项目规范 320x180 不符。",
+      "evidence": {
+        "rule": "RULE-RES",
+        "actual": [
+          640,
+          360
+        ],
+        "expected": [
+          320,
+          180
+        ]
+      },
+      "basis": "RULE-RES",
+      "suggestion": "按 320x180 重新渲染或转码，禁止非整数倍缩放。",
+      "needs_human": false,
+      "confidence": 0.99
+    }
+  ],
+  "aesthetic_scores": {},
+  "hard_fail": {
+    "failed": true,
+    "items": [
+      {
+        "id": "ISS-001",
+        "severity": "blocker",
+        "category": "video",
+        "layer": 1,
+        "location": {
+          "track": "video",
+          "time_start_ms": 0,
+          "time_end_ms": 6000,
+          "frame_start": 0,
+          "frame_end": 179,
+          "shot_id": "S00"
+        },
+        "description": "分辨率 640x360 与项目规范 320x180 不符。",
+        "evidence": {
+          "rule": "RULE-RES",
+          "actual": [
+            640,
+            360
+          ],
+          "expected": [
+            320,
+            180
+          ]
+        },
+        "basis": "RULE-RES",
+        "suggestion": "按 320x180 重新渲染或转码，禁止非整数倍缩放。",
+        "needs_human": false,
+        "confidence": 0.99
+      }
+    ]
+  },
+  "verdict": {
+    "result": "fail",
+    "technical_pass": false,
+    "gate_decision": "rework",
+    "summary": "L1 程序化评审完成：1 项问题（blocker 1 / critical 0 / major 0 / minor 0 / info 0）。技术判定：不通过。 阻断项：ISS-001 RULE-RES @00:00:00.000。",
+    "next_action": "修复 blocker/critical 项后重新渲染并重跑 review-runtime。"
+  }
+}

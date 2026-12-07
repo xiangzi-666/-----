@@ -1,0 +1,207 @@
+{
+  "sidecar_schema": "1.0.0",
+  "report_id": "9a8c7194-cb41-4f9a-8c60-b591e09358ef",
+  "created_at": "2026-12-07T13:04:36.251+00:00",
+  "work_id": "W-L1-NEG-bad_fps",
+  "request_id": "REQ-L1-NEG-bad_fps",
+  "preview_ref": "videos/review-fixtures/bad_fps.mp4",
+  "artifact": {
+    "sha256": "0f25f9ea6e103a513e80295dd7d15e6e1baf28cf0e24e008a46f44c32c85e17a",
+    "size_bytes": 24142,
+    "path_windows": "C:\\Users\\10839\\Doubao\\chats\\2026-12-07\\new-chat-3\\video-service\\data\\videos\\review-fixtures\\bad_fps.mp4",
+    "path_service": "videos/review-fixtures/bad_fps.mp4",
+    "transport": "mount"
+  },
+  "review": {
+    "profile": "fixture-320x180-30fps",
+    "artifact_type": "previz",
+    "gate": "gate_a_previz",
+    "layer": 1,
+    "report_schema": "E:\\AnimationLab\\review-spec\\02-review-report.schema.json",
+    "schema_version": "1.0.0",
+    "schema_valid": true,
+    "schema_errors": []
+  },
+  "video_service": {
+    "base_url": "http://127.0.0.1:8102",
+    "version": "1.0.0",
+    "ffmpeg": "ffmpeg version 7.1.6-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+    "jobs": [
+      {
+        "endpoint": "/analysis/metadata",
+        "job_id": "a8eb61c72e1b4271b34c9f5902fec400",
+        "status": "succeeded",
+        "started_at": "2026-12-07T13:04:32.837+00:00",
+        "finished_at": "2026-12-07T13:04:32.928+00:00",
+        "elapsed_seconds": 0.091
+      },
+      {
+        "endpoint": "/quality/check",
+        "job_id": "7fc92bd8fbea41c9be2c6fdd257f0d27",
+        "status": "succeeded",
+        "started_at": "2026-12-07T13:04:33.530+00:00",
+        "finished_at": "2026-12-07T13:04:34.117+00:00",
+        "elapsed_seconds": 0.587
+      },
+      {
+        "endpoint": "/analysis/scenes",
+        "job_id": "b5b3e255551b45e9880c02cfb8aa9a8d",
+        "status": "succeeded",
+        "started_at": "2026-12-07T13:04:34.203+00:00",
+        "finished_at": "2026-12-07T13:04:34.402+00:00",
+        "elapsed_seconds": 0.199
+      },
+      {
+        "endpoint": "/analysis/full",
+        "job_id": "45520d4a7c5e4bb8b937af897d94b259",
+        "status": "succeeded",
+        "started_at": "2026-12-07T13:04:34.968+00:00",
+        "finished_at": "2026-12-07T13:04:35.954+00:00",
+        "elapsed_seconds": 0.986
+      }
+    ]
+  },
+  "path_mapping": {
+    "source": {
+      "windows_path": "C:\\Users\\10839\\Doubao\\chats\\2026-12-07\\new-chat-3\\video-service\\data\\videos\\review-fixtures\\bad_fps.mp4",
+      "service_path": "videos/review-fixtures/bad_fps.mp4",
+      "method": "mount",
+      "mount_container": "/data"
+    },
+    "subtitle": null,
+    "mounts": [
+      {
+        "windows_root": "C:\\Users\\10839\\Doubao\\chats\\2026-12-07\\new-chat-3\\video-service\\data",
+        "container_root": "/data",
+        "mode": "read-write"
+      },
+      {
+        "windows_root": "E:\\AnimationLab\\renders",
+        "container_root": "/data/renders",
+        "mode": "read-only"
+      }
+    ]
+  },
+  "expectation": {
+    "width": 320,
+    "height": 180,
+    "fps": 30.0,
+    "duration_seconds": 6.0,
+    "duration_tolerance_seconds": 0.15,
+    "duration_hard_tolerance_seconds": 1.0,
+    "frame_count_tolerance": 1,
+    "require_audio": false,
+    "require_subtitle_stream": false
+  },
+  "policy": {
+    "resolution_mismatch": "blocker",
+    "dar_mismatch": "blocker",
+    "fps_mismatch": "critical",
+    "vfr": "major",
+    "duration_over_hard": "critical",
+    "duration_over_tolerance": "major",
+    "frame_count_mismatch": "major",
+    "decode_fail": "blocker",
+    "sync_severity": "critical",
+    "black_hard_seconds": 1.0,
+    "black_over_hard": "blocker",
+    "black_short": "minor",
+    "black_ratio_max": 0.02,
+    "black_ratio_severity": "critical",
+    "freeze_hard_seconds": 2.0,
+    "freeze_over_hard": "critical",
+    "freeze_short": "minor",
+    "freeze_ratio_max": 0.45,
+    "freeze_ratio_severity": "major",
+    "allow_holds": false,
+    "silence_hard_seconds": 1.5,
+    "silence_severity": "critical",
+    "silence_ratio_max": 0.6,
+    "silence_ratio_severity": "major",
+    "low_loudness_dbfs": -50.0,
+    "low_loudness_severity": "major",
+    "clipping_max_samples": 100,
+    "clipping_severity": "minor",
+    "missing_audio": "critical",
+    "missing_subtitle": "blocker",
+    "scene_count_mismatch": "major",
+    "short_shot_seconds": 0.35,
+    "short_shot": "minor",
+    "still_ratio_max": 0.95,
+    "still_ratio_severity": "major",
+    "duplicate_ratio_max": 0.98,
+    "duplicate_ratio_severity": "info",
+    "unknown_qc_warn": "major"
+  },
+  "scene_summary": {
+    "scene_count": 1,
+    "cuts": [],
+    "threshold": 27.0,
+    "scenes": [
+      {
+        "index": 0,
+        "start": 0.0,
+        "end": 6.0,
+        "duration": 6.0
+      }
+    ]
+  },
+  "coverage": {
+    "completed": [
+      "container/probe",
+      "decode/container",
+      "resolution/dar",
+      "fps/vfr",
+      "duration",
+      "black_frames",
+      "frozen_frames",
+      "scene_boundaries",
+      "motion_still_ratio",
+      "brightness",
+      "duplicate_frames"
+    ],
+    "skipped": [
+      "audio: 无音轨，按配置不要求音频",
+      "subtitle_timeline: 未提供外挂字幕，仅检查流级存在性",
+      "subtitle_visual_ocr: L1 不读取画面文字，烧录字幕覆盖率需 L2/人工",
+      "corrupt_frame_scan(坏帧/绿帧): video-service 未提供该指标，L1 不自行解码逐帧扫描"
+    ],
+    "degraded_jobs": []
+  },
+  "evidence": [
+    {
+      "role": "quality_report",
+      "service_path": "analysis/review/9a8c7194/quality-check.json",
+      "windows_path": "C:\\Users\\10839\\Doubao\\chats\\2026-12-07\\new-chat-3\\video-service\\data\\analysis\\review\\9a8c7194\\quality-check.json",
+      "exists": true
+    },
+    {
+      "role": "scenes_json",
+      "service_path": "analysis/review/9a8c7194/scenes/scenes.json",
+      "windows_path": "C:\\Users\\10839\\Doubao\\chats\\2026-12-07\\new-chat-3\\video-service\\data\\analysis\\review\\9a8c7194\\scenes\\scenes.json",
+      "exists": true
+    },
+    {
+      "role": "full_report",
+      "service_path": "analysis/review/9a8c7194/full/report.json",
+      "windows_path": "C:\\Users\\10839\\Doubao\\chats\\2026-12-07\\new-chat-3\\video-service\\data\\analysis\\review\\9a8c7194\\full\\report.json",
+      "exists": true
+    },
+    {
+      "role": "contact_sheet_full",
+      "service_path": "analysis/review/9a8c7194/full/contact-sheets/contact-sheet.jpg",
+      "windows_path": "C:\\Users\\10839\\Doubao\\chats\\2026-12-07\\new-chat-3\\video-service\\data\\analysis\\review\\9a8c7194\\full\\contact-sheets\\contact-sheet.jpg",
+      "exists": true
+    }
+  ],
+  "counts": {
+    "critical": 1
+  },
+  "verdict": {
+    "result": "fail",
+    "technical_pass": false,
+    "gate_decision": "rework",
+    "summary": "L1 程序化评审完成：1 项问题（blocker 0 / critical 1 / major 0 / minor 0 / info 0）。技术判定：不通过。 阻断项：ISS-001 RULE-FPS @00:00:00.000。",
+    "next_action": "修复 blocker/critical 项后重新渲染并重跑 review-runtime。"
+  }
+}

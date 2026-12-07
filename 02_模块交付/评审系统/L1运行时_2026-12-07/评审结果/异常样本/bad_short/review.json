@@ -1,0 +1,133 @@
+{
+  "schema_version": "1.0.0",
+  "report_id": "4c2f745b-3dd5-4eab-b745-622c45736ea4",
+  "project_id": "animationlab",
+  "artifact_id": "sha256:c602b9c1093a3bdd383285f54d3a3f46d2856b032f5de9cddcb67a73faa574f7",
+  "artifact_type": "previz",
+  "gate": "gate_a_previz",
+  "created_at": "2026-12-07T13:04:32.434+00:00",
+  "reviewer": {
+    "system": "animationlab-review",
+    "version": "1.0.0",
+    "layer1": "video-service@1.0.0/ffmpeg-7.1.6 + review-runtime@1.0.0"
+  },
+  "inputs": {
+    "media": [
+      {
+        "path": "C:\\Users\\10839\\Doubao\\chats\\2026-12-07\\new-chat-3\\video-service\\data\\videos\\review-fixtures\\bad_short.mp4",
+        "sha256": "c602b9c1093a3bdd383285f54d3a3f46d2856b032f5de9cddcb67a73faa574f7",
+        "role": "video"
+      }
+    ]
+  },
+  "technical": {
+    "probe": {
+      "duration_ms": 6000,
+      "width": 320,
+      "height": 180,
+      "fps": 30.0,
+      "video_codec": "h264",
+      "frame_count": 180,
+      "vfr": false,
+      "subtitle_streams": 0,
+      "sar": "1:1",
+      "dar": "16:9",
+      "video_bitrate_kbps": 59
+    },
+    "checks": [
+      {
+        "id": "ISS-001",
+        "severity": "critical",
+        "category": "video",
+        "layer": 1,
+        "location": {
+          "track": "video",
+          "time_start_ms": 0,
+          "time_end_ms": 6000,
+          "frame_start": 0,
+          "frame_end": 179,
+          "shot_id": "S00"
+        },
+        "description": "总时长 6.000s 与时间线 10.000s 相差 4.000s，超出硬性容差 1.00s。",
+        "evidence": {
+          "rule": "RULE-DUR",
+          "actual_seconds": 6.0,
+          "expected_seconds": 10.0,
+          "delta_seconds": 4.0,
+          "hard_tolerance_seconds": 1.0
+        },
+        "basis": "RULE-DUR",
+        "suggestion": "核对镜头时长与拼接结果，补齐缺失帧或删除多余片段后重新渲染。",
+        "needs_human": false,
+        "confidence": 0.99
+      }
+    ]
+  },
+  "issues": [
+    {
+      "id": "ISS-001",
+      "severity": "critical",
+      "category": "video",
+      "layer": 1,
+      "location": {
+        "track": "video",
+        "time_start_ms": 0,
+        "time_end_ms": 6000,
+        "frame_start": 0,
+        "frame_end": 179,
+        "shot_id": "S00"
+      },
+      "description": "总时长 6.000s 与时间线 10.000s 相差 4.000s，超出硬性容差 1.00s。",
+      "evidence": {
+        "rule": "RULE-DUR",
+        "actual_seconds": 6.0,
+        "expected_seconds": 10.0,
+        "delta_seconds": 4.0,
+        "hard_tolerance_seconds": 1.0
+      },
+      "basis": "RULE-DUR",
+      "suggestion": "核对镜头时长与拼接结果，补齐缺失帧或删除多余片段后重新渲染。",
+      "needs_human": false,
+      "confidence": 0.99
+    }
+  ],
+  "aesthetic_scores": {},
+  "hard_fail": {
+    "failed": true,
+    "items": [
+      {
+        "id": "ISS-001",
+        "severity": "critical",
+        "category": "video",
+        "layer": 1,
+        "location": {
+          "track": "video",
+          "time_start_ms": 0,
+          "time_end_ms": 6000,
+          "frame_start": 0,
+          "frame_end": 179,
+          "shot_id": "S00"
+        },
+        "description": "总时长 6.000s 与时间线 10.000s 相差 4.000s，超出硬性容差 1.00s。",
+        "evidence": {
+          "rule": "RULE-DUR",
+          "actual_seconds": 6.0,
+          "expected_seconds": 10.0,
+          "delta_seconds": 4.0,
+          "hard_tolerance_seconds": 1.0
+        },
+        "basis": "RULE-DUR",
+        "suggestion": "核对镜头时长与拼接结果，补齐缺失帧或删除多余片段后重新渲染。",
+        "needs_human": false,
+        "confidence": 0.99
+      }
+    ]
+  },
+  "verdict": {
+    "result": "fail",
+    "technical_pass": false,
+    "gate_decision": "rework",
+    "summary": "L1 程序化评审完成：1 项问题（blocker 0 / critical 1 / major 0 / minor 0 / info 0）。技术判定：不通过。 阻断项：ISS-001 RULE-DUR @00:00:00.000。",
+    "next_action": "修复 blocker/critical 项后重新渲染并重跑 review-runtime。"
+  }
+}
