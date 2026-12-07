@@ -1,0 +1,36 @@
+{
+    "ir":  "E:\\AnimationLab\\dsl-compiler\\build\\out\\pilot-press.ir.json",
+    "ir_sha256":  "e2cc44d92e2ac0f82ace67862412dbb0a4088b64ccd5e24c2250107f61d15c65",
+    "project_id":  "pilot-platform-press",
+    "render_task_id":  "pilot-platform-press-S01-e2cc44d92e2a",
+    "run_root":  "E:\\AnimationLab\\renders\\i2-i3-integration-20261207-230310\\acceptance",
+    "total_frames":  300,
+    "resolution":  [
+                       320,
+                       180
+                   ],
+    "fps":  30,
+    "runs":  [
+                 {
+                     "run_id":  "run-a",
+                     "frames_dir":  "E:\\AnimationLab\\renders\\i2-i3-integration-20261207-230310\\acceptance\\run-a\\frames",
+                     "manifest":  "E:\\AnimationLab\\renders\\i2-i3-integration-20261207-230310\\acceptance\\run-a\\render-manifest.json",
+                     "root_sha256":  "63d521fa0d19f71cbe7e7908536a0a10ebedd06734e5a22251cc2d8030d5a8db",
+                     "verify":  "E:\\AnimationLab\\renders\\i2-i3-integration-20261207-230310\\acceptance\\run-a\\verify.json",
+                     "exit_code":  0,
+                     "duration_ms":  2145
+                 },
+                 {
+                     "run_id":  "run-b",
+                     "frames_dir":  "E:\\AnimationLab\\renders\\i2-i3-integration-20261207-230310\\acceptance\\run-b\\frames",
+                     "manifest":  "E:\\AnimationLab\\renders\\i2-i3-integration-20261207-230310\\acceptance\\run-b\\render-manifest.json",
+                     "root_sha256":  "63d521fa0d19f71cbe7e7908536a0a10ebedd06734e5a22251cc2d8030d5a8db",
+                     "verify":  "E:\\AnimationLab\\renders\\i2-i3-integration-20261207-230310\\acceptance\\run-b\\verify.json",
+                     "exit_code":  0,
+                     "duration_ms":  2006
+                 }
+             ],
+    "compare_report":  "E:\\AnimationLab\\renders\\i2-i3-integration-20261207-230310\\acceptance\\compare_report.json",
+    "determinism_verdict":  "identical",
+    "identical_frames":  300
+}

@@ -1,0 +1,18 @@
+{
+  "schema": "i2-i3-ps51-harness-adaptation/1",
+  "reason": "Windows PowerShell 5.1 environment; official scripts require 7.0",
+  "changes": [
+    "replace #Requires -Version 7.0 with #Requires -Version 5.1 in both scripts",
+    "replace ProcessStartInfo.ArgumentList.Add loop with $psi.Arguments = ($Arguments -join \" \")",
+    "point Invoke-IRRender copy to adapted HarnessCommon copy"
+  ],
+  "source_sha256": {
+    "tools\\render-harness\\lib\\HarnessCommon.ps1": "a7f3910f3b597195acaace545f4b2e58feae449da69fec81c3bdd7321b97bfd3",
+    "tools\\ir-runtime\\Invoke-IRRender.ps1": "234dc93469fec5bbd42e0305d2f4402b7437e7d57c4b2084ad87c18ad5a8d596"
+  },
+  "adapted_sha256": {
+    "renders\\i2-i3-integration-20261207-230310\\ps51\\HarnessCommon-ps51.ps1": "b26a44e8536e63643ce156d57f6026ca058a52ac176aa9dec7e03f9df5966e17",
+    "renders\\i2-i3-integration-20261207-230310\\ps51\\Invoke-IRRender-ps51.ps1": "ddb0aaa783fcec802b4cf3a72d6b52284ba8c0a87cab04b27436fbc87c3b343b"
+  },
+  "ir_adaptation": false
+}

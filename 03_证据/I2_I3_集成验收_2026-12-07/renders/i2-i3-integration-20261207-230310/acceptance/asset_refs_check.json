@@ -1,0 +1,91 @@
+{
+  "schema": "asset-ref-check/1",
+  "generated_at": "2026-12-07T23:11:29+08:00",
+  "index": "E:\\AnimationLab\\dsl-compiler\\build\\asset-index.i2.json",
+  "index_production_refs": 3,
+  "scope": "task",
+  "inputs": {
+    "dsl": "E:\\AnimationLab\\dsl-compiler\\examples\\300f-press\\dsl.json",
+    "ir": "E:\\AnimationLab\\dsl-compiler\\build\\out\\pilot-press.ir.json"
+  },
+  "counts": {
+    "checked": 3,
+    "ok": 3,
+    "failed": 0
+  },
+  "results": [
+    {
+      "ref": "character/pilot_scout@1",
+      "asset_id": "character/pilot_scout",
+      "version": "1",
+      "ok": true,
+      "code": "OK",
+      "issues": [],
+      "naming": {
+        "asset_id": "character/pilot_scout",
+        "ok": true,
+        "issues": [],
+        "suggestion": null,
+        "applied": false
+      },
+      "resolution": {
+        "kind": "character",
+        "descriptor_path": "E:\\AnimationLab\\assets\\descriptors\\character\\pilot_scout@1.json",
+        "descriptor_status": "approved",
+        "descriptor_sha256": "f61cc894f4a7536857d79cf352fd355b6298d0422db90645dc5243f14ce399b2",
+        "interactive_capable": true,
+        "production_block_reason": null,
+        "quarantined": false
+      }
+    },
+    {
+      "ref": "prop/button_l@1",
+      "asset_id": "prop/button_l",
+      "version": "1",
+      "ok": true,
+      "code": "OK",
+      "issues": [],
+      "naming": {
+        "asset_id": "prop/button_l",
+        "ok": true,
+        "issues": [],
+        "suggestion": null,
+        "applied": false
+      },
+      "resolution": {
+        "kind": "prop",
+        "descriptor_path": "E:\\AnimationLab\\assets\\descriptors\\prop\\button_l@1.json",
+        "descriptor_status": "approved",
+        "descriptor_sha256": "14a0c9010fd2fba57de146944741f3e15c4aae807bf337a7298253002ce1404a",
+        "interactive_capable": true,
+        "production_block_reason": null,
+        "quarantined": false
+      }
+    },
+    {
+      "ref": "scene/platform_dusk@1",
+      "asset_id": "scene/platform_dusk",
+      "version": "1",
+      "ok": true,
+      "code": "OK",
+      "issues": [],
+      "naming": {
+        "asset_id": "scene/platform_dusk",
+        "ok": true,
+        "issues": [],
+        "suggestion": null,
+        "applied": false
+      },
+      "resolution": {
+        "kind": "scene",
+        "descriptor_path": "E:\\AnimationLab\\assets\\descriptors\\scene\\platform_dusk@1.json",
+        "descriptor_status": "approved",
+        "descriptor_sha256": "151bdf4a98584cb71b03581618a6421007aea873fab65ea14ede5c59cd5caa3f",
+        "interactive_capable": false,
+        "production_block_reason": null,
+        "quarantined": false
+      }
+    }
+  ],
+  "ok": true
+}

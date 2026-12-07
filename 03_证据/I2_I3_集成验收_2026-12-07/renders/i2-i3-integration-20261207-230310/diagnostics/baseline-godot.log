@@ -1,0 +1,14 @@
+﻿Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 591.74 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4060 Laptop GPU
+
+ERROR: IR_INVALID 閬撳叿瀹炰緥 button 鐨勮祫浜?prop/button_l@1 缂哄皯 assets[].clip锛堥亾鍏峰浘闆嗙櫥璁帮級
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _ready (res://runtime/ir_runtime.gd:73)
+IR_INVALID_COUNT 1
+SCRIPT ERROR: Invalid assignment of property or key 'position' with value of type 'Vector2' on a base object of type 'Nil'.
+   at: _apply (res://runtime/ir_runtime.gd:342)
+   GDScript backtrace (most recent call first):
+       [0] _apply (res://runtime/ir_runtime.gd:342)
+       [1] _process (res://runtime/ir_runtime.gd:124)
+IR_RUNTIME_SUMMARY {"ir_total_frames":300,"project_id":"pilot-platform-press","runtime":"ir-runtime/1","summary":{"actions_seen":{},"bound_violations":[],"camera_clamped_frames":[],"contacts":[],"descriptor_sha_mismatch":[],"foot_violations":[],"frames_applied":0,"max_foot_error":0.0,"states_seen":{}}}
