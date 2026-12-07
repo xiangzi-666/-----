@@ -1,0 +1,127 @@
+===== E:\AnimationLab\renders\godot-asset-lab\validation-20261206-contact-compat\lab\anomalies\godot.log
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 591.74 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4060 Laptop GPU
+
+LAB_DONE {"elapsed_ms":21,"mode":"anomalies"}
+===== E:\AnimationLab\renders\godot-asset-lab\validation-20261206-contact-compat\lab\clips\godot.log
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 591.74 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4060 Laptop GPU
+
+LAB_DONE {"elapsed_ms":404,"mode":"clips"}
+===== E:\AnimationLab\renders\godot-asset-lab\validation-20261206-contact-compat\lab\propcheck\godot.log
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 591.74 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4060 Laptop GPU
+
+LAB_DONE {"elapsed_ms":33,"mode":"propcheck"}
+===== E:\AnimationLab\renders\godot-asset-lab\validation-20261206-contact-compat\lab\run1\godot.log
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 591.74 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4060 Laptop GPU
+
+LAB_DONE {"elapsed_ms":494,"mode":"matrix"}
+===== E:\AnimationLab\renders\godot-asset-lab\validation-20261206-contact-compat\lab\run2\godot.log
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 591.74 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4060 Laptop GPU
+
+LAB_DONE {"elapsed_ms":456,"mode":"matrix"}
+===== E:\AnimationLab\renders\godot-asset-lab\validation-20261206-contact-compat\lab\scenarios\godot.log
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 591.74 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4060 Laptop GPU
+
+LAB_DONE {"elapsed_ms":25,"mode":"scenarios"}
+===== E:\AnimationLab\renders\godot-asset-lab\validation-20261206-contact-compat\regression\action-swap\godot.log
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 591.74 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4060 Laptop GPU
+
+Movie Maker mode enabled, recording movie in 320×180 @ 30 FPS...
+ASSET_SELECTION {"actor":"courier@1","prop":"beacon@1","walk":"spring@1"}
+FRAME_STATE {"actorX":72,"beaconOn":false,"cameraX":160,"frame":0,"pose":"idle","shot":"pan","zoom":1}
+FRAME_STATE {"actorX":72,"beaconOn":false,"cameraX":172,"frame":30,"pose":"idle","shot":"pan","zoom":1}
+FRAME_STATE {"actorX":156,"beaconOn":false,"cameraX":226,"frame":80,"pose":"walk","shot":"follow","zoom":1}
+FRAME_STATE {"actorX":282,"beaconOn":false,"cameraX":295,"frame":132,"pose":"interact","shot":"close_up","zoom":2}
+FRAME_STATE {"actorX":282,"beaconOn":true,"cameraX":295,"frame":155,"pose":"interact","shot":"close_up","zoom":2}
+FRAME_STATE {"actorX":327,"beaconOn":true,"cameraX":379,"frame":230,"pose":"walk","shot":"follow","zoom":1}
+FRAME_STATE {"actorX":377,"beaconOn":true,"cameraX":397,"frame":285,"pose":"idle","shot":"follow","zoom":1}
+FRAME_STATE {"actorX":377,"beaconOn":true,"cameraX":397,"frame":299,"pose":"idle","shot":"follow","zoom":1}
+===== E:\AnimationLab\renders\godot-asset-lab\validation-20261206-contact-compat\regression\baseline\godot.log
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 591.74 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4060 Laptop GPU
+
+Movie Maker mode enabled, recording movie in 320×180 @ 30 FPS...
+ASSET_SELECTION {"actor":"courier@1","prop":"beacon@1","walk":"steady@1"}
+FRAME_STATE {"actorX":72,"beaconOn":false,"cameraX":160,"frame":0,"pose":"idle","shot":"pan","zoom":1}
+FRAME_STATE {"actorX":72,"beaconOn":false,"cameraX":172,"frame":30,"pose":"idle","shot":"pan","zoom":1}
+FRAME_STATE {"actorX":156,"beaconOn":false,"cameraX":226,"frame":80,"pose":"walk","shot":"follow","zoom":1}
+FRAME_STATE {"actorX":282,"beaconOn":false,"cameraX":295,"frame":132,"pose":"interact","shot":"close_up","zoom":2}
+FRAME_STATE {"actorX":282,"beaconOn":true,"cameraX":295,"frame":155,"pose":"interact","shot":"close_up","zoom":2}
+FRAME_STATE {"actorX":327,"beaconOn":true,"cameraX":379,"frame":230,"pose":"walk","shot":"follow","zoom":1}
+FRAME_STATE {"actorX":377,"beaconOn":true,"cameraX":397,"frame":285,"pose":"idle","shot":"follow","zoom":1}
+FRAME_STATE {"actorX":377,"beaconOn":true,"cameraX":397,"frame":299,"pose":"idle","shot":"follow","zoom":1}
+===== E:\AnimationLab\renders\godot-asset-lab\validation-20261206-contact-compat\regression\character-swap\godot.log
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 591.74 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4060 Laptop GPU
+
+Movie Maker mode enabled, recording movie in 320×180 @ 30 FPS...
+ASSET_SELECTION {"actor":"ranger@1","prop":"beacon@1","walk":"steady@1"}
+FRAME_STATE {"actorX":72,"beaconOn":false,"cameraX":160,"frame":0,"pose":"idle","shot":"pan","zoom":1}
+FRAME_STATE {"actorX":72,"beaconOn":false,"cameraX":172,"frame":30,"pose":"idle","shot":"pan","zoom":1}
+FRAME_STATE {"actorX":156,"beaconOn":false,"cameraX":226,"frame":80,"pose":"walk","shot":"follow","zoom":1}
+FRAME_STATE {"actorX":282,"beaconOn":false,"cameraX":295,"frame":132,"pose":"interact","shot":"close_up","zoom":2}
+FRAME_STATE {"actorX":282,"beaconOn":true,"cameraX":295,"frame":155,"pose":"interact","shot":"close_up","zoom":2}
+FRAME_STATE {"actorX":327,"beaconOn":true,"cameraX":379,"frame":230,"pose":"walk","shot":"follow","zoom":1}
+FRAME_STATE {"actorX":377,"beaconOn":true,"cameraX":397,"frame":285,"pose":"idle","shot":"follow","zoom":1}
+FRAME_STATE {"actorX":377,"beaconOn":true,"cameraX":397,"frame":299,"pose":"idle","shot":"follow","zoom":1}
+===== E:\AnimationLab\renders\godot-asset-lab\validation-20261206-contact-compat\regression\combined-repeat\godot.log
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 591.74 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4060 Laptop GPU
+
+Movie Maker mode enabled, recording movie in 320×180 @ 30 FPS...
+ASSET_SELECTION {"actor":"ranger@1","prop":"terminal@1","walk":"spring@1"}
+FRAME_STATE {"actorX":72,"beaconOn":false,"cameraX":160,"frame":0,"pose":"idle","shot":"pan","zoom":1}
+FRAME_STATE {"actorX":72,"beaconOn":false,"cameraX":172,"frame":30,"pose":"idle","shot":"pan","zoom":1}
+FRAME_STATE {"actorX":156,"beaconOn":false,"cameraX":226,"frame":80,"pose":"walk","shot":"follow","zoom":1}
+FRAME_STATE {"actorX":282,"beaconOn":false,"cameraX":295,"frame":132,"pose":"interact","shot":"close_up","zoom":2}
+FRAME_STATE {"actorX":282,"beaconOn":true,"cameraX":295,"frame":155,"pose":"interact","shot":"close_up","zoom":2}
+FRAME_STATE {"actorX":327,"beaconOn":true,"cameraX":379,"frame":230,"pose":"walk","shot":"follow","zoom":1}
+FRAME_STATE {"actorX":377,"beaconOn":true,"cameraX":397,"frame":285,"pose":"idle","shot":"follow","zoom":1}
+FRAME_STATE {"actorX":377,"beaconOn":true,"cameraX":397,"frame":299,"pose":"idle","shot":"follow","zoom":1}
+===== E:\AnimationLab\renders\godot-asset-lab\validation-20261206-contact-compat\regression\combined\godot.log
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 591.74 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4060 Laptop GPU
+
+Movie Maker mode enabled, recording movie in 320×180 @ 30 FPS...
+ASSET_SELECTION {"actor":"ranger@1","prop":"terminal@1","walk":"spring@1"}
+FRAME_STATE {"actorX":72,"beaconOn":false,"cameraX":160,"frame":0,"pose":"idle","shot":"pan","zoom":1}
+FRAME_STATE {"actorX":72,"beaconOn":false,"cameraX":172,"frame":30,"pose":"idle","shot":"pan","zoom":1}
+FRAME_STATE {"actorX":156,"beaconOn":false,"cameraX":226,"frame":80,"pose":"walk","shot":"follow","zoom":1}
+FRAME_STATE {"actorX":282,"beaconOn":false,"cameraX":295,"frame":132,"pose":"interact","shot":"close_up","zoom":2}
+FRAME_STATE {"actorX":282,"beaconOn":true,"cameraX":295,"frame":155,"pose":"interact","shot":"close_up","zoom":2}
+FRAME_STATE {"actorX":327,"beaconOn":true,"cameraX":379,"frame":230,"pose":"walk","shot":"follow","zoom":1}
+FRAME_STATE {"actorX":377,"beaconOn":true,"cameraX":397,"frame":285,"pose":"idle","shot":"follow","zoom":1}
+FRAME_STATE {"actorX":377,"beaconOn":true,"cameraX":397,"frame":299,"pose":"idle","shot":"follow","zoom":1}
+===== E:\AnimationLab\renders\godot-asset-lab\validation-20261206-contact-compat\regression\original-baseline\godot.log
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 591.74 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4060 Laptop GPU
+
+Movie Maker mode enabled, recording movie in 320×180 @ 30 FPS...
+FRAME_STATE {"actorX":72,"beaconOn":false,"cameraX":160,"frame":0,"pose":"idle","shot":"pan","zoom":1}
+FRAME_STATE {"actorX":72,"beaconOn":false,"cameraX":172,"frame":30,"pose":"idle","shot":"pan","zoom":1}
+FRAME_STATE {"actorX":156,"beaconOn":false,"cameraX":226,"frame":80,"pose":"walk","shot":"follow","zoom":1}
+FRAME_STATE {"actorX":282,"beaconOn":false,"cameraX":295,"frame":132,"pose":"interact","shot":"close_up","zoom":2}
+FRAME_STATE {"actorX":282,"beaconOn":true,"cameraX":295,"frame":155,"pose":"interact","shot":"close_up","zoom":2}
+FRAME_STATE {"actorX":327,"beaconOn":true,"cameraX":379,"frame":230,"pose":"walk","shot":"follow","zoom":1}
+FRAME_STATE {"actorX":377,"beaconOn":true,"cameraX":397,"frame":285,"pose":"idle","shot":"follow","zoom":1}
+FRAME_STATE {"actorX":377,"beaconOn":true,"cameraX":397,"frame":299,"pose":"idle","shot":"follow","zoom":1}
+===== E:\AnimationLab\renders\godot-asset-lab\validation-20261206-contact-compat\regression\prop-swap\godot.log
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 591.74 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4060 Laptop GPU
+
+Movie Maker mode enabled, recording movie in 320×180 @ 30 FPS...
+ASSET_SELECTION {"actor":"courier@1","prop":"terminal@1","walk":"steady@1"}
+FRAME_STATE {"actorX":72,"beaconOn":false,"cameraX":160,"frame":0,"pose":"idle","shot":"pan","zoom":1}
+FRAME_STATE {"actorX":72,"beaconOn":false,"cameraX":172,"frame":30,"pose":"idle","shot":"pan","zoom":1}
+FRAME_STATE {"actorX":156,"beaconOn":false,"cameraX":226,"frame":80,"pose":"walk","shot":"follow","zoom":1}
+FRAME_STATE {"actorX":282,"beaconOn":false,"cameraX":295,"frame":132,"pose":"interact","shot":"close_up","zoom":2}
+FRAME_STATE {"actorX":282,"beaconOn":true,"cameraX":295,"frame":155,"pose":"interact","shot":"close_up","zoom":2}
+FRAME_STATE {"actorX":327,"beaconOn":true,"cameraX":379,"frame":230,"pose":"walk","shot":"follow","zoom":1}
+FRAME_STATE {"actorX":377,"beaconOn":true,"cameraX":397,"frame":285,"pose":"idle","shot":"follow","zoom":1}
+FRAME_STATE {"actorX":377,"beaconOn":true,"cameraX":397,"frame":299,"pose":"idle","shot":"follow","zoom":1}

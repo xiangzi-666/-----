@@ -1,0 +1,223 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://animationlab.local/review-spec/02_评审报告_schema_v1.0.json",
+  "title": "AnimationLab Independent Review Report",
+  "description": "独立 AI 动画审片与质量评审系统的统一评审报告格式。硬性失败与审美评分分离，任何 blocker/hard_fail 都不得被高审美分掩盖。",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "report_id",
+    "project_id",
+    "artifact_id",
+    "artifact_type",
+    "gate",
+    "created_at",
+    "reviewer",
+    "inputs",
+    "technical",
+    "issues",
+    "aesthetic_scores",
+    "hard_fail",
+    "verdict"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0.0" },
+    "report_id": { "type": "string", "description": "本报告唯一 ID，建议 UUID。" },
+    "project_id": { "type": "string", "description": "导演项目 ID，仅用于溯源，评审系统不写回导演系统。" },
+    "artifact_id": { "type": "string", "description": "被评审资源 ID（预演或成片文件哈希或资源标识）。" },
+    "artifact_type": {
+      "type": "string",
+      "enum": ["previz", "final_cut"],
+      "description": "预演/成片。"
+    },
+    "gate": {
+      "type": "string",
+      "enum": ["gate_a_previz", "gate_b_final"],
+      "description": "评审关卡：A=预演门，B=成片终审门。"
+    },
+    "created_at": { "type": "string", "format": "date-time" },
+    "reviewer": {
+      "type": "object",
+      "required": ["system", "version"],
+      "properties": {
+        "system": { "type": "string", "description": "评审系统标识，如 animationlab-review。" },
+        "version": { "type": "string" },
+        "layer1": { "type": "string", "description": "程序化检查组件及版本，如 ffmpeg-9.1/pyscenedetect-0.6.6/opencv-4.x" },
+        "layer2_model": { "type": "string", "description": "本地初审模型与量化，如 Qwen3-VL-8B-Instruct Q4_K_M" },
+        "layer3_model": { "type": "string", "description": "强模型复审（云端/外部），如 qwen-vl-max 或 gpt-4o；未启用留空" }
+      }
+    },
+    "inputs": {
+      "type": "object",
+      "required": ["media"],
+      "properties": {
+        "media": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/mediaItem" },
+          "description": "被评审的媒体文件及其哈希/规格。"
+        },
+        "script_ref": { "type": "string", "description": "剧本/分镜脚本引用，评审依据之一。" },
+        "shot_manifest_ref": { "type": "string", "description": "导演输出的镜头清单引用，用于镜头级核对。" },
+        "frame_policy": {
+          "type": "object",
+          "description": "多模态层采样策略，可溯源。",
+          "properties": {
+            "mode": { "type": "string", "enum": ["keyframe", "uniform", "native_video"] },
+            "fps": { "type": "number" },
+            "max_frames": { "type": "integer" },
+            "asr": { "type": "boolean", "description": "是否附语音转写文本。" }
+          }
+        }
+      }
+    },
+    "technical": {
+      "type": "object",
+      "required": ["probe", "checks"],
+      "properties": {
+        "probe": { "$ref": "#/definitions/probeSummary" },
+        "checks": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/issue" },
+          "description": "第一层程序化检查产出的全部问题（含通过项可不列）。"
+        }
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/issue" },
+      "description": "三层合并后的统一问题清单，按时间升序；每条必须可定位。"
+    },
+    "aesthetic_scores": {
+      "$ref": "#/definitions/aestheticScores",
+      "description": "审美维度评分，仅在不含硬性失败时参与通过判定。"
+    },
+    "hard_fail": {
+      "type": "object",
+      "required": ["failed", "items"],
+      "properties": {
+        "failed": { "type": "boolean" },
+        "items": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/issue" },
+          "description": "命中的硬性失败条件。failed=true 时 verdict 强制 fail。"
+        }
+      }
+    },
+    "verdict": {
+      "type": "object",
+      "required": ["result", "technical_pass", "summary"],
+      "properties": {
+        "result": {
+          "type": "string",
+          "enum": ["pass", "conditional_pass", "fail"],
+          "description": "pass=可交付；conditional_pass=需按修改意见修订后复核；fail=存在硬性失败或关键缺失，必须返工。"
+        },
+        "technical_pass": { "type": "boolean", "description": "第一层技术检查是否通过（无 blocker/critical 硬性失败）。" },
+        "aesthetic_total": { "type": "number", "description": "审美维度算术均值。" },
+        "aesthetic_weighted": { "type": "number", "description": "按权重计算的加权分（权重见评审标准文档）。" },
+        "gate_decision": { "type": "string", "enum": ["approve", "rework", "hold_for_human"] },
+        "summary": { "type": "string" },
+        "next_action": { "type": "string", "description": "可执行的下一步动作说明。" }
+      }
+    }
+  },
+  "definitions": {
+    "mediaItem": {
+      "type": "object",
+      "required": ["path", "sha256"],
+      "properties": {
+        "path": { "type": "string" },
+        "sha256": { "type": "string", "description": "文件哈希，保证评审对象与导演产物一一对应。" },
+        "role": { "type": "string", "enum": ["video", "audio", "subtitle", "reference"] }
+      }
+    },
+    "probeSummary": {
+      "type": "object",
+      "required": ["duration_ms", "width", "height", "fps", "video_codec"],
+      "properties": {
+        "duration_ms": { "type": "integer" },
+        "width": { "type": "integer" },
+        "height": { "type": "integer" },
+        "sar": { "type": "string" },
+        "dar": { "type": "string" },
+        "fps": { "type": "number" },
+        "frame_count": { "type": "integer" },
+        "vfr": { "type": "boolean", "description": "是否为可变帧率。" },
+        "video_codec": { "type": "string" },
+        "video_bitrate_kbps": { "type": "integer" },
+        "audio_codec": { "type": "string" },
+        "audio_channels": { "type": "integer" },
+        "audio_sample_rate_hz": { "type": "integer" },
+        "loudness_lufs": { "type": "number", "description": "EBU R128 综合响度。" },
+        "subtitle_streams": { "type": "integer" }
+      }
+    },
+    "issue": {
+      "type": "object",
+      "required": ["id", "severity", "category", "layer", "description", "suggestion", "needs_human"],
+      "properties": {
+        "id": { "type": "string", "description": "报告内唯一问题编号，如 ISS-001。" },
+        "severity": {
+          "type": "string",
+          "enum": ["blocker", "critical", "major", "minor", "info"],
+          "description": "blocker/critical 通常触发硬性失败；major/minor 参与质量评估；info 仅提示。"
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "technical", "video", "audio", "subtitle", "sync",
+            "narrative", "logic", "performance", "action", "cinematography",
+            "continuity", "rhythm_emotion", "dubbing", "ai_artifact", "originality"
+          ]
+        },
+        "layer": { "type": "integer", "enum": [1, 2, 3, 4], "description": "1=程序化，2=多模态初审，3=强模型复审，4=人工终审。" },
+        "location": { "$ref": "#/definitions/location" },
+        "description": { "type": "string", "description": "问题客观描述，不夹带推测。" },
+        "evidence": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "判断依据：指标数值、帧索引、模型输出片段、规则 ID 等。"
+        },
+        "basis": { "type": "string", "description": "依据的规则/锚点/模型名，便于复核。" },
+        "suggestion": { "type": "string", "description": "可执行修改意见，尽量具体到画面或时间点。" },
+        "needs_human": { "type": "boolean", "description": "是否需要人工介入确认。" },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "location": {
+      "type": "object",
+      "properties": {
+        "shot_id": { "type": "string", "description": "镜头 ID，对应导演镜头清单。" },
+        "time_start_ms": { "type": "integer" },
+        "time_end_ms": { "type": "integer" },
+        "frame_start": { "type": "integer" },
+        "frame_end": { "type": "integer" },
+        "track": { "type": "string", "enum": ["video", "audio", "subtitle", "both"] }
+      }
+    },
+    "aestheticScores": {
+      "type": "object",
+      "properties": {
+        "visual_narrative": { "$ref": "#/definitions/dimensionScore" },
+        "plot_logic": { "$ref": "#/definitions/dimensionScore" },
+        "character_performance": { "$ref": "#/definitions/dimensionScore" },
+        "action_plausibility": { "$ref": "#/definitions/dimensionScore" },
+        "cinematography": { "$ref": "#/definitions/dimensionScore" },
+        "visual_continuity": { "$ref": "#/definitions/dimensionScore" },
+        "rhythm_emotion": { "$ref": "#/definitions/dimensionScore" },
+        "dubbing_sync": { "$ref": "#/definitions/dimensionScore" },
+        "ai_originality": { "$ref": "#/definitions/dimensionScore" }
+      },
+      "description": "九大审美维度，评分锚点见 03_评审标准与锚点_v1.0.md。"
+    },
+    "dimensionScore": {
+      "type": "object",
+      "required": ["score"],
+      "properties": {
+        "score": { "type": "number", "minimum": 1, "maximum": 5, "description": "1-5 分，允许 0.5 步进。" },
+        "comment": { "type": "string" },
+        "anchor": { "type": "string", "description": "命中的锚点等级描述关键短语。" }
+      }
+    }
+  }
+}

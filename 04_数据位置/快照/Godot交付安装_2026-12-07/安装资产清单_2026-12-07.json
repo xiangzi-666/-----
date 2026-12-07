@@ -1,0 +1,82 @@
+[
+  {
+    "asset_id": "action/knight_walk",
+    "current": 1,
+    "versions": "1"
+  },
+  {
+    "asset_id": "character/dlv_184057",
+    "current": 2,
+    "versions": "1,2"
+  },
+  {
+    "asset_id": "character/dlv_184136",
+    "current": 2,
+    "versions": "1,2"
+  },
+  {
+    "asset_id": "character/dlv_184207",
+    "current": 2,
+    "versions": "1,2"
+  },
+  {
+    "asset_id": "character/dlv_184251",
+    "current": 2,
+    "versions": "1,2"
+  },
+  {
+    "asset_id": "character/dlv_probe1",
+    "current": 1,
+    "versions": "1"
+  },
+  {
+    "asset_id": "character/dlv_probe2",
+    "current": 1,
+    "versions": "1"
+  },
+  {
+    "asset_id": "character/dlvdup_184057",
+    "current": 1,
+    "versions": "1"
+  },
+  {
+    "asset_id": "character/dlvdup_184136",
+    "current": 1,
+    "versions": "1"
+  },
+  {
+    "asset_id": "character/dlvdup_184207",
+    "current": 1,
+    "versions": "1"
+  },
+  {
+    "asset_id": "character/dlvdup_184251",
+    "current": 1,
+    "versions": "1"
+  },
+  {
+    "asset_id": "character/hero_knight",
+    "current": 1,
+    "versions": "1"
+  },
+  {
+    "asset_id": "effect/spark_burst",
+    "current": 1,
+    "versions": "1"
+  },
+  {
+    "asset_id": "expression/hero_smile",
+    "current": 1,
+    "versions": "1"
+  },
+  {
+    "asset_id": "prop/potion_red",
+    "current": 1,
+    "versions": "1"
+  },
+  {
+    "asset_id": "scene/meadow_village",
+    "current": 1,
+    "versions": "1"
+  }
+]

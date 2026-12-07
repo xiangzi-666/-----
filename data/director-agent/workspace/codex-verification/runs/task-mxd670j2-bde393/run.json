@@ -1,0 +1,13 @@
+{
+  "taskId": "task-mxd670j2-bde393",
+  "productionId": "codex-verification",
+  "title": "Codex 验证：雨夜信标",
+  "mode": "codex",
+  "createdAt": "2026-12-07T11:11:32.462Z",
+  "budget": {
+    "maxWallClockMs": 900000,
+    "maxTokens": 900000,
+    "maxToolCalls": 25,
+    "maxCostUsd": null
+  }
+}

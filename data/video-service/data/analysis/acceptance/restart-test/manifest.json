@@ -1,0 +1,10 @@
+{
+  "job_id": "5cc921cc6d054af8a000c4c11422a873",
+  "input": "videos/acceptance/final-compose.mp4",
+  "report": "analysis/acceptance/restart-test/report.json",
+  "counts": {
+    "scenes": 1,
+    "keyframes": 1,
+    "clips": 1
+  }
+}

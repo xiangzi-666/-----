@@ -1,0 +1,150 @@
+[gd_scene format=3]
+
+[sub_resource type="Environment" id="Environment_1cj1h"]
+background_mode = 1
+background_color = Color(0.062, 0.072, 0.098, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.46, 0.52, 0.62, 1)
+ambient_light_energy = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sbhaq"]
+albedo_color = Color(0.19, 0.2, 0.235, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="BoxMesh_i2vys"]
+material = SubResource("StandardMaterial3D_sbhaq")
+size = Vector3(40, 0.2, 40)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jf7jj"]
+albedo_color = Color(0.13, 0.145, 0.18, 1)
+roughness = 0.95
+
+[sub_resource type="BoxMesh" id="BoxMesh_v751j"]
+material = SubResource("StandardMaterial3D_jf7jj")
+size = Vector3(40, 16, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_k41e7"]
+albedo_color = Color(0.96, 0.56, 0.16, 1)
+metallic = 0.05
+roughness = 0.42
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_0djy6"]
+material = SubResource("StandardMaterial3D_k41e7")
+radius = 0.36
+height = 1.5
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xxkom"]
+albedo_color = Color(0.18, 0.72, 0.74, 1)
+metallic = 0.15
+roughness = 0.3
+
+[sub_resource type="BoxMesh" id="BoxMesh_qkru8"]
+material = SubResource("StandardMaterial3D_xxkom")
+size = Vector3(0.9, 0.9, 0.9)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cev4w"]
+albedo_color = Color(1, 0.86, 0.42, 1)
+roughness = 0.35
+emission_enabled = true
+emission = Color(1, 0.78, 0.32, 1)
+emission_energy_multiplier = 2.6
+
+[sub_resource type="SphereMesh" id="SphereMesh_tx5xl"]
+material = SubResource("StandardMaterial3D_cev4w")
+radius = 0.3
+height = 0.6
+
+[sub_resource type="Animation" id="Animation_x3bcb"]
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Orb:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.5, 1),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0.2, 1.6, -1.6), Vector3(0.2, 2.2, -1.6), Vector3(0.2, 1.6, -1.6)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Orb:scale")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.5, 1),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(1, 1, 1), Vector3(1.12, 0.88, 1.12), Vector3(1, 1, 1)]
+}
+
+[sub_resource type="Animation" id="Animation_rk880"]
+length = 2.0
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Orb:rotation_degrees")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 2),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 360, 0)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_jkctp"]
+_data = {
+&"bob": SubResource("Animation_x3bcb"),
+&"spin": SubResource("Animation_rk880")
+}
+
+[node name="Stage" type="Node3D" unique_id=1830701521]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1588094355]
+environment = SubResource("Environment_1cj1h")
+
+[node name="KeyLight" type="DirectionalLight3D" parent="." unique_id=1467102190]
+transform = Transform3D(0.7880108, 0.48514786, -0.37903908, 0, 0.6156615, 0.7880107, 0.6156615, -0.62096095, 0.4851479, 0, 0, 0)
+light_color = Color(1, 0.96, 0.9, 1)
+light_energy = 1.7
+shadow_enabled = true
+directional_shadow_max_distance = 40.0
+
+[node name="FillLight" type="OmniLight3D" parent="." unique_id=602854060]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 3, 3.4)
+light_color = Color(0.55, 0.72, 1, 1)
+light_energy = 1.1
+omni_range = 14.0
+
+[node name="Ground" type="MeshInstance3D" parent="." unique_id=996666186]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+mesh = SubResource("BoxMesh_i2vys")
+
+[node name="Backdrop" type="MeshInstance3D" parent="." unique_id=2019166268]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, -9)
+mesh = SubResource("BoxMesh_v751j")
+
+[node name="Actor" type="MeshInstance3D" parent="." unique_id=1991352257]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 0.75, 0.4)
+mesh = SubResource("CapsuleMesh_0djy6")
+
+[node name="Prop" type="MeshInstance3D" parent="." unique_id=1088382362]
+transform = Transform3D(0.9396926, 0, 0.34202012, 0, 1, 0, -0.34202012, 0, 0.9396926, 2.2, 0.45, 0.2)
+mesh = SubResource("BoxMesh_qkru8")
+
+[node name="Orb" type="MeshInstance3D" parent="." unique_id=1561428928]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 1.6, -1.6)
+mesh = SubResource("SphereMesh_tx5xl")
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=1990178972]
+transform = Transform3D(1, 0, 0, 0, 0.97014254, 0.2425356, 0, -0.24253562, 0.9701425, 0, 2.8, 7.8)
+fov = 45.0
+far = 200.0
+
+[node name="OrbAnim" type="AnimationPlayer" parent="." unique_id=2045301143]
+libraries/ = SubResource("AnimationLibrary_jkctp")

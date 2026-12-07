@@ -1,0 +1,306 @@
+{
+ "job_id": "c4b578316199",
+ "kind": "character",
+ "status": "succeeded",
+ "created_at": "2026-12-07T18:42:52+08:00",
+ "started_at": "2026-12-07T18:42:52+08:00",
+ "finished_at": "2026-12-07T18:42:52+08:00",
+ "duration_ms": 444,
+ "request": {
+  "name": "dlv_184251",
+  "source": "template",
+  "template": null,
+  "params": {
+   "frames": 4
+  },
+  "build_script": null,
+  "build_script_path": null,
+  "source_image": null,
+  "clean": {
+   "strip_checker": false,
+   "scale": "auto",
+   "max_colors": 24,
+   "harden_alpha": true,
+   "despeckle": 2,
+   "dedupe": 10,
+   "dehalo": false,
+   "quantize_dither": false
+  },
+  "output_dir": null,
+  "overwrite": false,
+  "scale": 8,
+  "formats": [
+   "png",
+   "png_scaled",
+   "sheet",
+   "gif"
+  ],
+  "palette": null,
+  "sheet_layout": "grid",
+  "sheet_padding": 1,
+  "metadata": {}
+ },
+ "result": {
+  "asset": {
+   "name": "dlv_184251",
+   "kind": "character",
+   "dir": "characters/dlv_184251",
+   "primary": "characters/dlv_184251/dlv_184251.png"
+  },
+  "art_origin": "self_implemented_template",
+  "template": "character",
+  "canvas": [
+   32,
+   32
+  ],
+  "frames": 4,
+  "durations_ms": [
+   150,
+   150,
+   150,
+   150
+  ],
+  "tags": {
+   "idle": {
+    "from": 1,
+    "to": 4,
+    "direction": "forward"
+   }
+  },
+  "palette": [
+   "#995b31",
+   "#ffcd75",
+   "#fff5b3",
+   "#6a1438",
+   "#b13e53",
+   "#ef9e9a",
+   "#0e0f79",
+   "#263aa2",
+   "#5178cb",
+   "#95c2f4",
+   "#525f74",
+   "#94b0c2",
+   "#d3eef3",
+   "#561c17",
+   "#8f563b",
+   "#e9c79d",
+   "#ffec27",
+   "#f4f4f4",
+   "#1a1c2c"
+  ],
+  "stats": {
+   "size": [
+    32,
+    32
+   ],
+   "frames": 4,
+   "layers": [
+    "main"
+   ],
+   "durations_ms": [
+    150,
+    150,
+    150,
+    150
+   ],
+   "tags": {
+    "idle": {
+     "from": 1,
+     "to": 4,
+     "direction": "forward"
+    }
+   },
+   "colors_used": 18,
+   "palette_size": 19,
+   "semi_alpha_px": 0,
+   "near_duplicate_colors": [
+    [
+     "#995b31",
+     "#8f563b"
+    ]
+   ],
+   "top_colors": [
+    [
+     "#1a1c2c",
+     546
+    ],
+    [
+     "#b13e53",
+     248
+    ],
+    [
+     "#fff5b3",
+     200
+    ],
+    [
+     "#525f74",
+     188
+    ],
+    [
+     "#0e0f79",
+     114
+    ],
+    [
+     "#94b0c2",
+     104
+    ],
+    [
+     "#5178cb",
+     92
+    ],
+    [
+     "#263aa2",
+     84
+    ],
+    [
+     "#561c17",
+     80
+    ],
+    [
+     "#d3eef3",
+     64
+    ],
+    [
+     "#8f563b",
+     64
+    ],
+    [
+     "#6a1438",
+     48
+    ]
+   ]
+  },
+  "warnings": [],
+  "outputs": [
+   {
+    "path": "characters/dlv_184251/dlv_184251.gif",
+    "container_path": "/data/assets/characters/dlv_184251/dlv_184251.gif",
+    "size_bytes": 17057,
+    "sha256": "38b1e0721bdac509c24ad8494f5dfedc58ec51bd130deedf9ad0e6f699554cf8",
+    "kind": "gif",
+    "format": "GIF",
+    "width": 256,
+    "height": 256,
+    "mode": "P",
+    "frames": 4
+   },
+   {
+    "path": "characters/dlv_184251/dlv_184251.png",
+    "container_path": "/data/assets/characters/dlv_184251/dlv_184251.png",
+    "size_bytes": 639,
+    "sha256": "8805c085e02c52641043f70ac9aa6a4b057bf906f989f9f21b958f19c9be68b1",
+    "kind": "png",
+    "format": "PNG",
+    "width": 32,
+    "height": 32,
+    "mode": "RGBA",
+    "has_transparency": true
+   },
+   {
+    "path": "characters/dlv_184251/dlv_184251@8x.png",
+    "container_path": "/data/assets/characters/dlv_184251/dlv_184251@8x.png",
+    "size_bytes": 1560,
+    "sha256": "a3dbff085520e68ff80a59db7440a7101b23ac7205d819b65e3fec8e04119ea9",
+    "kind": "png",
+    "format": "PNG",
+    "width": 256,
+    "height": 256,
+    "mode": "RGBA",
+    "has_transparency": true
+   },
+   {
+    "path": "characters/dlv_184251/dlv_184251_sheet.json",
+    "container_path": "/data/assets/characters/dlv_184251/dlv_184251_sheet.json",
+    "size_bytes": 1484,
+    "sha256": "d3c1b84084851a0338d7bbbf9d1821600bbee7b917c862fedcd2341048502b79",
+    "kind": "json"
+   },
+   {
+    "path": "characters/dlv_184251/dlv_184251_sheet.png",
+    "container_path": "/data/assets/characters/dlv_184251/dlv_184251_sheet.png",
+    "size_bytes": 1091,
+    "sha256": "5277b2de6a12a9d70dc5c3df0a23a4095c1ba24bb534c8116cac4dedbc9edae4",
+    "kind": "png",
+    "format": "PNG",
+    "width": 67,
+    "height": 67,
+    "mode": "RGBA",
+    "has_transparency": true
+   }
+  ],
+  "metadata": {
+   "path": "metadata/character/dlv_184251.json",
+   "container_path": "/data/assets/metadata/character/dlv_184251.json"
+  },
+  "promoted": {
+   "target": "characters/dlv_184251",
+   "previous_version": null,
+   "file_count": 5
+  },
+  "script": null,
+  "pipeline": null,
+  "validation": [
+   {
+    "id": "file_exists",
+    "level": "error",
+    "passed": true,
+    "detail": "dlv_184251.png (639 bytes)"
+   },
+   {
+    "id": "format",
+    "level": "info",
+    "passed": true,
+    "detail": "format=PNG, mode=RGBA"
+   },
+   {
+    "id": "dimensions",
+    "level": "info",
+    "passed": true,
+    "detail": "32x32"
+   },
+   {
+    "id": "alpha_channel",
+    "level": "info",
+    "passed": true,
+    "detail": "含 alpha 通道"
+   },
+   {
+    "id": "binary_alpha",
+    "level": "warning",
+    "passed": true,
+    "detail": "alpha 为二值"
+   },
+   {
+    "id": "color_count",
+    "level": "info",
+    "passed": true,
+    "detail": "18 种不透明颜色"
+   },
+   {
+    "id": "pixel_grid",
+    "level": "warning",
+    "passed": true,
+    "detail": "已是 1x 母版"
+   },
+   {
+    "id": "file_size",
+    "level": "warning",
+    "passed": true,
+    "detail": "0.6 bytes/px"
+   },
+   {
+    "id": "isolated_pixels",
+    "level": "warning",
+    "passed": true,
+    "detail": "无孤立像素"
+   }
+  ],
+  "duration_ms": 430
+ },
+ "error": null,
+ "logs": [
+  "template=character params={\"frames\": 4}",
+  "published -> characters/dlv_184251",
+  "job finished OK"
+ ]
+}

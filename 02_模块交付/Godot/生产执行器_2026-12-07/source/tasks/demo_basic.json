@@ -1,0 +1,72 @@
+{
+  "format": "director.runtime.test-task",
+  "version": 1,
+  "label": "demo_basic",
+  "note": "临时测试指令（非正式 DSL）：载场景、静态摆放、位移/旋转轨道、镜头推近、AnimationPlayer 片段",
+  "scene": "res://fixtures/stage_demo.tscn",
+  "render": {
+    "width": 640,
+    "height": 360,
+    "fps": 30,
+    "frame_start": 0,
+    "frame_end": 59,
+    "prefix": "frame_"
+  },
+  "ops": [
+    {
+      "op": "place_object",
+      "node": "Actor",
+      "position": [-2.6, 0.75, 0.4]
+    },
+    {
+      "op": "place_object",
+      "node": "Prop",
+      "rotation_deg": [0, 20, 0]
+    },
+    {
+      "op": "animate_object",
+      "node": "Actor",
+      "property": "position",
+      "from": [-2.6, 0.75, 0.4],
+      "to": [0.9, 0.75, 0.4],
+      "start_frame": 6,
+      "end_frame": 53,
+      "easing": "smoothstep"
+    },
+    {
+      "op": "animate_object",
+      "node": "Prop",
+      "property": "rotation_deg",
+      "from": [0, 20, 0],
+      "to": [0, 380, 0],
+      "start_frame": 0,
+      "end_frame": 59,
+      "easing": "linear"
+    },
+    {
+      "op": "control_camera",
+      "node": "Camera3D",
+      "mode": "look_at",
+      "position_from": [0, 2.8, 7.8],
+      "position_to": [0.6, 2.2, 6.2],
+      "target_from": [0, 0.85, 0],
+      "target_to": [0.3, 0.9, 0],
+      "start_frame": 0,
+      "end_frame": 59,
+      "easing": "smoothstep"
+    },
+    {
+      "op": "play_action",
+      "node": "OrbAnim",
+      "animation": "bob",
+      "start_frame": 0,
+      "speed": 1.0,
+      "loop": true
+    },
+    {
+      "op": "inspect_scene",
+      "file": "scene_frame0.json",
+      "frame": 0
+    }
+  ]
+}

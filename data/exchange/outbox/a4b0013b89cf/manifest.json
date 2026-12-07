@@ -1,0 +1,463 @@
+{
+  "schema": "asset-delivery/1",
+  "bundle_id": "a4b0013b89cf",
+  "created_at": "2026-12-07T18:42:12+08:00",
+  "asset": {
+    "id": "character/dlvdup_184207",
+    "category": "character",
+    "name": "dlvdup_184207",
+    "display_name": "dlvdup_184207",
+    "version": 1,
+    "tags": [],
+    "approved": {
+      "hash": "88aaf9e88d5f208b1af495751e526eaedfe081fbf3ca9fbbced998edad428007",
+      "by": "e2e-dup",
+      "at": "2026-12-07T18:42:12+08:00",
+      "note": "e2e test",
+      "file_count": 5
+    },
+    "metadata": {
+      "schema": "asset-service/1",
+      "name": "dlvdup_184207",
+      "kind": "character",
+      "generated_at": "2026-12-07T18:42:12+08:00",
+      "job_id": "bf9b662faf06",
+      "asset_dir": "characters/dlvdup_184207",
+      "art": {
+        "origin": "self_implemented_template",
+        "template": "character",
+        "canvas": [
+          32,
+          32
+        ],
+        "frames": 4,
+        "durations_ms": [
+          150,
+          150,
+          150,
+          150
+        ],
+        "tags": {
+          "idle": {
+            "from": 1,
+            "to": 4,
+            "direction": "forward"
+          }
+        },
+        "palette": [
+          "#995b31",
+          "#ffcd75",
+          "#fff5b3",
+          "#6a1438",
+          "#b13e53",
+          "#ef9e9a",
+          "#0e0f79",
+          "#263aa2",
+          "#5178cb",
+          "#95c2f4",
+          "#525f74",
+          "#94b0c2",
+          "#d3eef3",
+          "#561c17",
+          "#8f563b",
+          "#e9c79d",
+          "#ffec27",
+          "#f4f4f4",
+          "#1a1c2c"
+        ],
+        "stats": {
+          "size": [
+            32,
+            32
+          ],
+          "frames": 4,
+          "layers": [
+            "main"
+          ],
+          "durations_ms": [
+            150,
+            150,
+            150,
+            150
+          ],
+          "tags": {
+            "idle": {
+              "from": 1,
+              "to": 4,
+              "direction": "forward"
+            }
+          },
+          "colors_used": 18,
+          "palette_size": 19,
+          "semi_alpha_px": 0,
+          "near_duplicate_colors": [
+            [
+              "#995b31",
+              "#8f563b"
+            ]
+          ],
+          "top_colors": [
+            [
+              "#1a1c2c",
+              546
+            ],
+            [
+              "#b13e53",
+              248
+            ],
+            [
+              "#fff5b3",
+              200
+            ],
+            [
+              "#525f74",
+              188
+            ],
+            [
+              "#0e0f79",
+              114
+            ],
+            [
+              "#94b0c2",
+              104
+            ],
+            [
+              "#5178cb",
+              92
+            ],
+            [
+              "#263aa2",
+              84
+            ],
+            [
+              "#561c17",
+              80
+            ],
+            [
+              "#d3eef3",
+              64
+            ],
+            [
+              "#8f563b",
+              64
+            ],
+            [
+              "#6a1438",
+              48
+            ]
+          ]
+        },
+        "params": {
+          "source": "template",
+          "template": "character",
+          "params": {
+            "frames": 4
+          },
+          "clean": {
+            "strip_checker": false,
+            "scale": "auto",
+            "max_colors": 24,
+            "harden_alpha": true,
+            "despeckle": 2,
+            "dedupe": 10,
+            "dehalo": false,
+            "quantize_dither": false
+          }
+        }
+      },
+      "files": [
+        {
+          "path": "characters/dlvdup_184207/dlvdup_184207.gif",
+          "container_path": "/data/assets/characters/dlvdup_184207/dlvdup_184207.gif",
+          "size_bytes": 17057,
+          "sha256": "38b1e0721bdac509c24ad8494f5dfedc58ec51bd130deedf9ad0e6f699554cf8",
+          "kind": "gif",
+          "format": "GIF",
+          "width": 256,
+          "height": 256,
+          "mode": "P",
+          "frames": 4
+        },
+        {
+          "path": "characters/dlvdup_184207/dlvdup_184207.png",
+          "container_path": "/data/assets/characters/dlvdup_184207/dlvdup_184207.png",
+          "size_bytes": 639,
+          "sha256": "8805c085e02c52641043f70ac9aa6a4b057bf906f989f9f21b958f19c9be68b1",
+          "kind": "png",
+          "format": "PNG",
+          "width": 32,
+          "height": 32,
+          "mode": "RGBA",
+          "has_transparency": true
+        },
+        {
+          "path": "characters/dlvdup_184207/dlvdup_184207@8x.png",
+          "container_path": "/data/assets/characters/dlvdup_184207/dlvdup_184207@8x.png",
+          "size_bytes": 1560,
+          "sha256": "a3dbff085520e68ff80a59db7440a7101b23ac7205d819b65e3fec8e04119ea9",
+          "kind": "png",
+          "format": "PNG",
+          "width": 256,
+          "height": 256,
+          "mode": "RGBA",
+          "has_transparency": true
+        },
+        {
+          "path": "characters/dlvdup_184207/dlvdup_184207_sheet.json",
+          "container_path": "/data/assets/characters/dlvdup_184207/dlvdup_184207_sheet.json",
+          "size_bytes": 1487,
+          "sha256": "7b6ed2a2af6655e87b047951e6327f095334828bf17744a634f1e1d647815320",
+          "kind": "json"
+        },
+        {
+          "path": "characters/dlvdup_184207/dlvdup_184207_sheet.png",
+          "container_path": "/data/assets/characters/dlvdup_184207/dlvdup_184207_sheet.png",
+          "size_bytes": 1091,
+          "sha256": "5277b2de6a12a9d70dc5c3df0a23a4095c1ba24bb534c8116cac4dedbc9edae4",
+          "kind": "png",
+          "format": "PNG",
+          "width": 67,
+          "height": 67,
+          "mode": "RGBA",
+          "has_transparency": true
+        }
+      ],
+      "godot": {
+        "texture_filter": "nearest",
+        "master_scale": "1x PNG 是资产本体；@Nx 只用于预览",
+        "spritesheet_png": "characters/dlvdup_184207/dlvdup_184207_sheet.png",
+        "spritesheet_json": "characters/dlvdup_184207/dlvdup_184207_sheet.json",
+        "json_format": "Aseprite-compatible (frames[].frame/duration, meta.frameTags)",
+        "suggested_fps": 6.67
+      },
+      "generator": {
+        "service": "asset-service",
+        "version": "1.0.0",
+        "engine": {
+          "version": "1.0.0",
+          "root": "/opt/pixel-art-studio",
+          "license": "MIT",
+          "engine_module": "pixelstudio.py",
+          "lpc_adapter": true,
+          "import_error": null
+        }
+      }
+    },
+    "custom_metadata": {}
+  },
+  "source": {
+    "dir": "characters/dlvdup_184207",
+    "job_id": null,
+    "art_origin": "self_implemented_template"
+  },
+  "files": [
+    {
+      "path": "character/dlvdup_184207/dlvdup_184207.gif",
+      "size_bytes": 17057,
+      "sha256": "38b1e0721bdac509c24ad8494f5dfedc58ec51bd130deedf9ad0e6f699554cf8",
+      "role": "preview_animation"
+    },
+    {
+      "path": "character/dlvdup_184207/dlvdup_184207.png",
+      "size_bytes": 639,
+      "sha256": "8805c085e02c52641043f70ac9aa6a4b057bf906f989f9f21b958f19c9be68b1",
+      "role": "primary",
+      "width": 32,
+      "height": 32
+    },
+    {
+      "path": "character/dlvdup_184207/dlvdup_184207@8x.png",
+      "size_bytes": 1560,
+      "sha256": "a3dbff085520e68ff80a59db7440a7101b23ac7205d819b65e3fec8e04119ea9",
+      "role": "preview_scaled",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "path": "character/dlvdup_184207/dlvdup_184207_sheet.json",
+      "size_bytes": 1487,
+      "sha256": "7b6ed2a2af6655e87b047951e6327f095334828bf17744a634f1e1d647815320",
+      "role": "spritesheet_json"
+    },
+    {
+      "path": "character/dlvdup_184207/dlvdup_184207_sheet.png",
+      "size_bytes": 1091,
+      "sha256": "5277b2de6a12a9d70dc5c3df0a23a4095c1ba24bb534c8116cac4dedbc9edae4",
+      "role": "spritesheet_png",
+      "width": 67,
+      "height": 67
+    }
+  ],
+  "content_hash": "88aaf9e88d5f208b1af495751e526eaedfe081fbf3ca9fbbced998edad428007",
+  "godot": {
+    "res_dir": "res://assets/delivered/character/dlvdup_184207/v1",
+    "primary": "res://assets/delivered/character/dlvdup_184207/v1/dlvdup_184207.png",
+    "sheet_png": "res://assets/delivered/character/dlvdup_184207/v1/dlvdup_184207_sheet.png",
+    "sheet_json": "res://assets/delivered/character/dlvdup_184207/v1/dlvdup_184207_sheet.json",
+    "frames": 4,
+    "durations_ms": [
+      150,
+      150,
+      150,
+      150
+    ],
+    "canvas": [
+      32,
+      32
+    ],
+    "suggested_fps": 6.67,
+    "texture_filter": "nearest",
+    "import_note": "1x PNG 是母版；@Nx 仅预览。Godot 用 Nearest，整数缩放。"
+  },
+  "target_project": "godot-asset-lab",
+  "note": "",
+  "duplicates": {
+    "assets": [],
+    "files": [
+      {
+        "path": "character/dlvdup_184207/dlvdup_184207.gif",
+        "sha256": "38b1e0721bdac509c24ad8494f5dfedc58ec51bd130deedf9ad0e6f699554cf8",
+        "other_asset": "character/dlv_probe1",
+        "other_version": 1,
+        "other_path": "dlv_probe1.gif"
+      },
+      {
+        "path": "character/dlvdup_184207/dlvdup_184207.gif",
+        "sha256": "38b1e0721bdac509c24ad8494f5dfedc58ec51bd130deedf9ad0e6f699554cf8",
+        "other_asset": "character/dlv_probe2",
+        "other_version": 1,
+        "other_path": "dlv_probe2.gif"
+      },
+      {
+        "path": "character/dlvdup_184207/dlvdup_184207.gif",
+        "sha256": "38b1e0721bdac509c24ad8494f5dfedc58ec51bd130deedf9ad0e6f699554cf8",
+        "other_asset": "character/dlv_184057",
+        "other_version": 1,
+        "other_path": "dlv_184057.gif"
+      },
+      {
+        "path": "character/dlvdup_184207/dlvdup_184207.gif",
+        "sha256": "38b1e0721bdac509c24ad8494f5dfedc58ec51bd130deedf9ad0e6f699554cf8",
+        "other_asset": "character/dlvdup_184057",
+        "other_version": 1,
+        "other_path": "dlvdup_184057.gif"
+      },
+      {
+        "path": "character/dlvdup_184207/dlvdup_184207.gif",
+        "sha256": "38b1e0721bdac509c24ad8494f5dfedc58ec51bd130deedf9ad0e6f699554cf8",
+        "other_asset": "character/dlv_184136",
+        "other_version": 1,
+        "other_path": "dlv_184136.gif"
+      },
+      {
+        "path": "character/dlvdup_184207/dlvdup_184207.png",
+        "sha256": "8805c085e02c52641043f70ac9aa6a4b057bf906f989f9f21b958f19c9be68b1",
+        "other_asset": "character/dlv_probe1",
+        "other_version": 1,
+        "other_path": "dlv_probe1.png"
+      },
+      {
+        "path": "character/dlvdup_184207/dlvdup_184207.png",
+        "sha256": "8805c085e02c52641043f70ac9aa6a4b057bf906f989f9f21b958f19c9be68b1",
+        "other_asset": "character/dlv_probe2",
+        "other_version": 1,
+        "other_path": "dlv_probe2.png"
+      },
+      {
+        "path": "character/dlvdup_184207/dlvdup_184207.png",
+        "sha256": "8805c085e02c52641043f70ac9aa6a4b057bf906f989f9f21b958f19c9be68b1",
+        "other_asset": "action/knight_walk",
+        "other_version": 1,
+        "other_path": "knight_walk_172714_frame1.png"
+      },
+      {
+        "path": "character/dlvdup_184207/dlvdup_184207.png",
+        "sha256": "8805c085e02c52641043f70ac9aa6a4b057bf906f989f9f21b958f19c9be68b1",
+        "other_asset": "character/dlv_184057",
+        "other_version": 1,
+        "other_path": "dlv_184057.png"
+      },
+      {
+        "path": "character/dlvdup_184207/dlvdup_184207.png",
+        "sha256": "8805c085e02c52641043f70ac9aa6a4b057bf906f989f9f21b958f19c9be68b1",
+        "other_asset": "character/dlvdup_184057",
+        "other_version": 1,
+        "other_path": "dlvdup_184057.png"
+      },
+      {
+        "path": "character/dlvdup_184207/dlvdup_184207@8x.png",
+        "sha256": "a3dbff085520e68ff80a59db7440a7101b23ac7205d819b65e3fec8e04119ea9",
+        "other_asset": "character/dlv_probe1",
+        "other_version": 1,
+        "other_path": "dlv_probe1@8x.png"
+      },
+      {
+        "path": "character/dlvdup_184207/dlvdup_184207@8x.png",
+        "sha256": "a3dbff085520e68ff80a59db7440a7101b23ac7205d819b65e3fec8e04119ea9",
+        "other_asset": "character/dlv_probe2",
+        "other_version": 1,
+        "other_path": "dlv_probe2@8x.png"
+      },
+      {
+        "path": "character/dlvdup_184207/dlvdup_184207@8x.png",
+        "sha256": "a3dbff085520e68ff80a59db7440a7101b23ac7205d819b65e3fec8e04119ea9",
+        "other_asset": "character/dlv_184057",
+        "other_version": 1,
+        "other_path": "dlv_184057@8x.png"
+      },
+      {
+        "path": "character/dlvdup_184207/dlvdup_184207@8x.png",
+        "sha256": "a3dbff085520e68ff80a59db7440a7101b23ac7205d819b65e3fec8e04119ea9",
+        "other_asset": "character/dlvdup_184057",
+        "other_version": 1,
+        "other_path": "dlvdup_184057@8x.png"
+      },
+      {
+        "path": "character/dlvdup_184207/dlvdup_184207@8x.png",
+        "sha256": "a3dbff085520e68ff80a59db7440a7101b23ac7205d819b65e3fec8e04119ea9",
+        "other_asset": "character/dlv_184136",
+        "other_version": 1,
+        "other_path": "dlv_184136@8x.png"
+      },
+      {
+        "path": "character/dlvdup_184207/dlvdup_184207_sheet.png",
+        "sha256": "5277b2de6a12a9d70dc5c3df0a23a4095c1ba24bb534c8116cac4dedbc9edae4",
+        "other_asset": "character/dlv_probe1",
+        "other_version": 1,
+        "other_path": "dlv_probe1_sheet.png"
+      },
+      {
+        "path": "character/dlvdup_184207/dlvdup_184207_sheet.png",
+        "sha256": "5277b2de6a12a9d70dc5c3df0a23a4095c1ba24bb534c8116cac4dedbc9edae4",
+        "other_asset": "character/dlv_probe2",
+        "other_version": 1,
+        "other_path": "dlv_probe2_sheet.png"
+      },
+      {
+        "path": "character/dlvdup_184207/dlvdup_184207_sheet.png",
+        "sha256": "5277b2de6a12a9d70dc5c3df0a23a4095c1ba24bb534c8116cac4dedbc9edae4",
+        "other_asset": "character/dlv_184057",
+        "other_version": 1,
+        "other_path": "dlv_184057_sheet.png"
+      },
+      {
+        "path": "character/dlvdup_184207/dlvdup_184207_sheet.png",
+        "sha256": "5277b2de6a12a9d70dc5c3df0a23a4095c1ba24bb534c8116cac4dedbc9edae4",
+        "other_asset": "character/dlvdup_184057",
+        "other_version": 1,
+        "other_path": "dlvdup_184057_sheet.png"
+      },
+      {
+        "path": "character/dlvdup_184207/dlvdup_184207_sheet.png",
+        "sha256": "5277b2de6a12a9d70dc5c3df0a23a4095c1ba24bb534c8116cac4dedbc9edae4",
+        "other_asset": "character/dlv_184136",
+        "other_version": 1,
+        "other_path": "dlv_184136_sheet.png"
+      }
+    ]
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "manifest_sha256": "f9a0a057a76b3541d63a3ace2fd0b25d8c7b8cc27479e26ea26392c62edb4e66"
+  }
+}

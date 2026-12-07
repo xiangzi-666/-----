@@ -1,0 +1,2 @@
+2026-12-07T11:11:15Z INFO     runtime.start mode=render task=E:\AnimationLab\director-runtime-spike\tasks\invalid\no_render.json godot="4.7.2-stable (official)" display_driver=Windows adapter="NVIDIA GeForce RTX 4060 Laptop GPU" os=Windows
+2026-12-07T11:11:15Z ERROR    必须提供 render 对象 path=$.render

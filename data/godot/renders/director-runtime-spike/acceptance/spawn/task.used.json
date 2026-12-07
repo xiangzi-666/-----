@@ -1,0 +1,127 @@
+{
+  "format": "director.runtime.test-task",
+  "label": "demo_spawn",
+  "ops": [
+    {
+      "color": [
+        0.86,
+        0.36,
+        0.3
+      ],
+      "name": "Crate",
+      "op": "spawn_object",
+      "parent": ".",
+      "position": [
+        -1.2,
+        0.4,
+        1.6
+      ],
+      "shape": "box",
+      "size": [
+        0.8,
+        0.8,
+        0.8
+      ]
+    },
+    {
+      "color": [
+        0.352941185235977,
+        0.662745118141174,
+        1.0
+      ],
+      "name": "Ball",
+      "op": "spawn_object",
+      "parent": ".",
+      "position": [
+        1.4,
+        0.31,
+        1.3
+      ],
+      "shape": "sphere",
+      "size": [
+        0.62,
+        0.62,
+        0.62
+      ]
+    },
+    {
+      "easing": "smoothstep",
+      "end_frame": 47,
+      "from": [
+        -1.2,
+        0.4,
+        1.6
+      ],
+      "node": "Crate",
+      "op": "animate_object",
+      "property": "position",
+      "start_frame": 0,
+      "to": [
+        0.9,
+        0.4,
+        1.6
+      ]
+    },
+    {
+      "easing": "ease_out",
+      "end_frame": 47,
+      "from": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "node": "Ball",
+      "op": "animate_object",
+      "property": "scale",
+      "start_frame": 12,
+      "to": [
+        1.6,
+        1.6,
+        1.6
+      ]
+    },
+    {
+      "node": "Actor",
+      "op": "place_object",
+      "position": [
+        -2.6,
+        0.75,
+        0.4
+      ]
+    },
+    {
+      "easing": "smoothstep",
+      "end_frame": 47,
+      "fov": 44.0,
+      "mode": "look_at",
+      "node": "Camera3D",
+      "op": "control_camera",
+      "position": [
+        0.2,
+        2.6,
+        6.8
+      ],
+      "start_frame": 0,
+      "target": [
+        0.0,
+        0.85,
+        0.3
+      ]
+    },
+    {
+      "file": "scene_spawn.json",
+      "frame": 0,
+      "op": "inspect_scene"
+    }
+  ],
+  "render": {
+    "fps": 24.0,
+    "frame_end": 47,
+    "frame_start": 0,
+    "height": 360,
+    "prefix": "spawn_",
+    "width": 640
+  },
+  "scene": "res://fixtures/stage_demo.tscn",
+  "version": 1
+}

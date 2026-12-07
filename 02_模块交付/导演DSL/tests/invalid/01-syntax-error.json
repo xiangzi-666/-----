@@ -1,0 +1,13 @@
+{
+  "dsl": "director-dsl",
+  "schemaVersion": "0.1",
+  "kind": "document",
+  "project": {
+    "id": "bad",
+    "title": "语法错误示例",
+    "fps": 30,
+    "width": 320,
+    "height": 180
+  },
+  "scenes": [],
+  "timeline": []

@@ -1,0 +1,45 @@
+{
+  "dsl": "director-dsl",
+  "schemaVersion": "0.1",
+  "kind": "document",
+  "project": {
+    "id": "camera-overlap",
+    "title": "镜头 cue 重叠",
+    "fps": 30,
+    "width": 320,
+    "height": 180
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "actors": [],
+      "props": []
+    }
+  ],
+  "timeline": [
+    {
+      "id": "sh1",
+      "scene": "s1",
+      "start": 0,
+      "end": 100,
+      "camera": [
+        {
+          "id": "c1",
+          "start": 0,
+          "duration": 60,
+          "action": "fixed",
+          "position": { "x": 160, "y": 90 }
+        },
+        {
+          "id": "c2",
+          "start": 40,
+          "duration": 60,
+          "action": "close_up",
+          "position": { "x": 200, "y": 100 },
+          "zoom": 2
+        }
+      ],
+      "events": []
+    }
+  ]
+}

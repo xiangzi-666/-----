@@ -1,0 +1,6 @@
+Upstream: https://github.com/Gamezxz/pixel-art-studio
+Commit:   f8c246635c4621a6c2b427833149afdc3dc3c719
+Date:     2026-07-11 23:29:08 +0700
+Subject:  Add tall tactical proportions and Iron Man repulsor demo
+License:  MIT (Copyright (c) 2026 Gamezxz) — see LICENSE
+Engine:   scripts/pixelstudio.py __version__ = 1.0.0 (Pillow only, no MCP, no Aseprite)

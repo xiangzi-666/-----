@@ -1,0 +1,4 @@
+2026-12-07T11:11:16Z INFO     runtime.start mode=render task=E:\AnimationLab\director-runtime-spike\tasks\invalid\spawn_duplicate.json godot="4.7.2-stable (official)" display_driver=Windows adapter="NVIDIA GeForce RTX 4060 Laptop GPU" os=Windows
+2026-12-07T11:11:16Z INFO     plan.accepted label=spawn_duplicate scene=res://fixtures/stage_demo.tscn width=320 height=180 fps=30.0 frames=4 ops=1
+2026-12-07T11:11:16Z INFO     viewport.ready size=[320,180] window=[320,180]
+2026-12-07T11:11:16Z ERROR    同名节点已存在: ./Actor path=Actor

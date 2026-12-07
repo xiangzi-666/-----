@@ -1,0 +1,4788 @@
+{
+  "schema": "godot-asset-catalog/1",
+  "generated_at": "2026-12-07T18:43:05+08:00",
+  "project": "godot-asset-lab",
+  "assets": {
+    "action/knight_walk": {
+      "category": "action",
+      "name": "knight_walk",
+      "display_name": "Knight Walk",
+      "tags": [
+        "walk",
+        "4f"
+      ],
+      "current": 1,
+      "versions": {
+        "1": {
+          "version": 1,
+          "dir": "res://assets/delivered/action/knight_walk/v1",
+          "primary": "res://assets/delivered/action/knight_walk/v1/knight_walk_172714_frame1.png",
+          "sheet_png": "res://assets/delivered/action/knight_walk/v1/knight_walk_172714_sheet.png",
+          "sheet_json": "res://assets/delivered/action/knight_walk/v1/knight_walk_172714_sheet.json",
+          "frames": 4,
+          "durations_ms": null,
+          "suggested_fps": null,
+          "content_hash": "4055fb631e5a255462c63cb885d6db90fb2b81eac6cc5c75dfc0a19215649dc0",
+          "bundle_id": "a3c6e3e8add7",
+          "installed_at": "2026-12-07T18:41:45+08:00",
+          "files": [
+            {
+              "path": "knight_walk_172714.gif",
+              "size_bytes": 13065,
+              "sha256": "3daae29a6b0e957828fc942976d28b8cf1accb3e4837d3efda35362164c19a02"
+            },
+            {
+              "path": "knight_walk_172714_frame1.png",
+              "size_bytes": 639,
+              "sha256": "8805c085e02c52641043f70ac9aa6a4b057bf906f989f9f21b958f19c9be68b1"
+            },
+            {
+              "path": "knight_walk_172714_preview.png",
+              "size_bytes": 4391,
+              "sha256": "3aab5ac621f4a8065d99421fc79f3734cfac6f21e2c16fd5c230b6de1ecd42dc"
+            },
+            {
+              "path": "knight_walk_172714_sheet.json",
+              "size_bytes": 1493,
+              "sha256": "cfba90ec5fbb266911b666c91f1ddc4cd3f7df54ac2a318318488725845d775d"
+            },
+            {
+              "path": "knight_walk_172714_sheet.png",
+              "size_bytes": 1036,
+              "sha256": "6731162d2b5c9b564c34495c0de27f1b9985d89af1d7b4a385a22060a92b24ab"
+            }
+          ],
+          "metadata": {}
+        }
+      }
+    },
+    "character/dlv_184057": {
+      "category": "character",
+      "name": "dlv_184057",
+      "display_name": "E2E Knight",
+      "tags": [
+        "e2e",
+        "knight"
+      ],
+      "current": 2,
+      "versions": {
+        "1": {
+          "version": 1,
+          "dir": "res://assets/delivered/character/dlv_184057/v1",
+          "primary": "res://assets/delivered/character/dlv_184057/v1/dlv_184057.png",
+          "sheet_png": "res://assets/delivered/character/dlv_184057/v1/dlv_184057_sheet.png",
+          "sheet_json": "res://assets/delivered/character/dlv_184057/v1/dlv_184057_sheet.json",
+          "frames": 4,
+          "durations_ms": [
+            150,
+            150,
+            150,
+            150
+          ],
+          "suggested_fps": 6.67,
+          "content_hash": "4b4d71d0a58421c4cb9d85939be77c71a39f8f00f41770a2e55fb1787a470605",
+          "bundle_id": "f00a96542fdc",
+          "installed_at": "2026-12-07T18:41:46+08:00",
+          "files": [
+            {
+              "path": "dlv_184057.gif",
+              "size_bytes": 17057,
+              "sha256": "38b1e0721bdac509c24ad8494f5dfedc58ec51bd130deedf9ad0e6f699554cf8"
+            },
+            {
+              "path": "dlv_184057.png",
+              "size_bytes": 639,
+              "sha256": "8805c085e02c52641043f70ac9aa6a4b057bf906f989f9f21b958f19c9be68b1"
+            },
+            {
+              "path": "dlv_184057@8x.png",
+              "size_bytes": 1560,
+              "sha256": "a3dbff085520e68ff80a59db7440a7101b23ac7205d819b65e3fec8e04119ea9"
+            },
+            {
+              "path": "dlv_184057_sheet.json",
+              "size_bytes": 1484,
+              "sha256": "1751d086064b0782496d02ca5a2253bbf014ac12e3f9dd0d595f44468655128e"
+            },
+            {
+              "path": "dlv_184057_sheet.png",
+              "size_bytes": 1091,
+              "sha256": "5277b2de6a12a9d70dc5c3df0a23a4095c1ba24bb534c8116cac4dedbc9edae4"
+            }
+          ],
+          "metadata": {
+            "schema": "asset-service/1",
+            "name": "dlv_184057",
+            "kind": "character",
+            "generated_at": "2026-12-07T18:40:58+08:00",
+            "job_id": "82c7126f4201",
+            "asset_dir": "characters/dlv_184057",
+            "art": {
+              "origin": "self_implemented_template",
+              "template": "character",
+              "canvas": [
+                32,
+                32
+              ],
+              "frames": 4,
+              "durations_ms": [
+                150,
+                150,
+                150,
+                150
+              ],
+              "tags": {
+                "idle": {
+                  "from": 1,
+                  "to": 4,
+                  "direction": "forward"
+                }
+              },
+              "palette": [
+                "#995b31",
+                "#ffcd75",
+                "#fff5b3",
+                "#6a1438",
+                "#b13e53",
+                "#ef9e9a",
+                "#0e0f79",
+                "#263aa2",
+                "#5178cb",
+                "#95c2f4",
+                "#525f74",
+                "#94b0c2",
+                "#d3eef3",
+                "#561c17",
+                "#8f563b",
+                "#e9c79d",
+                "#ffec27",
+                "#f4f4f4",
+                "#1a1c2c"
+              ],
+              "stats": {
+                "size": [
+                  32,
+                  32
+                ],
+                "frames": 4,
+                "layers": [
+                  "main"
+                ],
+                "durations_ms": [
+                  150,
+                  150,
+                  150,
+                  150
+                ],
+                "tags": {
+                  "idle": {
+                    "from": 1,
+                    "to": 4,
+                    "direction": "forward"
+                  }
+                },
+                "colors_used": 18,
+                "palette_size": 19,
+                "semi_alpha_px": 0,
+                "near_duplicate_colors": [
+                  [
+                    "#995b31",
+                    "#8f563b"
+                  ]
+                ],
+                "top_colors": [
+                  [
+                    "#1a1c2c",
+                    546
+                  ],
+                  [
+                    "#b13e53",
+                    248
+                  ],
+                  [
+                    "#fff5b3",
+                    200
+                  ],
+                  [
+                    "#525f74",
+                    188
+                  ],
+                  [
+                    "#0e0f79",
+                    114
+                  ],
+                  [
+                    "#94b0c2",
+                    104
+                  ],
+                  [
+                    "#5178cb",
+                    92
+                  ],
+                  [
+                    "#263aa2",
+                    84
+                  ],
+                  [
+                    "#561c17",
+                    80
+                  ],
+                  [
+                    "#d3eef3",
+                    64
+                  ],
+                  [
+                    "#8f563b",
+                    64
+                  ],
+                  [
+                    "#6a1438",
+                    48
+                  ]
+                ]
+              },
+              "params": {
+                "source": "template",
+                "template": "character",
+                "params": {
+                  "frames": 4
+                },
+                "clean": {
+                  "strip_checker": false,
+                  "scale": "auto",
+                  "max_colors": 24,
+                  "harden_alpha": true,
+                  "despeckle": 2,
+                  "dedupe": 10,
+                  "dehalo": false,
+                  "quantize_dither": false
+                }
+              }
+            },
+            "files": [
+              {
+                "path": "characters/dlv_184057/dlv_184057.gif",
+                "container_path": "/data/assets/characters/dlv_184057/dlv_184057.gif",
+                "size_bytes": 17057,
+                "sha256": "38b1e0721bdac509c24ad8494f5dfedc58ec51bd130deedf9ad0e6f699554cf8",
+                "kind": "gif",
+                "format": "GIF",
+                "width": 256,
+                "height": 256,
+                "mode": "P",
+                "frames": 4
+              },
+              {
+                "path": "characters/dlv_184057/dlv_184057.png",
+                "container_path": "/data/assets/characters/dlv_184057/dlv_184057.png",
+                "size_bytes": 639,
+                "sha256": "8805c085e02c52641043f70ac9aa6a4b057bf906f989f9f21b958f19c9be68b1",
+                "kind": "png",
+                "format": "PNG",
+                "width": 32,
+                "height": 32,
+                "mode": "RGBA",
+                "has_transparency": true
+              },
+              {
+                "path": "characters/dlv_184057/dlv_184057@8x.png",
+                "container_path": "/data/assets/characters/dlv_184057/dlv_184057@8x.png",
+                "size_bytes": 1560,
+                "sha256": "a3dbff085520e68ff80a59db7440a7101b23ac7205d819b65e3fec8e04119ea9",
+                "kind": "png",
+                "format": "PNG",
+                "width": 256,
+                "height": 256,
+                "mode": "RGBA",
+                "has_transparency": true
+              },
+              {
+                "path": "characters/dlv_184057/dlv_184057_sheet.json",
+                "container_path": "/data/assets/characters/dlv_184057/dlv_184057_sheet.json",
+                "size_bytes": 1484,
+                "sha256": "1751d086064b0782496d02ca5a2253bbf014ac12e3f9dd0d595f44468655128e",
+                "kind": "json"
+              },
+              {
+                "path": "characters/dlv_184057/dlv_184057_sheet.png",
+                "container_path": "/data/assets/characters/dlv_184057/dlv_184057_sheet.png",
+                "size_bytes": 1091,
+                "sha256": "5277b2de6a12a9d70dc5c3df0a23a4095c1ba24bb534c8116cac4dedbc9edae4",
+                "kind": "png",
+                "format": "PNG",
+                "width": 67,
+                "height": 67,
+                "mode": "RGBA",
+                "has_transparency": true
+              }
+            ],
+            "godot": {
+              "texture_filter": "nearest",
+              "master_scale": "1x PNG 是资产本体；@Nx 只用于预览",
+              "spritesheet_png": "characters/dlv_184057/dlv_184057_sheet.png",
+              "spritesheet_json": "characters/dlv_184057/dlv_184057_sheet.json",
+              "json_format": "Aseprite-compatible (frames[].frame/duration, meta.frameTags)",
+              "suggested_fps": 6.67
+            },
+            "generator": {
+              "service": "asset-service",
+              "version": "1.0.0",
+              "engine": {
+                "version": "1.0.0",
+                "root": "/opt/pixel-art-studio",
+                "license": "MIT",
+                "engine_module": "pixelstudio.py",
+                "lpc_adapter": true,
+                "import_error": null
+              }
+            }
+          }
+        },
+        "2": {
+          "version": 2,
+          "dir": "res://assets/delivered/character/dlv_184057/v2",
+          "primary": "res://assets/delivered/character/dlv_184057/v2/dlv_184057.png",
+          "sheet_png": "res://assets/delivered/character/dlv_184057/v2/dlv_184057_sheet.png",
+          "sheet_json": "res://assets/delivered/character/dlv_184057/v2/dlv_184057_sheet.json",
+          "frames": 4,
+          "durations_ms": [
+            150,
+            150,
+            150,
+            150
+          ],
+          "suggested_fps": 6.67,
+          "content_hash": "ad79077a8016d045c555b9c30598407e81067561afa34db5fa7e4d6cfdc1d4f3",
+          "bundle_id": "dd35294c2886",
+          "installed_at": "2026-12-07T18:41:46+08:00",
+          "files": [
+            {
+              "path": "dlv_184057.gif",
+              "size_bytes": 17057,
+              "sha256": "52bc75dbda408ac63640a50bf994743a14d6589d2bab8cb24b4dd2b4518df4a5"
+            },
+            {
+              "path": "dlv_184057.png",
+              "size_bytes": 649,
+              "sha256": "7620a6a2ad00a8fa617e966777423beba220e781bb45c0697abe474b4eb3f687"
+            },
+            {
+              "path": "dlv_184057@8x.png",
+              "size_bytes": 1573,
+              "sha256": "0d78c2469aa4a86dae5ba2512b76fb138e904d31b2873984d9d2b99e6c6db789"
+            },
+            {
+              "path": "dlv_184057_sheet.json",
+              "size_bytes": 1484,
+              "sha256": "1751d086064b0782496d02ca5a2253bbf014ac12e3f9dd0d595f44468655128e"
+            },
+            {
+              "path": "dlv_184057_sheet.png",
+              "size_bytes": 1091,
+              "sha256": "ac924281199897b30d1abe2a64d32d0ec693eaa30ff1c47a5fdc81edeced6786"
+            }
+          ],
+          "metadata": {
+            "schema": "asset-service/1",
+            "name": "dlv_184057",
+            "kind": "character",
+            "generated_at": "2026-12-07T18:41:00+08:00",
+            "job_id": "946b5ec0dda8",
+            "asset_dir": "characters/dlv_184057",
+            "art": {
+              "origin": "self_implemented_template",
+              "template": "character",
+              "canvas": [
+                32,
+                32
+              ],
+              "frames": 4,
+              "durations_ms": [
+                150,
+                150,
+                150,
+                150
+              ],
+              "tags": {
+                "idle": {
+                  "from": 1,
+                  "to": 4,
+                  "direction": "forward"
+                }
+              },
+              "palette": [
+                "#995b31",
+                "#ffcd75",
+                "#fff5b3",
+                "#6a1438",
+                "#b13e53",
+                "#ef9e9a",
+                "#0c3894",
+                "#256bb7",
+                "#52a8da",
+                "#97e8fd",
+                "#525f74",
+                "#94b0c2",
+                "#d3eef3",
+                "#561c17",
+                "#8f563b",
+                "#e9c79d",
+                "#ffec27",
+                "#f4f4f4",
+                "#1a1c2c"
+              ],
+              "stats": {
+                "size": [
+                  32,
+                  32
+                ],
+                "frames": 4,
+                "layers": [
+                  "main"
+                ],
+                "durations_ms": [
+                  150,
+                  150,
+                  150,
+                  150
+                ],
+                "tags": {
+                  "idle": {
+                    "from": 1,
+                    "to": 4,
+                    "direction": "forward"
+                  }
+                },
+                "colors_used": 18,
+                "palette_size": 19,
+                "semi_alpha_px": 0,
+                "near_duplicate_colors": [
+                  [
+                    "#995b31",
+                    "#8f563b"
+                  ]
+                ],
+                "top_colors": [
+                  [
+                    "#1a1c2c",
+                    546
+                  ],
+                  [
+                    "#b13e53",
+                    248
+                  ],
+                  [
+                    "#fff5b3",
+                    200
+                  ],
+                  [
+                    "#525f74",
+                    188
+                  ],
+                  [
+                    "#0c3894",
+                    114
+                  ],
+                  [
+                    "#94b0c2",
+                    104
+                  ],
+                  [
+                    "#52a8da",
+                    92
+                  ],
+                  [
+                    "#256bb7",
+                    84
+                  ],
+                  [
+                    "#561c17",
+                    80
+                  ],
+                  [
+                    "#d3eef3",
+                    64
+                  ],
+                  [
+                    "#8f563b",
+                    64
+                  ],
+                  [
+                    "#6a1438",
+                    48
+                  ]
+                ]
+              },
+              "params": {
+                "source": "template",
+                "template": "character",
+                "params": {
+                  "frames": 4,
+                  "cloth": "#41a6f6"
+                },
+                "clean": {
+                  "strip_checker": false,
+                  "scale": "auto",
+                  "max_colors": 24,
+                  "harden_alpha": true,
+                  "despeckle": 2,
+                  "dedupe": 10,
+                  "dehalo": false,
+                  "quantize_dither": false
+                }
+              }
+            },
+            "files": [
+              {
+                "path": "characters/dlv_184057/dlv_184057.gif",
+                "container_path": "/data/assets/characters/dlv_184057/dlv_184057.gif",
+                "size_bytes": 17057,
+                "sha256": "52bc75dbda408ac63640a50bf994743a14d6589d2bab8cb24b4dd2b4518df4a5",
+                "kind": "gif",
+                "format": "GIF",
+                "width": 256,
+                "height": 256,
+                "mode": "P",
+                "frames": 4
+              },
+              {
+                "path": "characters/dlv_184057/dlv_184057.png",
+                "container_path": "/data/assets/characters/dlv_184057/dlv_184057.png",
+                "size_bytes": 649,
+                "sha256": "7620a6a2ad00a8fa617e966777423beba220e781bb45c0697abe474b4eb3f687",
+                "kind": "png",
+                "format": "PNG",
+                "width": 32,
+                "height": 32,
+                "mode": "RGBA",
+                "has_transparency": true
+              },
+              {
+                "path": "characters/dlv_184057/dlv_184057@8x.png",
+                "container_path": "/data/assets/characters/dlv_184057/dlv_184057@8x.png",
+                "size_bytes": 1573,
+                "sha256": "0d78c2469aa4a86dae5ba2512b76fb138e904d31b2873984d9d2b99e6c6db789",
+                "kind": "png",
+                "format": "PNG",
+                "width": 256,
+                "height": 256,
+                "mode": "RGBA",
+                "has_transparency": true
+              },
+              {
+                "path": "characters/dlv_184057/dlv_184057_sheet.json",
+                "container_path": "/data/assets/characters/dlv_184057/dlv_184057_sheet.json",
+                "size_bytes": 1484,
+                "sha256": "1751d086064b0782496d02ca5a2253bbf014ac12e3f9dd0d595f44468655128e",
+                "kind": "json"
+              },
+              {
+                "path": "characters/dlv_184057/dlv_184057_sheet.png",
+                "container_path": "/data/assets/characters/dlv_184057/dlv_184057_sheet.png",
+                "size_bytes": 1091,
+                "sha256": "ac924281199897b30d1abe2a64d32d0ec693eaa30ff1c47a5fdc81edeced6786",
+                "kind": "png",
+                "format": "PNG",
+                "width": 67,
+                "height": 67,
+                "mode": "RGBA",
+                "has_transparency": true
+              }
+            ],
+            "godot": {
+              "texture_filter": "nearest",
+              "master_scale": "1x PNG 是资产本体；@Nx 只用于预览",
+              "spritesheet_png": "characters/dlv_184057/dlv_184057_sheet.png",
+              "spritesheet_json": "characters/dlv_184057/dlv_184057_sheet.json",
+              "json_format": "Aseprite-compatible (frames[].frame/duration, meta.frameTags)",
+              "suggested_fps": 6.67
+            },
+            "generator": {
+              "service": "asset-service",
+              "version": "1.0.0",
+              "engine": {
+                "version": "1.0.0",
+                "root": "/opt/pixel-art-studio",
+                "license": "MIT",
+                "engine_module": "pixelstudio.py",
+                "lpc_adapter": true,
+                "import_error": null
+              }
+            }
+          }
+        }
+      }
+    },
+    "character/dlv_184136": {
+      "category": "character",
+      "name": "dlv_184136",
+      "display_name": "E2E Knight",
+      "tags": [
+        "e2e",
+        "knight"
+      ],
+      "current": 2,
+      "versions": {
+        "1": {
+          "version": 1,
+          "dir": "res://assets/delivered/character/dlv_184136/v1",
+          "primary": "res://assets/delivered/character/dlv_184136/v1/dlv_184136.png",
+          "sheet_png": "res://assets/delivered/character/dlv_184136/v1/dlv_184136_sheet.png",
+          "sheet_json": "res://assets/delivered/character/dlv_184136/v1/dlv_184136_sheet.json",
+          "frames": 4,
+          "durations_ms": [
+            150,
+            150,
+            150,
+            150
+          ],
+          "suggested_fps": 6.67,
+          "content_hash": "47dc496c84aca41f7d25d5b6ad1271ffc67bbe60bc48db36e11bfa03dccaabf3",
+          "bundle_id": "41da2e31dc5d",
+          "installed_at": "2026-12-07T18:41:46+08:00",
+          "files": [
+            {
+              "path": "dlv_184136.gif",
+              "size_bytes": 17057,
+              "sha256": "38b1e0721bdac509c24ad8494f5dfedc58ec51bd130deedf9ad0e6f699554cf8"
+            },
+            {
+              "path": "dlv_184136.png",
+              "size_bytes": 639,
+              "sha256": "8805c085e02c52641043f70ac9aa6a4b057bf906f989f9f21b958f19c9be68b1"
+            },
+            {
+              "path": "dlv_184136@8x.png",
+              "size_bytes": 1560,
+              "sha256": "a3dbff085520e68ff80a59db7440a7101b23ac7205d819b65e3fec8e04119ea9"
+            },
+            {
+              "path": "dlv_184136_sheet.json",
+              "size_bytes": 1484,
+              "sha256": "ed5187cbe5551ca04766dcba7e1803f7f16194833602095c004c42aa8167909a"
+            },
+            {
+              "path": "dlv_184136_sheet.png",
+              "size_bytes": 1091,
+              "sha256": "5277b2de6a12a9d70dc5c3df0a23a4095c1ba24bb534c8116cac4dedbc9edae4"
+            }
+          ],
+          "metadata": {
+            "schema": "asset-service/1",
+            "name": "dlv_184136",
+            "kind": "character",
+            "generated_at": "2026-12-07T18:41:37+08:00",
+            "job_id": "cc248ea9a829",
+            "asset_dir": "characters/dlv_184136",
+            "art": {
+              "origin": "self_implemented_template",
+              "template": "character",
+              "canvas": [
+                32,
+                32
+              ],
+              "frames": 4,
+              "durations_ms": [
+                150,
+                150,
+                150,
+                150
+              ],
+              "tags": {
+                "idle": {
+                  "from": 1,
+                  "to": 4,
+                  "direction": "forward"
+                }
+              },
+              "palette": [
+                "#995b31",
+                "#ffcd75",
+                "#fff5b3",
+                "#6a1438",
+                "#b13e53",
+                "#ef9e9a",
+                "#0e0f79",
+                "#263aa2",
+                "#5178cb",
+                "#95c2f4",
+                "#525f74",
+                "#94b0c2",
+                "#d3eef3",
+                "#561c17",
+                "#8f563b",
+                "#e9c79d",
+                "#ffec27",
+                "#f4f4f4",
+                "#1a1c2c"
+              ],
+              "stats": {
+                "size": [
+                  32,
+                  32
+                ],
+                "frames": 4,
+                "layers": [
+                  "main"
+                ],
+                "durations_ms": [
+                  150,
+                  150,
+                  150,
+                  150
+                ],
+                "tags": {
+                  "idle": {
+                    "from": 1,
+                    "to": 4,
+                    "direction": "forward"
+                  }
+                },
+                "colors_used": 18,
+                "palette_size": 19,
+                "semi_alpha_px": 0,
+                "near_duplicate_colors": [
+                  [
+                    "#995b31",
+                    "#8f563b"
+                  ]
+                ],
+                "top_colors": [
+                  [
+                    "#1a1c2c",
+                    546
+                  ],
+                  [
+                    "#b13e53",
+                    248
+                  ],
+                  [
+                    "#fff5b3",
+                    200
+                  ],
+                  [
+                    "#525f74",
+                    188
+                  ],
+                  [
+                    "#0e0f79",
+                    114
+                  ],
+                  [
+                    "#94b0c2",
+                    104
+                  ],
+                  [
+                    "#5178cb",
+                    92
+                  ],
+                  [
+                    "#263aa2",
+                    84
+                  ],
+                  [
+                    "#561c17",
+                    80
+                  ],
+                  [
+                    "#d3eef3",
+                    64
+                  ],
+                  [
+                    "#8f563b",
+                    64
+                  ],
+                  [
+                    "#6a1438",
+                    48
+                  ]
+                ]
+              },
+              "params": {
+                "source": "template",
+                "template": "character",
+                "params": {
+                  "frames": 4
+                },
+                "clean": {
+                  "strip_checker": false,
+                  "scale": "auto",
+                  "max_colors": 24,
+                  "harden_alpha": true,
+                  "despeckle": 2,
+                  "dedupe": 10,
+                  "dehalo": false,
+                  "quantize_dither": false
+                }
+              }
+            },
+            "files": [
+              {
+                "path": "characters/dlv_184136/dlv_184136.gif",
+                "container_path": "/data/assets/characters/dlv_184136/dlv_184136.gif",
+                "size_bytes": 17057,
+                "sha256": "38b1e0721bdac509c24ad8494f5dfedc58ec51bd130deedf9ad0e6f699554cf8",
+                "kind": "gif",
+                "format": "GIF",
+                "width": 256,
+                "height": 256,
+                "mode": "P",
+                "frames": 4
+              },
+              {
+                "path": "characters/dlv_184136/dlv_184136.png",
+                "container_path": "/data/assets/characters/dlv_184136/dlv_184136.png",
+                "size_bytes": 639,
+                "sha256": "8805c085e02c52641043f70ac9aa6a4b057bf906f989f9f21b958f19c9be68b1",
+                "kind": "png",
+                "format": "PNG",
+                "width": 32,
+                "height": 32,
+                "mode": "RGBA",
+                "has_transparency": true
+              },
+              {
+                "path": "characters/dlv_184136/dlv_184136@8x.png",
+                "container_path": "/data/assets/characters/dlv_184136/dlv_184136@8x.png",
+                "size_bytes": 1560,
+                "sha256": "a3dbff085520e68ff80a59db7440a7101b23ac7205d819b65e3fec8e04119ea9",
+                "kind": "png",
+                "format": "PNG",
+                "width": 256,
+                "height": 256,
+                "mode": "RGBA",
+                "has_transparency": true
+              },
+              {
+                "path": "characters/dlv_184136/dlv_184136_sheet.json",
+                "container_path": "/data/assets/characters/dlv_184136/dlv_184136_sheet.json",
+                "size_bytes": 1484,
+                "sha256": "ed5187cbe5551ca04766dcba7e1803f7f16194833602095c004c42aa8167909a",
+                "kind": "json"
+              },
+              {
+                "path": "characters/dlv_184136/dlv_184136_sheet.png",
+                "container_path": "/data/assets/characters/dlv_184136/dlv_184136_sheet.png",
+                "size_bytes": 1091,
+                "sha256": "5277b2de6a12a9d70dc5c3df0a23a4095c1ba24bb534c8116cac4dedbc9edae4",
+                "kind": "png",
+                "format": "PNG",
+                "width": 67,
+                "height": 67,
+                "mode": "RGBA",
+                "has_transparency": true
+              }
+            ],
+            "godot": {
+              "texture_filter": "nearest",
+              "master_scale": "1x PNG 是资产本体；@Nx 只用于预览",
+              "spritesheet_png": "characters/dlv_184136/dlv_184136_sheet.png",
+              "spritesheet_json": "characters/dlv_184136/dlv_184136_sheet.json",
+              "json_format": "Aseprite-compatible (frames[].frame/duration, meta.frameTags)",
+              "suggested_fps": 6.67
+            },
+            "generator": {
+              "service": "asset-service",
+              "version": "1.0.0",
+              "engine": {
+                "version": "1.0.0",
+                "root": "/opt/pixel-art-studio",
+                "license": "MIT",
+                "engine_module": "pixelstudio.py",
+                "lpc_adapter": true,
+                "import_error": null
+              }
+            }
+          }
+        },
+        "2": {
+          "version": 2,
+          "dir": "res://assets/delivered/character/dlv_184136/v2",
+          "primary": "res://assets/delivered/character/dlv_184136/v2/dlv_184136.png",
+          "sheet_png": "res://assets/delivered/character/dlv_184136/v2/dlv_184136_sheet.png",
+          "sheet_json": "res://assets/delivered/character/dlv_184136/v2/dlv_184136_sheet.json",
+          "frames": 4,
+          "durations_ms": [
+            150,
+            150,
+            150,
+            150
+          ],
+          "suggested_fps": 6.67,
+          "content_hash": "59dd6df58bf525cb09c232d7fb274350fc40abd64ae06fd96e117d2dbf2c4df6",
+          "bundle_id": "0cef45b3ad94",
+          "installed_at": "2026-12-07T18:41:46+08:00",
+          "files": [
+            {
+              "path": "dlv_184136.gif",
+              "size_bytes": 17057,
+              "sha256": "52bc75dbda408ac63640a50bf994743a14d6589d2bab8cb24b4dd2b4518df4a5"
+            },
+            {
+              "path": "dlv_184136.png",
+              "size_bytes": 649,
+              "sha256": "7620a6a2ad00a8fa617e966777423beba220e781bb45c0697abe474b4eb3f687"
+            },
+            {
+              "path": "dlv_184136@8x.png",
+              "size_bytes": 1573,
+              "sha256": "0d78c2469aa4a86dae5ba2512b76fb138e904d31b2873984d9d2b99e6c6db789"
+            },
+            {
+              "path": "dlv_184136_sheet.json",
+              "size_bytes": 1484,
+              "sha256": "ed5187cbe5551ca04766dcba7e1803f7f16194833602095c004c42aa8167909a"
+            },
+            {
+              "path": "dlv_184136_sheet.png",
+              "size_bytes": 1091,
+              "sha256": "ac924281199897b30d1abe2a64d32d0ec693eaa30ff1c47a5fdc81edeced6786"
+            }
+          ],
+          "metadata": {
+            "schema": "asset-service/1",
+            "name": "dlv_184136",
+            "kind": "character",
+            "generated_at": "2026-12-07T18:41:39+08:00",
+            "job_id": "faffbc196323",
+            "asset_dir": "characters/dlv_184136",
+            "art": {
+              "origin": "self_implemented_template",
+              "template": "character",
+              "canvas": [
+                32,
+                32
+              ],
+              "frames": 4,
+              "durations_ms": [
+                150,
+                150,
+                150,
+                150
+              ],
+              "tags": {
+                "idle": {
+                  "from": 1,
+                  "to": 4,
+                  "direction": "forward"
+                }
+              },
+              "palette": [
+                "#995b31",
+                "#ffcd75",
+                "#fff5b3",
+                "#6a1438",
+                "#b13e53",
+                "#ef9e9a",
+                "#0c3894",
+                "#256bb7",
+                "#52a8da",
+                "#97e8fd",
+                "#525f74",
+                "#94b0c2",
+                "#d3eef3",
+                "#561c17",
+                "#8f563b",
+                "#e9c79d",
+                "#ffec27",
+                "#f4f4f4",
+                "#1a1c2c"
+              ],
+              "stats": {
+                "size": [
+                  32,
+                  32
+                ],
+                "frames": 4,
+                "layers": [
+                  "main"
+                ],
+                "durations_ms": [
+                  150,
+                  150,
+                  150,
+                  150
+                ],
+                "tags": {
+                  "idle": {
+                    "from": 1,
+                    "to": 4,
+                    "direction": "forward"
+                  }
+                },
+                "colors_used": 18,
+                "palette_size": 19,
+                "semi_alpha_px": 0,
+                "near_duplicate_colors": [
+                  [
+                    "#995b31",
+                    "#8f563b"
+                  ]
+                ],
+                "top_colors": [
+                  [
+                    "#1a1c2c",
+                    546
+                  ],
+                  [
+                    "#b13e53",
+                    248
+                  ],
+                  [
+                    "#fff5b3",
+                    200
+                  ],
+                  [
+                    "#525f74",
+                    188
+                  ],
+                  [
+                    "#0c3894",
+                    114
+                  ],
+                  [
+                    "#94b0c2",
+                    104
+                  ],
+                  [
+                    "#52a8da",
+                    92
+                  ],
+                  [
+                    "#256bb7",
+                    84
+                  ],
+                  [
+                    "#561c17",
+                    80
+                  ],
+                  [
+                    "#d3eef3",
+                    64
+                  ],
+                  [
+                    "#8f563b",
+                    64
+                  ],
+                  [
+                    "#6a1438",
+                    48
+                  ]
+                ]
+              },
+              "params": {
+                "source": "template",
+                "template": "character",
+                "params": {
+                  "frames": 4,
+                  "cloth": "#41a6f6"
+                },
+                "clean": {
+                  "strip_checker": false,
+                  "scale": "auto",
+                  "max_colors": 24,
+                  "harden_alpha": true,
+                  "despeckle": 2,
+                  "dedupe": 10,
+                  "dehalo": false,
+                  "quantize_dither": false
+                }
+              }
+            },
+            "files": [
+              {
+                "path": "characters/dlv_184136/dlv_184136.gif",
+                "container_path": "/data/assets/characters/dlv_184136/dlv_184136.gif",
+                "size_bytes": 17057,
+                "sha256": "52bc75dbda408ac63640a50bf994743a14d6589d2bab8cb24b4dd2b4518df4a5",
+                "kind": "gif",
+                "format": "GIF",
+                "width": 256,
+                "height": 256,
+                "mode": "P",
+                "frames": 4
+              },
+              {
+                "path": "characters/dlv_184136/dlv_184136.png",
+                "container_path": "/data/assets/characters/dlv_184136/dlv_184136.png",
+                "size_bytes": 649,
+                "sha256": "7620a6a2ad00a8fa617e966777423beba220e781bb45c0697abe474b4eb3f687",
+                "kind": "png",
+                "format": "PNG",
+                "width": 32,
+                "height": 32,
+                "mode": "RGBA",
+                "has_transparency": true
+              },
+              {
+                "path": "characters/dlv_184136/dlv_184136@8x.png",
+                "container_path": "/data/assets/characters/dlv_184136/dlv_184136@8x.png",
+                "size_bytes": 1573,
+                "sha256": "0d78c2469aa4a86dae5ba2512b76fb138e904d31b2873984d9d2b99e6c6db789",
+                "kind": "png",
+                "format": "PNG",
+                "width": 256,
+                "height": 256,
+                "mode": "RGBA",
+                "has_transparency": true
+              },
+              {
+                "path": "characters/dlv_184136/dlv_184136_sheet.json",
+                "container_path": "/data/assets/characters/dlv_184136/dlv_184136_sheet.json",
+                "size_bytes": 1484,
+                "sha256": "ed5187cbe5551ca04766dcba7e1803f7f16194833602095c004c42aa8167909a",
+                "kind": "json"
+              },
+              {
+                "path": "characters/dlv_184136/dlv_184136_sheet.png",
+                "container_path": "/data/assets/characters/dlv_184136/dlv_184136_sheet.png",
+                "size_bytes": 1091,
+                "sha256": "ac924281199897b30d1abe2a64d32d0ec693eaa30ff1c47a5fdc81edeced6786",
+                "kind": "png",
+                "format": "PNG",
+                "width": 67,
+                "height": 67,
+                "mode": "RGBA",
+                "has_transparency": true
+              }
+            ],
+            "godot": {
+              "texture_filter": "nearest",
+              "master_scale": "1x PNG 是资产本体；@Nx 只用于预览",
+              "spritesheet_png": "characters/dlv_184136/dlv_184136_sheet.png",
+              "spritesheet_json": "characters/dlv_184136/dlv_184136_sheet.json",
+              "json_format": "Aseprite-compatible (frames[].frame/duration, meta.frameTags)",
+              "suggested_fps": 6.67
+            },
+            "generator": {
+              "service": "asset-service",
+              "version": "1.0.0",
+              "engine": {
+                "version": "1.0.0",
+                "root": "/opt/pixel-art-studio",
+                "license": "MIT",
+                "engine_module": "pixelstudio.py",
+                "lpc_adapter": true,
+                "import_error": null
+              }
+            }
+          }
+        }
+      }
+    },
+    "character/dlv_184207": {
+      "category": "character",
+      "name": "dlv_184207",
+      "display_name": "E2E Knight",
+      "tags": [
+        "e2e",
+        "knight"
+      ],
+      "current": 2,
+      "versions": {
+        "1": {
+          "version": 1,
+          "dir": "res://assets/delivered/character/dlv_184207/v1",
+          "primary": "res://assets/delivered/character/dlv_184207/v1/dlv_184207.png",
+          "sheet_png": "res://assets/delivered/character/dlv_184207/v1/dlv_184207_sheet.png",
+          "sheet_json": "res://assets/delivered/character/dlv_184207/v1/dlv_184207_sheet.json",
+          "frames": 4,
+          "durations_ms": [
+            150,
+            150,
+            150,
+            150
+          ],
+          "suggested_fps": 6.67,
+          "content_hash": "3b7e2b508f6c5c4bfa0b941ad7cf7ef3fda5061a47957d705c498266d7ffa6f8",
+          "bundle_id": "2f9f0bb356c6",
+          "installed_at": "2026-12-07T18:42:13+08:00",
+          "files": [
+            {
+              "path": "dlv_184207.gif",
+              "size_bytes": 17057,
+              "sha256": "38b1e0721bdac509c24ad8494f5dfedc58ec51bd130deedf9ad0e6f699554cf8"
+            },
+            {
+              "path": "dlv_184207.png",
+              "size_bytes": 639,
+              "sha256": "8805c085e02c52641043f70ac9aa6a4b057bf906f989f9f21b958f19c9be68b1"
+            },
+            {
+              "path": "dlv_184207@8x.png",
+              "size_bytes": 1560,
+              "sha256": "a3dbff085520e68ff80a59db7440a7101b23ac7205d819b65e3fec8e04119ea9"
+            },
+            {
+              "path": "dlv_184207_sheet.json",
+              "size_bytes": 1484,
+              "sha256": "8efeea2ba6deb0914bc44bc726983329f1ed9a3ceccc0c48f2c29718cffc4361"
+            },
+            {
+              "path": "dlv_184207_sheet.png",
+              "size_bytes": 1091,
+              "sha256": "5277b2de6a12a9d70dc5c3df0a23a4095c1ba24bb534c8116cac4dedbc9edae4"
+            }
+          ],
+          "metadata": {
+            "schema": "asset-service/1",
+            "name": "dlv_184207",
+            "kind": "character",
+            "generated_at": "2026-12-07T18:42:08+08:00",
+            "job_id": "cba410613677",
+            "asset_dir": "characters/dlv_184207",
+            "art": {
+              "origin": "self_implemented_template",
+              "template": "character",
+              "canvas": [
+                32,
+                32
+              ],
+              "frames": 4,
+              "durations_ms": [
+                150,
+                150,
+                150,
+                150
+              ],
+              "tags": {
+                "idle": {
+                  "from": 1,
+                  "to": 4,
+                  "direction": "forward"
+                }
+              },
+              "palette": [
+                "#995b31",
+                "#ffcd75",
+                "#fff5b3",
+                "#6a1438",
+                "#b13e53",
+                "#ef9e9a",
+                "#0e0f79",
+                "#263aa2",
+                "#5178cb",
+                "#95c2f4",
+                "#525f74",
+                "#94b0c2",
+                "#d3eef3",
+                "#561c17",
+                "#8f563b",
+                "#e9c79d",
+                "#ffec27",
+                "#f4f4f4",
+                "#1a1c2c"
+              ],
+              "stats": {
+                "size": [
+                  32,
+                  32
+                ],
+                "frames": 4,
+                "layers": [
+                  "main"
+                ],
+                "durations_ms": [
+                  150,
+                  150,
+                  150,
+                  150
+                ],
+                "tags": {
+                  "idle": {
+                    "from": 1,
+                    "to": 4,
+                    "direction": "forward"
+                  }
+                },
+                "colors_used": 18,
+                "palette_size": 19,
+                "semi_alpha_px": 0,
+                "near_duplicate_colors": [
+                  [
+                    "#995b31",
+                    "#8f563b"
+                  ]
+                ],
+                "top_colors": [
+                  [
+                    "#1a1c2c",
+                    546
+                  ],
+                  [
+                    "#b13e53",
+                    248
+                  ],
+                  [
+                    "#fff5b3",
+                    200
+                  ],
+                  [
+                    "#525f74",
+                    188
+                  ],
+                  [
+                    "#0e0f79",
+                    114
+                  ],
+                  [
+                    "#94b0c2",
+                    104
+                  ],
+                  [
+                    "#5178cb",
+                    92
+                  ],
+                  [
+                    "#263aa2",
+                    84
+                  ],
+                  [
+                    "#561c17",
+                    80
+                  ],
+                  [
+                    "#d3eef3",
+                    64
+                  ],
+                  [
+                    "#8f563b",
+                    64
+                  ],
+                  [
+                    "#6a1438",
+                    48
+                  ]
+                ]
+              },
+              "params": {
+                "source": "template",
+                "template": "character",
+                "params": {
+                  "frames": 4
+                },
+                "clean": {
+                  "strip_checker": false,
+                  "scale": "auto",
+                  "max_colors": 24,
+                  "harden_alpha": true,
+                  "despeckle": 2,
+                  "dedupe": 10,
+                  "dehalo": false,
+                  "quantize_dither": false
+                }
+              }
+            },
+            "files": [
+              {
+                "path": "characters/dlv_184207/dlv_184207.gif",
+                "container_path": "/data/assets/characters/dlv_184207/dlv_184207.gif",
+                "size_bytes": 17057,
+                "sha256": "38b1e0721bdac509c24ad8494f5dfedc58ec51bd130deedf9ad0e6f699554cf8",
+                "kind": "gif",
+                "format": "GIF",
+                "width": 256,
+                "height": 256,
+                "mode": "P",
+                "frames": 4
+              },
+              {
+                "path": "characters/dlv_184207/dlv_184207.png",
+                "container_path": "/data/assets/characters/dlv_184207/dlv_184207.png",
+                "size_bytes": 639,
+                "sha256": "8805c085e02c52641043f70ac9aa6a4b057bf906f989f9f21b958f19c9be68b1",
+                "kind": "png",
+                "format": "PNG",
+                "width": 32,
+                "height": 32,
+                "mode": "RGBA",
+                "has_transparency": true
+              },
+              {
+                "path": "characters/dlv_184207/dlv_184207@8x.png",
+                "container_path": "/data/assets/characters/dlv_184207/dlv_184207@8x.png",
+                "size_bytes": 1560,
+                "sha256": "a3dbff085520e68ff80a59db7440a7101b23ac7205d819b65e3fec8e04119ea9",
+                "kind": "png",
+                "format": "PNG",
+                "width": 256,
+                "height": 256,
+                "mode": "RGBA",
+                "has_transparency": true
+              },
+              {
+                "path": "characters/dlv_184207/dlv_184207_sheet.json",
+                "container_path": "/data/assets/characters/dlv_184207/dlv_184207_sheet.json",
+                "size_bytes": 1484,
+                "sha256": "8efeea2ba6deb0914bc44bc726983329f1ed9a3ceccc0c48f2c29718cffc4361",
+                "kind": "json"
+              },
+              {
+                "path": "characters/dlv_184207/dlv_184207_sheet.png",
+                "container_path": "/data/assets/characters/dlv_184207/dlv_184207_sheet.png",
+                "size_bytes": 1091,
+                "sha256": "5277b2de6a12a9d70dc5c3df0a23a4095c1ba24bb534c8116cac4dedbc9edae4",
+                "kind": "png",
+                "format": "PNG",
+                "width": 67,
+                "height": 67,
+                "mode": "RGBA",
+                "has_transparency": true
+              }
+            ],
+            "godot": {
+              "texture_filter": "nearest",
+              "master_scale": "1x PNG 是资产本体；@Nx 只用于预览",
+              "spritesheet_png": "characters/dlv_184207/dlv_184207_sheet.png",
+              "spritesheet_json": "characters/dlv_184207/dlv_184207_sheet.json",
+              "json_format": "Aseprite-compatible (frames[].frame/duration, meta.frameTags)",
+              "suggested_fps": 6.67
+            },
+            "generator": {
+              "service": "asset-service",
+              "version": "1.0.0",
+              "engine": {
+                "version": "1.0.0",
+                "root": "/opt/pixel-art-studio",
+                "license": "MIT",
+                "engine_module": "pixelstudio.py",
+                "lpc_adapter": true,
+                "import_error": null
+              }
+            }
+          }
+        },
+        "2": {
+          "version": 2,
+          "dir": "res://assets/delivered/character/dlv_184207/v2",
+          "primary": "res://assets/delivered/character/dlv_184207/v2/dlv_184207.png",
+          "sheet_png": "res://assets/delivered/character/dlv_184207/v2/dlv_184207_sheet.png",
+          "sheet_json": "res://assets/delivered/character/dlv_184207/v2/dlv_184207_sheet.json",
+          "frames": 4,
+          "durations_ms": [
+            150,
+            150,
+            150,
+            150
+          ],
+          "suggested_fps": 6.67,
+          "content_hash": "9e30bea972dafe6c4b0872754b6772dafac4db12fced4e106cd80589b32c794d",
+          "bundle_id": "63e19cfdbbb3",
+          "installed_at": "2026-12-07T18:42:13+08:00",
+          "files": [
+            {
+              "path": "dlv_184207.gif",
+              "size_bytes": 17057,
+              "sha256": "52bc75dbda408ac63640a50bf994743a14d6589d2bab8cb24b4dd2b4518df4a5"
+            },
+            {
+              "path": "dlv_184207.png",
+              "size_bytes": 649,
+              "sha256": "7620a6a2ad00a8fa617e966777423beba220e781bb45c0697abe474b4eb3f687"
+            },
+            {
+              "path": "dlv_184207@8x.png",
+              "size_bytes": 1573,
+              "sha256": "0d78c2469aa4a86dae5ba2512b76fb138e904d31b2873984d9d2b99e6c6db789"
+            },
+            {
+              "path": "dlv_184207_sheet.json",
+              "size_bytes": 1484,
+              "sha256": "8efeea2ba6deb0914bc44bc726983329f1ed9a3ceccc0c48f2c29718cffc4361"
+            },
+            {
+              "path": "dlv_184207_sheet.png",
+              "size_bytes": 1091,
+              "sha256": "ac924281199897b30d1abe2a64d32d0ec693eaa30ff1c47a5fdc81edeced6786"
+            }
+          ],
+          "metadata": {
+            "schema": "asset-service/1",
+            "name": "dlv_184207",
+            "kind": "character",
+            "generated_at": "2026-12-07T18:42:10+08:00",
+            "job_id": "ce4544faefd8",
+            "asset_dir": "characters/dlv_184207",
+            "art": {
+              "origin": "self_implemented_template",
+              "template": "character",
+              "canvas": [
+                32,
+                32
+              ],
+              "frames": 4,
+              "durations_ms": [
+                150,
+                150,
+                150,
+                150
+              ],
+              "tags": {
+                "idle": {
+                  "from": 1,
+                  "to": 4,
+                  "direction": "forward"
+                }
+              },
+              "palette": [
+                "#995b31",
+                "#ffcd75",
+                "#fff5b3",
+                "#6a1438",
+                "#b13e53",
+                "#ef9e9a",
+                "#0c3894",
+                "#256bb7",
+                "#52a8da",
+                "#97e8fd",
+                "#525f74",
+                "#94b0c2",
+                "#d3eef3",
+                "#561c17",
+                "#8f563b",
+                "#e9c79d",
+                "#ffec27",
+                "#f4f4f4",
+                "#1a1c2c"
+              ],
+              "stats": {
+                "size": [
+                  32,
+                  32
+                ],
+                "frames": 4,
+                "layers": [
+                  "main"
+                ],
+                "durations_ms": [
+                  150,
+                  150,
+                  150,
+                  150
+                ],
+                "tags": {
+                  "idle": {
+                    "from": 1,
+                    "to": 4,
+                    "direction": "forward"
+                  }
+                },
+                "colors_used": 18,
+                "palette_size": 19,
+                "semi_alpha_px": 0,
+                "near_duplicate_colors": [
+                  [
+                    "#995b31",
+                    "#8f563b"
+                  ]
+                ],
+                "top_colors": [
+                  [
+                    "#1a1c2c",
+                    546
+                  ],
+                  [
+                    "#b13e53",
+                    248
+                  ],
+                  [
+                    "#fff5b3",
+                    200
+                  ],
+                  [
+                    "#525f74",
+                    188
+                  ],
+                  [
+                    "#0c3894",
+                    114
+                  ],
+                  [
+                    "#94b0c2",
+                    104
+                  ],
+                  [
+                    "#52a8da",
+                    92
+                  ],
+                  [
+                    "#256bb7",
+                    84
+                  ],
+                  [
+                    "#561c17",
+                    80
+                  ],
+                  [
+                    "#d3eef3",
+                    64
+                  ],
+                  [
+                    "#8f563b",
+                    64
+                  ],
+                  [
+                    "#6a1438",
+                    48
+                  ]
+                ]
+              },
+              "params": {
+                "source": "template",
+                "template": "character",
+                "params": {
+                  "frames": 4,
+                  "cloth": "#41a6f6"
+                },
+                "clean": {
+                  "strip_checker": false,
+                  "scale": "auto",
+                  "max_colors": 24,
+                  "harden_alpha": true,
+                  "despeckle": 2,
+                  "dedupe": 10,
+                  "dehalo": false,
+                  "quantize_dither": false
+                }
+              }
+            },
+            "files": [
+              {
+                "path": "characters/dlv_184207/dlv_184207.gif",
+                "container_path": "/data/assets/characters/dlv_184207/dlv_184207.gif",
+                "size_bytes": 17057,
+                "sha256": "52bc75dbda408ac63640a50bf994743a14d6589d2bab8cb24b4dd2b4518df4a5",
+                "kind": "gif",
+                "format": "GIF",
+                "width": 256,
+                "height": 256,
+                "mode": "P",
+                "frames": 4
+              },
+              {
+                "path": "characters/dlv_184207/dlv_184207.png",
+                "container_path": "/data/assets/characters/dlv_184207/dlv_184207.png",
+                "size_bytes": 649,
+                "sha256": "7620a6a2ad00a8fa617e966777423beba220e781bb45c0697abe474b4eb3f687",
+                "kind": "png",
+                "format": "PNG",
+                "width": 32,
+                "height": 32,
+                "mode": "RGBA",
+                "has_transparency": true
+              },
+              {
+                "path": "characters/dlv_184207/dlv_184207@8x.png",
+                "container_path": "/data/assets/characters/dlv_184207/dlv_184207@8x.png",
+                "size_bytes": 1573,
+                "sha256": "0d78c2469aa4a86dae5ba2512b76fb138e904d31b2873984d9d2b99e6c6db789",
+                "kind": "png",
+                "format": "PNG",
+                "width": 256,
+                "height": 256,
+                "mode": "RGBA",
+                "has_transparency": true
+              },
+              {
+                "path": "characters/dlv_184207/dlv_184207_sheet.json",
+                "container_path": "/data/assets/characters/dlv_184207/dlv_184207_sheet.json",
+                "size_bytes": 1484,
+                "sha256": "8efeea2ba6deb0914bc44bc726983329f1ed9a3ceccc0c48f2c29718cffc4361",
+                "kind": "json"
+              },
+              {
+                "path": "characters/dlv_184207/dlv_184207_sheet.png",
+                "container_path": "/data/assets/characters/dlv_184207/dlv_184207_sheet.png",
+                "size_bytes": 1091,
+                "sha256": "ac924281199897b30d1abe2a64d32d0ec693eaa30ff1c47a5fdc81edeced6786",
+                "kind": "png",
+                "format": "PNG",
+                "width": 67,
+                "height": 67,
+                "mode": "RGBA",
+                "has_transparency": true
+              }
+            ],
+            "godot": {
+              "texture_filter": "nearest",
+              "master_scale": "1x PNG 是资产本体；@Nx 只用于预览",
+              "spritesheet_png": "characters/dlv_184207/dlv_184207_sheet.png",
+              "spritesheet_json": "characters/dlv_184207/dlv_184207_sheet.json",
+              "json_format": "Aseprite-compatible (frames[].frame/duration, meta.frameTags)",
+              "suggested_fps": 6.67
+            },
+            "generator": {
+              "service": "asset-service",
+              "version": "1.0.0",
+              "engine": {
+                "version": "1.0.0",
+                "root": "/opt/pixel-art-studio",
+                "license": "MIT",
+                "engine_module": "pixelstudio.py",
+                "lpc_adapter": true,
+                "import_error": null
+              }
+            }
+          }
+        }
+      }
+    },
+    "character/dlv_184251": {
+      "category": "character",
+      "name": "dlv_184251",
+      "display_name": "E2E Knight",
+      "tags": [
+        "e2e",
+        "knight"
+      ],
+      "current": 2,
+      "versions": {
+        "1": {
+          "version": 1,
+          "dir": "res://assets/delivered/character/dlv_184251/v1",
+          "primary": "res://assets/delivered/character/dlv_184251/v1/dlv_184251.png",
+          "sheet_png": "res://assets/delivered/character/dlv_184251/v1/dlv_184251_sheet.png",
+          "sheet_json": "res://assets/delivered/character/dlv_184251/v1/dlv_184251_sheet.json",
+          "frames": 4,
+          "durations_ms": [
+            150,
+            150,
+            150,
+            150
+          ],
+          "suggested_fps": 6.67,
+          "content_hash": "cc1636ae0efabec4d501c39c5bd97b1cabc32f04c97b8801760f4e04a57bc9a0",
+          "bundle_id": "0407fb7a971d",
+          "installed_at": "2026-12-07T18:42:58+08:00",
+          "files": [
+            {
+              "path": "dlv_184251.gif",
+              "size_bytes": 17057,
+              "sha256": "38b1e0721bdac509c24ad8494f5dfedc58ec51bd130deedf9ad0e6f699554cf8"
+            },
+            {
+              "path": "dlv_184251.png",
+              "size_bytes": 639,
+              "sha256": "8805c085e02c52641043f70ac9aa6a4b057bf906f989f9f21b958f19c9be68b1"
+            },
+            {
+              "path": "dlv_184251@8x.png",
+              "size_bytes": 1560,
+              "sha256": "a3dbff085520e68ff80a59db7440a7101b23ac7205d819b65e3fec8e04119ea9"
+            },
+            {
+              "path": "dlv_184251_sheet.json",
+              "size_bytes": 1484,
+              "sha256": "d3c1b84084851a0338d7bbbf9d1821600bbee7b917c862fedcd2341048502b79"
+            },
+            {
+              "path": "dlv_184251_sheet.png",
+              "size_bytes": 1091,
+              "sha256": "5277b2de6a12a9d70dc5c3df0a23a4095c1ba24bb534c8116cac4dedbc9edae4"
+            }
+          ],
+          "metadata": {
+            "schema": "asset-service/1",
+            "name": "dlv_184251",
+            "kind": "character",
+            "generated_at": "2026-12-07T18:42:52+08:00",
+            "job_id": "c4b578316199",
+            "asset_dir": "characters/dlv_184251",
+            "art": {
+              "origin": "self_implemented_template",
+              "template": "character",
+              "canvas": [
+                32,
+                32
+              ],
+              "frames": 4,
+              "durations_ms": [
+                150,
+                150,
+                150,
+                150
+              ],
+              "tags": {
+                "idle": {
+                  "from": 1,
+                  "to": 4,
+                  "direction": "forward"
+                }
+              },
+              "palette": [
+                "#995b31",
+                "#ffcd75",
+                "#fff5b3",
+                "#6a1438",
+                "#b13e53",
+                "#ef9e9a",
+                "#0e0f79",
+                "#263aa2",
+                "#5178cb",
+                "#95c2f4",
+                "#525f74",
+                "#94b0c2",
+                "#d3eef3",
+                "#561c17",
+                "#8f563b",
+                "#e9c79d",
+                "#ffec27",
+                "#f4f4f4",
+                "#1a1c2c"
+              ],
+              "stats": {
+                "size": [
+                  32,
+                  32
+                ],
+                "frames": 4,
+                "layers": [
+                  "main"
+                ],
+                "durations_ms": [
+                  150,
+                  150,
+                  150,
+                  150
+                ],
+                "tags": {
+                  "idle": {
+                    "from": 1,
+                    "to": 4,
+                    "direction": "forward"
+                  }
+                },
+                "colors_used": 18,
+                "palette_size": 19,
+                "semi_alpha_px": 0,
+                "near_duplicate_colors": [
+                  [
+                    "#995b31",
+                    "#8f563b"
+                  ]
+                ],
+                "top_colors": [
+                  [
+                    "#1a1c2c",
+                    546
+                  ],
+                  [
+                    "#b13e53",
+                    248
+                  ],
+                  [
+                    "#fff5b3",
+                    200
+                  ],
+                  [
+                    "#525f74",
+                    188
+                  ],
+                  [
+                    "#0e0f79",
+                    114
+                  ],
+                  [
+                    "#94b0c2",
+                    104
+                  ],
+                  [
+                    "#5178cb",
+                    92
+                  ],
+                  [
+                    "#263aa2",
+                    84
+                  ],
+                  [
+                    "#561c17",
+                    80
+                  ],
+                  [
+                    "#d3eef3",
+                    64
+                  ],
+                  [
+                    "#8f563b",
+                    64
+                  ],
+                  [
+                    "#6a1438",
+                    48
+                  ]
+                ]
+              },
+              "params": {
+                "source": "template",
+                "template": "character",
+                "params": {
+                  "frames": 4
+                },
+                "clean": {
+                  "strip_checker": false,
+                  "scale": "auto",
+                  "max_colors": 24,
+                  "harden_alpha": true,
+                  "despeckle": 2,
+                  "dedupe": 10,
+                  "dehalo": false,
+                  "quantize_dither": false
+                }
+              }
+            },
+            "files": [
+              {
+                "path": "characters/dlv_184251/dlv_184251.gif",
+                "container_path": "/data/assets/characters/dlv_184251/dlv_184251.gif",
+                "size_bytes": 17057,
+                "sha256": "38b1e0721bdac509c24ad8494f5dfedc58ec51bd130deedf9ad0e6f699554cf8",
+                "kind": "gif",
+                "format": "GIF",
+                "width": 256,
+                "height": 256,
+                "mode": "P",
+                "frames": 4
+              },
+              {
+                "path": "characters/dlv_184251/dlv_184251.png",
+                "container_path": "/data/assets/characters/dlv_184251/dlv_184251.png",
+                "size_bytes": 639,
+                "sha256": "8805c085e02c52641043f70ac9aa6a4b057bf906f989f9f21b958f19c9be68b1",
+                "kind": "png",
+                "format": "PNG",
+                "width": 32,
+                "height": 32,
+                "mode": "RGBA",
+                "has_transparency": true
+              },
+              {
+                "path": "characters/dlv_184251/dlv_184251@8x.png",
+                "container_path": "/data/assets/characters/dlv_184251/dlv_184251@8x.png",
+                "size_bytes": 1560,
+                "sha256": "a3dbff085520e68ff80a59db7440a7101b23ac7205d819b65e3fec8e04119ea9",
+                "kind": "png",
+                "format": "PNG",
+                "width": 256,
+                "height": 256,
+                "mode": "RGBA",
+                "has_transparency": true
+              },
+              {
+                "path": "characters/dlv_184251/dlv_184251_sheet.json",
+                "container_path": "/data/assets/characters/dlv_184251/dlv_184251_sheet.json",
+                "size_bytes": 1484,
+                "sha256": "d3c1b84084851a0338d7bbbf9d1821600bbee7b917c862fedcd2341048502b79",
+                "kind": "json"
+              },
+              {
+                "path": "characters/dlv_184251/dlv_184251_sheet.png",
+                "container_path": "/data/assets/characters/dlv_184251/dlv_184251_sheet.png",
+                "size_bytes": 1091,
+                "sha256": "5277b2de6a12a9d70dc5c3df0a23a4095c1ba24bb534c8116cac4dedbc9edae4",
+                "kind": "png",
+                "format": "PNG",
+                "width": 67,
+                "height": 67,
+                "mode": "RGBA",
+                "has_transparency": true
+              }
+            ],
+            "godot": {
+              "texture_filter": "nearest",
+              "master_scale": "1x PNG 是资产本体；@Nx 只用于预览",
+              "spritesheet_png": "characters/dlv_184251/dlv_184251_sheet.png",
+              "spritesheet_json": "characters/dlv_184251/dlv_184251_sheet.json",
+              "json_format": "Aseprite-compatible (frames[].frame/duration, meta.frameTags)",
+              "suggested_fps": 6.67
+            },
+            "generator": {
+              "service": "asset-service",
+              "version": "1.0.0",
+              "engine": {
+                "version": "1.0.0",
+                "root": "/opt/pixel-art-studio",
+                "license": "MIT",
+                "engine_module": "pixelstudio.py",
+                "lpc_adapter": true,
+                "import_error": null
+              }
+            }
+          }
+        },
+        "2": {
+          "version": 2,
+          "dir": "res://assets/delivered/character/dlv_184251/v2",
+          "primary": "res://assets/delivered/character/dlv_184251/v2/dlv_184251.png",
+          "sheet_png": "res://assets/delivered/character/dlv_184251/v2/dlv_184251_sheet.png",
+          "sheet_json": "res://assets/delivered/character/dlv_184251/v2/dlv_184251_sheet.json",
+          "frames": 4,
+          "durations_ms": [
+            150,
+            150,
+            150,
+            150
+          ],
+          "suggested_fps": 6.67,
+          "content_hash": "2417a9b1570b89ae58aacbcb68f4f405aaa90800d49ed19a80699d982aa88cf9",
+          "bundle_id": "e7d822e0c3d6",
+          "installed_at": "2026-12-07T18:42:58+08:00",
+          "files": [
+            {
+              "path": "dlv_184251.gif",
+              "size_bytes": 17057,
+              "sha256": "52bc75dbda408ac63640a50bf994743a14d6589d2bab8cb24b4dd2b4518df4a5"
+            },
+            {
+              "path": "dlv_184251.png",
+              "size_bytes": 649,
+              "sha256": "7620a6a2ad00a8fa617e966777423beba220e781bb45c0697abe474b4eb3f687"
+            },
+            {
+              "path": "dlv_184251@8x.png",
+              "size_bytes": 1573,
+              "sha256": "0d78c2469aa4a86dae5ba2512b76fb138e904d31b2873984d9d2b99e6c6db789"
+            },
+            {
+              "path": "dlv_184251_sheet.json",
+              "size_bytes": 1484,
+              "sha256": "d3c1b84084851a0338d7bbbf9d1821600bbee7b917c862fedcd2341048502b79"
+            },
+            {
+              "path": "dlv_184251_sheet.png",
+              "size_bytes": 1091,
+              "sha256": "ac924281199897b30d1abe2a64d32d0ec693eaa30ff1c47a5fdc81edeced6786"
+            }
+          ],
+          "metadata": {
+            "schema": "asset-service/1",
+            "name": "dlv_184251",
+            "kind": "character",
+            "generated_at": "2026-12-07T18:42:55+08:00",
+            "job_id": "633e2026fae5",
+            "asset_dir": "characters/dlv_184251",
+            "art": {
+              "origin": "self_implemented_template",
+              "template": "character",
+              "canvas": [
+                32,
+                32
+              ],
+              "frames": 4,
+              "durations_ms": [
+                150,
+                150,
+                150,
+                150
+              ],
+              "tags": {
+                "idle": {
+                  "from": 1,
+                  "to": 4,
+                  "direction": "forward"
+                }
+              },
+              "palette": [
+                "#995b31",
+                "#ffcd75",
+                "#fff5b3",
+                "#6a1438",
+                "#b13e53",
+                "#ef9e9a",
+                "#0c3894",
+                "#256bb7",
+                "#52a8da",
+                "#97e8fd",
+                "#525f74",
+                "#94b0c2",
+                "#d3eef3",
+                "#561c17",
+                "#8f563b",
+                "#e9c79d",
+                "#ffec27",
+                "#f4f4f4",
+                "#1a1c2c"
+              ],
+              "stats": {
+                "size": [
+                  32,
+                  32
+                ],
+                "frames": 4,
+                "layers": [
+                  "main"
+                ],
+                "durations_ms": [
+                  150,
+                  150,
+                  150,
+                  150
+                ],
+                "tags": {
+                  "idle": {
+                    "from": 1,
+                    "to": 4,
+                    "direction": "forward"
+                  }
+                },
+                "colors_used": 18,
+                "palette_size": 19,
+                "semi_alpha_px": 0,
+                "near_duplicate_colors": [
+                  [
+                    "#995b31",
+                    "#8f563b"
+                  ]
+                ],
+                "top_colors": [
+                  [
+                    "#1a1c2c",
+                    546
+                  ],
+                  [
+                    "#b13e53",
+                    248
+                  ],
+                  [
+                    "#fff5b3",
+                    200
+                  ],
+                  [
+                    "#525f74",
+                    188
+                  ],
+                  [
+                    "#0c3894",
+                    114
+                  ],
+                  [
+                    "#94b0c2",
+                    104
+                  ],
+                  [
+                    "#52a8da",
+                    92
+                  ],
+                  [
+                    "#256bb7",
+                    84
+                  ],
+                  [
+                    "#561c17",
+                    80
+                  ],
+                  [
+                    "#d3eef3",
+                    64
+                  ],
+                  [
+                    "#8f563b",
+                    64
+                  ],
+                  [
+                    "#6a1438",
+                    48
+                  ]
+                ]
+              },
+              "params": {
+                "source": "template",
+                "template": "character",
+                "params": {
+                  "frames": 4,
+                  "cloth": "#41a6f6"
+                },
+                "clean": {
+                  "strip_checker": false,
+                  "scale": "auto",
+                  "max_colors": 24,
+                  "harden_alpha": true,
+                  "despeckle": 2,
+                  "dedupe": 10,
+                  "dehalo": false,
+                  "quantize_dither": false
+                }
+              }
+            },
+            "files": [
+              {
+                "path": "characters/dlv_184251/dlv_184251.gif",
+                "container_path": "/data/assets/characters/dlv_184251/dlv_184251.gif",
+                "size_bytes": 17057,
+                "sha256": "52bc75dbda408ac63640a50bf994743a14d6589d2bab8cb24b4dd2b4518df4a5",
+                "kind": "gif",
+                "format": "GIF",
+                "width": 256,
+                "height": 256,
+                "mode": "P",
+                "frames": 4
+              },
+              {
+                "path": "characters/dlv_184251/dlv_184251.png",
+                "container_path": "/data/assets/characters/dlv_184251/dlv_184251.png",
+                "size_bytes": 649,
+                "sha256": "7620a6a2ad00a8fa617e966777423beba220e781bb45c0697abe474b4eb3f687",
+                "kind": "png",
+                "format": "PNG",
+                "width": 32,
+                "height": 32,
+                "mode": "RGBA",
+                "has_transparency": true
+              },
+              {
+                "path": "characters/dlv_184251/dlv_184251@8x.png",
+                "container_path": "/data/assets/characters/dlv_184251/dlv_184251@8x.png",
+                "size_bytes": 1573,
+                "sha256": "0d78c2469aa4a86dae5ba2512b76fb138e904d31b2873984d9d2b99e6c6db789",
+                "kind": "png",
+                "format": "PNG",
+                "width": 256,
+                "height": 256,
+                "mode": "RGBA",
+                "has_transparency": true
+              },
+              {
+                "path": "characters/dlv_184251/dlv_184251_sheet.json",
+                "container_path": "/data/assets/characters/dlv_184251/dlv_184251_sheet.json",
+                "size_bytes": 1484,
+                "sha256": "d3c1b84084851a0338d7bbbf9d1821600bbee7b917c862fedcd2341048502b79",
+                "kind": "json"
+              },
+              {
+                "path": "characters/dlv_184251/dlv_184251_sheet.png",
+                "container_path": "/data/assets/characters/dlv_184251/dlv_184251_sheet.png",
+                "size_bytes": 1091,
+                "sha256": "ac924281199897b30d1abe2a64d32d0ec693eaa30ff1c47a5fdc81edeced6786",
+                "kind": "png",
+                "format": "PNG",
+                "width": 67,
+                "height": 67,
+                "mode": "RGBA",
+                "has_transparency": true
+              }
+            ],
+            "godot": {
+              "texture_filter": "nearest",
+              "master_scale": "1x PNG 是资产本体；@Nx 只用于预览",
+              "spritesheet_png": "characters/dlv_184251/dlv_184251_sheet.png",
+              "spritesheet_json": "characters/dlv_184251/dlv_184251_sheet.json",
+              "json_format": "Aseprite-compatible (frames[].frame/duration, meta.frameTags)",
+              "suggested_fps": 6.67
+            },
+            "generator": {
+              "service": "asset-service",
+              "version": "1.0.0",
+              "engine": {
+                "version": "1.0.0",
+                "root": "/opt/pixel-art-studio",
+                "license": "MIT",
+                "engine_module": "pixelstudio.py",
+                "lpc_adapter": true,
+                "import_error": null
+              }
+            }
+          }
+        }
+      }
+    },
+    "character/dlv_probe1": {
+      "category": "character",
+      "name": "dlv_probe1",
+      "display_name": "dlv_probe1",
+      "tags": [],
+      "current": 1,
+      "versions": {
+        "1": {
+          "version": 1,
+          "dir": "res://assets/delivered/character/dlv_probe1/v1",
+          "primary": "res://assets/delivered/character/dlv_probe1/v1/dlv_probe1.png",
+          "sheet_png": "res://assets/delivered/character/dlv_probe1/v1/dlv_probe1_sheet.png",
+          "sheet_json": "res://assets/delivered/character/dlv_probe1/v1/dlv_probe1_sheet.json",
+          "frames": 4,
+          "durations_ms": [
+            150,
+            150,
+            150,
+            150
+          ],
+          "suggested_fps": 6.67,
+          "content_hash": "3a538c60b9de98f5882c477f1e4295bf2737cb823bafa578c040d198816a8efc",
+          "bundle_id": "a232902d41b6",
+          "installed_at": "2026-12-07T18:41:45+08:00",
+          "files": [
+            {
+              "path": "dlv_probe1.gif",
+              "size_bytes": 17057,
+              "sha256": "38b1e0721bdac509c24ad8494f5dfedc58ec51bd130deedf9ad0e6f699554cf8"
+            },
+            {
+              "path": "dlv_probe1.png",
+              "size_bytes": 639,
+              "sha256": "8805c085e02c52641043f70ac9aa6a4b057bf906f989f9f21b958f19c9be68b1"
+            },
+            {
+              "path": "dlv_probe1@8x.png",
+              "size_bytes": 1560,
+              "sha256": "a3dbff085520e68ff80a59db7440a7101b23ac7205d819b65e3fec8e04119ea9"
+            },
+            {
+              "path": "dlv_probe1_sheet.json",
+              "size_bytes": 1484,
+              "sha256": "d703794ea836ac5a5516cbee871a5fcc543362b7490889bc66214a3435347b78"
+            },
+            {
+              "path": "dlv_probe1_sheet.png",
+              "size_bytes": 1091,
+              "sha256": "5277b2de6a12a9d70dc5c3df0a23a4095c1ba24bb534c8116cac4dedbc9edae4"
+            }
+          ],
+          "metadata": {
+            "schema": "asset-service/1",
+            "name": "dlv_probe1",
+            "kind": "character",
+            "generated_at": "2026-12-07T18:36:23+08:00",
+            "job_id": "3bfaf2db163f",
+            "asset_dir": "characters/dlv_probe1",
+            "art": {
+              "origin": "self_implemented_template",
+              "template": "character",
+              "canvas": [
+                32,
+                32
+              ],
+              "frames": 4,
+              "durations_ms": [
+                150,
+                150,
+                150,
+                150
+              ],
+              "tags": {
+                "idle": {
+                  "from": 1,
+                  "to": 4,
+                  "direction": "forward"
+                }
+              },
+              "palette": [
+                "#995b31",
+                "#ffcd75",
+                "#fff5b3",
+                "#6a1438",
+                "#b13e53",
+                "#ef9e9a",
+                "#0e0f79",
+                "#263aa2",
+                "#5178cb",
+                "#95c2f4",
+                "#525f74",
+                "#94b0c2",
+                "#d3eef3",
+                "#561c17",
+                "#8f563b",
+                "#e9c79d",
+                "#ffec27",
+                "#f4f4f4",
+                "#1a1c2c"
+              ],
+              "stats": {
+                "size": [
+                  32,
+                  32
+                ],
+                "frames": 4,
+                "layers": [
+                  "main"
+                ],
+                "durations_ms": [
+                  150,
+                  150,
+                  150,
+                  150
+                ],
+                "tags": {
+                  "idle": {
+                    "from": 1,
+                    "to": 4,
+                    "direction": "forward"
+                  }
+                },
+                "colors_used": 18,
+                "palette_size": 19,
+                "semi_alpha_px": 0,
+                "near_duplicate_colors": [
+                  [
+                    "#995b31",
+                    "#8f563b"
+                  ]
+                ],
+                "top_colors": [
+                  [
+                    "#1a1c2c",
+                    546
+                  ],
+                  [
+                    "#b13e53",
+                    248
+                  ],
+                  [
+                    "#fff5b3",
+                    200
+                  ],
+                  [
+                    "#525f74",
+                    188
+                  ],
+                  [
+                    "#0e0f79",
+                    114
+                  ],
+                  [
+                    "#94b0c2",
+                    104
+                  ],
+                  [
+                    "#5178cb",
+                    92
+                  ],
+                  [
+                    "#263aa2",
+                    84
+                  ],
+                  [
+                    "#561c17",
+                    80
+                  ],
+                  [
+                    "#d3eef3",
+                    64
+                  ],
+                  [
+                    "#8f563b",
+                    64
+                  ],
+                  [
+                    "#6a1438",
+                    48
+                  ]
+                ]
+              },
+              "params": {
+                "source": "template",
+                "template": "character",
+                "params": {
+                  "frames": 4
+                },
+                "clean": {
+                  "strip_checker": false,
+                  "scale": "auto",
+                  "max_colors": 24,
+                  "harden_alpha": true,
+                  "despeckle": 2,
+                  "dedupe": 10,
+                  "dehalo": false,
+                  "quantize_dither": false
+                }
+              }
+            },
+            "files": [
+              {
+                "path": "characters/dlv_probe1/dlv_probe1.gif",
+                "container_path": "/data/assets/characters/dlv_probe1/dlv_probe1.gif",
+                "size_bytes": 17057,
+                "sha256": "38b1e0721bdac509c24ad8494f5dfedc58ec51bd130deedf9ad0e6f699554cf8",
+                "kind": "gif",
+                "format": "GIF",
+                "width": 256,
+                "height": 256,
+                "mode": "P",
+                "frames": 4
+              },
+              {
+                "path": "characters/dlv_probe1/dlv_probe1.png",
+                "container_path": "/data/assets/characters/dlv_probe1/dlv_probe1.png",
+                "size_bytes": 639,
+                "sha256": "8805c085e02c52641043f70ac9aa6a4b057bf906f989f9f21b958f19c9be68b1",
+                "kind": "png",
+                "format": "PNG",
+                "width": 32,
+                "height": 32,
+                "mode": "RGBA",
+                "has_transparency": true
+              },
+              {
+                "path": "characters/dlv_probe1/dlv_probe1@8x.png",
+                "container_path": "/data/assets/characters/dlv_probe1/dlv_probe1@8x.png",
+                "size_bytes": 1560,
+                "sha256": "a3dbff085520e68ff80a59db7440a7101b23ac7205d819b65e3fec8e04119ea9",
+                "kind": "png",
+                "format": "PNG",
+                "width": 256,
+                "height": 256,
+                "mode": "RGBA",
+                "has_transparency": true
+              },
+              {
+                "path": "characters/dlv_probe1/dlv_probe1_sheet.json",
+                "container_path": "/data/assets/characters/dlv_probe1/dlv_probe1_sheet.json",
+                "size_bytes": 1484,
+                "sha256": "d703794ea836ac5a5516cbee871a5fcc543362b7490889bc66214a3435347b78",
+                "kind": "json"
+              },
+              {
+                "path": "characters/dlv_probe1/dlv_probe1_sheet.png",
+                "container_path": "/data/assets/characters/dlv_probe1/dlv_probe1_sheet.png",
+                "size_bytes": 1091,
+                "sha256": "5277b2de6a12a9d70dc5c3df0a23a4095c1ba24bb534c8116cac4dedbc9edae4",
+                "kind": "png",
+                "format": "PNG",
+                "width": 67,
+                "height": 67,
+                "mode": "RGBA",
+                "has_transparency": true
+              }
+            ],
+            "godot": {
+              "texture_filter": "nearest",
+              "master_scale": "1x PNG 是资产本体；@Nx 只用于预览",
+              "spritesheet_png": "characters/dlv_probe1/dlv_probe1_sheet.png",
+              "spritesheet_json": "characters/dlv_probe1/dlv_probe1_sheet.json",
+              "json_format": "Aseprite-compatible (frames[].frame/duration, meta.frameTags)",
+              "suggested_fps": 6.67
+            },
+            "generator": {
+              "service": "asset-service",
+              "version": "1.0.0",
+              "engine": {
+                "version": "1.0.0",
+                "root": "/opt/pixel-art-studio",
+                "license": "MIT",
+                "engine_module": "pixelstudio.py",
+                "lpc_adapter": true,
+                "import_error": null
+              }
+            }
+          }
+        }
+      }
+    },
+    "character/dlv_probe2": {
+      "category": "character",
+      "name": "dlv_probe2",
+      "display_name": "dlv_probe2",
+      "tags": [],
+      "current": 1,
+      "versions": {
+        "1": {
+          "version": 1,
+          "dir": "res://assets/delivered/character/dlv_probe2/v1",
+          "primary": "res://assets/delivered/character/dlv_probe2/v1/dlv_probe2.png",
+          "sheet_png": "res://assets/delivered/character/dlv_probe2/v1/dlv_probe2_sheet.png",
+          "sheet_json": "res://assets/delivered/character/dlv_probe2/v1/dlv_probe2_sheet.json",
+          "frames": 4,
+          "durations_ms": [
+            150,
+            150,
+            150,
+            150
+          ],
+          "suggested_fps": 6.67,
+          "content_hash": "b1ee565160540238c3d6104e3a008cefafa87a917a5eef89c47283e28fafec26",
+          "bundle_id": "0d3a80f845a8",
+          "installed_at": "2026-12-07T18:41:45+08:00",
+          "files": [
+            {
+              "path": "dlv_probe2.gif",
+              "size_bytes": 17057,
+              "sha256": "38b1e0721bdac509c24ad8494f5dfedc58ec51bd130deedf9ad0e6f699554cf8"
+            },
+            {
+              "path": "dlv_probe2.png",
+              "size_bytes": 639,
+              "sha256": "8805c085e02c52641043f70ac9aa6a4b057bf906f989f9f21b958f19c9be68b1"
+            },
+            {
+              "path": "dlv_probe2@8x.png",
+              "size_bytes": 1560,
+              "sha256": "a3dbff085520e68ff80a59db7440a7101b23ac7205d819b65e3fec8e04119ea9"
+            },
+            {
+              "path": "dlv_probe2_sheet.json",
+              "size_bytes": 1484,
+              "sha256": "6b88113f55befe759e68710724c41fc5eab529eb2f1d17beae1504e940777bed"
+            },
+            {
+              "path": "dlv_probe2_sheet.png",
+              "size_bytes": 1091,
+              "sha256": "5277b2de6a12a9d70dc5c3df0a23a4095c1ba24bb534c8116cac4dedbc9edae4"
+            }
+          ],
+          "metadata": {
+            "schema": "asset-service/1",
+            "name": "dlv_probe2",
+            "kind": "character",
+            "generated_at": "2026-12-07T18:36:28+08:00",
+            "job_id": "1eabb2df2d94",
+            "asset_dir": "characters/dlv_probe2",
+            "art": {
+              "origin": "self_implemented_template",
+              "template": "character",
+              "canvas": [
+                32,
+                32
+              ],
+              "frames": 4,
+              "durations_ms": [
+                150,
+                150,
+                150,
+                150
+              ],
+              "tags": {
+                "idle": {
+                  "from": 1,
+                  "to": 4,
+                  "direction": "forward"
+                }
+              },
+              "palette": [
+                "#995b31",
+                "#ffcd75",
+                "#fff5b3",
+                "#6a1438",
+                "#b13e53",
+                "#ef9e9a",
+                "#0e0f79",
+                "#263aa2",
+                "#5178cb",
+                "#95c2f4",
+                "#525f74",
+                "#94b0c2",
+                "#d3eef3",
+                "#561c17",
+                "#8f563b",
+                "#e9c79d",
+                "#ffec27",
+                "#f4f4f4",
+                "#1a1c2c"
+              ],
+              "stats": {
+                "size": [
+                  32,
+                  32
+                ],
+                "frames": 4,
+                "layers": [
+                  "main"
+                ],
+                "durations_ms": [
+                  150,
+                  150,
+                  150,
+                  150
+                ],
+                "tags": {
+                  "idle": {
+                    "from": 1,
+                    "to": 4,
+                    "direction": "forward"
+                  }
+                },
+                "colors_used": 18,
+                "palette_size": 19,
+                "semi_alpha_px": 0,
+                "near_duplicate_colors": [
+                  [
+                    "#995b31",
+                    "#8f563b"
+                  ]
+                ],
+                "top_colors": [
+                  [
+                    "#1a1c2c",
+                    546
+                  ],
+                  [
+                    "#b13e53",
+                    248
+                  ],
+                  [
+                    "#fff5b3",
+                    200
+                  ],
+                  [
+                    "#525f74",
+                    188
+                  ],
+                  [
+                    "#0e0f79",
+                    114
+                  ],
+                  [
+                    "#94b0c2",
+                    104
+                  ],
+                  [
+                    "#5178cb",
+                    92
+                  ],
+                  [
+                    "#263aa2",
+                    84
+                  ],
+                  [
+                    "#561c17",
+                    80
+                  ],
+                  [
+                    "#d3eef3",
+                    64
+                  ],
+                  [
+                    "#8f563b",
+                    64
+                  ],
+                  [
+                    "#6a1438",
+                    48
+                  ]
+                ]
+              },
+              "params": {
+                "source": "template",
+                "template": "character",
+                "params": {
+                  "frames": 4
+                },
+                "clean": {
+                  "strip_checker": false,
+                  "scale": "auto",
+                  "max_colors": 24,
+                  "harden_alpha": true,
+                  "despeckle": 2,
+                  "dedupe": 10,
+                  "dehalo": false,
+                  "quantize_dither": false
+                }
+              }
+            },
+            "files": [
+              {
+                "path": "characters/dlv_probe2/dlv_probe2.gif",
+                "container_path": "/data/assets/characters/dlv_probe2/dlv_probe2.gif",
+                "size_bytes": 17057,
+                "sha256": "38b1e0721bdac509c24ad8494f5dfedc58ec51bd130deedf9ad0e6f699554cf8",
+                "kind": "gif",
+                "format": "GIF",
+                "width": 256,
+                "height": 256,
+                "mode": "P",
+                "frames": 4
+              },
+              {
+                "path": "characters/dlv_probe2/dlv_probe2.png",
+                "container_path": "/data/assets/characters/dlv_probe2/dlv_probe2.png",
+                "size_bytes": 639,
+                "sha256": "8805c085e02c52641043f70ac9aa6a4b057bf906f989f9f21b958f19c9be68b1",
+                "kind": "png",
+                "format": "PNG",
+                "width": 32,
+                "height": 32,
+                "mode": "RGBA",
+                "has_transparency": true
+              },
+              {
+                "path": "characters/dlv_probe2/dlv_probe2@8x.png",
+                "container_path": "/data/assets/characters/dlv_probe2/dlv_probe2@8x.png",
+                "size_bytes": 1560,
+                "sha256": "a3dbff085520e68ff80a59db7440a7101b23ac7205d819b65e3fec8e04119ea9",
+                "kind": "png",
+                "format": "PNG",
+                "width": 256,
+                "height": 256,
+                "mode": "RGBA",
+                "has_transparency": true
+              },
+              {
+                "path": "characters/dlv_probe2/dlv_probe2_sheet.json",
+                "container_path": "/data/assets/characters/dlv_probe2/dlv_probe2_sheet.json",
+                "size_bytes": 1484,
+                "sha256": "6b88113f55befe759e68710724c41fc5eab529eb2f1d17beae1504e940777bed",
+                "kind": "json"
+              },
+              {
+                "path": "characters/dlv_probe2/dlv_probe2_sheet.png",
+                "container_path": "/data/assets/characters/dlv_probe2/dlv_probe2_sheet.png",
+                "size_bytes": 1091,
+                "sha256": "5277b2de6a12a9d70dc5c3df0a23a4095c1ba24bb534c8116cac4dedbc9edae4",
+                "kind": "png",
+                "format": "PNG",
+                "width": 67,
+                "height": 67,
+                "mode": "RGBA",
+                "has_transparency": true
+              }
+            ],
+            "godot": {
+              "texture_filter": "nearest",
+              "master_scale": "1x PNG 是资产本体；@Nx 只用于预览",
+              "spritesheet_png": "characters/dlv_probe2/dlv_probe2_sheet.png",
+              "spritesheet_json": "characters/dlv_probe2/dlv_probe2_sheet.json",
+              "json_format": "Aseprite-compatible (frames[].frame/duration, meta.frameTags)",
+              "suggested_fps": 6.67
+            },
+            "generator": {
+              "service": "asset-service",
+              "version": "1.0.0",
+              "engine": {
+                "version": "1.0.0",
+                "root": "/opt/pixel-art-studio",
+                "license": "MIT",
+                "engine_module": "pixelstudio.py",
+                "lpc_adapter": true,
+                "import_error": null
+              }
+            }
+          }
+        }
+      }
+    },
+    "character/dlvdup_184057": {
+      "category": "character",
+      "name": "dlvdup_184057",
+      "display_name": "dlvdup_184057",
+      "tags": [],
+      "current": 1,
+      "versions": {
+        "1": {
+          "version": 1,
+          "dir": "res://assets/delivered/character/dlvdup_184057/v1",
+          "primary": "res://assets/delivered/character/dlvdup_184057/v1/dlvdup_184057.png",
+          "sheet_png": "res://assets/delivered/character/dlvdup_184057/v1/dlvdup_184057_sheet.png",
+          "sheet_json": "res://assets/delivered/character/dlvdup_184057/v1/dlvdup_184057_sheet.json",
+          "frames": 4,
+          "durations_ms": [
+            150,
+            150,
+            150,
+            150
+          ],
+          "suggested_fps": 6.67,
+          "content_hash": "0fb8201f57ef9941e6a79f64c27fc237a8acd8b96a8ae5d46b3cb05ef0ae96ee",
+          "bundle_id": "d44c5bcfeb02",
+          "installed_at": "2026-12-07T18:41:46+08:00",
+          "files": [
+            {
+              "path": "dlvdup_184057.gif",
+              "size_bytes": 17057,
+              "sha256": "38b1e0721bdac509c24ad8494f5dfedc58ec51bd130deedf9ad0e6f699554cf8"
+            },
+            {
+              "path": "dlvdup_184057.png",
+              "size_bytes": 639,
+              "sha256": "8805c085e02c52641043f70ac9aa6a4b057bf906f989f9f21b958f19c9be68b1"
+            },
+            {
+              "path": "dlvdup_184057@8x.png",
+              "size_bytes": 1560,
+              "sha256": "a3dbff085520e68ff80a59db7440a7101b23ac7205d819b65e3fec8e04119ea9"
+            },
+            {
+              "path": "dlvdup_184057_sheet.json",
+              "size_bytes": 1487,
+              "sha256": "e724b447d6f2c99646f630bf0301bc6917edad13233825d6dff23a3b58391d57"
+            },
+            {
+              "path": "dlvdup_184057_sheet.png",
+              "size_bytes": 1091,
+              "sha256": "5277b2de6a12a9d70dc5c3df0a23a4095c1ba24bb534c8116cac4dedbc9edae4"
+            }
+          ],
+          "metadata": {
+            "schema": "asset-service/1",
+            "name": "dlvdup_184057",
+            "kind": "character",
+            "generated_at": "2026-12-07T18:41:02+08:00",
+            "job_id": "9e5dcf38c730",
+            "asset_dir": "characters/dlvdup_184057",
+            "art": {
+              "origin": "self_implemented_template",
+              "template": "character",
+              "canvas": [
+                32,
+                32
+              ],
+              "frames": 4,
+              "durations_ms": [
+                150,
+                150,
+                150,
+                150
+              ],
+              "tags": {
+                "idle": {
+                  "from": 1,
+                  "to": 4,
+                  "direction": "forward"
+                }
+              },
+              "palette": [
+                "#995b31",
+                "#ffcd75",
+                "#fff5b3",
+                "#6a1438",
+                "#b13e53",
+                "#ef9e9a",
+                "#0e0f79",
+                "#263aa2",
+                "#5178cb",
+                "#95c2f4",
+                "#525f74",
+                "#94b0c2",
+                "#d3eef3",
+                "#561c17",
+                "#8f563b",
+                "#e9c79d",
+                "#ffec27",
+                "#f4f4f4",
+                "#1a1c2c"
+              ],
+              "stats": {
+                "size": [
+                  32,
+                  32
+                ],
+                "frames": 4,
+                "layers": [
+                  "main"
+                ],
+                "durations_ms": [
+                  150,
+                  150,
+                  150,
+                  150
+                ],
+                "tags": {
+                  "idle": {
+                    "from": 1,
+                    "to": 4,
+                    "direction": "forward"
+                  }
+                },
+                "colors_used": 18,
+                "palette_size": 19,
+                "semi_alpha_px": 0,
+                "near_duplicate_colors": [
+                  [
+                    "#995b31",
+                    "#8f563b"
+                  ]
+                ],
+                "top_colors": [
+                  [
+                    "#1a1c2c",
+                    546
+                  ],
+                  [
+                    "#b13e53",
+                    248
+                  ],
+                  [
+                    "#fff5b3",
+                    200
+                  ],
+                  [
+                    "#525f74",
+                    188
+                  ],
+                  [
+                    "#0e0f79",
+                    114
+                  ],
+                  [
+                    "#94b0c2",
+                    104
+                  ],
+                  [
+                    "#5178cb",
+                    92
+                  ],
+                  [
+                    "#263aa2",
+                    84
+                  ],
+                  [
+                    "#561c17",
+                    80
+                  ],
+                  [
+                    "#d3eef3",
+                    64
+                  ],
+                  [
+                    "#8f563b",
+                    64
+                  ],
+                  [
+                    "#6a1438",
+                    48
+                  ]
+                ]
+              },
+              "params": {
+                "source": "template",
+                "template": "character",
+                "params": {
+                  "frames": 4
+                },
+                "clean": {
+                  "strip_checker": false,
+                  "scale": "auto",
+                  "max_colors": 24,
+                  "harden_alpha": true,
+                  "despeckle": 2,
+                  "dedupe": 10,
+                  "dehalo": false,
+                  "quantize_dither": false
+                }
+              }
+            },
+            "files": [
+              {
+                "path": "characters/dlvdup_184057/dlvdup_184057.gif",
+                "container_path": "/data/assets/characters/dlvdup_184057/dlvdup_184057.gif",
+                "size_bytes": 17057,
+                "sha256": "38b1e0721bdac509c24ad8494f5dfedc58ec51bd130deedf9ad0e6f699554cf8",
+                "kind": "gif",
+                "format": "GIF",
+                "width": 256,
+                "height": 256,
+                "mode": "P",
+                "frames": 4
+              },
+              {
+                "path": "characters/dlvdup_184057/dlvdup_184057.png",
+                "container_path": "/data/assets/characters/dlvdup_184057/dlvdup_184057.png",
+                "size_bytes": 639,
+                "sha256": "8805c085e02c52641043f70ac9aa6a4b057bf906f989f9f21b958f19c9be68b1",
+                "kind": "png",
+                "format": "PNG",
+                "width": 32,
+                "height": 32,
+                "mode": "RGBA",
+                "has_transparency": true
+              },
+              {
+                "path": "characters/dlvdup_184057/dlvdup_184057@8x.png",
+                "container_path": "/data/assets/characters/dlvdup_184057/dlvdup_184057@8x.png",
+                "size_bytes": 1560,
+                "sha256": "a3dbff085520e68ff80a59db7440a7101b23ac7205d819b65e3fec8e04119ea9",
+                "kind": "png",
+                "format": "PNG",
+                "width": 256,
+                "height": 256,
+                "mode": "RGBA",
+                "has_transparency": true
+              },
+              {
+                "path": "characters/dlvdup_184057/dlvdup_184057_sheet.json",
+                "container_path": "/data/assets/characters/dlvdup_184057/dlvdup_184057_sheet.json",
+                "size_bytes": 1487,
+                "sha256": "e724b447d6f2c99646f630bf0301bc6917edad13233825d6dff23a3b58391d57",
+                "kind": "json"
+              },
+              {
+                "path": "characters/dlvdup_184057/dlvdup_184057_sheet.png",
+                "container_path": "/data/assets/characters/dlvdup_184057/dlvdup_184057_sheet.png",
+                "size_bytes": 1091,
+                "sha256": "5277b2de6a12a9d70dc5c3df0a23a4095c1ba24bb534c8116cac4dedbc9edae4",
+                "kind": "png",
+                "format": "PNG",
+                "width": 67,
+                "height": 67,
+                "mode": "RGBA",
+                "has_transparency": true
+              }
+            ],
+            "godot": {
+              "texture_filter": "nearest",
+              "master_scale": "1x PNG 是资产本体；@Nx 只用于预览",
+              "spritesheet_png": "characters/dlvdup_184057/dlvdup_184057_sheet.png",
+              "spritesheet_json": "characters/dlvdup_184057/dlvdup_184057_sheet.json",
+              "json_format": "Aseprite-compatible (frames[].frame/duration, meta.frameTags)",
+              "suggested_fps": 6.67
+            },
+            "generator": {
+              "service": "asset-service",
+              "version": "1.0.0",
+              "engine": {
+                "version": "1.0.0",
+                "root": "/opt/pixel-art-studio",
+                "license": "MIT",
+                "engine_module": "pixelstudio.py",
+                "lpc_adapter": true,
+                "import_error": null
+              }
+            }
+          }
+        }
+      }
+    },
+    "character/dlvdup_184136": {
+      "category": "character",
+      "name": "dlvdup_184136",
+      "display_name": "dlvdup_184136",
+      "tags": [],
+      "current": 1,
+      "versions": {
+        "1": {
+          "version": 1,
+          "dir": "res://assets/delivered/character/dlvdup_184136/v1",
+          "primary": "res://assets/delivered/character/dlvdup_184136/v1/dlvdup_184136.png",
+          "sheet_png": "res://assets/delivered/character/dlvdup_184136/v1/dlvdup_184136_sheet.png",
+          "sheet_json": "res://assets/delivered/character/dlvdup_184136/v1/dlvdup_184136_sheet.json",
+          "frames": 4,
+          "durations_ms": [
+            150,
+            150,
+            150,
+            150
+          ],
+          "suggested_fps": 6.67,
+          "content_hash": "ae8d2249f05ab91e4504ff3277f49468dd8ffd38db3e94e7e0533f495547be65",
+          "bundle_id": "93b5fb9e1c51",
+          "installed_at": "2026-12-07T18:41:46+08:00",
+          "files": [
+            {
+              "path": "dlvdup_184136.gif",
+              "size_bytes": 17057,
+              "sha256": "38b1e0721bdac509c24ad8494f5dfedc58ec51bd130deedf9ad0e6f699554cf8"
+            },
+            {
+              "path": "dlvdup_184136.png",
+              "size_bytes": 639,
+              "sha256": "8805c085e02c52641043f70ac9aa6a4b057bf906f989f9f21b958f19c9be68b1"
+            },
+            {
+              "path": "dlvdup_184136@8x.png",
+              "size_bytes": 1560,
+              "sha256": "a3dbff085520e68ff80a59db7440a7101b23ac7205d819b65e3fec8e04119ea9"
+            },
+            {
+              "path": "dlvdup_184136_sheet.json",
+              "size_bytes": 1487,
+              "sha256": "5d9eb32a2ba7e145e7631b4b6d64a66a0f606cf472ee068d98023f0458186f50"
+            },
+            {
+              "path": "dlvdup_184136_sheet.png",
+              "size_bytes": 1091,
+              "sha256": "5277b2de6a12a9d70dc5c3df0a23a4095c1ba24bb534c8116cac4dedbc9edae4"
+            }
+          ],
+          "metadata": {
+            "schema": "asset-service/1",
+            "name": "dlvdup_184136",
+            "kind": "character",
+            "generated_at": "2026-12-07T18:41:40+08:00",
+            "job_id": "9d2ed00d02b0",
+            "asset_dir": "characters/dlvdup_184136",
+            "art": {
+              "origin": "self_implemented_template",
+              "template": "character",
+              "canvas": [
+                32,
+                32
+              ],
+              "frames": 4,
+              "durations_ms": [
+                150,
+                150,
+                150,
+                150
+              ],
+              "tags": {
+                "idle": {
+                  "from": 1,
+                  "to": 4,
+                  "direction": "forward"
+                }
+              },
+              "palette": [
+                "#995b31",
+                "#ffcd75",
+                "#fff5b3",
+                "#6a1438",
+                "#b13e53",
+                "#ef9e9a",
+                "#0e0f79",
+                "#263aa2",
+                "#5178cb",
+                "#95c2f4",
+                "#525f74",
+                "#94b0c2",
+                "#d3eef3",
+                "#561c17",
+                "#8f563b",
+                "#e9c79d",
+                "#ffec27",
+                "#f4f4f4",
+                "#1a1c2c"
+              ],
+              "stats": {
+                "size": [
+                  32,
+                  32
+                ],
+                "frames": 4,
+                "layers": [
+                  "main"
+                ],
+                "durations_ms": [
+                  150,
+                  150,
+                  150,
+                  150
+                ],
+                "tags": {
+                  "idle": {
+                    "from": 1,
+                    "to": 4,
+                    "direction": "forward"
+                  }
+                },
+                "colors_used": 18,
+                "palette_size": 19,
+                "semi_alpha_px": 0,
+                "near_duplicate_colors": [
+                  [
+                    "#995b31",
+                    "#8f563b"
+                  ]
+                ],
+                "top_colors": [
+                  [
+                    "#1a1c2c",
+                    546
+                  ],
+                  [
+                    "#b13e53",
+                    248
+                  ],
+                  [
+                    "#fff5b3",
+                    200
+                  ],
+                  [
+                    "#525f74",
+                    188
+                  ],
+                  [
+                    "#0e0f79",
+                    114
+                  ],
+                  [
+                    "#94b0c2",
+                    104
+                  ],
+                  [
+                    "#5178cb",
+                    92
+                  ],
+                  [
+                    "#263aa2",
+                    84
+                  ],
+                  [
+                    "#561c17",
+                    80
+                  ],
+                  [
+                    "#d3eef3",
+                    64
+                  ],
+                  [
+                    "#8f563b",
+                    64
+                  ],
+                  [
+                    "#6a1438",
+                    48
+                  ]
+                ]
+              },
+              "params": {
+                "source": "template",
+                "template": "character",
+                "params": {
+                  "frames": 4
+                },
+                "clean": {
+                  "strip_checker": false,
+                  "scale": "auto",
+                  "max_colors": 24,
+                  "harden_alpha": true,
+                  "despeckle": 2,
+                  "dedupe": 10,
+                  "dehalo": false,
+                  "quantize_dither": false
+                }
+              }
+            },
+            "files": [
+              {
+                "path": "characters/dlvdup_184136/dlvdup_184136.gif",
+                "container_path": "/data/assets/characters/dlvdup_184136/dlvdup_184136.gif",
+                "size_bytes": 17057,
+                "sha256": "38b1e0721bdac509c24ad8494f5dfedc58ec51bd130deedf9ad0e6f699554cf8",
+                "kind": "gif",
+                "format": "GIF",
+                "width": 256,
+                "height": 256,
+                "mode": "P",
+                "frames": 4
+              },
+              {
+                "path": "characters/dlvdup_184136/dlvdup_184136.png",
+                "container_path": "/data/assets/characters/dlvdup_184136/dlvdup_184136.png",
+                "size_bytes": 639,
+                "sha256": "8805c085e02c52641043f70ac9aa6a4b057bf906f989f9f21b958f19c9be68b1",
+                "kind": "png",
+                "format": "PNG",
+                "width": 32,
+                "height": 32,
+                "mode": "RGBA",
+                "has_transparency": true
+              },
+              {
+                "path": "characters/dlvdup_184136/dlvdup_184136@8x.png",
+                "container_path": "/data/assets/characters/dlvdup_184136/dlvdup_184136@8x.png",
+                "size_bytes": 1560,
+                "sha256": "a3dbff085520e68ff80a59db7440a7101b23ac7205d819b65e3fec8e04119ea9",
+                "kind": "png",
+                "format": "PNG",
+                "width": 256,
+                "height": 256,
+                "mode": "RGBA",
+                "has_transparency": true
+              },
+              {
+                "path": "characters/dlvdup_184136/dlvdup_184136_sheet.json",
+                "container_path": "/data/assets/characters/dlvdup_184136/dlvdup_184136_sheet.json",
+                "size_bytes": 1487,
+                "sha256": "5d9eb32a2ba7e145e7631b4b6d64a66a0f606cf472ee068d98023f0458186f50",
+                "kind": "json"
+              },
+              {
+                "path": "characters/dlvdup_184136/dlvdup_184136_sheet.png",
+                "container_path": "/data/assets/characters/dlvdup_184136/dlvdup_184136_sheet.png",
+                "size_bytes": 1091,
+                "sha256": "5277b2de6a12a9d70dc5c3df0a23a4095c1ba24bb534c8116cac4dedbc9edae4",
+                "kind": "png",
+                "format": "PNG",
+                "width": 67,
+                "height": 67,
+                "mode": "RGBA",
+                "has_transparency": true
+              }
+            ],
+            "godot": {
+              "texture_filter": "nearest",
+              "master_scale": "1x PNG 是资产本体；@Nx 只用于预览",
+              "spritesheet_png": "characters/dlvdup_184136/dlvdup_184136_sheet.png",
+              "spritesheet_json": "characters/dlvdup_184136/dlvdup_184136_sheet.json",
+              "json_format": "Aseprite-compatible (frames[].frame/duration, meta.frameTags)",
+              "suggested_fps": 6.67
+            },
+            "generator": {
+              "service": "asset-service",
+              "version": "1.0.0",
+              "engine": {
+                "version": "1.0.0",
+                "root": "/opt/pixel-art-studio",
+                "license": "MIT",
+                "engine_module": "pixelstudio.py",
+                "lpc_adapter": true,
+                "import_error": null
+              }
+            }
+          }
+        }
+      }
+    },
+    "character/dlvdup_184207": {
+      "category": "character",
+      "name": "dlvdup_184207",
+      "display_name": "dlvdup_184207",
+      "tags": [],
+      "current": 1,
+      "versions": {
+        "1": {
+          "version": 1,
+          "dir": "res://assets/delivered/character/dlvdup_184207/v1",
+          "primary": "res://assets/delivered/character/dlvdup_184207/v1/dlvdup_184207.png",
+          "sheet_png": "res://assets/delivered/character/dlvdup_184207/v1/dlvdup_184207_sheet.png",
+          "sheet_json": "res://assets/delivered/character/dlvdup_184207/v1/dlvdup_184207_sheet.json",
+          "frames": 4,
+          "durations_ms": [
+            150,
+            150,
+            150,
+            150
+          ],
+          "suggested_fps": 6.67,
+          "content_hash": "88aaf9e88d5f208b1af495751e526eaedfe081fbf3ca9fbbced998edad428007",
+          "bundle_id": "a4b0013b89cf",
+          "installed_at": "2026-12-07T18:42:13+08:00",
+          "files": [
+            {
+              "path": "dlvdup_184207.gif",
+              "size_bytes": 17057,
+              "sha256": "38b1e0721bdac509c24ad8494f5dfedc58ec51bd130deedf9ad0e6f699554cf8"
+            },
+            {
+              "path": "dlvdup_184207.png",
+              "size_bytes": 639,
+              "sha256": "8805c085e02c52641043f70ac9aa6a4b057bf906f989f9f21b958f19c9be68b1"
+            },
+            {
+              "path": "dlvdup_184207@8x.png",
+              "size_bytes": 1560,
+              "sha256": "a3dbff085520e68ff80a59db7440a7101b23ac7205d819b65e3fec8e04119ea9"
+            },
+            {
+              "path": "dlvdup_184207_sheet.json",
+              "size_bytes": 1487,
+              "sha256": "7b6ed2a2af6655e87b047951e6327f095334828bf17744a634f1e1d647815320"
+            },
+            {
+              "path": "dlvdup_184207_sheet.png",
+              "size_bytes": 1091,
+              "sha256": "5277b2de6a12a9d70dc5c3df0a23a4095c1ba24bb534c8116cac4dedbc9edae4"
+            }
+          ],
+          "metadata": {
+            "schema": "asset-service/1",
+            "name": "dlvdup_184207",
+            "kind": "character",
+            "generated_at": "2026-12-07T18:42:12+08:00",
+            "job_id": "bf9b662faf06",
+            "asset_dir": "characters/dlvdup_184207",
+            "art": {
+              "origin": "self_implemented_template",
+              "template": "character",
+              "canvas": [
+                32,
+                32
+              ],
+              "frames": 4,
+              "durations_ms": [
+                150,
+                150,
+                150,
+                150
+              ],
+              "tags": {
+                "idle": {
+                  "from": 1,
+                  "to": 4,
+                  "direction": "forward"
+                }
+              },
+              "palette": [
+                "#995b31",
+                "#ffcd75",
+                "#fff5b3",
+                "#6a1438",
+                "#b13e53",
+                "#ef9e9a",
+                "#0e0f79",
+                "#263aa2",
+                "#5178cb",
+                "#95c2f4",
+                "#525f74",
+                "#94b0c2",
+                "#d3eef3",
+                "#561c17",
+                "#8f563b",
+                "#e9c79d",
+                "#ffec27",
+                "#f4f4f4",
+                "#1a1c2c"
+              ],
+              "stats": {
+                "size": [
+                  32,
+                  32
+                ],
+                "frames": 4,
+                "layers": [
+                  "main"
+                ],
+                "durations_ms": [
+                  150,
+                  150,
+                  150,
+                  150
+                ],
+                "tags": {
+                  "idle": {
+                    "from": 1,
+                    "to": 4,
+                    "direction": "forward"
+                  }
+                },
+                "colors_used": 18,
+                "palette_size": 19,
+                "semi_alpha_px": 0,
+                "near_duplicate_colors": [
+                  [
+                    "#995b31",
+                    "#8f563b"
+                  ]
+                ],
+                "top_colors": [
+                  [
+                    "#1a1c2c",
+                    546
+                  ],
+                  [
+                    "#b13e53",
+                    248
+                  ],
+                  [
+                    "#fff5b3",
+                    200
+                  ],
+                  [
+                    "#525f74",
+                    188
+                  ],
+                  [
+                    "#0e0f79",
+                    114
+                  ],
+                  [
+                    "#94b0c2",
+                    104
+                  ],
+                  [
+                    "#5178cb",
+                    92
+                  ],
+                  [
+                    "#263aa2",
+                    84
+                  ],
+                  [
+                    "#561c17",
+                    80
+                  ],
+                  [
+                    "#d3eef3",
+                    64
+                  ],
+                  [
+                    "#8f563b",
+                    64
+                  ],
+                  [
+                    "#6a1438",
+                    48
+                  ]
+                ]
+              },
+              "params": {
+                "source": "template",
+                "template": "character",
+                "params": {
+                  "frames": 4
+                },
+                "clean": {
+                  "strip_checker": false,
+                  "scale": "auto",
+                  "max_colors": 24,
+                  "harden_alpha": true,
+                  "despeckle": 2,
+                  "dedupe": 10,
+                  "dehalo": false,
+                  "quantize_dither": false
+                }
+              }
+            },
+            "files": [
+              {
+                "path": "characters/dlvdup_184207/dlvdup_184207.gif",
+                "container_path": "/data/assets/characters/dlvdup_184207/dlvdup_184207.gif",
+                "size_bytes": 17057,
+                "sha256": "38b1e0721bdac509c24ad8494f5dfedc58ec51bd130deedf9ad0e6f699554cf8",
+                "kind": "gif",
+                "format": "GIF",
+                "width": 256,
+                "height": 256,
+                "mode": "P",
+                "frames": 4
+              },
+              {
+                "path": "characters/dlvdup_184207/dlvdup_184207.png",
+                "container_path": "/data/assets/characters/dlvdup_184207/dlvdup_184207.png",
+                "size_bytes": 639,
+                "sha256": "8805c085e02c52641043f70ac9aa6a4b057bf906f989f9f21b958f19c9be68b1",
+                "kind": "png",
+                "format": "PNG",
+                "width": 32,
+                "height": 32,
+                "mode": "RGBA",
+                "has_transparency": true
+              },
+              {
+                "path": "characters/dlvdup_184207/dlvdup_184207@8x.png",
+                "container_path": "/data/assets/characters/dlvdup_184207/dlvdup_184207@8x.png",
+                "size_bytes": 1560,
+                "sha256": "a3dbff085520e68ff80a59db7440a7101b23ac7205d819b65e3fec8e04119ea9",
+                "kind": "png",
+                "format": "PNG",
+                "width": 256,
+                "height": 256,
+                "mode": "RGBA",
+                "has_transparency": true
+              },
+              {
+                "path": "characters/dlvdup_184207/dlvdup_184207_sheet.json",
+                "container_path": "/data/assets/characters/dlvdup_184207/dlvdup_184207_sheet.json",
+                "size_bytes": 1487,
+                "sha256": "7b6ed2a2af6655e87b047951e6327f095334828bf17744a634f1e1d647815320",
+                "kind": "json"
+              },
+              {
+                "path": "characters/dlvdup_184207/dlvdup_184207_sheet.png",
+                "container_path": "/data/assets/characters/dlvdup_184207/dlvdup_184207_sheet.png",
+                "size_bytes": 1091,
+                "sha256": "5277b2de6a12a9d70dc5c3df0a23a4095c1ba24bb534c8116cac4dedbc9edae4",
+                "kind": "png",
+                "format": "PNG",
+                "width": 67,
+                "height": 67,
+                "mode": "RGBA",
+                "has_transparency": true
+              }
+            ],
+            "godot": {
+              "texture_filter": "nearest",
+              "master_scale": "1x PNG 是资产本体；@Nx 只用于预览",
+              "spritesheet_png": "characters/dlvdup_184207/dlvdup_184207_sheet.png",
+              "spritesheet_json": "characters/dlvdup_184207/dlvdup_184207_sheet.json",
+              "json_format": "Aseprite-compatible (frames[].frame/duration, meta.frameTags)",
+              "suggested_fps": 6.67
+            },
+            "generator": {
+              "service": "asset-service",
+              "version": "1.0.0",
+              "engine": {
+                "version": "1.0.0",
+                "root": "/opt/pixel-art-studio",
+                "license": "MIT",
+                "engine_module": "pixelstudio.py",
+                "lpc_adapter": true,
+                "import_error": null
+              }
+            }
+          }
+        }
+      }
+    },
+    "character/dlvdup_184251": {
+      "category": "character",
+      "name": "dlvdup_184251",
+      "display_name": "dlvdup_184251",
+      "tags": [],
+      "current": 1,
+      "versions": {
+        "1": {
+          "version": 1,
+          "dir": "res://assets/delivered/character/dlvdup_184251/v1",
+          "primary": "res://assets/delivered/character/dlvdup_184251/v1/dlvdup_184251.png",
+          "sheet_png": "res://assets/delivered/character/dlvdup_184251/v1/dlvdup_184251_sheet.png",
+          "sheet_json": "res://assets/delivered/character/dlvdup_184251/v1/dlvdup_184251_sheet.json",
+          "frames": 4,
+          "durations_ms": [
+            150,
+            150,
+            150,
+            150
+          ],
+          "suggested_fps": 6.67,
+          "content_hash": "1f7ef4aa074729b1b5a8e4fea91c8f4b835365609d16a11fa3cb84dc8786f83c",
+          "bundle_id": "849f41b6a0e6",
+          "installed_at": "2026-12-07T18:42:58+08:00",
+          "files": [
+            {
+              "path": "dlvdup_184251.gif",
+              "size_bytes": 17057,
+              "sha256": "38b1e0721bdac509c24ad8494f5dfedc58ec51bd130deedf9ad0e6f699554cf8"
+            },
+            {
+              "path": "dlvdup_184251.png",
+              "size_bytes": 639,
+              "sha256": "8805c085e02c52641043f70ac9aa6a4b057bf906f989f9f21b958f19c9be68b1"
+            },
+            {
+              "path": "dlvdup_184251@8x.png",
+              "size_bytes": 1560,
+              "sha256": "a3dbff085520e68ff80a59db7440a7101b23ac7205d819b65e3fec8e04119ea9"
+            },
+            {
+              "path": "dlvdup_184251_sheet.json",
+              "size_bytes": 1487,
+              "sha256": "715a03c864278415cf1b1cd60b5f456616fffb18dc74110592505d61cfdcb406"
+            },
+            {
+              "path": "dlvdup_184251_sheet.png",
+              "size_bytes": 1091,
+              "sha256": "5277b2de6a12a9d70dc5c3df0a23a4095c1ba24bb534c8116cac4dedbc9edae4"
+            }
+          ],
+          "metadata": {
+            "schema": "asset-service/1",
+            "name": "dlvdup_184251",
+            "kind": "character",
+            "generated_at": "2026-12-07T18:42:56+08:00",
+            "job_id": "fd62c7133889",
+            "asset_dir": "characters/dlvdup_184251",
+            "art": {
+              "origin": "self_implemented_template",
+              "template": "character",
+              "canvas": [
+                32,
+                32
+              ],
+              "frames": 4,
+              "durations_ms": [
+                150,
+                150,
+                150,
+                150
+              ],
+              "tags": {
+                "idle": {
+                  "from": 1,
+                  "to": 4,
+                  "direction": "forward"
+                }
+              },
+              "palette": [
+                "#995b31",
+                "#ffcd75",
+                "#fff5b3",
+                "#6a1438",
+                "#b13e53",
+                "#ef9e9a",
+                "#0e0f79",
+                "#263aa2",
+                "#5178cb",
+                "#95c2f4",
+                "#525f74",
+                "#94b0c2",
+                "#d3eef3",
+                "#561c17",
+                "#8f563b",
+                "#e9c79d",
+                "#ffec27",
+                "#f4f4f4",
+                "#1a1c2c"
+              ],
+              "stats": {
+                "size": [
+                  32,
+                  32
+                ],
+                "frames": 4,
+                "layers": [
+                  "main"
+                ],
+                "durations_ms": [
+                  150,
+                  150,
+                  150,
+                  150
+                ],
+                "tags": {
+                  "idle": {
+                    "from": 1,
+                    "to": 4,
+                    "direction": "forward"
+                  }
+                },
+                "colors_used": 18,
+                "palette_size": 19,
+                "semi_alpha_px": 0,
+                "near_duplicate_colors": [
+                  [
+                    "#995b31",
+                    "#8f563b"
+                  ]
+                ],
+                "top_colors": [
+                  [
+                    "#1a1c2c",
+                    546
+                  ],
+                  [
+                    "#b13e53",
+                    248
+                  ],
+                  [
+                    "#fff5b3",
+                    200
+                  ],
+                  [
+                    "#525f74",
+                    188
+                  ],
+                  [
+                    "#0e0f79",
+                    114
+                  ],
+                  [
+                    "#94b0c2",
+                    104
+                  ],
+                  [
+                    "#5178cb",
+                    92
+                  ],
+                  [
+                    "#263aa2",
+                    84
+                  ],
+                  [
+                    "#561c17",
+                    80
+                  ],
+                  [
+                    "#d3eef3",
+                    64
+                  ],
+                  [
+                    "#8f563b",
+                    64
+                  ],
+                  [
+                    "#6a1438",
+                    48
+                  ]
+                ]
+              },
+              "params": {
+                "source": "template",
+                "template": "character",
+                "params": {
+                  "frames": 4
+                },
+                "clean": {
+                  "strip_checker": false,
+                  "scale": "auto",
+                  "max_colors": 24,
+                  "harden_alpha": true,
+                  "despeckle": 2,
+                  "dedupe": 10,
+                  "dehalo": false,
+                  "quantize_dither": false
+                }
+              }
+            },
+            "files": [
+              {
+                "path": "characters/dlvdup_184251/dlvdup_184251.gif",
+                "container_path": "/data/assets/characters/dlvdup_184251/dlvdup_184251.gif",
+                "size_bytes": 17057,
+                "sha256": "38b1e0721bdac509c24ad8494f5dfedc58ec51bd130deedf9ad0e6f699554cf8",
+                "kind": "gif",
+                "format": "GIF",
+                "width": 256,
+                "height": 256,
+                "mode": "P",
+                "frames": 4
+              },
+              {
+                "path": "characters/dlvdup_184251/dlvdup_184251.png",
+                "container_path": "/data/assets/characters/dlvdup_184251/dlvdup_184251.png",
+                "size_bytes": 639,
+                "sha256": "8805c085e02c52641043f70ac9aa6a4b057bf906f989f9f21b958f19c9be68b1",
+                "kind": "png",
+                "format": "PNG",
+                "width": 32,
+                "height": 32,
+                "mode": "RGBA",
+                "has_transparency": true
+              },
+              {
+                "path": "characters/dlvdup_184251/dlvdup_184251@8x.png",
+                "container_path": "/data/assets/characters/dlvdup_184251/dlvdup_184251@8x.png",
+                "size_bytes": 1560,
+                "sha256": "a3dbff085520e68ff80a59db7440a7101b23ac7205d819b65e3fec8e04119ea9",
+                "kind": "png",
+                "format": "PNG",
+                "width": 256,
+                "height": 256,
+                "mode": "RGBA",
+                "has_transparency": true
+              },
+              {
+                "path": "characters/dlvdup_184251/dlvdup_184251_sheet.json",
+                "container_path": "/data/assets/characters/dlvdup_184251/dlvdup_184251_sheet.json",
+                "size_bytes": 1487,
+                "sha256": "715a03c864278415cf1b1cd60b5f456616fffb18dc74110592505d61cfdcb406",
+                "kind": "json"
+              },
+              {
+                "path": "characters/dlvdup_184251/dlvdup_184251_sheet.png",
+                "container_path": "/data/assets/characters/dlvdup_184251/dlvdup_184251_sheet.png",
+                "size_bytes": 1091,
+                "sha256": "5277b2de6a12a9d70dc5c3df0a23a4095c1ba24bb534c8116cac4dedbc9edae4",
+                "kind": "png",
+                "format": "PNG",
+                "width": 67,
+                "height": 67,
+                "mode": "RGBA",
+                "has_transparency": true
+              }
+            ],
+            "godot": {
+              "texture_filter": "nearest",
+              "master_scale": "1x PNG 是资产本体；@Nx 只用于预览",
+              "spritesheet_png": "characters/dlvdup_184251/dlvdup_184251_sheet.png",
+              "spritesheet_json": "characters/dlvdup_184251/dlvdup_184251_sheet.json",
+              "json_format": "Aseprite-compatible (frames[].frame/duration, meta.frameTags)",
+              "suggested_fps": 6.67
+            },
+            "generator": {
+              "service": "asset-service",
+              "version": "1.0.0",
+              "engine": {
+                "version": "1.0.0",
+                "root": "/opt/pixel-art-studio",
+                "license": "MIT",
+                "engine_module": "pixelstudio.py",
+                "lpc_adapter": true,
+                "import_error": null
+              }
+            }
+          }
+        }
+      }
+    },
+    "character/hero_knight": {
+      "category": "character",
+      "name": "hero_knight",
+      "display_name": "Hero Knight",
+      "tags": [
+        "chibi",
+        "knight"
+      ],
+      "current": 1,
+      "versions": {
+        "1": {
+          "version": 1,
+          "dir": "res://assets/delivered/character/hero_knight/v1",
+          "primary": "res://assets/delivered/character/hero_knight/v1/hero_knight.png",
+          "sheet_png": "res://assets/delivered/character/hero_knight/v1/hero_knight_sheet.png",
+          "sheet_json": "res://assets/delivered/character/hero_knight/v1/hero_knight_sheet.json",
+          "frames": 4,
+          "durations_ms": [
+            150,
+            150,
+            150,
+            150
+          ],
+          "suggested_fps": 6.67,
+          "content_hash": "011b044ca4e3824e772fd16c5ba644f5299a36dcaad66d6f3890f2bf670af0ae",
+          "bundle_id": "c45e964b0ce3",
+          "installed_at": "2026-12-07T18:41:45+08:00",
+          "files": [
+            {
+              "path": "hero_knight.gif",
+              "size_bytes": 12771,
+              "sha256": "149281c98e09780a3a6408d7f400812a41b619087a12df2f18f269f33ad605c6"
+            },
+            {
+              "path": "hero_knight.png",
+              "size_bytes": 648,
+              "sha256": "260c92d9725d4a0a7ab48a6848f4d8b4ab985e10852bc64d75668be76d12a8de"
+            },
+            {
+              "path": "hero_knight@8x.png",
+              "size_bytes": 1578,
+              "sha256": "bbfb483109e9d489c7e99a3545ec1c1433d4d3134bb1a8db6e41bb37fce50e8e"
+            },
+            {
+              "path": "hero_knight_sheet.json",
+              "size_bytes": 1485,
+              "sha256": "4401663cd8809173c1760d26a65093cdab2926a764cf875a91a6fcadd535ef24"
+            },
+            {
+              "path": "hero_knight_sheet.png",
+              "size_bytes": 1070,
+              "sha256": "cee7a679d4f389e365369eb84c5101d0f18f443327c2ad4420e6c88c25546c9b"
+            }
+          ],
+          "metadata": {
+            "schema": "asset-service/1",
+            "name": "hero_knight",
+            "kind": "character",
+            "generated_at": "2026-12-07T09:19:18+00:00",
+            "job_id": "4b51f1314f07",
+            "asset_dir": "characters/hero_knight",
+            "art": {
+              "origin": "self_implemented_template",
+              "template": "character",
+              "canvas": [
+                32,
+                32
+              ],
+              "frames": 4,
+              "durations_ms": [
+                150,
+                150,
+                150,
+                150
+              ],
+              "tags": {
+                "idle": {
+                  "from": 1,
+                  "to": 4,
+                  "direction": "forward"
+                }
+              },
+              "palette": [
+                "#995b31",
+                "#ffcd75",
+                "#fff5b3",
+                "#6a1438",
+                "#b13e53",
+                "#ef9e9a",
+                "#0e0f79",
+                "#263aa2",
+                "#5178cb",
+                "#95c2f4",
+                "#525f74",
+                "#94b0c2",
+                "#d3eef3",
+                "#561c17",
+                "#8f563b",
+                "#e9c79d",
+                "#ffec27",
+                "#f4f4f4",
+                "#1a1c2c"
+              ],
+              "stats": {
+                "size": [
+                  32,
+                  32
+                ],
+                "frames": 4,
+                "layers": [
+                  "main"
+                ],
+                "durations_ms": [
+                  150,
+                  150,
+                  150,
+                  150
+                ],
+                "tags": {
+                  "idle": {
+                    "from": 1,
+                    "to": 4,
+                    "direction": "forward"
+                  }
+                },
+                "colors_used": 18,
+                "palette_size": 19,
+                "semi_alpha_px": 0,
+                "near_duplicate_colors": [
+                  [
+                    "#995b31",
+                    "#8f563b"
+                  ]
+                ],
+                "top_colors": [
+                  [
+                    "#1a1c2c",
+                    542
+                  ],
+                  [
+                    "#b13e53",
+                    228
+                  ],
+                  [
+                    "#fff5b3",
+                    200
+                  ],
+                  [
+                    "#525f74",
+                    188
+                  ],
+                  [
+                    "#0e0f79",
+                    120
+                  ],
+                  [
+                    "#94b0c2",
+                    104
+                  ],
+                  [
+                    "#5178cb",
+                    92
+                  ],
+                  [
+                    "#263aa2",
+                    84
+                  ],
+                  [
+                    "#561c17",
+                    80
+                  ],
+                  [
+                    "#8f563b",
+                    80
+                  ],
+                  [
+                    "#d3eef3",
+                    64
+                  ],
+                  [
+                    "#6a1438",
+                    48
+                  ]
+                ]
+              },
+              "params": {
+                "source": "template",
+                "template": "character",
+                "params": {
+                  "frames": 4,
+                  "hair": "#b13e53",
+                  "cloth": "#3b5dc9"
+                },
+                "clean": {
+                  "strip_checker": false,
+                  "scale": "auto",
+                  "max_colors": 24,
+                  "harden_alpha": true,
+                  "despeckle": 2,
+                  "dedupe": 10,
+                  "dehalo": false,
+                  "quantize_dither": false
+                }
+              }
+            },
+            "files": [
+              {
+                "path": "characters/hero_knight/hero_knight.gif",
+                "container_path": "/data/assets/characters/hero_knight/hero_knight.gif",
+                "size_bytes": 12771,
+                "sha256": "149281c98e09780a3a6408d7f400812a41b619087a12df2f18f269f33ad605c6",
+                "kind": "gif",
+                "format": "GIF",
+                "width": 256,
+                "height": 256,
+                "mode": "P",
+                "frames": 3
+              },
+              {
+                "path": "characters/hero_knight/hero_knight.png",
+                "container_path": "/data/assets/characters/hero_knight/hero_knight.png",
+                "size_bytes": 648,
+                "sha256": "260c92d9725d4a0a7ab48a6848f4d8b4ab985e10852bc64d75668be76d12a8de",
+                "kind": "png",
+                "format": "PNG",
+                "width": 32,
+                "height": 32,
+                "mode": "RGBA",
+                "has_transparency": true
+              },
+              {
+                "path": "characters/hero_knight/hero_knight@8x.png",
+                "container_path": "/data/assets/characters/hero_knight/hero_knight@8x.png",
+                "size_bytes": 1578,
+                "sha256": "bbfb483109e9d489c7e99a3545ec1c1433d4d3134bb1a8db6e41bb37fce50e8e",
+                "kind": "png",
+                "format": "PNG",
+                "width": 256,
+                "height": 256,
+                "mode": "RGBA",
+                "has_transparency": true
+              },
+              {
+                "path": "characters/hero_knight/hero_knight_sheet.json",
+                "container_path": "/data/assets/characters/hero_knight/hero_knight_sheet.json",
+                "size_bytes": 1485,
+                "sha256": "4401663cd8809173c1760d26a65093cdab2926a764cf875a91a6fcadd535ef24",
+                "kind": "json"
+              },
+              {
+                "path": "characters/hero_knight/hero_knight_sheet.png",
+                "container_path": "/data/assets/characters/hero_knight/hero_knight_sheet.png",
+                "size_bytes": 1070,
+                "sha256": "cee7a679d4f389e365369eb84c5101d0f18f443327c2ad4420e6c88c25546c9b",
+                "kind": "png",
+                "format": "PNG",
+                "width": 67,
+                "height": 67,
+                "mode": "RGBA",
+                "has_transparency": true
+              }
+            ],
+            "godot": {
+              "texture_filter": "nearest",
+              "master_scale": "1x PNG 是资产本体；@Nx 只用于预览",
+              "spritesheet_png": "characters/hero_knight/hero_knight_sheet.png",
+              "spritesheet_json": "characters/hero_knight/hero_knight_sheet.json",
+              "json_format": "Aseprite-compatible (frames[].frame/duration, meta.frameTags)",
+              "suggested_fps": 6.67
+            },
+            "generator": {
+              "service": "asset-service",
+              "version": "1.0.0",
+              "engine": {
+                "version": "1.0.0",
+                "root": "/opt/pixel-art-studio",
+                "license": "MIT",
+                "engine_module": "pixelstudio.py",
+                "lpc_adapter": true,
+                "import_error": null
+              }
+            }
+          }
+        }
+      }
+    },
+    "effect/spark_burst": {
+      "category": "effect",
+      "name": "spark_burst",
+      "display_name": "Spark Burst",
+      "tags": [
+        "fx",
+        "4f"
+      ],
+      "current": 1,
+      "versions": {
+        "1": {
+          "version": 1,
+          "dir": "res://assets/delivered/effect/spark_burst/v1",
+          "primary": "res://assets/delivered/effect/spark_burst/v1/spark_burst.png",
+          "sheet_png": "res://assets/delivered/effect/spark_burst/v1/spark_burst_sheet.png",
+          "sheet_json": "res://assets/delivered/effect/spark_burst/v1/spark_burst_sheet.json",
+          "frames": 4,
+          "durations_ms": null,
+          "suggested_fps": null,
+          "content_hash": "ebdc90d576a5f5198b826f76417db5523d4e2d0666d369e07ed0d8d3781bdfc1",
+          "bundle_id": "c6058a6b449d",
+          "installed_at": "2026-12-07T18:41:45+08:00",
+          "files": [
+            {
+              "path": "build.py",
+              "size_bytes": 760,
+              "sha256": "1f4a44cbac1f4ac7baca6b09c77efeca33c43bcd47208bb66bfea00c9cb718ef"
+            },
+            {
+              "path": "spark_burst.png",
+              "size_bytes": 129,
+              "sha256": "256e9df498264ebe0c4ecaf42621ffbf046a9cce26a2252b479d5f37a82b57dd"
+            },
+            {
+              "path": "spark_burst_sheet.json",
+              "size_bytes": 1481,
+              "sha256": "ec4f1790b2ad36d4729d44a92e17a0b768fa0f328758f026955aa60b87c95960"
+            },
+            {
+              "path": "spark_burst_sheet.png",
+              "size_bytes": 186,
+              "sha256": "5f841a8bf0d403f2a7fe559466c1e42fad0fde7d1f1dbc94ede746d0d3e10f46"
+            }
+          ],
+          "metadata": {}
+        }
+      }
+    },
+    "expression/hero_smile": {
+      "category": "expression",
+      "name": "hero_smile",
+      "display_name": "Hero Smile",
+      "tags": [
+        "smile",
+        "2f"
+      ],
+      "current": 1,
+      "versions": {
+        "1": {
+          "version": 1,
+          "dir": "res://assets/delivered/expression/hero_smile/v1",
+          "primary": "res://assets/delivered/expression/hero_smile/v1/hero_smile.png",
+          "sheet_png": "res://assets/delivered/expression/hero_smile/v1/hero_smile_sheet.png",
+          "sheet_json": "res://assets/delivered/expression/hero_smile/v1/hero_smile_sheet.json",
+          "frames": 2,
+          "durations_ms": null,
+          "suggested_fps": null,
+          "content_hash": "034650e54b87726dfb5d5a3df36ae35fe5303ba6a889be39a2392e759f16a1c2",
+          "bundle_id": "e0894a31cf92",
+          "installed_at": "2026-12-07T18:41:45+08:00",
+          "files": [
+            {
+              "path": "build.py",
+              "size_bytes": 991,
+              "sha256": "e2236b7aeb2877ff97edf0f8354ee2b42fd17add8a131cf1e1a48e59b8a5f7a1"
+            },
+            {
+              "path": "hero_smile.png",
+              "size_bytes": 375,
+              "sha256": "3b241d9b2dd1f9d76191c2cfb4f4d535f7912f8a5af6a500d760e0853e97e5c2"
+            },
+            {
+              "path": "hero_smile_sheet.json",
+              "size_bytes": 892,
+              "sha256": "e5148e375b5f60c32180b391cfb9318711de996493ed1e9d50eb48cb08dd9e2f"
+            },
+            {
+              "path": "hero_smile_sheet.png",
+              "size_bytes": 474,
+              "sha256": "668ae681c04deae9ce41a5da5cebdb1333cb93924cf214d8e7da240a2c2514d8"
+            }
+          ],
+          "metadata": {}
+        }
+      }
+    },
+    "prop/potion_red": {
+      "category": "prop",
+      "name": "potion_red",
+      "display_name": "Red Potion",
+      "tags": [
+        "potion",
+        "item"
+      ],
+      "current": 1,
+      "versions": {
+        "1": {
+          "version": 1,
+          "dir": "res://assets/delivered/prop/potion_red/v1",
+          "primary": "res://assets/delivered/prop/potion_red/v1/potion_red.png",
+          "sheet_png": "res://assets/delivered/prop/potion_red/v1/potion_red_sheet.png",
+          "sheet_json": "res://assets/delivered/prop/potion_red/v1/potion_red_sheet.json",
+          "frames": 1,
+          "durations_ms": [
+            100
+          ],
+          "suggested_fps": 10.0,
+          "content_hash": "405b6a46a1f3b49f8323091079e3d83fd2c4a7be22ae954fd1d14473e3f55f29",
+          "bundle_id": "95ad5faa83e5",
+          "installed_at": "2026-12-07T18:41:45+08:00",
+          "files": [
+            {
+              "path": "potion_red.png",
+              "size_bytes": 302,
+              "sha256": "7c598f0d34576fa3c5d41c423f54bbbb263b17e87c535aa4e8eeec145c6d39c2"
+            },
+            {
+              "path": "potion_red@8x.png",
+              "size_bytes": 699,
+              "sha256": "56a7098d3002acf36cdbc1fc4c0c9e3ca440781bec1b63e37368c39917b9646a"
+            },
+            {
+              "path": "potion_red_sheet.json",
+              "size_bytes": 507,
+              "sha256": "5d7dd2eebfec92c7f775d3ab2ef5ce39e9c43134b534505e5cf2296c9f057da1"
+            },
+            {
+              "path": "potion_red_sheet.png",
+              "size_bytes": 308,
+              "sha256": "292e8de8a9430680f4f4939dedfc717d2ebcdee51e1b21f067379e883eb2f445"
+            }
+          ],
+          "metadata": {
+            "schema": "asset-service/1",
+            "name": "potion_red",
+            "kind": "prop",
+            "generated_at": "2026-12-07T09:19:23+00:00",
+            "job_id": "03215d5006aa",
+            "asset_dir": "props/potion_red",
+            "art": {
+              "origin": "self_implemented_template",
+              "template": "prop",
+              "canvas": [
+                16,
+                16
+              ],
+              "frames": 1,
+              "durations_ms": [
+                100
+              ],
+              "tags": {},
+              "palette": [
+                "#890a2e",
+                "#e43b44",
+                "#faa694",
+                "#6e2520",
+                "#b86f50",
+                "#f1cea6",
+                "#986c23",
+                "#fee761",
+                "#ffffa8",
+                "#708899",
+                "#c8f5ff",
+                "#e1fffd",
+                "#73eff7",
+                "#f4f4f4",
+                "#1a1c2c",
+                "#5f574f"
+              ],
+              "stats": {
+                "size": [
+                  16,
+                  16
+                ],
+                "frames": 1,
+                "layers": [
+                  "main"
+                ],
+                "durations_ms": [
+                  100
+                ],
+                "tags": {},
+                "colors_used": 8,
+                "palette_size": 16,
+                "semi_alpha_px": 0,
+                "near_duplicate_colors": [],
+                "top_colors": [
+                  [
+                    "#890a2e",
+                    37
+                  ],
+                  [
+                    "#1a1c2c",
+                    33
+                  ],
+                  [
+                    "#708899",
+                    30
+                  ],
+                  [
+                    "#e43b44",
+                    24
+                  ],
+                  [
+                    "#e1fffd",
+                    7
+                  ],
+                  [
+                    "#b86f50",
+                    4
+                  ],
+                  [
+                    "#c8f5ff",
+                    2
+                  ],
+                  [
+                    "#f4f4f4",
+                    2
+                  ]
+                ]
+              },
+              "params": {
+                "source": "template",
+                "template": "prop",
+                "params": {
+                  "type": "potion"
+                },
+                "clean": {
+                  "strip_checker": false,
+                  "scale": "auto",
+                  "max_colors": 24,
+                  "harden_alpha": true,
+                  "despeckle": 2,
+                  "dedupe": 10,
+                  "dehalo": false,
+                  "quantize_dither": false
+                }
+              }
+            },
+            "files": [
+              {
+                "path": "props/potion_red/potion_red.png",
+                "container_path": "/data/assets/props/potion_red/potion_red.png",
+                "size_bytes": 302,
+                "sha256": "7c598f0d34576fa3c5d41c423f54bbbb263b17e87c535aa4e8eeec145c6d39c2",
+                "kind": "png",
+                "format": "PNG",
+                "width": 16,
+                "height": 16,
+                "mode": "RGBA",
+                "has_transparency": true
+              },
+              {
+                "path": "props/potion_red/potion_red@8x.png",
+                "container_path": "/data/assets/props/potion_red/potion_red@8x.png",
+                "size_bytes": 699,
+                "sha256": "56a7098d3002acf36cdbc1fc4c0c9e3ca440781bec1b63e37368c39917b9646a",
+                "kind": "png",
+                "format": "PNG",
+                "width": 128,
+                "height": 128,
+                "mode": "RGBA",
+                "has_transparency": true
+              },
+              {
+                "path": "props/potion_red/potion_red_sheet.json",
+                "container_path": "/data/assets/props/potion_red/potion_red_sheet.json",
+                "size_bytes": 507,
+                "sha256": "5d7dd2eebfec92c7f775d3ab2ef5ce39e9c43134b534505e5cf2296c9f057da1",
+                "kind": "json"
+              },
+              {
+                "path": "props/potion_red/potion_red_sheet.png",
+                "container_path": "/data/assets/props/potion_red/potion_red_sheet.png",
+                "size_bytes": 308,
+                "sha256": "292e8de8a9430680f4f4939dedfc717d2ebcdee51e1b21f067379e883eb2f445",
+                "kind": "png",
+                "format": "PNG",
+                "width": 18,
+                "height": 18,
+                "mode": "RGBA",
+                "has_transparency": true
+              }
+            ],
+            "godot": {
+              "texture_filter": "nearest",
+              "master_scale": "1x PNG 是资产本体；@Nx 只用于预览",
+              "spritesheet_png": "props/potion_red/potion_red_sheet.png",
+              "spritesheet_json": "props/potion_red/potion_red_sheet.json",
+              "json_format": "Aseprite-compatible (frames[].frame/duration, meta.frameTags)",
+              "suggested_fps": 10.0
+            },
+            "generator": {
+              "service": "asset-service",
+              "version": "1.0.0",
+              "engine": {
+                "version": "1.0.0",
+                "root": "/opt/pixel-art-studio",
+                "license": "MIT",
+                "engine_module": "pixelstudio.py",
+                "lpc_adapter": true,
+                "import_error": null
+              }
+            }
+          }
+        }
+      }
+    },
+    "scene/meadow_village": {
+      "category": "scene",
+      "name": "meadow_village",
+      "display_name": "Meadow Village",
+      "tags": [
+        "scene",
+        "background"
+      ],
+      "current": 1,
+      "versions": {
+        "1": {
+          "version": 1,
+          "dir": "res://assets/delivered/scene/meadow_village/v1",
+          "primary": "res://assets/delivered/scene/meadow_village/v1/meadow_village.png",
+          "sheet_png": null,
+          "sheet_json": null,
+          "frames": 1,
+          "durations_ms": [
+            100
+          ],
+          "suggested_fps": 10.0,
+          "content_hash": "da6445a5612b3096102b571eb3cee7b8d4c14968e0ba63e05876ddaf02776e3c",
+          "bundle_id": "e3ea0c491b4b",
+          "installed_at": "2026-12-07T18:41:45+08:00",
+          "files": [
+            {
+              "path": "meadow_village.png",
+              "size_bytes": 2065,
+              "sha256": "681198c5dbb98fd368b505b16933d214784b2f276ef4c97849c3ce8d7b99a2be"
+            },
+            {
+              "path": "meadow_village@4x.png",
+              "size_bytes": 3286,
+              "sha256": "d901a6de11ea8a7b09c970f4e16b57d5ace57fcfefeae83bb12e858724045a05"
+            }
+          ],
+          "metadata": {
+            "schema": "asset-service/1",
+            "name": "meadow_village",
+            "kind": "scene",
+            "generated_at": "2026-12-07T09:19:23+00:00",
+            "job_id": "76e4f1738798",
+            "asset_dir": "scenes/meadow_village",
+            "art": {
+              "origin": "self_implemented_template",
+              "template": "scene",
+              "canvas": [
+                96,
+                64
+              ],
+              "frames": 1,
+              "durations_ms": [
+                100
+              ],
+              "tags": {},
+              "palette": [
+                "#3b5dc9",
+                "#41a6f6",
+                "#73eff7",
+                "#c8f5ff",
+                "#257179",
+                "#2b7a5b",
+                "#38b764",
+                "#a7f070",
+                "#b86f50",
+                "#733e39",
+                "#ffec27",
+                "#f4f4f4",
+                "#c0cbdc",
+                "#1a1c2c",
+                "#b13e53",
+                "#94b0c2"
+              ],
+              "stats": {
+                "size": [
+                  96,
+                  64
+                ],
+                "frames": 1,
+                "layers": [
+                  "main"
+                ],
+                "durations_ms": [
+                  100
+                ],
+                "tags": {},
+                "colors_used": 13,
+                "palette_size": 16,
+                "semi_alpha_px": 0,
+                "near_duplicate_colors": [],
+                "top_colors": [
+                  [
+                    "#38b764",
+                    1350
+                  ],
+                  [
+                    "#257179",
+                    943
+                  ],
+                  [
+                    "#73eff7",
+                    938
+                  ],
+                  [
+                    "#41a6f6",
+                    756
+                  ],
+                  [
+                    "#3b5dc9",
+                    521
+                  ],
+                  [
+                    "#c8f5ff",
+                    363
+                  ],
+                  [
+                    "#f4f4f4",
+                    315
+                  ],
+                  [
+                    "#a7f070",
+                    294
+                  ],
+                  [
+                    "#b86f50",
+                    276
+                  ],
+                  [
+                    "#2b7a5b",
+                    139
+                  ],
+                  [
+                    "#ffec27",
+                    75
+                  ],
+                  [
+                    "#733e39",
+                    73
+                  ]
+                ]
+              },
+              "params": {
+                "source": "template",
+                "template": "scene",
+                "params": {
+                  "theme": "meadow",
+                  "trees": 2
+                },
+                "clean": {
+                  "strip_checker": false,
+                  "scale": "auto",
+                  "max_colors": 24,
+                  "harden_alpha": true,
+                  "despeckle": 2,
+                  "dedupe": 10,
+                  "dehalo": false,
+                  "quantize_dither": false
+                }
+              }
+            },
+            "files": [
+              {
+                "path": "scenes/meadow_village/meadow_village.png",
+                "container_path": "/data/assets/scenes/meadow_village/meadow_village.png",
+                "size_bytes": 2065,
+                "sha256": "681198c5dbb98fd368b505b16933d214784b2f276ef4c97849c3ce8d7b99a2be",
+                "kind": "png",
+                "format": "PNG",
+                "width": 96,
+                "height": 64,
+                "mode": "RGBA",
+                "has_transparency": true
+              },
+              {
+                "path": "scenes/meadow_village/meadow_village@4x.png",
+                "container_path": "/data/assets/scenes/meadow_village/meadow_village@4x.png",
+                "size_bytes": 3286,
+                "sha256": "d901a6de11ea8a7b09c970f4e16b57d5ace57fcfefeae83bb12e858724045a05",
+                "kind": "png",
+                "format": "PNG",
+                "width": 384,
+                "height": 256,
+                "mode": "RGBA",
+                "has_transparency": true
+              }
+            ],
+            "godot": {
+              "texture_filter": "nearest",
+              "master_scale": "1x PNG 是资产本体；@Nx 只用于预览",
+              "spritesheet_png": null,
+              "spritesheet_json": null,
+              "json_format": "Aseprite-compatible (frames[].frame/duration, meta.frameTags)",
+              "suggested_fps": 10.0
+            },
+            "generator": {
+              "service": "asset-service",
+              "version": "1.0.0",
+              "engine": {
+                "version": "1.0.0",
+                "root": "/opt/pixel-art-studio",
+                "license": "MIT",
+                "engine_module": "pixelstudio.py",
+                "lpc_adapter": true,
+                "import_error": null
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

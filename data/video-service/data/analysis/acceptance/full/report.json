@@ -1,0 +1,1194 @@
+{
+  "input": "videos/acceptance/final-compose.mp4",
+  "output_dir": "analysis/acceptance/full",
+  "generated_at": "2026-12-07T09:54:26.849115+00:00",
+  "service": {
+    "name": "data"
+  },
+  "summary": {
+    "duration": 29.0,
+    "resolution": [
+      960,
+      540
+    ],
+    "fps": 30.0,
+    "has_audio": true,
+    "scene_count": 1,
+    "cut_count": 0,
+    "cut_rate_per_minute": 0.0,
+    "avg_shot_seconds": 29.0,
+    "keyframes": 1,
+    "clips": 1,
+    "motion_mean": 0.01198,
+    "static_seconds": 11.25,
+    "dominant_color": "#1F263D",
+    "temperature": "cool",
+    "audio_mean_dbfs": -23.44,
+    "silence_ratio": 0.0
+  },
+  "scenes": [
+    {
+      "index": 0,
+      "start": 0.0,
+      "end": 29.0,
+      "duration": 29.0
+    }
+  ],
+  "scene_metrics": {
+    "cut_count": 0,
+    "cut_rate_per_minute": 0.0,
+    "duration_stats": {
+      "count": 1,
+      "min": 29.0,
+      "max": 29.0,
+      "mean": 29.0,
+      "median": 29.0,
+      "stdev": 0.0
+    },
+    "duration_histogram": [
+      {
+        "bucket": "0-1s",
+        "count": 0
+      },
+      {
+        "bucket": "1-2s",
+        "count": 0
+      },
+      {
+        "bucket": "2-4s",
+        "count": 0
+      },
+      {
+        "bucket": "4-8s",
+        "count": 0
+      },
+      {
+        "bucket": "8-16s",
+        "count": 0
+      },
+      {
+        "bucket": "16s+",
+        "count": 1
+      }
+    ],
+    "avg_shot_seconds": 29.0,
+    "detector": {
+      "name": "ContentDetector",
+      "threshold": 27.0,
+      "min_scene_len_frames": 12,
+      "downscale": 2,
+      "frame_skip": 0
+    }
+  },
+  "keyframes": [
+    {
+      "index": 0,
+      "timestamp": 14.5,
+      "timecode": "00:00:14.500",
+      "scene": "S00",
+      "path": "analysis/acceptance/full/keyframes/kf_000_00-00-14.500.png"
+    }
+  ],
+  "keyframes_truncated": false,
+  "contact_sheet": {
+    "path": "analysis/acceptance/full/contact-sheets/contact-sheet.jpg",
+    "width": 332,
+    "height": 248,
+    "cells": 1,
+    "columns": 1
+  },
+  "clips": [
+    {
+      "role": "clip",
+      "path": "analysis/acceptance/full/clips/scene_000.mp4",
+      "name": "scene_000.mp4",
+      "size_bytes": 1172518,
+      "scene": 0,
+      "start": 0.0,
+      "duration": 29.0
+    }
+  ],
+  "motion": {
+    "sampling": {
+      "sample_fps": 4.0,
+      "analysis_size": [
+        160,
+        90
+      ]
+    },
+    "thresholds": {
+      "static_threshold": 0.004,
+      "min_static_seconds": 1.0
+    },
+    "frame_pairs": 115,
+    "motion": {
+      "mean": 0.01198,
+      "p95": 0.0402,
+      "max": 0.08109,
+      "still_ratio": 0.3478,
+      "trend_per_sample": -2e-05
+    },
+    "static_intervals": [
+      {
+        "start": 4.5,
+        "end": 6.75,
+        "duration": 2.25
+      },
+      {
+        "start": 8.0,
+        "end": 9.75,
+        "duration": 1.75
+      },
+      {
+        "start": 14.0,
+        "end": 16.25,
+        "duration": 2.25
+      },
+      {
+        "start": 17.75,
+        "end": 19.0,
+        "duration": 1.25
+      },
+      {
+        "start": 23.75,
+        "end": 25.75,
+        "duration": 2.0
+      },
+      {
+        "start": 27.0,
+        "end": 28.75,
+        "duration": 1.75
+      }
+    ],
+    "static_seconds": 11.25
+  },
+  "motion_series": [
+    {
+      "t": 0.25,
+      "diff": 0.00747
+    },
+    {
+      "t": 0.5,
+      "diff": 0.01479
+    },
+    {
+      "t": 0.75,
+      "diff": 0.00742
+    },
+    {
+      "t": 1.0,
+      "diff": 0.00612
+    },
+    {
+      "t": 1.25,
+      "diff": 0.00529
+    },
+    {
+      "t": 1.5,
+      "diff": 0.00486
+    },
+    {
+      "t": 1.75,
+      "diff": 0.00528
+    },
+    {
+      "t": 2.0,
+      "diff": 0.01212
+    },
+    {
+      "t": 2.25,
+      "diff": 0.01735
+    },
+    {
+      "t": 2.5,
+      "diff": 0.01921
+    },
+    {
+      "t": 2.75,
+      "diff": 0.0193
+    },
+    {
+      "t": 3.0,
+      "diff": 0.01712
+    },
+    {
+      "t": 3.25,
+      "diff": 0.01433
+    },
+    {
+      "t": 3.5,
+      "diff": 0.02516
+    },
+    {
+      "t": 3.75,
+      "diff": 0.01415
+    },
+    {
+      "t": 4.0,
+      "diff": 0.01419
+    },
+    {
+      "t": 4.25,
+      "diff": 0.00974
+    },
+    {
+      "t": 4.5,
+      "diff": 0.0764
+    },
+    {
+      "t": 4.75,
+      "diff": 0.00047
+    },
+    {
+      "t": 5.0,
+      "diff": 0.00388
+    },
+    {
+      "t": 5.25,
+      "diff": 0.00111
+    },
+    {
+      "t": 5.5,
+      "diff": 0.00067
+    },
+    {
+      "t": 5.75,
+      "diff": 0.00067
+    },
+    {
+      "t": 6.0,
+      "diff": 0.00067
+    },
+    {
+      "t": 6.25,
+      "diff": 0.00067
+    },
+    {
+      "t": 6.5,
+      "diff": 0.00067
+    },
+    {
+      "t": 6.75,
+      "diff": 0.08109
+    },
+    {
+      "t": 7.0,
+      "diff": 0.01187
+    },
+    {
+      "t": 7.25,
+      "diff": 0.0123
+    },
+    {
+      "t": 7.5,
+      "diff": 0.01175
+    },
+    {
+      "t": 7.75,
+      "diff": 0.0128
+    },
+    {
+      "t": 8.0,
+      "diff": 0.01016
+    },
+    {
+      "t": 8.25,
+      "diff": 0.00374
+    },
+    {
+      "t": 8.5,
+      "diff": 0.00327
+    },
+    {
+      "t": 8.75,
+      "diff": 0.0026
+    },
+    {
+      "t": 9.0,
+      "diff": 0.00013
+    },
+    {
+      "t": 9.25,
+      "diff": 0.00025
+    },
+    {
+      "t": 9.5,
+      "diff": 0.00025
+    },
+    {
+      "t": 9.75,
+      "diff": 0.01449
+    },
+    {
+      "t": 10.0,
+      "diff": 0.01105
+    },
+    {
+      "t": 10.25,
+      "diff": 0.00536
+    },
+    {
+      "t": 10.5,
+      "diff": 0.01724
+    },
+    {
+      "t": 10.75,
+      "diff": 0.00777
+    },
+    {
+      "t": 11.0,
+      "diff": 0.00407
+    },
+    {
+      "t": 11.25,
+      "diff": 0.00483
+    },
+    {
+      "t": 11.5,
+      "diff": 0.00437
+    },
+    {
+      "t": 11.75,
+      "diff": 0.01734
+    },
+    {
+      "t": 12.0,
+      "diff": 0.01766
+    },
+    {
+      "t": 12.25,
+      "diff": 0.02008
+    },
+    {
+      "t": 12.5,
+      "diff": 0.01829
+    },
+    {
+      "t": 12.75,
+      "diff": 0.01698
+    },
+    {
+      "t": 13.0,
+      "diff": 0.01323
+    },
+    {
+      "t": 13.25,
+      "diff": 0.0148
+    },
+    {
+      "t": 13.5,
+      "diff": 0.02423
+    },
+    {
+      "t": 13.75,
+      "diff": 0.01432
+    },
+    {
+      "t": 14.0,
+      "diff": 0.07637
+    },
+    {
+      "t": 14.25,
+      "diff": 0.00047
+    },
+    {
+      "t": 14.5,
+      "diff": 0.00364
+    },
+    {
+      "t": 14.75,
+      "diff": 0.00112
+    },
+    {
+      "t": 15.0,
+      "diff": 0.00051
+    },
+    {
+      "t": 15.25,
+      "diff": 0.00063
+    },
+    {
+      "t": 15.5,
+      "diff": 0.00063
+    },
+    {
+      "t": 15.75,
+      "diff": 0.00063
+    },
+    {
+      "t": 16.0,
+      "diff": 0.00063
+    },
+    {
+      "t": 16.25,
+      "diff": 0.08078
+    },
+    {
+      "t": 16.5,
+      "diff": 0.01119
+    },
+    {
+      "t": 16.75,
+      "diff": 0.01241
+    },
+    {
+      "t": 17.0,
+      "diff": 0.01117
+    },
+    {
+      "t": 17.25,
+      "diff": 0.01347
+    },
+    {
+      "t": 17.5,
+      "diff": 0.01114
+    },
+    {
+      "t": 17.75,
+      "diff": 0.0061
+    },
+    {
+      "t": 18.0,
+      "diff": 0.0031
+    },
+    {
+      "t": 18.25,
+      "diff": 0.00319
+    },
+    {
+      "t": 18.5,
+      "diff": 0.00027
+    },
+    {
+      "t": 18.75,
+      "diff": 0.00024
+    },
+    {
+      "t": 19.0,
+      "diff": 0.00422
+    },
+    {
+      "t": 19.25,
+      "diff": 0.01107
+    },
+    {
+      "t": 19.5,
+      "diff": 0.01223
+    },
+    {
+      "t": 19.75,
+      "diff": 0.00758
+    },
+    {
+      "t": 20.0,
+      "diff": 0.00625
+    },
+    {
+      "t": 20.25,
+      "diff": 0.00535
+    },
+    {
+      "t": 20.5,
+      "diff": 0.01525
+    },
+    {
+      "t": 20.75,
+      "diff": 0.00529
+    },
+    {
+      "t": 21.0,
+      "diff": 0.01216
+    },
+    {
+      "t": 21.25,
+      "diff": 0.01735
+    },
+    {
+      "t": 21.5,
+      "diff": 0.01918
+    },
+    {
+      "t": 21.75,
+      "diff": 0.0193
+    },
+    {
+      "t": 22.0,
+      "diff": 0.01711
+    },
+    {
+      "t": 22.25,
+      "diff": 0.01431
+    },
+    {
+      "t": 22.5,
+      "diff": 0.01425
+    },
+    {
+      "t": 22.75,
+      "diff": 0.01416
+    },
+    {
+      "t": 23.0,
+      "diff": 0.01419
+    },
+    {
+      "t": 23.25,
+      "diff": 0.00969
+    },
+    {
+      "t": 23.5,
+      "diff": 0.07531
+    },
+    {
+      "t": 23.75,
+      "diff": 0.01082
+    },
+    {
+      "t": 24.0,
+      "diff": 0.00388
+    },
+    {
+      "t": 24.25,
+      "diff": 0.00111
+    },
+    {
+      "t": 24.5,
+      "diff": 0.00067
+    },
+    {
+      "t": 24.75,
+      "diff": 0.0007
+    },
+    {
+      "t": 25.0,
+      "diff": 0.00067
+    },
+    {
+      "t": 25.25,
+      "diff": 0.00067
+    },
+    {
+      "t": 25.5,
+      "diff": 0.00067
+    },
+    {
+      "t": 25.75,
+      "diff": 0.08109
+    },
+    {
+      "t": 26.0,
+      "diff": 0.01187
+    },
+    {
+      "t": 26.25,
+      "diff": 0.0123
+    },
+    {
+      "t": 26.5,
+      "diff": 0.01175
+    },
+    {
+      "t": 26.75,
+      "diff": 0.0128
+    },
+    {
+      "t": 27.0,
+      "diff": 0.01016
+    },
+    {
+      "t": 27.25,
+      "diff": 0.00374
+    },
+    {
+      "t": 27.5,
+      "diff": 0.00327
+    },
+    {
+      "t": 27.75,
+      "diff": 0.0026
+    },
+    {
+      "t": 28.0,
+      "diff": 0.00013
+    },
+    {
+      "t": 28.25,
+      "diff": 0.00026
+    },
+    {
+      "t": 28.5,
+      "diff": 0.00026
+    },
+    {
+      "t": 28.75,
+      "diff": 0.00065
+    }
+  ],
+  "color": {
+    "samples": 15,
+    "interval_seconds": 2.0,
+    "analysis_size": [
+      64,
+      36
+    ],
+    "dominant_colors": [
+      {
+        "hex": "#1F263D",
+        "rgb": [
+          31,
+          38,
+          61
+        ],
+        "share": 0.4179
+      },
+      {
+        "hex": "#111A37",
+        "rgb": [
+          17,
+          26,
+          55
+        ],
+        "share": 0.359
+      },
+      {
+        "hex": "#2F384C",
+        "rgb": [
+          47,
+          56,
+          76
+        ],
+        "share": 0.1505
+      },
+      {
+        "hex": "#485263",
+        "rgb": [
+          72,
+          82,
+          99
+        ],
+        "share": 0.0574
+      },
+      {
+        "hex": "#99A197",
+        "rgb": [
+          153,
+          161,
+          151
+        ],
+        "share": 0.0152
+      }
+    ],
+    "brightness": {
+      "mean": 0.1627,
+      "min": 0.1512,
+      "max": 0.2017,
+      "trend_per_sample": -4.9e-05
+    },
+    "saturation_mean": 0.5307,
+    "contrast_mean": 0.0805,
+    "color_temperature_bias": -32.33,
+    "temperature_label": "cool"
+  },
+  "color_series": [
+    {
+      "t": 0.0,
+      "mean_rgb": [
+        30,
+        39,
+        63
+      ],
+      "brightness": 0.1523,
+      "saturation": 0.5481,
+      "contrast": 0.0775
+    },
+    {
+      "t": 2.0,
+      "mean_rgb": [
+        32,
+        40,
+        64
+      ],
+      "brightness": 0.1587,
+      "saturation": 0.5356,
+      "contrast": 0.0862
+    },
+    {
+      "t": 4.0,
+      "mean_rgb": [
+        42,
+        51,
+        72
+      ],
+      "brightness": 0.1979,
+      "saturation": 0.474,
+      "contrast": 0.1061
+    },
+    {
+      "t": 6.0,
+      "mean_rgb": [
+        30,
+        38,
+        63
+      ],
+      "brightness": 0.1524,
+      "saturation": 0.5463,
+      "contrast": 0.0686
+    },
+    {
+      "t": 8.0,
+      "mean_rgb": [
+        30,
+        38,
+        63
+      ],
+      "brightness": 0.1521,
+      "saturation": 0.5468,
+      "contrast": 0.0686
+    },
+    {
+      "t": 10.0,
+      "mean_rgb": [
+        30,
+        38,
+        63
+      ],
+      "brightness": 0.1517,
+      "saturation": 0.5488,
+      "contrast": 0.0758
+    },
+    {
+      "t": 12.0,
+      "mean_rgb": [
+        31,
+        39,
+        63
+      ],
+      "brightness": 0.1559,
+      "saturation": 0.5369,
+      "contrast": 0.0738
+    },
+    {
+      "t": 14.0,
+      "mean_rgb": [
+        42,
+        52,
+        73
+      ],
+      "brightness": 0.2015,
+      "saturation": 0.4768,
+      "contrast": 0.1146
+    },
+    {
+      "t": 16.0,
+      "mean_rgb": [
+        30,
+        38,
+        63
+      ],
+      "brightness": 0.1524,
+      "saturation": 0.5467,
+      "contrast": 0.0684
+    },
+    {
+      "t": 18.0,
+      "mean_rgb": [
+        30,
+        38,
+        63
+      ],
+      "brightness": 0.1521,
+      "saturation": 0.5479,
+      "contrast": 0.0683
+    },
+    {
+      "t": 20.0,
+      "mean_rgb": [
+        29,
+        38,
+        63
+      ],
+      "brightness": 0.1512,
+      "saturation": 0.5488,
+      "contrast": 0.0744
+    },
+    {
+      "t": 22.0,
+      "mean_rgb": [
+        31,
+        39,
+        63
+      ],
+      "brightness": 0.1555,
+      "saturation": 0.537,
+      "contrast": 0.0726
+    },
+    {
+      "t": 24.0,
+      "mean_rgb": [
+        43,
+        52,
+        73
+      ],
+      "brightness": 0.2017,
+      "saturation": 0.474,
+      "contrast": 0.1153
+    },
+    {
+      "t": 26.0,
+      "mean_rgb": [
+        30,
+        38,
+        63
+      ],
+      "brightness": 0.1523,
+      "saturation": 0.5466,
+      "contrast": 0.0682
+    },
+    {
+      "t": 28.0,
+      "mean_rgb": [
+        30,
+        38,
+        63
+      ],
+      "brightness": 0.1521,
+      "saturation": 0.5467,
+      "contrast": 0.0687
+    }
+  ],
+  "audio": {
+    "has_audio": true,
+    "window_seconds": 0.5,
+    "duration": 29.0,
+    "loudness": {
+      "mean_dbfs": -23.44,
+      "max_dbfs": -12.48,
+      "min_dbfs": -32.76,
+      "p10_dbfs": -27.94,
+      "p95_dbfs": -12.68,
+      "dynamic_range_db": 15.27,
+      "clipping_samples": 0,
+      "trend_per_window": -0.1996
+    },
+    "silence": {
+      "threshold_dbfs": -45.0,
+      "min_duration": 0.4,
+      "intervals": [],
+      "total_seconds": 0,
+      "ratio": 0.0
+    },
+    "rhythm": {
+      "onset_count": 1,
+      "candidates": [
+        {
+          "timestamp": 9.75,
+          "strength_db": 14.98
+        }
+      ],
+      "estimated_bpm": null
+    },
+    "series": [
+      {
+        "t": 0.25,
+        "dbfs": -14.82
+      },
+      {
+        "t": 0.75,
+        "dbfs": -12.68
+      },
+      {
+        "t": 1.25,
+        "dbfs": -12.67
+      },
+      {
+        "t": 1.75,
+        "dbfs": -12.65
+      },
+      {
+        "t": 2.25,
+        "dbfs": -12.75
+      },
+      {
+        "t": 2.75,
+        "dbfs": -12.82
+      },
+      {
+        "t": 3.25,
+        "dbfs": -12.86
+      },
+      {
+        "t": 3.75,
+        "dbfs": -12.83
+      },
+      {
+        "t": 4.25,
+        "dbfs": -12.86
+      },
+      {
+        "t": 4.75,
+        "dbfs": -12.85
+      },
+      {
+        "t": 5.25,
+        "dbfs": -12.81
+      },
+      {
+        "t": 5.75,
+        "dbfs": -12.78
+      },
+      {
+        "t": 6.25,
+        "dbfs": -32.76
+      },
+      {
+        "t": 6.75,
+        "dbfs": -32.67
+      },
+      {
+        "t": 7.25,
+        "dbfs": -31.91
+      },
+      {
+        "t": 7.75,
+        "dbfs": -30.29
+      },
+      {
+        "t": 8.25,
+        "dbfs": -29.35
+      },
+      {
+        "t": 8.75,
+        "dbfs": -28.67
+      },
+      {
+        "t": 9.25,
+        "dbfs": -27.46
+      },
+      {
+        "t": 9.75,
+        "dbfs": -12.48
+      },
+      {
+        "t": 10.25,
+        "dbfs": -26.77
+      },
+      {
+        "t": 10.75,
+        "dbfs": -26.76
+      },
+      {
+        "t": 11.25,
+        "dbfs": -26.67
+      },
+      {
+        "t": 11.75,
+        "dbfs": -26.24
+      },
+      {
+        "t": 12.25,
+        "dbfs": -25.81
+      },
+      {
+        "t": 12.75,
+        "dbfs": -25.72
+      },
+      {
+        "t": 13.25,
+        "dbfs": -25.72
+      },
+      {
+        "t": 13.75,
+        "dbfs": -25.72
+      },
+      {
+        "t": 14.25,
+        "dbfs": -25.72
+      },
+      {
+        "t": 14.75,
+        "dbfs": -25.72
+      },
+      {
+        "t": 15.25,
+        "dbfs": -25.72
+      },
+      {
+        "t": 15.75,
+        "dbfs": -25.72
+      },
+      {
+        "t": 16.25,
+        "dbfs": -25.72
+      },
+      {
+        "t": 16.75,
+        "dbfs": -25.72
+      },
+      {
+        "t": 17.25,
+        "dbfs": -25.72
+      },
+      {
+        "t": 17.75,
+        "dbfs": -25.72
+      },
+      {
+        "t": 18.25,
+        "dbfs": -25.72
+      },
+      {
+        "t": 18.75,
+        "dbfs": -25.72
+      },
+      {
+        "t": 19.25,
+        "dbfs": -25.72
+      },
+      {
+        "t": 19.75,
+        "dbfs": -25.72
+      },
+      {
+        "t": 20.25,
+        "dbfs": -25.72
+      },
+      {
+        "t": 20.75,
+        "dbfs": -25.72
+      },
+      {
+        "t": 21.25,
+        "dbfs": -25.72
+      },
+      {
+        "t": 21.75,
+        "dbfs": -25.72
+      },
+      {
+        "t": 22.25,
+        "dbfs": -25.72
+      },
+      {
+        "t": 22.75,
+        "dbfs": -25.72
+      },
+      {
+        "t": 23.25,
+        "dbfs": -25.72
+      },
+      {
+        "t": 23.75,
+        "dbfs": -25.72
+      },
+      {
+        "t": 24.25,
+        "dbfs": -25.72
+      },
+      {
+        "t": 24.75,
+        "dbfs": -25.72
+      },
+      {
+        "t": 25.25,
+        "dbfs": -25.72
+      },
+      {
+        "t": 25.75,
+        "dbfs": -25.72
+      },
+      {
+        "t": 26.25,
+        "dbfs": -25.72
+      },
+      {
+        "t": 26.75,
+        "dbfs": -25.72
+      },
+      {
+        "t": 27.25,
+        "dbfs": -25.72
+      },
+      {
+        "t": 27.75,
+        "dbfs": -25.72
+      },
+      {
+        "t": 28.25,
+        "dbfs": -25.8
+      }
+    ],
+    "audio_file": "analysis/acceptance/full/audio/track.wav"
+  },
+  "metadata": {
+    "container": "mov,mp4,m4a,3gp,3g2,mj2",
+    "bit_rate": 370792,
+    "size_bytes": 1344123,
+    "streams": [
+      {
+        "index": 0,
+        "type": "video",
+        "codec": "h264",
+        "profile": "High",
+        "width": 960,
+        "height": 540,
+        "pix_fmt": "yuv420p",
+        "fps": 30.0,
+        "sample_rate": null,
+        "channels": null,
+        "bit_rate": "169633",
+        "duration": 29.0,
+        "nb_frames": 870,
+        "language": "und"
+      },
+      {
+        "index": 1,
+        "type": "audio",
+        "codec": "aac",
+        "profile": "LC",
+        "width": null,
+        "height": null,
+        "pix_fmt": null,
+        "fps": null,
+        "sample_rate": "48000",
+        "channels": 2,
+        "bit_rate": "191947",
+        "duration": 28.992,
+        "nb_frames": 1360,
+        "language": "und"
+      }
+    ]
+  },
+  "for_multimodal_model": {
+    "note": "objective measurements only; semantic interpretation is the caller's job",
+    "shots": [
+      {
+        "index": 0,
+        "start": 0.0,
+        "end": 29.0,
+        "duration": 29.0,
+        "keyframe": "analysis/acceptance/full/keyframes/kf_000_00-00-14.500.png",
+        "clip": "analysis/acceptance/full/clips/scene_000.mp4"
+      }
+    ],
+    "contact_sheet": "analysis/acceptance/full/contact-sheets/contact-sheet.jpg",
+    "audio_track": "analysis/acceptance/full/audio/track.wav",
+    "metrics": [
+      "scenes",
+      "keyframes",
+      "motion",
+      "color",
+      "audio"
+    ]
+  },
+  "artifacts": {
+    "report": "analysis/acceptance/full/report.json",
+    "scenes": "analysis/acceptance/full/scenes.json",
+    "metadata": "analysis/acceptance/full/metadata.json",
+    "motion": "analysis/acceptance/full/motion.json",
+    "color": "analysis/acceptance/full/color.json",
+    "audio": "analysis/acceptance/full/audio.json",
+    "keyframes_dir": "analysis/acceptance/full/keyframes",
+    "clips_dir": "analysis/acceptance/full/clips",
+    "contact_sheets_dir": "analysis/acceptance/full/contact-sheets"
+  }
+}

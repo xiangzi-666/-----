@@ -1,0 +1,1 @@
+"""asset-service application package."""

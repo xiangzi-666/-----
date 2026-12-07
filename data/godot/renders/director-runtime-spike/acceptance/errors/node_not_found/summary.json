@@ -1,0 +1,41 @@
+{
+  "bind_errors": [
+    {
+      "code": "NODE_NOT_FOUND",
+      "message": "场景中找不到节点: ActorX",
+      "path": "ActorX"
+    }
+  ],
+  "engine_tag": "",
+  "errors": [
+    {
+      "code": "NODE_NOT_FOUND",
+      "fields": {
+        "path": "ActorX"
+      },
+      "message": "场景中找不到节点: ActorX"
+    }
+  ],
+  "label": "node_not_found",
+  "mode": "render",
+  "ok": false,
+  "render": {
+    "fps": 30.0,
+    "frame_end": 5,
+    "frame_start": 0,
+    "height": 180,
+    "prefix": "frame_",
+    "width": 320
+  },
+  "runtime": {
+    "adapter": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "display_driver": "Windows",
+    "elapsed_ms": 63,
+    "godot": "4.7.2-stable (official)",
+    "os": "Windows",
+    "started_at": "2026-12-07T11:11:06Z"
+  },
+  "scene": "res://fixtures/stage_demo.tscn",
+  "task_path": "E:\\AnimationLab\\director-runtime-spike\\tasks\\invalid\\node_not_found.json",
+  "warnings": []
+}

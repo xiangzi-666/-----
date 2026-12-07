@@ -1,0 +1,161 @@
+{
+  "schema": "asset-service/1",
+  "name": "crop_knight_184336",
+  "kind": "transform",
+  "generated_at": "2026-12-07T18:43:42+08:00",
+  "job_id": "84c1d14d229a",
+  "asset_dir": "transforms/crop_knight_184336",
+  "art": {
+    "origin": "self_implemented_transform",
+    "template": null,
+    "canvas": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "durations_ms": [
+      100
+    ],
+    "tags": {},
+    "palette": null,
+    "stats": {
+      "size": [
+        24,
+        24
+      ],
+      "frames": 1,
+      "layers": [
+        "main"
+      ],
+      "durations_ms": [
+        100
+      ],
+      "tags": {},
+      "colors_used": 10,
+      "palette_size": 16,
+      "semi_alpha_px": 0,
+      "near_duplicate_colors": [],
+      "top_colors": [
+        [
+          "#1d2b53",
+          135
+        ],
+        [
+          "#ab5236",
+          72
+        ],
+        [
+          "#ffccaa",
+          53
+        ],
+        [
+          "#5f574f",
+          40
+        ],
+        [
+          "#7e2553",
+          32
+        ],
+        [
+          "#c2c3c7",
+          31
+        ],
+        [
+          "#83769c",
+          23
+        ],
+        [
+          "#fff1e8",
+          18
+        ],
+        [
+          "#ffec27",
+          4
+        ],
+        [
+          "#ff77a8",
+          3
+        ]
+      ]
+    },
+    "params": {
+      "input": "characters/hero_knight_184336/hero_knight_184336.png",
+      "crop": [
+        4,
+        4,
+        24,
+        24
+      ],
+      "palette": "pico8",
+      "source_size": [
+        32,
+        32
+      ]
+    }
+  },
+  "files": [
+    {
+      "path": "transforms/crop_knight_184336/crop_knight_184336.png",
+      "container_path": "/data/assets/transforms/crop_knight_184336/crop_knight_184336.png",
+      "size_bytes": 504,
+      "sha256": "b57ba2ff907d6e910565770e7f128403eb19c33b84e92e7e3c64ab5fcbb12986",
+      "kind": "png",
+      "format": "PNG",
+      "width": 24,
+      "height": 24,
+      "mode": "RGBA",
+      "has_transparency": true
+    },
+    {
+      "path": "transforms/crop_knight_184336/crop_knight_184336@2x.png",
+      "container_path": "/data/assets/transforms/crop_knight_184336/crop_knight_184336@2x.png",
+      "size_bytes": 590,
+      "sha256": "1f403f61cb171744584b9e02907fc373c04b2e3925795cc53cd859a460e482c8",
+      "kind": "png",
+      "format": "PNG",
+      "width": 48,
+      "height": 48,
+      "mode": "RGBA",
+      "has_transparency": true
+    },
+    {
+      "path": "transforms/crop_knight_184336/crop_knight_184336_sheet.json",
+      "container_path": "/data/assets/transforms/crop_knight_184336/crop_knight_184336_sheet.json",
+      "size_bytes": 515,
+      "sha256": "62e735dbd7a7a222fc2b7b4eeeaad157e5e104b3df6e86b65846bf376d40db83",
+      "kind": "json"
+    },
+    {
+      "path": "transforms/crop_knight_184336/crop_knight_184336_sheet.png",
+      "container_path": "/data/assets/transforms/crop_knight_184336/crop_knight_184336_sheet.png",
+      "size_bytes": 506,
+      "sha256": "ce2bd31db8bfb719cb7cb1a3700e897636a117193cc5b07e9aa2da11b6ee0aee",
+      "kind": "png",
+      "format": "PNG",
+      "width": 26,
+      "height": 26,
+      "mode": "RGBA",
+      "has_transparency": true
+    }
+  ],
+  "godot": {
+    "texture_filter": "nearest",
+    "master_scale": "1x PNG 是资产本体；@Nx 只用于预览",
+    "spritesheet_png": "transforms/crop_knight_184336/crop_knight_184336_sheet.png",
+    "spritesheet_json": "transforms/crop_knight_184336/crop_knight_184336_sheet.json",
+    "json_format": "Aseprite-compatible (frames[].frame/duration, meta.frameTags)",
+    "suggested_fps": 10.0
+  },
+  "generator": {
+    "service": "asset-service",
+    "version": "1.0.0",
+    "engine": {
+      "version": "1.0.0",
+      "root": "/opt/pixel-art-studio",
+      "license": "MIT",
+      "engine_module": "pixelstudio.py",
+      "lpc_adapter": true,
+      "import_error": null
+    }
+  }
+}

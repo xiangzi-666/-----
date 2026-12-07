@@ -1,0 +1,511 @@
+{
+  "base": "http://127.0.0.1:8101",
+  "ran_at": "2026-12-07T17:27:24+0800",
+  "elapsed_s": 9.7,
+  "passed": 16,
+  "failed": 0,
+  "not_verified": 1,
+  "results": [
+    {
+      "id": "T01",
+      "name": "健康检查",
+      "status": "passed",
+      "detail": "HTTP 200, status=ok, engine=True",
+      "evidence": {
+        "status": "ok",
+        "version": "1.0.0",
+        "uptime_s": 72,
+        "engine_ready": true,
+        "engine_error": null,
+        "asset_root": "/data/assets",
+        "asset_root_writable": true,
+        "detail": "ok",
+        "jobs": {
+          "queued": 0,
+          "running": 0,
+          "succeeded": 61,
+          "failed": 12
+        }
+      }
+    },
+    {
+      "id": "T03",
+      "name": "能力与版本查询",
+      "status": "passed",
+      "detail": "python=3.12.16 pillow=13.0.0 pixelstudio=1.0.0 palettes=6",
+      "evidence": {
+        "endpoints": [
+          "GET /health",
+          "GET /capabilities",
+          "GET /jobs",
+          "GET /jobs/{job_id}",
+          "POST /assets/upload",
+          "POST /assets/character",
+          "POST /assets/scene",
+          "POST /assets/prop",
+          "POST /assets/spritesheet",
+          "POST /assets/animation",
+          "POST /assets/transform",
+          "POST /assets/validate"
+        ],
+        "not_available": [
+          "容器内没有任何文生图/扩散模型：构图、配色、造型由 n8n + LLM 侧决定（标记为 AI 依赖）",
+          "LPC 64x64 通用人形表（scripts/lpc.py）随镜像提供但尚未封装成 HTTP 接口",
+          "视差分层场景、Autotile 47-blob 自动拼接未实现",
+          "未发现本机 Godot 工程，无法自动套用你的资产命名/替换协议（见 /capabilities.godot）"
+        ]
+      }
+    },
+    {
+      "id": "T04",
+      "name": "角色资产制作（模板 4 帧 idle）",
+      "status": "passed",
+      "detail": "characters/hero_knight_172714 32x32×4帧, gif=4帧, 文件5个落盘=True",
+      "evidence": {
+        "job_id": "f6bc26b8ebe8",
+        "outputs": [
+          "characters/hero_knight_172714/hero_knight_172714.gif",
+          "characters/hero_knight_172714/hero_knight_172714.png",
+          "characters/hero_knight_172714/hero_knight_172714@8x.png",
+          "characters/hero_knight_172714/hero_knight_172714_sheet.json",
+          "characters/hero_knight_172714/hero_knight_172714_sheet.png"
+        ],
+        "validation": [
+          {
+            "id": "file_exists",
+            "level": "error",
+            "passed": true,
+            "detail": "hero_knight_172714.png (639 bytes)"
+          },
+          {
+            "id": "format",
+            "level": "info",
+            "passed": true,
+            "detail": "format=PNG, mode=RGBA"
+          },
+          {
+            "id": "dimensions",
+            "level": "info",
+            "passed": true,
+            "detail": "32x32"
+          },
+          {
+            "id": "alpha_channel",
+            "level": "info",
+            "passed": true,
+            "detail": "含 alpha 通道"
+          },
+          {
+            "id": "binary_alpha",
+            "level": "warning",
+            "passed": true,
+            "detail": "alpha 为二值"
+          },
+          {
+            "id": "color_count",
+            "level": "info",
+            "passed": true,
+            "detail": "18 种不透明颜色"
+          },
+          {
+            "id": "pixel_grid",
+            "level": "warning",
+            "passed": true,
+            "detail": "已是 1x 母版"
+          },
+          {
+            "id": "file_size",
+            "level": "warning",
+            "passed": true,
+            "detail": "0.6 bytes/px"
+          },
+          {
+            "id": "isolated_pixels",
+            "level": "warning",
+            "passed": true,
+            "detail": "无孤立像素"
+          }
+        ]
+      }
+    },
+    {
+      "id": "T02",
+      "name": "图片上传（multipart → temp/uploads → 直接作为输入）",
+      "status": "passed",
+      "detail": "uploads/f1dd408f_up_knight.png 1560B, 落盘=True, 复用为输入=succeeded",
+      "evidence": {
+        "upload": {
+          "path": "uploads/f1dd408f_up_knight.png",
+          "size_bytes": 1560,
+          "note": "该路径可直接作为 source_image / input 参数（相对 temp 根）"
+        },
+        "job_id": "088f16c34661"
+      }
+    },
+    {
+      "id": "T05",
+      "name": "场景资产制作（96x64 草地背景）",
+      "status": "passed",
+      "detail": "scenes/meadow_village_172714 96x64",
+      "evidence": {
+        "job_id": "042dafd57c2f",
+        "outputs": [
+          "scenes/meadow_village_172714/meadow_village_172714.png",
+          "scenes/meadow_village_172714/meadow_village_172714@4x.png"
+        ]
+      }
+    },
+    {
+      "id": "T06",
+      "name": "道具资产制作（16x16 透明 PNG）",
+      "status": "passed",
+      "detail": "potion:16x16 透明=True; crate:16x16 透明=True",
+      "evidence": null
+    },
+    {
+      "id": "T07",
+      "name": "执行上传的像素脚本（上游真实契约）",
+      "status": "passed",
+      "detail": "脚本 199ms, 产出 6 文件, 保留 build.py=True",
+      "evidence": {
+        "job_id": "25fc3f3f9643",
+        "stdout": "png -> loot_gem.png (16x16 @1x)\npng -> loot_gem@8x.png (16x16 @8x)\nspritesheet -> loot_gem_sheet.png (18x18, 1 frames, horizontal) + json\npixelstudio stats -----------------------------\n size 16x16 | frames 1 | layers main\n durations [100] | tags -\n colors used 5 / palette 9\n  #1a1c2c x28  #52a8da x26  #97e8fd x20  #256bb7 x9  #f4f4f4 x2\n semi-alpha px: 0 | isolated px: none | near-dup colors: none\n-----------------------------------------------\n"
+      }
+    },
+    {
+      "id": "T08",
+      "name": "脏图清理（8x 放大+棋盘底+色噪 → 恢复母版）",
+      "status": "passed",
+      "detail": "恢复 32x32（输入 4 倍尺寸脏图）, 透明=True, 色数=9",
+      "evidence": {
+        "job_id": "59e052018ed0",
+        "outputs": [
+          "characters/clean_knight_172714/clean_knight_172714.png",
+          "characters/clean_knight_172714/clean_knight_172714@8x.png",
+          "characters/clean_knight_172714/clean_knight_172714_before_after.png",
+          "characters/clean_knight_172714/clean_knight_172714_sheet.json",
+          "characters/clean_knight_172714/clean_knight_172714_sheet.png"
+        ]
+      }
+    },
+    {
+      "id": "T09",
+      "name": "精灵图处理（4 帧横条 → 网格 sheet + Aseprite JSON）",
+      "status": "passed",
+      "detail": "4x1 网格, 4 帧, JSON 4 帧",
+      "evidence": {
+        "job_id": "5fa97a2daf2a",
+        "outputs": [
+          "spritesheets/knight_strip_172714/knight_strip_172714.gif",
+          "spritesheets/knight_strip_172714/knight_strip_172714_frames.png",
+          "spritesheets/knight_strip_172714/knight_strip_172714_preview.png",
+          "spritesheets/knight_strip_172714/knight_strip_172714_sheet.json",
+          "spritesheets/knight_strip_172714/knight_strip_172714_sheet.png"
+        ]
+      }
+    },
+    {
+      "id": "T10",
+      "name": "动画资产（4 帧 GIF + 逐帧时长 120/120/160/120）",
+      "status": "passed",
+      "detail": "gif=4帧, durations=[120, 120, 160, 120], avg_fps=7.69",
+      "evidence": {
+        "job_id": "71a2f224726e",
+        "outputs": [
+          "animations/knight_walk_172714/knight_walk_172714.gif",
+          "animations/knight_walk_172714/knight_walk_172714_frame1.png",
+          "animations/knight_walk_172714/knight_walk_172714_preview.png",
+          "animations/knight_walk_172714/knight_walk_172714_sheet.json",
+          "animations/knight_walk_172714/knight_walk_172714_sheet.png"
+        ]
+      }
+    },
+    {
+      "id": "T17",
+      "name": "缩放/裁切/调色板锁定（24x24 → @2x 48x48, pico8）",
+      "status": "passed",
+      "detail": "crop [4, 4, 24, 24] → [24, 24], @2x=48",
+      "evidence": {
+        "job_id": "942def622f8b",
+        "validation": [
+          {
+            "id": "file_exists",
+            "level": "error",
+            "passed": true,
+            "detail": "crop_knight_172714.png (504 bytes)"
+          },
+          {
+            "id": "format",
+            "level": "info",
+            "passed": true,
+            "detail": "format=PNG, mode=RGBA"
+          },
+          {
+            "id": "dimensions",
+            "level": "info",
+            "passed": true,
+            "detail": "24x24"
+          },
+          {
+            "id": "alpha_channel",
+            "level": "info",
+            "passed": true,
+            "detail": "含 alpha 通道"
+          },
+          {
+            "id": "binary_alpha",
+            "level": "warning",
+            "passed": true,
+            "detail": "alpha 为二值"
+          },
+          {
+            "id": "color_count",
+            "level": "info",
+            "passed": true,
+            "detail": "10 种不透明颜色"
+          },
+          {
+            "id": "pixel_grid",
+            "level": "warning",
+            "passed": true,
+            "detail": "已是 1x 母版"
+          },
+          {
+            "id": "file_size",
+            "level": "warning",
+            "passed": true,
+            "detail": "0.9 bytes/px"
+          },
+          {
+            "id": "isolated_pixels",
+            "level": "warning",
+            "passed": true,
+            "detail": "无孤立像素"
+          }
+        ]
+      }
+    },
+    {
+      "id": "T11",
+      "name": "资产校验（尺寸/格式/透明/色数/JSON 一致性）",
+      "status": "passed",
+      "detail": "1x={'passed': True, 'errors': 0, 'warnings': 0}, sheet+JSON={'passed': True, 'errors': 0, 'warnings': 0}, 错误尺寸被拦下=['expect_size']",
+      "evidence": {
+        "checks_good": [
+          {
+            "id": "file_exists",
+            "level": "error",
+            "passed": true,
+            "detail": "hero_knight_172714.png (639 bytes)"
+          },
+          {
+            "id": "format",
+            "level": "info",
+            "passed": true,
+            "detail": "format=PNG, mode=RGBA"
+          },
+          {
+            "id": "dimensions",
+            "level": "info",
+            "passed": true,
+            "detail": "32x32"
+          },
+          {
+            "id": "alpha_channel",
+            "level": "info",
+            "passed": true,
+            "detail": "含 alpha 通道"
+          },
+          {
+            "id": "binary_alpha",
+            "level": "warning",
+            "passed": true,
+            "detail": "alpha 为二值"
+          },
+          {
+            "id": "color_count",
+            "level": "info",
+            "passed": true,
+            "detail": "18 种不透明颜色"
+          },
+          {
+            "id": "pixel_grid",
+            "level": "warning",
+            "passed": true,
+            "detail": "已是 1x 母版"
+          },
+          {
+            "id": "file_size",
+            "level": "warning",
+            "passed": true,
+            "detail": "0.6 bytes/px"
+          },
+          {
+            "id": "isolated_pixels",
+            "level": "warning",
+            "passed": true,
+            "detail": "无孤立像素"
+          },
+          {
+            "id": "expect_format",
+            "level": "error",
+            "passed": true,
+            "detail": "期望 PNG，实际 PNG"
+          },
+          {
+            "id": "expect_size",
+            "level": "error",
+            "passed": true,
+            "detail": "期望 32x32，实际 32x32"
+          },
+          {
+            "id": "expect_transparent",
+            "level": "error",
+            "passed": true,
+            "detail": "期望有透明像素，实际有"
+          },
+          {
+            "id": "expect_max_colors",
+            "level": "error",
+            "passed": true,
+            "detail": "期望 ≤24 色，实际 18"
+          }
+        ],
+        "checks_sheet": [
+          {
+            "id": "file_exists",
+            "level": "error",
+            "passed": true,
+            "detail": "hero_knight_172714_sheet.png (1091 bytes)"
+          },
+          {
+            "id": "format",
+            "level": "info",
+            "passed": true,
+            "detail": "format=PNG, mode=RGBA"
+          },
+          {
+            "id": "dimensions",
+            "level": "info",
+            "passed": true,
+            "detail": "67x67"
+          },
+          {
+            "id": "alpha_channel",
+            "level": "info",
+            "passed": true,
+            "detail": "含 alpha 通道"
+          },
+          {
+            "id": "binary_alpha",
+            "level": "warning",
+            "passed": true,
+            "detail": "alpha 为二值"
+          },
+          {
+            "id": "color_count",
+            "level": "info",
+            "passed": true,
+            "detail": "18 种不透明颜色"
+          },
+          {
+            "id": "pixel_grid",
+            "level": "warning",
+            "passed": true,
+            "detail": "已是 1x 母版"
+          },
+          {
+            "id": "file_size",
+            "level": "warning",
+            "passed": true,
+            "detail": "0.2 bytes/px"
+          },
+          {
+            "id": "isolated_pixels",
+            "level": "warning",
+            "passed": true,
+            "detail": "无孤立像素"
+          },
+          {
+            "id": "expect_format",
+            "level": "error",
+            "passed": true,
+            "detail": "期望 PNG，实际 PNG"
+          },
+          {
+            "id": "expect_frame_grid",
+            "level": "info",
+            "passed": true,
+            "detail": "图片 67x67，帧 32x32（提供 sheet_json，按 JSON 帧矩形校验，不要求整除）"
+          },
+          {
+            "id": "sheet_json_size",
+            "level": "error",
+            "passed": true,
+            "detail": "JSON meta.size={'w': 67, 'h': 67}, 图片=67x67"
+          },
+          {
+            "id": "sheet_json_bounds",
+            "level": "error",
+            "passed": true,
+            "detail": "4 帧，坐标均在"
+          },
+          {
+            "id": "sheet_json_frame_size",
+            "level": "error",
+            "passed": true,
+            "detail": "JSON 帧尺寸均为 32x32"
+          },
+          {
+            "id": "sheet_json_frames",
+            "level": "info",
+            "passed": true,
+            "detail": "4 帧定义"
+          }
+        ],
+        "verdict_bad": {
+          "passed": false,
+          "errors": 1,
+          "warnings": 0
+        }
+      }
+    },
+    {
+      "id": "T12",
+      "name": "异常参数 / 路径穿越 / 非法输入",
+      "status": "passed",
+      "detail": "output_dir 路径穿越=OK; source_image 路径穿越=OK; 绝对 Windows 路径=OK; 不存在的任务=OK; 非法资产名=OK; 非法模板参数=OK",
+      "evidence": null
+    },
+    {
+      "id": "T13",
+      "name": "覆盖保护与版本归档",
+      "status": "passed",
+      "detail": "未传 overwrite 被拒=True, 旧版本归档=.versions/characters/hero_knight_172714/20261207-172721-a664b64eb1c4",
+      "evidence": {
+        "second_job": "a664b64eb1c4"
+      }
+    },
+    {
+      "id": "T14",
+      "name": "容器重启后任务与资产持久化",
+      "status": "passed",
+      "detail": "重启后 health=True, 任务记录=succeeded, 资产文件存在=True",
+      "evidence": null
+    },
+    {
+      "id": "T15",
+      "name": "从 n8n 容器所在网络访问服务",
+      "status": "passed",
+      "detail": "n8n -> http://asset-service:8101/health : {\"status\":\"ok\",\"engine\":true}",
+      "evidence": null
+    },
+    {
+      "id": "T16",
+      "name": "Godot 工程读取/替换验证",
+      "status": "not_verified",
+      "detail": "本机未找到任何 Godot 工程（C:/D: 全盘搜索 project.godot 无结果），无法按你的资产协议实测导入；输出已按 1x PNG + Aseprite 兼容 JSON + 最近邻提示准备",
+      "evidence": null
+    }
+  ]
+}

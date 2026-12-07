@@ -1,0 +1,59 @@
+{
+  "command": "run",
+  "task": "E:\\AnimationLab\\director-runtime-spike\\tasks\\invalid\\missing_field.json",
+  "label": "missing_field",
+  "project": "E:\\AnimationLab\\director-runtime-spike",
+  "out": "E:\\AnimationLab\\renders\\director-runtime-spike\\acceptance\\errors\\missing_field",
+  "ok": false,
+  "exit_code": 4,
+  "elapsed_seconds": 1.207,
+  "frames": null,
+  "resolution": null,
+  "fps": null,
+  "validation": {
+    "ok": false,
+    "problems": [
+      "Godot 退出码 4"
+    ]
+  },
+  "engine_error": null,
+  "validation_errors": [
+    {
+      "code": "FIELD_MISSING",
+      "message": "缺少必填字段 fps",
+      "path": "$.render.fps"
+    }
+  ],
+  "bind_errors": [],
+  "engine_command": [
+    "E:\\AnimationLab\\tools\\Godot\\Godot_v4.7.2-stable_win64_console.exe",
+    "--path",
+    "E:\\AnimationLab\\director-runtime-spike",
+    "--scene",
+    "res://runtime/boot.tscn",
+    "--rendering-driver",
+    "vulkan",
+    "--resolution",
+    "320x180",
+    "--position",
+    "-6000,-6000",
+    "--disable-vsync",
+    "--fixed-fps",
+    "30",
+    "--quit-after",
+    "618",
+    "--log-file",
+    "E:\\AnimationLab\\renders\\director-runtime-spike\\acceptance\\errors\\missing_field\\godot.log",
+    "--",
+    "--task",
+    "E:\\AnimationLab\\director-runtime-spike\\tasks\\invalid\\missing_field.json",
+    "--out",
+    "E:\\AnimationLab\\renders\\director-runtime-spike\\acceptance\\errors\\missing_field",
+    "--mode",
+    "render",
+    "--engine-tag",
+    ""
+  ],
+  "godot_log": "E:\\AnimationLab\\renders\\director-runtime-spike\\acceptance\\errors\\missing_field\\godot.log",
+  "runtime_log": "E:\\AnimationLab\\renders\\director-runtime-spike\\acceptance\\errors\\missing_field\\runtime.log"
+}

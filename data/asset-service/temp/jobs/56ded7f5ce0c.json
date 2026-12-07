@@ -1,0 +1,166 @@
+{
+ "job_id": "56ded7f5ce0c",
+ "kind": "spritesheet",
+ "status": "succeeded",
+ "created_at": "2026-12-07T17:23:17+08:00",
+ "started_at": "2026-12-07T17:23:17+08:00",
+ "finished_at": "2026-12-07T17:23:17+08:00",
+ "duration_ms": 325,
+ "request": {
+  "input": "inputs/knight_strip.png",
+  "name": "knight_strip_172313",
+  "frame_width": 32,
+  "frame_height": 32,
+  "cols": null,
+  "rows": null,
+  "layout": "horizontal",
+  "padding": 1,
+  "scale": 1,
+  "duration_ms": 120,
+  "output_dir": null,
+  "overwrite": false
+ },
+ "result": {
+  "asset": {
+   "name": "knight_strip_172313",
+   "kind": "spritesheet",
+   "dir": "spritesheets/knight_strip_172313",
+   "primary": "spritesheets/knight_strip_172313/knight_strip_172313_sheet.png"
+  },
+  "grid": {
+   "cols": 4,
+   "rows": 1,
+   "frame_size": [
+    32,
+    32
+   ],
+   "frames": 4
+  },
+  "outputs": [
+   {
+    "path": "spritesheets/knight_strip_172313/knight_strip_172313.gif",
+    "container_path": "/data/assets/spritesheets/knight_strip_172313/knight_strip_172313.gif",
+    "size_bytes": 5903,
+    "sha256": "866126dae977b6e761eee99e41c7e28984b35e8f173c6eafbf06905db8ea0b98",
+    "kind": "gif",
+    "format": "GIF",
+    "width": 64,
+    "height": 64,
+    "mode": "P",
+    "frames": 4
+   },
+   {
+    "path": "spritesheets/knight_strip_172313/knight_strip_172313_frames.png",
+    "container_path": "/data/assets/spritesheets/knight_strip_172313/knight_strip_172313_frames.png",
+    "size_bytes": 649,
+    "sha256": "2041831f7862e2ae2fab20be81970fcc0dc72dbdbdc66f42ae0b84cfbd235af9",
+    "kind": "png",
+    "format": "PNG",
+    "width": 32,
+    "height": 32,
+    "mode": "RGBA",
+    "has_transparency": true
+   },
+   {
+    "path": "spritesheets/knight_strip_172313/knight_strip_172313_preview.png",
+    "container_path": "/data/assets/spritesheets/knight_strip_172313/knight_strip_172313_preview.png",
+    "size_bytes": 3109,
+    "sha256": "5411f033a2ab209118bbefb56f49ace3eabbe4ce95b6c19ed323cec309fd1418",
+    "kind": "png",
+    "format": "PNG",
+    "width": 522,
+    "height": 148,
+    "mode": "RGB",
+    "has_transparency": false
+   },
+   {
+    "path": "spritesheets/knight_strip_172313/knight_strip_172313_sheet.json",
+    "container_path": "/data/assets/spritesheets/knight_strip_172313/knight_strip_172313_sheet.json",
+    "size_bytes": 1494,
+    "sha256": "e25f261ba3db6ab14d94853d0b6aa43a690f88f35bd05f6e24da054299e99890",
+    "kind": "json"
+   },
+   {
+    "path": "spritesheets/knight_strip_172313/knight_strip_172313_sheet.png",
+    "container_path": "/data/assets/spritesheets/knight_strip_172313/knight_strip_172313_sheet.png",
+    "size_bytes": 1018,
+    "sha256": "31f4f15d81723ae20070062965a166071a81f5e253c3e98b44651476bb36c420",
+    "kind": "png",
+    "format": "PNG",
+    "width": 133,
+    "height": 34,
+    "mode": "RGBA",
+    "has_transparency": true
+   }
+  ],
+  "metadata": {
+   "path": "metadata/spritesheet/knight_strip_172313.json",
+   "container_path": "/data/assets/metadata/spritesheet/knight_strip_172313.json"
+  },
+  "promoted": {
+   "target": "spritesheets/knight_strip_172313",
+   "previous_version": null,
+   "file_count": 5
+  },
+  "validation": [
+   {
+    "id": "file_exists",
+    "level": "error",
+    "passed": true,
+    "detail": "knight_strip_172313_sheet.png (1018 bytes)"
+   },
+   {
+    "id": "format",
+    "level": "info",
+    "passed": true,
+    "detail": "format=PNG, mode=RGBA"
+   },
+   {
+    "id": "dimensions",
+    "level": "info",
+    "passed": true,
+    "detail": "133x34"
+   },
+   {
+    "id": "alpha_channel",
+    "level": "info",
+    "passed": true,
+    "detail": "含 alpha 通道"
+   },
+   {
+    "id": "binary_alpha",
+    "level": "warning",
+    "passed": true,
+    "detail": "alpha 为二值"
+   },
+   {
+    "id": "color_count",
+    "level": "info",
+    "passed": true,
+    "detail": "18 种不透明颜色"
+   },
+   {
+    "id": "pixel_grid",
+    "level": "warning",
+    "passed": true,
+    "detail": "已是 1x 母版"
+   },
+   {
+    "id": "file_size",
+    "level": "warning",
+    "passed": true,
+    "detail": "0.2 bytes/px"
+   },
+   {
+    "id": "isolated_pixels",
+    "level": "warning",
+    "passed": true,
+    "detail": "无孤立像素"
+   }
+  ]
+ },
+ "error": null,
+ "logs": [
+  "job finished OK"
+ ]
+}

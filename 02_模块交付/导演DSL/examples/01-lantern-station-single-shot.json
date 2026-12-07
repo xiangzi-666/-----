@@ -1,0 +1,148 @@
+{
+  "dsl": "director-dsl",
+  "schemaVersion": "0.1",
+  "kind": "document",
+  "project": {
+    "id": "lantern-station-delivery",
+    "title": "Lantern Station — Delivery",
+    "fps": 30,
+    "width": 320,
+    "height": 180,
+    "script": {
+      "title": "信使点灯",
+      "summary": "信使穿过站台，按下信标按钮点亮信号灯。",
+      "beats": [
+        "信使进场",
+        "走向信标",
+        "点亮信号灯",
+        "离开"
+      ]
+    }
+  },
+  "scenes": [
+    {
+      "id": "station-night",
+      "name": "车站·夜",
+      "width": 400,
+      "height": 180,
+      "groundY": 139,
+      "bounds": { "left": 8, "right": 392 },
+      "backdrop": "#131b38",
+      "actors": [
+        {
+          "id": "courier",
+          "name": "信使",
+          "assetId": "fx_actor_A1",
+          "assetVersion": "1.0.0",
+          "position": { "x": 72, "y": 139 },
+          "facing": "right",
+          "state": { "action": "idle" }
+        }
+      ],
+      "props": [
+        {
+          "id": "beacon",
+          "name": "信标",
+          "assetId": "fx_prop_P1",
+          "assetVersion": "1.0.0",
+          "position": { "x": 220, "y": 139 },
+          "facing": "right",
+          "state": { "signal": "off" }
+        }
+      ],
+      "obstacles": []
+    }
+  ],
+  "timeline": [
+    {
+      "id": "shot-01",
+      "scene": "station-night",
+      "start": 0,
+      "end": 300,
+      "intent": "建立场景，信使进场走向信标并点亮信号灯",
+      "emotion": "平静",
+      "camera": [
+        {
+          "id": "cam-pan",
+          "start": 0,
+          "duration": 45,
+          "action": "pan",
+          "from": { "x": 160, "y": 90 },
+          "to": { "x": 140, "y": 90 }
+        },
+        {
+          "id": "cam-follow-a",
+          "start": 45,
+          "duration": 87,
+          "action": "follow",
+          "target": "courier",
+          "offset": { "x": 70, "y": 0 },
+          "clamp": { "x": [120, 320] }
+        },
+        {
+          "id": "cam-close",
+          "start": 132,
+          "duration": 70,
+          "action": "close_up",
+          "position": { "x": 210, "y": 118 },
+          "zoom": 2
+        },
+        {
+          "id": "cam-follow-b",
+          "start": 202,
+          "duration": 98,
+          "action": "follow",
+          "target": "courier",
+          "offset": { "x": 60, "y": 0 },
+          "clamp": { "x": [200, 392] }
+        }
+      ],
+      "events": [
+        {
+          "id": "walk-in",
+          "subject": "courier",
+          "start": 45,
+          "duration": 87,
+          "type": "move",
+          "to": { "x": 196, "y": 139 },
+          "facing": "right"
+        },
+        {
+          "id": "press-beacon",
+          "subject": "courier",
+          "start": 132,
+          "duration": 70,
+          "type": "interact",
+          "target": "beacon",
+          "point": "button_L",
+          "kind": "press"
+        },
+        {
+          "id": "light-on",
+          "subject": "beacon",
+          "start": 150,
+          "duration": 0,
+          "type": "set_state",
+          "state": { "signal": "on", "color": "#ffbf73" }
+        },
+        {
+          "id": "walk-out",
+          "subject": "courier",
+          "start": 202,
+          "duration": 58,
+          "type": "move",
+          "to": { "x": 320, "y": 139 },
+          "facing": "right"
+        },
+        {
+          "id": "settle",
+          "subject": "courier",
+          "start": 260,
+          "duration": 0,
+          "type": "set_state",
+          "state": { "action": "idle" }
+        }
+      ]
+    }
+  ]
+}

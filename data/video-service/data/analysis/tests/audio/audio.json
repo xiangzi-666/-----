@@ -1,0 +1,97 @@
+{
+  "input": "temp/_test_assets/reference-3cuts-audio.mp4",
+  "output_dir": "analysis/tests/audio",
+  "has_audio": true,
+  "window_seconds": 0.5,
+  "duration": 6.0,
+  "loudness": {
+    "mean_dbfs": -61.6,
+    "max_dbfs": -23.01,
+    "min_dbfs": -86.75,
+    "p10_dbfs": -33.11,
+    "p95_dbfs": -23.01,
+    "dynamic_range_db": 10.1,
+    "clipping_samples": 0,
+    "trend_per_window": 0.8207
+  },
+  "silence": {
+    "threshold_dbfs": -45.0,
+    "min_duration": 0.5,
+    "intervals": [
+      {
+        "start": 0.0,
+        "end": 2.25,
+        "duration": 2.25
+      },
+      {
+        "start": 4.5,
+        "end": 5.75,
+        "duration": 1.25
+      }
+    ],
+    "total_seconds": 3.5,
+    "ratio": 0.5833
+  },
+  "rhythm": {
+    "onset_count": 1,
+    "candidates": [
+      {
+        "timestamp": 2.25,
+        "strength_db": 63.68
+      }
+    ],
+    "estimated_bpm": null
+  },
+  "series": [
+    {
+      "t": 0.25,
+      "dbfs": -86.74
+    },
+    {
+      "t": 0.75,
+      "dbfs": -86.75
+    },
+    {
+      "t": 1.25,
+      "dbfs": -86.75
+    },
+    {
+      "t": 1.75,
+      "dbfs": -86.75
+    },
+    {
+      "t": 2.25,
+      "dbfs": -23.07
+    },
+    {
+      "t": 2.75,
+      "dbfs": -23.01
+    },
+    {
+      "t": 3.25,
+      "dbfs": -23.02
+    },
+    {
+      "t": 3.75,
+      "dbfs": -23.02
+    },
+    {
+      "t": 4.25,
+      "dbfs": -39.81
+    },
+    {
+      "t": 4.75,
+      "dbfs": -86.75
+    },
+    {
+      "t": 5.25,
+      "dbfs": -86.75
+    },
+    {
+      "t": 5.75,
+      "dbfs": -86.75
+    }
+  ],
+  "outputs": [],
+  "audio_file": "analysis/tests/audio/audio/track.wav"
+}

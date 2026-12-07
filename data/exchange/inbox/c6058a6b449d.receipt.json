@@ -1,0 +1,13 @@
+{
+  "schema": "delivery-receipt/1",
+  "bundle_id": "c6058a6b449d",
+  "project": "E:\\AnimationLab\\projects\\godot-asset-lab",
+  "at": "2026-12-07T18:43:04+08:00",
+  "status": "already_installed",
+  "asset_id": "effect/spark_burst",
+  "version": 1,
+  "target": "res://assets/delivered/effect/spark_burst/v1",
+  "content_hash": "ebdc90d576a5f5198b826f76417db5523d4e2d0666d369e07ed0d8d3781bdfc1",
+  "warnings": [],
+  "error": null
+}

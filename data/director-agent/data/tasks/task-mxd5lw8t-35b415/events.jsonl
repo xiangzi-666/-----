@@ -1,0 +1,4 @@
+{"seq":1,"ts":"2026-12-07T10:55:07.142Z","taskId":"task-mxd5lw8t-35b415","type":"task.created","phase":"prepare","message":"任务已创建","data":{"mode":"codex","productionId":"codex-verification"}}
+{"seq":2,"ts":"2026-12-07T10:55:07.158Z","taskId":"task-mxd5lw8t-35b415","type":"task.started","phase":"prepare","message":"任务开始执行","data":{"attempt":1,"mode":"codex"}}
+{"seq":3,"ts":"2026-12-07T10:55:07.298Z","taskId":"task-mxd5lw8t-35b415","type":"codex.exit","phase":"prepare","message":"Codex 退出码 1","data":{"exitCode":1,"events":0,"timedOut":false,"aborted":false}}
+{"seq":4,"ts":"2026-12-07T10:55:07.313Z","taskId":"task-mxd5lw8t-35b415","type":"task.failed","phase":"finalize","message":"Codex exited with code 1.","data":{"code":"codex_failed"}}

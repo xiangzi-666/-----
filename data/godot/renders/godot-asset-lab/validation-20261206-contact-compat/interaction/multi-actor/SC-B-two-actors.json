@@ -1,0 +1,89 @@
+{
+  "actor1": {
+    "contact_error": 0.0,
+    "contact_frame": 24,
+    "event_frames": [
+      24
+    ],
+    "executed": true,
+    "facing": "left",
+    "final_reason": "OK",
+    "final_status": "PASS",
+    "prop_state": "on",
+    "reasons": [],
+    "resolve": {
+      "action": "press_stand",
+      "actual": [
+        194.0,
+        118.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 176.0
+        }
+      ],
+      "contact_frame": 24,
+      "error": 0.0,
+      "reason": "OK",
+      "stand_x": 176.0,
+      "status": "PASS",
+      "target": [
+        194.0,
+        118.0
+      ]
+    },
+    "trigger_frame": 24
+  },
+  "actor2": {
+    "contact_error": 0.0,
+    "contact_frame": 24,
+    "event_frames": [
+      24
+    ],
+    "executed": true,
+    "facing": "left",
+    "final_reason": "OK",
+    "final_status": "PASS",
+    "prop_state": "on",
+    "reasons": [],
+    "resolve": {
+      "action": "press_stand",
+      "actual": [
+        260.0,
+        109.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 236.0
+        }
+      ],
+      "contact_frame": 24,
+      "error": 0.0,
+      "reason": "OK",
+      "stand_x": 236.0,
+      "status": "PASS",
+      "target": [
+        260.0,
+        109.0
+      ]
+    },
+    "trigger_frame": 24
+  },
+  "checks": {
+    "actor1_pass": true,
+    "actor2_pass": true,
+    "different_stands": true,
+    "independent_events": true,
+    "independent_states": true
+  },
+  "id": "SC-B",
+  "name": "两角色分别操作不同道具",
+  "shots": [
+    "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\scenarios/frames/SB-two-actors.png"
+  ],
+  "status": "PASS"
+}

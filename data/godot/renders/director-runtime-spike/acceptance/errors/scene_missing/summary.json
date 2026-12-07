@@ -1,0 +1,34 @@
+{
+  "engine_tag": "",
+  "errors": [
+    {
+      "code": "SCENE_NOT_FOUND",
+      "fields": {
+        "path": "$.scene"
+      },
+      "message": "工程内找不到场景资源: res://fixtures/does_not_exist.tscn"
+    }
+  ],
+  "label": "",
+  "mode": "render",
+  "ok": false,
+  "render": {},
+  "runtime": {
+    "adapter": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "display_driver": "Windows",
+    "elapsed_ms": 1,
+    "godot": "4.7.2-stable (official)",
+    "os": "Windows",
+    "started_at": "2026-12-07T11:11:10Z"
+  },
+  "scene": "",
+  "task_path": "E:\\AnimationLab\\director-runtime-spike\\tasks\\invalid\\scene_missing.json",
+  "validation_errors": [
+    {
+      "code": "SCENE_NOT_FOUND",
+      "message": "工程内找不到场景资源: res://fixtures/does_not_exist.tscn",
+      "path": "$.scene"
+    }
+  ],
+  "warnings": []
+}

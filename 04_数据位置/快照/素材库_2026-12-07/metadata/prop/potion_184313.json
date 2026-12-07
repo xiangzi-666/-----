@@ -1,0 +1,173 @@
+{
+  "schema": "asset-service/1",
+  "name": "potion_184313",
+  "kind": "prop",
+  "generated_at": "2026-12-07T18:43:15+08:00",
+  "job_id": "a5e853b9bca2",
+  "asset_dir": "props/potion_184313",
+  "art": {
+    "origin": "self_implemented_template",
+    "template": "prop",
+    "canvas": [
+      16,
+      16
+    ],
+    "frames": 1,
+    "durations_ms": [
+      100
+    ],
+    "tags": {},
+    "palette": [
+      "#890a2e",
+      "#e43b44",
+      "#faa694",
+      "#6e2520",
+      "#b86f50",
+      "#f1cea6",
+      "#986c23",
+      "#fee761",
+      "#ffffa8",
+      "#708899",
+      "#c8f5ff",
+      "#e1fffd",
+      "#73eff7",
+      "#f4f4f4",
+      "#1a1c2c",
+      "#5f574f"
+    ],
+    "stats": {
+      "size": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "layers": [
+        "main"
+      ],
+      "durations_ms": [
+        100
+      ],
+      "tags": {},
+      "colors_used": 8,
+      "palette_size": 16,
+      "semi_alpha_px": 0,
+      "near_duplicate_colors": [],
+      "top_colors": [
+        [
+          "#890a2e",
+          37
+        ],
+        [
+          "#1a1c2c",
+          33
+        ],
+        [
+          "#708899",
+          30
+        ],
+        [
+          "#e43b44",
+          24
+        ],
+        [
+          "#e1fffd",
+          7
+        ],
+        [
+          "#b86f50",
+          4
+        ],
+        [
+          "#c8f5ff",
+          2
+        ],
+        [
+          "#f4f4f4",
+          2
+        ]
+      ]
+    },
+    "params": {
+      "source": "template",
+      "template": "prop",
+      "params": {
+        "type": "potion"
+      },
+      "clean": {
+        "strip_checker": false,
+        "scale": "auto",
+        "max_colors": 24,
+        "harden_alpha": true,
+        "despeckle": 2,
+        "dedupe": 10,
+        "dehalo": false,
+        "quantize_dither": false
+      }
+    }
+  },
+  "files": [
+    {
+      "path": "props/potion_184313/potion_184313.png",
+      "container_path": "/data/assets/props/potion_184313/potion_184313.png",
+      "size_bytes": 302,
+      "sha256": "7c598f0d34576fa3c5d41c423f54bbbb263b17e87c535aa4e8eeec145c6d39c2",
+      "kind": "png",
+      "format": "PNG",
+      "width": 16,
+      "height": 16,
+      "mode": "RGBA",
+      "has_transparency": true
+    },
+    {
+      "path": "props/potion_184313/potion_184313@8x.png",
+      "container_path": "/data/assets/props/potion_184313/potion_184313@8x.png",
+      "size_bytes": 699,
+      "sha256": "56a7098d3002acf36cdbc1fc4c0c9e3ca440781bec1b63e37368c39917b9646a",
+      "kind": "png",
+      "format": "PNG",
+      "width": 128,
+      "height": 128,
+      "mode": "RGBA",
+      "has_transparency": true
+    },
+    {
+      "path": "props/potion_184313/potion_184313_sheet.json",
+      "container_path": "/data/assets/props/potion_184313/potion_184313_sheet.json",
+      "size_bytes": 510,
+      "sha256": "eb4ce0822130788cd74b80622146ffaf9de51c852ef09265460d70d5cf180d9c",
+      "kind": "json"
+    },
+    {
+      "path": "props/potion_184313/potion_184313_sheet.png",
+      "container_path": "/data/assets/props/potion_184313/potion_184313_sheet.png",
+      "size_bytes": 308,
+      "sha256": "292e8de8a9430680f4f4939dedfc717d2ebcdee51e1b21f067379e883eb2f445",
+      "kind": "png",
+      "format": "PNG",
+      "width": 18,
+      "height": 18,
+      "mode": "RGBA",
+      "has_transparency": true
+    }
+  ],
+  "godot": {
+    "texture_filter": "nearest",
+    "master_scale": "1x PNG 是资产本体；@Nx 只用于预览",
+    "spritesheet_png": "props/potion_184313/potion_184313_sheet.png",
+    "spritesheet_json": "props/potion_184313/potion_184313_sheet.json",
+    "json_format": "Aseprite-compatible (frames[].frame/duration, meta.frameTags)",
+    "suggested_fps": 10.0
+  },
+  "generator": {
+    "service": "asset-service",
+    "version": "1.0.0",
+    "engine": {
+      "version": "1.0.0",
+      "root": "/opt/pixel-art-studio",
+      "license": "MIT",
+      "engine_module": "pixelstudio.py",
+      "lpc_adapter": true,
+      "import_error": null
+    }
+  }
+}

@@ -1,0 +1,24 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.325 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4060 Laptop GPU
+
+RUNTIME_PROGRESS {"done":1,"frame":0,"pct":1,"png_bytes":32347,"total":72}
+RUNTIME_PROGRESS {"done":5,"frame":4,"pct":6,"png_bytes":32574,"total":72}
+RUNTIME_PROGRESS {"done":8,"frame":7,"pct":11,"png_bytes":32525,"total":72}
+RUNTIME_PROGRESS {"done":12,"frame":11,"pct":16,"png_bytes":32416,"total":72}
+RUNTIME_PROGRESS {"done":16,"frame":15,"pct":22,"png_bytes":32333,"total":72}
+RUNTIME_PROGRESS {"done":20,"frame":19,"pct":27,"png_bytes":31986,"total":72}
+RUNTIME_PROGRESS {"done":24,"frame":23,"pct":33,"png_bytes":32475,"total":72}
+RUNTIME_PROGRESS {"done":28,"frame":27,"pct":38,"png_bytes":31843,"total":72}
+RUNTIME_PROGRESS {"done":31,"frame":30,"pct":43,"png_bytes":31612,"total":72}
+RUNTIME_PROGRESS {"done":35,"frame":34,"pct":48,"png_bytes":30723,"total":72}
+RUNTIME_PROGRESS {"done":39,"frame":38,"pct":54,"png_bytes":32010,"total":72}
+RUNTIME_PROGRESS {"done":43,"frame":42,"pct":59,"png_bytes":33324,"total":72}
+RUNTIME_PROGRESS {"done":47,"frame":46,"pct":65,"png_bytes":33351,"total":72}
+RUNTIME_PROGRESS {"done":51,"frame":50,"pct":70,"png_bytes":31706,"total":72}
+RUNTIME_PROGRESS {"done":54,"frame":53,"pct":75,"png_bytes":30917,"total":72}
+RUNTIME_PROGRESS {"done":58,"frame":57,"pct":80,"png_bytes":32655,"total":72}
+RUNTIME_PROGRESS {"done":62,"frame":61,"pct":86,"png_bytes":33869,"total":72}
+RUNTIME_PROGRESS {"done":66,"frame":65,"pct":91,"png_bytes":33244,"total":72}
+RUNTIME_PROGRESS {"done":70,"frame":69,"pct":97,"png_bytes":31426,"total":72}
+RUNTIME_PROGRESS {"done":72,"frame":71,"pct":100,"png_bytes":30985,"total":72}
+RUNTIME_SUMMARY {"elapsed_ms":2203,"engine_tag":"","errors":[],"fps":24.0,"frame_end":71,"frame_start":0,"frames_written":72,"inspect_errors":[],"label":"demo_camera","manifest":"manifest.json","mode":"render","ok":true,"render":{"fps":24.0,"frame_end":71,"frame_start":0,"height":540,"prefix":"cam_","width":960},"resolution":[960,540],"runtime":{"adapter":"NVIDIA GeForce RTX 4060 Laptop GPU","display_driver":"Windows","elapsed_ms":2265,"godot":"4.7.2-stable (official)","os":"Windows","started_at":"2026-12-07T11:10:46Z"},"scene":"res://fixtures/stage_demo.tscn","task_path":"E:\\AnimationLab\\director-runtime-spike\\tasks\\demo_camera.json","warnings":[]}

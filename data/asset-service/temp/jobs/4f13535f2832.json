@@ -1,0 +1,308 @@
+{
+ "job_id": "4f13535f2832",
+ "kind": "character",
+ "status": "succeeded",
+ "created_at": "2026-12-07T17:23:13+08:00",
+ "started_at": "2026-12-07T17:23:13+08:00",
+ "finished_at": "2026-12-07T17:23:13+08:00",
+ "duration_ms": 465,
+ "request": {
+  "name": "hero_knight_172313",
+  "source": "template",
+  "template": null,
+  "params": {
+   "frames": 4,
+   "hair": "#b13e53",
+   "cloth": "#3b5dc9"
+  },
+  "build_script": null,
+  "build_script_path": null,
+  "source_image": null,
+  "clean": {
+   "strip_checker": false,
+   "scale": "auto",
+   "max_colors": 24,
+   "harden_alpha": true,
+   "despeckle": 2,
+   "dedupe": 10,
+   "dehalo": false,
+   "quantize_dither": false
+  },
+  "output_dir": null,
+  "overwrite": false,
+  "scale": 8,
+  "formats": [
+   "png",
+   "png_scaled",
+   "sheet",
+   "gif"
+  ],
+  "palette": null,
+  "sheet_layout": "grid",
+  "sheet_padding": 1,
+  "metadata": {}
+ },
+ "result": {
+  "asset": {
+   "name": "hero_knight_172313",
+   "kind": "character",
+   "dir": "characters/hero_knight_172313",
+   "primary": "characters/hero_knight_172313/hero_knight_172313.png"
+  },
+  "art_origin": "self_implemented_template",
+  "template": "character",
+  "canvas": [
+   32,
+   32
+  ],
+  "frames": 4,
+  "durations_ms": [
+   150,
+   150,
+   150,
+   150
+  ],
+  "tags": {
+   "idle": {
+    "from": 1,
+    "to": 4,
+    "direction": "forward"
+   }
+  },
+  "palette": [
+   "#995b31",
+   "#ffcd75",
+   "#fff5b3",
+   "#6a1438",
+   "#b13e53",
+   "#ef9e9a",
+   "#0e0f79",
+   "#263aa2",
+   "#5178cb",
+   "#95c2f4",
+   "#525f74",
+   "#94b0c2",
+   "#d3eef3",
+   "#561c17",
+   "#8f563b",
+   "#e9c79d",
+   "#ffec27",
+   "#f4f4f4",
+   "#1a1c2c"
+  ],
+  "stats": {
+   "size": [
+    32,
+    32
+   ],
+   "frames": 4,
+   "layers": [
+    "main"
+   ],
+   "durations_ms": [
+    150,
+    150,
+    150,
+    150
+   ],
+   "tags": {
+    "idle": {
+     "from": 1,
+     "to": 4,
+     "direction": "forward"
+    }
+   },
+   "colors_used": 18,
+   "palette_size": 19,
+   "semi_alpha_px": 0,
+   "near_duplicate_colors": [
+    [
+     "#995b31",
+     "#8f563b"
+    ]
+   ],
+   "top_colors": [
+    [
+     "#1a1c2c",
+     546
+    ],
+    [
+     "#b13e53",
+     228
+    ],
+    [
+     "#fff5b3",
+     200
+    ],
+    [
+     "#525f74",
+     188
+    ],
+    [
+     "#0e0f79",
+     114
+    ],
+    [
+     "#94b0c2",
+     104
+    ],
+    [
+     "#5178cb",
+     92
+    ],
+    [
+     "#263aa2",
+     84
+    ],
+    [
+     "#561c17",
+     80
+    ],
+    [
+     "#d3eef3",
+     64
+    ],
+    [
+     "#8f563b",
+     64
+    ],
+    [
+     "#6a1438",
+     48
+    ]
+   ]
+  },
+  "warnings": [],
+  "outputs": [
+   {
+    "path": "characters/hero_knight_172313/hero_knight_172313.gif",
+    "container_path": "/data/assets/characters/hero_knight_172313/hero_knight_172313.gif",
+    "size_bytes": 17047,
+    "sha256": "675b90ad4f2ca426abea0428ebef383e324973bd89a099aaa26e2aaeef103bbd",
+    "kind": "gif",
+    "format": "GIF",
+    "width": 256,
+    "height": 256,
+    "mode": "P",
+    "frames": 4
+   },
+   {
+    "path": "characters/hero_knight_172313/hero_knight_172313.png",
+    "container_path": "/data/assets/characters/hero_knight_172313/hero_knight_172313.png",
+    "size_bytes": 649,
+    "sha256": "2041831f7862e2ae2fab20be81970fcc0dc72dbdbdc66f42ae0b84cfbd235af9",
+    "kind": "png",
+    "format": "PNG",
+    "width": 32,
+    "height": 32,
+    "mode": "RGBA",
+    "has_transparency": true
+   },
+   {
+    "path": "characters/hero_knight_172313/hero_knight_172313@8x.png",
+    "container_path": "/data/assets/characters/hero_knight_172313/hero_knight_172313@8x.png",
+    "size_bytes": 1563,
+    "sha256": "3726139c2053b80c876c4cb4e4d3ac3ed367d8a2562c93ac1cf30ef35639e685",
+    "kind": "png",
+    "format": "PNG",
+    "width": 256,
+    "height": 256,
+    "mode": "RGBA",
+    "has_transparency": true
+   },
+   {
+    "path": "characters/hero_knight_172313/hero_knight_172313_sheet.json",
+    "container_path": "/data/assets/characters/hero_knight_172313/hero_knight_172313_sheet.json",
+    "size_bytes": 1492,
+    "sha256": "d9362518dc7db50a4b980f6fbf5471880ab5c0bc386a26144a26d97cde53e743",
+    "kind": "json"
+   },
+   {
+    "path": "characters/hero_knight_172313/hero_knight_172313_sheet.png",
+    "container_path": "/data/assets/characters/hero_knight_172313/hero_knight_172313_sheet.png",
+    "size_bytes": 1078,
+    "sha256": "a97ff4eb4c17fec17f09fa2dd493a6a5343cc36407f25085e5d67becad0de0dc",
+    "kind": "png",
+    "format": "PNG",
+    "width": 67,
+    "height": 67,
+    "mode": "RGBA",
+    "has_transparency": true
+   }
+  ],
+  "metadata": {
+   "path": "metadata/character/hero_knight_172313.json",
+   "container_path": "/data/assets/metadata/character/hero_knight_172313.json"
+  },
+  "promoted": {
+   "target": "characters/hero_knight_172313",
+   "previous_version": null,
+   "file_count": 5
+  },
+  "script": null,
+  "pipeline": null,
+  "validation": [
+   {
+    "id": "file_exists",
+    "level": "error",
+    "passed": true,
+    "detail": "hero_knight_172313.png (649 bytes)"
+   },
+   {
+    "id": "format",
+    "level": "info",
+    "passed": true,
+    "detail": "format=PNG, mode=RGBA"
+   },
+   {
+    "id": "dimensions",
+    "level": "info",
+    "passed": true,
+    "detail": "32x32"
+   },
+   {
+    "id": "alpha_channel",
+    "level": "info",
+    "passed": true,
+    "detail": "含 alpha 通道"
+   },
+   {
+    "id": "binary_alpha",
+    "level": "warning",
+    "passed": true,
+    "detail": "alpha 为二值"
+   },
+   {
+    "id": "color_count",
+    "level": "info",
+    "passed": true,
+    "detail": "18 种不透明颜色"
+   },
+   {
+    "id": "pixel_grid",
+    "level": "warning",
+    "passed": true,
+    "detail": "已是 1x 母版"
+   },
+   {
+    "id": "file_size",
+    "level": "warning",
+    "passed": true,
+    "detail": "0.6 bytes/px"
+   },
+   {
+    "id": "isolated_pixels",
+    "level": "warning",
+    "passed": true,
+    "detail": "无孤立像素"
+   }
+  ],
+  "duration_ms": 443
+ },
+ "error": null,
+ "logs": [
+  "template=character params={\"frames\": 4, \"hair\": \"#b13e53\", \"cloth\": \"#3b5dc9\"}",
+  "published -> characters/hero_knight_172313",
+  "job finished OK"
+ ]
+}

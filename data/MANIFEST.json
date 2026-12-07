@@ -1,0 +1,121 @@
+{
+  "project": "抖音流水线",
+  "kind": "project-local-data-copy",
+  "generatedAt": "2026-12-07T19:32:01+08:00",
+  "hashVerification": {
+    "algorithm": "sha256",
+    "allMatch": true,
+    "treeMatch": true,
+    "verifiedAt": "2026-12-07T19:36:06+08:00",
+    "files": 8118,
+    "report": "_logs/hash-verify-2026-12-07.json"
+  },
+  "root": "E:\\抖音流水线\\data",
+  "sourcePolicy": "copy-only; originals retained; running services not repointed",
+  "totals": {
+    "files": 8118,
+    "bytes": 280545339,
+    "human": "约 267.5 MiB"
+  },
+  "roots": [
+    {
+      "name": "asset-service/assets",
+      "source": "C:\\Users\\10839\\Doubao\\chats\\2026-12-07\\new-chat-2\\asset-service\\assets",
+      "destination": "E:\\抖音流水线\\data\\asset-service\\assets",
+      "files": 305,
+      "bytes": 909039,
+      "verified": "file-count-bytes-sha256-and-tree-match"
+    },
+    {
+      "name": "asset-service/temp",
+      "source": "C:\\Users\\10839\\Doubao\\chats\\2026-12-07\\new-chat-2\\asset-service\\temp",
+      "destination": "E:\\抖音流水线\\data\\asset-service\\temp",
+      "files": 180,
+      "bytes": 838250,
+      "verified": "file-count-bytes-sha256-and-tree-match",
+      "note": "易变临时区，仅 2026-12-07 19:32 快照"
+    },
+    {
+      "name": "video-service/data",
+      "source": "C:\\Users\\10839\\Doubao\\chats\\2026-12-07\\new-chat-3\\video-service\\data",
+      "destination": "E:\\抖音流水线\\data\\video-service\\data",
+      "files": 516,
+      "bytes": 182228706,
+      "verified": "file-count-bytes-sha256-and-tree-match",
+      "sqlite": {
+        "path": "state/jobs.db",
+        "integrity_check": "ok",
+        "jobs_rows": 571
+      }
+    },
+    {
+      "name": "godot/renders",
+      "source": "E:\\AnimationLab\\renders",
+      "destination": "E:\\抖音流水线\\data\\godot\\renders",
+      "files": 6530,
+      "bytes": 94375004,
+      "verified": "file-count-bytes-sha256-and-tree-match"
+    },
+    {
+      "name": "godot/projects/godot-asset-lab",
+      "source": "E:\\AnimationLab\\projects\\godot-asset-lab",
+      "destination": "E:\\抖音流水线\\data\\godot\\projects\\godot-asset-lab",
+      "files": 309,
+      "bytes": 813794,
+      "verified": "file-count-bytes-sha256-and-tree-match"
+    },
+    {
+      "name": "exchange",
+      "source": "E:\\AnimationLab\\exchange",
+      "destination": "E:\\抖音流水线\\data\\exchange",
+      "files": 139,
+      "bytes": 579491,
+      "verified": "file-count-bytes-sha256-and-tree-match"
+    },
+    {
+      "name": "director-agent/data",
+      "source": "E:\\AnimationLab\\director-agent\\data",
+      "destination": "E:\\抖音流水线\\data\\director-agent\\data",
+      "files": 53,
+      "bytes": 393422,
+      "verified": "file-count-bytes-sha256-and-tree-match"
+    },
+    {
+      "name": "director-agent/workspace",
+      "source": "E:\\AnimationLab\\director-agent\\workspace",
+      "destination": "E:\\抖音流水线\\data\\director-agent\\workspace",
+      "files": 86,
+      "bytes": 407633,
+      "verified": "file-count-bytes-sha256-and-tree-match"
+    }
+  ],
+  "excluded": [
+    {
+      "name": "tools",
+      "source": "E:\\AnimationLab\\tools",
+      "bytes": 463288303,
+      "reason": "二进制工具链，不是业务数据"
+    },
+    {
+      "name": "n8n-runtime",
+      "source": "D:\\docker\\n8n",
+      "bytes": 8529522,
+      "reason": "含凭据密文，按项目规则不复制运行数据库"
+    },
+    {
+      "name": "postgres-volume",
+      "source": "docker volume pg-local",
+      "reason": "无业务表，不复制命名卷"
+    }
+  ],
+  "serviceCutover": {
+    "performed": false,
+    "reason": "服务正在运行；切换挂载需要停服、改 compose/.env、启动与回归，未在本轮执行",
+    "currentMounts": {
+      "asset-service": "new-chat-2/asset-service/{assets,temp}, E:/AnimationLab/exchange",
+      "video-service": "new-chat-3/video-service/data, E:/AnimationLab/renders",
+      "n8n": "D:/docker/n8n",
+      "godot": "E:/AnimationLab/projects/godot-asset-lab, E:/AnimationLab/renders"
+    }
+  }
+}

@@ -1,0 +1,5 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.325 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4060 Laptop GPU
+
+RUNTIME_ERROR RENDER_MISSING 必须提供 render 对象 path=$.render
+RUNTIME_SUMMARY {"engine_tag":"","errors":[{"code":"RENDER_MISSING","fields":{"path":"$.render"},"message":"必须提供 render 对象"}],"label":"","mode":"render","ok":false,"render":{},"runtime":{"adapter":"NVIDIA GeForce RTX 4060 Laptop GPU","display_driver":"Windows","elapsed_ms":1,"godot":"4.7.2-stable (official)","os":"Windows","started_at":"2026-12-07T11:11:15Z"},"scene":"","task_path":"E:\\AnimationLab\\director-runtime-spike\\tasks\\invalid\\no_render.json","validation_errors":[{"code":"RENDER_MISSING","message":"必须提供 render 对象","path":"$.render"}],"warnings":[]}

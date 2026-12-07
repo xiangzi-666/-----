@@ -1,0 +1,64 @@
+{
+  "id": "task-mxd6b93j-798dd6",
+  "productionId": "codex-verification",
+  "title": "Codex 验证：雨夜信标",
+  "brief": "雨夜，一座无名小站。信使要穿过空站台，点亮尽头的信标。全片约 12 秒，无对白，无旁白解释。用人物与信标的距离、站台负空间表达\"迟疑\"；至少三次改变空间关系；结尾用一次接触完成状态改变。可用资产以 asset_search 为准，不要引用不存在的资产。",
+  "script": null,
+  "mode": "codex",
+  "state": "succeeded",
+  "phase": "finalize",
+  "createdAt": "2026-12-07T11:14:50.191Z",
+  "updatedAt": "2026-12-07T11:18:51.147Z",
+  "startedAt": "2026-12-07T11:14:50.204Z",
+  "finishedAt": "2026-12-07T11:18:51.434Z",
+  "budget": {
+    "maxWallClockMs": 900000,
+    "maxTokens": 900000,
+    "maxToolCalls": 25,
+    "maxCostUsd": null
+  },
+  "usage": {
+    "wallClockMs": 239502,
+    "inputTokens": 761295,
+    "outputTokens": 10819,
+    "totalTokens": 772114,
+    "toolCalls": 7,
+    "costUsd": null
+  },
+  "review": {
+    "required": true,
+    "round": 2,
+    "maxRounds": 2,
+    "decision": "approve",
+    "notes": "Verification approval after revision.",
+    "reviewer": "verification-reviewer",
+    "decidedAt": "2026-12-07T11:18:51.434Z",
+    "history": [
+      {
+        "round": 1,
+        "decision": "revise",
+        "notes": "请把第 1 个镜头写得更具体：明确人物与信标在 320×180 画面中的位置、前景归属、负空间留在哪一侧，并说明它如何表达\"迟疑\"。不要只写\"建立空间关系\"。",
+        "reviewer": "verification-reviewer",
+        "at": "2026-12-07T11:16:56.863Z"
+      },
+      {
+        "round": 2,
+        "decision": "approve",
+        "notes": "Verification approval after revision.",
+        "reviewer": "verification-reviewer",
+        "at": "2026-12-07T11:18:51.434Z"
+      }
+    ]
+  },
+  "attempts": 2,
+  "maxAttempts": 1,
+  "threadId": "01a25036-ae0b-7dc2-aea0-8f8fbf74b53f",
+  "workspace": "E:\\AnimationLab\\director-agent\\workspace\\codex-verification\\runs\\task-mxd6b93j-798dd6",
+  "resultPath": "E:\\AnimationLab\\director-agent\\data\\tasks\\task-mxd6b93j-798dd6\\result.json",
+  "failure": null,
+  "idempotencyKey": null,
+  "tags": [
+    "verification",
+    "codex"
+  ]
+}

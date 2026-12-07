@@ -1,0 +1,7 @@
+{"type":"thread.started","thread_id":"01a2502d-37ec-7e70-b327-cf2ea074f348"}
+{"type":"turn.started"}
+{"type":"item.completed","item":{"id":"item_0","type":"agent_message","text":"我会再次调用知识检索。"}}
+{"type":"item.started","item":{"id":"item_1","type":"mcp_tool_call","server":"director_tools","tool":"knowledge_search","arguments":{"query":"镜头动机"},"result":null,"error":null,"status":"in_progress"}}
+{"type":"item.completed","item":{"id":"item_1","type":"mcp_tool_call","server":"director_tools","tool":"knowledge_search","arguments":{"query":"镜头动机"},"result":null,"error":{"message":"MCP tool call requires approval, but approval policy is never"},"status":"failed"}}
+{"type":"item.completed","item":{"id":"item_2","type":"agent_message","text":"当前审批策略阻止了本次检索。上次成功检索的首条路径为 `knowledge/05-review-rubric.md`。"}}
+{"type":"turn.completed","usage":{"input_tokens":552904,"cached_input_tokens":476416,"cache_write_input_tokens":0,"output_tokens":3368,"reasoning_output_tokens":73}}

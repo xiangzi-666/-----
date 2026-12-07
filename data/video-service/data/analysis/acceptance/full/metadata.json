@@ -1,0 +1,74 @@
+{
+  "path": "videos/acceptance/final-compose.mp4",
+  "container": "mov,mp4,m4a,3gp,3g2,mj2",
+  "duration": 29.0,
+  "size_bytes": 1344123,
+  "bit_rate": 370792,
+  "has_video": true,
+  "has_audio": true,
+  "streams": [
+    {
+      "index": 0,
+      "type": "video",
+      "codec": "h264",
+      "profile": "High",
+      "width": 960,
+      "height": 540,
+      "pix_fmt": "yuv420p",
+      "fps": 30.0,
+      "sample_rate": null,
+      "channels": null,
+      "bit_rate": "169633",
+      "duration": 29.0,
+      "nb_frames": 870,
+      "language": "und"
+    },
+    {
+      "index": 1,
+      "type": "audio",
+      "codec": "aac",
+      "profile": "LC",
+      "width": null,
+      "height": null,
+      "pix_fmt": null,
+      "fps": null,
+      "sample_rate": "48000",
+      "channels": 2,
+      "bit_rate": "191947",
+      "duration": 28.992,
+      "nb_frames": 1360,
+      "language": "und"
+    }
+  ],
+  "video": {
+    "codec": "h264",
+    "profile": "High",
+    "width": 960,
+    "height": 540,
+    "fps": 30.0,
+    "pix_fmt": "yuv420p",
+    "nb_frames": 870,
+    "duration": 29.0,
+    "bit_rate": 169633,
+    "sample_aspect_ratio": "1:1",
+    "display_aspect_ratio": "16:9",
+    "color_range": "tv",
+    "color_space": null,
+    "time_base": "1/15360"
+  },
+  "audio": {
+    "codec": "aac",
+    "sample_rate": 48000,
+    "channels": 2,
+    "channel_layout": "stereo",
+    "bit_rate": 191947,
+    "duration": 28.992,
+    "sample_fmt": "fltp"
+  },
+  "derived": {
+    "frame_count_estimate": 870,
+    "av_duration_drift_seconds": 0.008,
+    "is_pixel_art_candidate": false
+  },
+  "outputs": []
+}

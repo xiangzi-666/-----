@@ -1,0 +1,247 @@
+{
+ "job_id": "14c0b337e36e",
+ "kind": "character",
+ "status": "succeeded",
+ "created_at": "2026-12-07T17:25:34+08:00",
+ "started_at": "2026-12-07T17:25:34+08:00",
+ "finished_at": "2026-12-07T17:25:35+08:00",
+ "duration_ms": 366,
+ "request": {
+  "name": "clean_knight_172531",
+  "source": "source_image",
+  "template": null,
+  "params": {},
+  "build_script": null,
+  "build_script_path": null,
+  "source_image": "inputs/messy_knight.png",
+  "clean": {
+   "strip_checker": true,
+   "scale": "auto",
+   "max_colors": 16,
+   "harden_alpha": true,
+   "despeckle": 2,
+   "dedupe": 10,
+   "dehalo": false,
+   "quantize_dither": false
+  },
+  "output_dir": null,
+  "overwrite": false,
+  "scale": 8,
+  "formats": [
+   "png",
+   "png_scaled",
+   "sheet"
+  ],
+  "palette": "sweetie16",
+  "sheet_layout": "grid",
+  "sheet_padding": 1,
+  "metadata": {}
+ },
+ "result": {
+  "asset": {
+   "name": "clean_knight_172531",
+   "kind": "character",
+   "dir": "characters/clean_knight_172531",
+   "primary": "characters/clean_knight_172531/clean_knight_172531.png"
+  },
+  "art_origin": "upstream_pixelpipe_pipeline",
+  "template": null,
+  "canvas": [
+   32,
+   32
+  ],
+  "frames": 1,
+  "durations_ms": [
+   100
+  ],
+  "tags": {},
+  "palette": "sweetie16",
+  "stats": {
+   "size": [
+    32,
+    32
+   ],
+   "frames": 1,
+   "layers": [
+    "main"
+   ],
+   "durations_ms": [
+    100
+   ],
+   "tags": {},
+   "colors_used": 9,
+   "palette_size": 16,
+   "semi_alpha_px": 0,
+   "near_duplicate_colors": [],
+   "top_colors": [
+    [
+     "#1a1c2c",
+     151
+    ],
+    [
+     "#b13e53",
+     83
+    ],
+    [
+     "#f4f4f4",
+     66
+    ],
+    [
+     "#566c86",
+     47
+    ],
+    [
+     "#3b5dc9",
+     44
+    ],
+    [
+     "#94b0c2",
+     34
+    ],
+    [
+     "#29366f",
+     24
+    ],
+    [
+     "#ffcd75",
+     15
+    ],
+    [
+     "#5d275d",
+     12
+    ]
+   ]
+  },
+  "warnings": [],
+  "outputs": [
+   {
+    "path": "characters/clean_knight_172531/clean_knight_172531.png",
+    "container_path": "/data/assets/characters/clean_knight_172531/clean_knight_172531.png",
+    "size_bytes": 595,
+    "sha256": "ad5b804c1a45ed9d9a4691aa3561d26d2c4c059f4b95e5fc0be704c00aea9700",
+    "kind": "png",
+    "format": "PNG",
+    "width": 32,
+    "height": 32,
+    "mode": "RGBA",
+    "has_transparency": true
+   },
+   {
+    "path": "characters/clean_knight_172531/clean_knight_172531@8x.png",
+    "container_path": "/data/assets/characters/clean_knight_172531/clean_knight_172531@8x.png",
+    "size_bytes": 1521,
+    "sha256": "f887936b14240c60e8a7327a8d357bb20b58a5d7dcddfa54b690f17cb08e752b",
+    "kind": "png",
+    "format": "PNG",
+    "width": 256,
+    "height": 256,
+    "mode": "RGBA",
+    "has_transparency": true
+   },
+   {
+    "path": "characters/clean_knight_172531/clean_knight_172531_before_after.png",
+    "container_path": "/data/assets/characters/clean_knight_172531/clean_knight_172531_before_after.png",
+    "size_bytes": 4923,
+    "sha256": "386f690e0a726fcfe470e2f98b3ca4c2bbce9ccaded735d6507e46679a030d18",
+    "kind": "png",
+    "format": "PNG",
+    "width": 530,
+    "height": 284,
+    "mode": "RGB",
+    "has_transparency": false
+   },
+   {
+    "path": "characters/clean_knight_172531/clean_knight_172531_sheet.json",
+    "container_path": "/data/assets/characters/clean_knight_172531/clean_knight_172531_sheet.json",
+    "size_bytes": 516,
+    "sha256": "61e3f8d8571cec3ea6e29b5f03b60bcb847428144ff68c1487c87a9b5cdd3ce7",
+    "kind": "json"
+   },
+   {
+    "path": "characters/clean_knight_172531/clean_knight_172531_sheet.png",
+    "container_path": "/data/assets/characters/clean_knight_172531/clean_knight_172531_sheet.png",
+    "size_bytes": 599,
+    "sha256": "0af968030f6e70d285da0c07aade0f09854ca56dfe1497af45536c997811396e",
+    "kind": "png",
+    "format": "PNG",
+    "width": 34,
+    "height": 34,
+    "mode": "RGBA",
+    "has_transparency": true
+   }
+  ],
+  "metadata": {
+   "path": "metadata/character/clean_knight_172531.json",
+   "container_path": "/data/assets/metadata/character/clean_knight_172531.json"
+  },
+  "promoted": {
+   "target": "characters/clean_knight_172531",
+   "previous_version": null,
+   "file_count": 5
+  },
+  "script": null,
+  "pipeline": null,
+  "validation": [
+   {
+    "id": "file_exists",
+    "level": "error",
+    "passed": true,
+    "detail": "clean_knight_172531.png (595 bytes)"
+   },
+   {
+    "id": "format",
+    "level": "info",
+    "passed": true,
+    "detail": "format=PNG, mode=RGBA"
+   },
+   {
+    "id": "dimensions",
+    "level": "info",
+    "passed": true,
+    "detail": "32x32"
+   },
+   {
+    "id": "alpha_channel",
+    "level": "info",
+    "passed": true,
+    "detail": "含 alpha 通道"
+   },
+   {
+    "id": "binary_alpha",
+    "level": "warning",
+    "passed": true,
+    "detail": "alpha 为二值"
+   },
+   {
+    "id": "color_count",
+    "level": "info",
+    "passed": true,
+    "detail": "9 种不透明颜色"
+   },
+   {
+    "id": "pixel_grid",
+    "level": "warning",
+    "passed": true,
+    "detail": "已是 1x 母版"
+   },
+   {
+    "id": "file_size",
+    "level": "warning",
+    "passed": true,
+    "detail": "0.6 bytes/px"
+   },
+   {
+    "id": "isolated_pixels",
+    "level": "warning",
+    "passed": true,
+    "detail": "无孤立像素"
+   }
+  ],
+  "duration_ms": 347
+ },
+ "error": null,
+ "logs": [
+  "published -> characters/clean_knight_172531",
+  "job finished OK"
+ ]
+}

@@ -1,0 +1,192 @@
+{
+  "input": "temp/_test_assets/reference-3cuts.mp4",
+  "output_dir": "analysis/tests/color",
+  "samples": 12,
+  "interval_seconds": 0.5,
+  "analysis_size": [
+    64,
+    36
+  ],
+  "dominant_colors": [
+    {
+      "hex": "#FC0000",
+      "rgb": [
+        252,
+        0,
+        0
+      ],
+      "share": 0.3333
+    },
+    {
+      "hex": "#0000FD",
+      "rgb": [
+        0,
+        0,
+        253
+      ],
+      "share": 0.3333
+    },
+    {
+      "hex": "#007F00",
+      "rgb": [
+        0,
+        127,
+        0
+      ],
+      "share": 0.3333
+    }
+  ],
+  "average_color": {
+    "hex": "#542A54",
+    "rgb": [
+      84,
+      42,
+      84
+    ]
+  },
+  "brightness": {
+    "mean": 0.234,
+    "min": 0.1137,
+    "max": 0.2941,
+    "stdev": 0.085,
+    "trend_per_sample": 0.0
+  },
+  "saturation_mean": 1.0,
+  "contrast_mean": 0.0,
+  "color_temperature_bias": -0.33,
+  "temperature_label": "neutral",
+  "series": [
+    {
+      "t": 0.0,
+      "mean_rgb": [
+        252,
+        0,
+        0
+      ],
+      "brightness": 0.2941,
+      "saturation": 1.0,
+      "contrast": 0.0
+    },
+    {
+      "t": 0.5,
+      "mean_rgb": [
+        252,
+        0,
+        0
+      ],
+      "brightness": 0.2941,
+      "saturation": 1.0,
+      "contrast": 0.0
+    },
+    {
+      "t": 1.0,
+      "mean_rgb": [
+        252,
+        0,
+        0
+      ],
+      "brightness": 0.2941,
+      "saturation": 1.0,
+      "contrast": 0.0
+    },
+    {
+      "t": 1.5,
+      "mean_rgb": [
+        252,
+        0,
+        0
+      ],
+      "brightness": 0.2941,
+      "saturation": 1.0,
+      "contrast": 0.0
+    },
+    {
+      "t": 2.0,
+      "mean_rgb": [
+        0,
+        0,
+        253
+      ],
+      "brightness": 0.1137,
+      "saturation": 1.0,
+      "contrast": 0.0
+    },
+    {
+      "t": 2.5,
+      "mean_rgb": [
+        0,
+        0,
+        253
+      ],
+      "brightness": 0.1137,
+      "saturation": 1.0,
+      "contrast": 0.0
+    },
+    {
+      "t": 3.0,
+      "mean_rgb": [
+        0,
+        0,
+        253
+      ],
+      "brightness": 0.1137,
+      "saturation": 1.0,
+      "contrast": 0.0
+    },
+    {
+      "t": 3.5,
+      "mean_rgb": [
+        0,
+        0,
+        253
+      ],
+      "brightness": 0.1137,
+      "saturation": 1.0,
+      "contrast": 0.0
+    },
+    {
+      "t": 4.0,
+      "mean_rgb": [
+        0,
+        127,
+        0
+      ],
+      "brightness": 0.2941,
+      "saturation": 1.0,
+      "contrast": 0.0
+    },
+    {
+      "t": 4.5,
+      "mean_rgb": [
+        0,
+        127,
+        0
+      ],
+      "brightness": 0.2941,
+      "saturation": 1.0,
+      "contrast": 0.0
+    },
+    {
+      "t": 5.0,
+      "mean_rgb": [
+        0,
+        127,
+        0
+      ],
+      "brightness": 0.2941,
+      "saturation": 1.0,
+      "contrast": 0.0
+    },
+    {
+      "t": 5.5,
+      "mean_rgb": [
+        0,
+        127,
+        0
+      ],
+      "brightness": 0.2941,
+      "saturation": 1.0,
+      "contrast": 0.0
+    }
+  ]
+}

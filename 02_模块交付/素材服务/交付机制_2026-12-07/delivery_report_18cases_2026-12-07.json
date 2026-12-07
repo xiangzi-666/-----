@@ -1,0 +1,561 @@
+{
+  "schema": "delivery-e2e-report/1",
+  "started_at": "2026-12-07T18:42:51+08:00",
+  "duration_s": 17.1,
+  "environment": {
+    "service": "http://127.0.0.1:8101",
+    "exchange": "E:\\AnimationLab\\exchange",
+    "project": "E:\\AnimationLab\\projects\\godot-asset-lab",
+    "godot": "E:\\AnimationLab\\tools\\Godot\\Godot_v4.7.2-stable_win64.exe",
+    "stamp": "184251",
+    "python": "3.13.16",
+    "godot_version": "4.7.2.stable.official.ed1daf0bf"
+  },
+  "summary": {
+    "passed": 18,
+    "failed": 0,
+    "not_verified": 0,
+    "total": 18
+  },
+  "results": [
+    {
+      "id": "T01",
+      "name": "Docker 可写共享目录 / Windows 可读",
+      "status": "passed",
+      "detail": "health ok, exchange_writable=true, 探针=docker->windows:1.0.0",
+      "evidence": {
+        "version": "1.0.0"
+      }
+    },
+    {
+      "id": "T02",
+      "name": "生成新角色资产（模板 32x32×4 帧）",
+      "status": "passed",
+      "detail": "dlv_184251.png 32x32",
+      "evidence": {
+        "job_id": "c4b578316199"
+      }
+    },
+    {
+      "id": "T03",
+      "name": "资产入库：统一 ID/类别/版本/哈希",
+      "status": "passed",
+      "detail": "character/dlv_184251 status=draft v0 hash=cc1636ae0efa…",
+      "evidence": null
+    },
+    {
+      "id": "T04",
+      "name": "审核门禁：未审核内容拒绝交付",
+      "status": "passed",
+      "detail": "HTTP 409 NOT_APPROVED",
+      "evidence": {
+        "error": {
+          "code": "NOT_APPROVED",
+          "message": "当前内容尚未审核通过（内容一旦变化，旧审核自动失效）",
+          "details": {
+            "asset_id": "character/dlv_184251",
+            "current_hash": "cc1636ae0efabec4d501c39c5bd97b1cabc32f04c97b8801760f4e04a57bc9a0",
+            "approved_hash": null,
+            "action": "POST /assets/approve {\"asset_id\": \"character/dlv_184251\", \"reviewer\": \"...\"}"
+          }
+        }
+      }
+    },
+    {
+      "id": "T05",
+      "name": "审核通过 + 导出 v1 + manifest 自校验",
+      "status": "passed",
+      "detail": "bundle=0407fb7a971d files=5 hash=cc1636ae0efa…",
+      "evidence": null
+    },
+    {
+      "id": "T06",
+      "name": "Windows 读取容器产物（逐文件 sha256 + PNG 解码）",
+      "status": "passed",
+      "detail": "5 文件全部一致；primary 32x32",
+      "evidence": {
+        "bundle": "E:\\AnimationLab\\exchange\\outbox\\0407fb7a971d"
+      }
+    },
+    {
+      "id": "T07",
+      "name": "重复内容检测 / 幂等导出",
+      "status": "passed",
+      "detail": "reused=true, bundle 未变，version 仍为 1",
+      "evidence": null
+    },
+    {
+      "id": "T08",
+      "name": "替换已有资产：审批失效 → 重新审核 → v2",
+      "status": "passed",
+      "detail": "v1=0407fb7a971d v2=e7d822e0c3d6，旧版本已归档 .versions/",
+      "evidence": null
+    },
+    {
+      "id": "T09",
+      "name": "跨资产重复文件识别（文件名不同但字节相同）",
+      "status": "passed",
+      "detail": "4 个重复文件，来源示例 character/dlv_184251",
+      "evidence": {
+        "sample": [
+          {
+            "path": "character/dlvdup_184251/dlvdup_184251.gif",
+            "sha256": "38b1e0721bdac509c24ad8494f5dfedc58ec51bd130deedf9ad0e6f699554cf8",
+            "other_asset": "character/dlv_184251",
+            "other_version": 1,
+            "other_path": "dlv_184251.gif",
+            "others": [
+              {
+                "asset_id": "character/dlv_184251",
+                "version": 1,
+                "path": "dlv_184251.gif"
+              },
+              {
+                "asset_id": "character/dlvdup_184207",
+                "version": 1,
+                "path": "dlvdup_184207.gif"
+              },
+              {
+                "asset_id": "character/dlv_184207",
+                "version": 1,
+                "path": "dlv_184207.gif"
+              },
+              {
+                "asset_id": "character/dlvdup_184136",
+                "version": 1,
+                "path": "dlvdup_184136.gif"
+              },
+              {
+                "asset_id": "character/dlv_184136",
+                "version": 1,
+                "path": "dlv_184136.gif"
+              },
+              {
+                "asset_id": "character/dlvdup_184057",
+                "version": 1,
+                "path": "dlvdup_184057.gif"
+              },
+              {
+                "asset_id": "character/dlv_184057",
+                "version": 1,
+                "path": "dlv_184057.gif"
+              },
+              {
+                "asset_id": "character/dlv_probe2",
+                "version": 1,
+                "path": "dlv_probe2.gif"
+              },
+              {
+                "asset_id": "character/dlv_probe1",
+                "version": 1,
+                "path": "dlv_probe1.gif"
+              }
+            ]
+          },
+          {
+            "path": "character/dlvdup_184251/dlvdup_184251.png",
+            "sha256": "8805c085e02c52641043f70ac9aa6a4b057bf906f989f9f21b958f19c9be68b1",
+            "other_asset": "character/dlv_184251",
+            "other_version": 1,
+            "other_path": "dlv_184251.png",
+            "others": [
+              {
+                "asset_id": "character/dlv_184251",
+                "version": 1,
+                "path": "dlv_184251.png"
+              },
+              {
+                "asset_id": "character/dlvdup_184207",
+                "version": 1,
+                "path": "dlvdup_184207.png"
+              },
+              {
+                "asset_id": "character/dlv_184207",
+                "version": 1,
+                "path": "dlv_184207.png"
+              },
+              {
+                "asset_id": "character/dlvdup_184136",
+                "version": 1,
+                "path": "dlvdup_184136.png"
+              },
+              {
+                "asset_id": "character/dlv_184136",
+                "version": 1,
+                "path": "dlv_184136.png"
+              },
+              {
+                "asset_id": "character/dlvdup_184057",
+                "version": 1,
+                "path": "dlvdup_184057.png"
+              },
+              {
+                "asset_id": "character/dlv_184057",
+                "version": 1,
+                "path": "dlv_184057.png"
+              },
+              {
+                "asset_id": "action/knight_walk",
+                "version": 1,
+                "path": "knight_walk_172714_frame1.png"
+              },
+              {
+                "asset_id": "character/dlv_probe2",
+                "version": 1,
+                "path": "dlv_probe2.png"
+              },
+              {
+                "asset_id": "character/dlv_probe1",
+                "version": 1,
+                "path": "dlv_probe1.png"
+              }
+            ]
+          },
+          {
+            "path": "character/dlvdup_184251/dlvdup_184251@8x.png",
+            "sha256": "a3dbff085520e68ff80a59db7440a7101b23ac7205d819b65e3fec8e04119ea9",
+            "other_asset": "character/dlv_184251",
+            "other_version": 1,
+            "other_path": "dlv_184251@8x.png",
+            "others": [
+              {
+                "asset_id": "character/dlv_184251",
+                "version": 1,
+                "path": "dlv_184251@8x.png"
+              },
+              {
+                "asset_id": "character/dlvdup_184207",
+                "version": 1,
+                "path": "dlvdup_184207@8x.png"
+              },
+              {
+                "asset_id": "character/dlv_184207",
+                "version": 1,
+                "path": "dlv_184207@8x.png"
+              },
+              {
+                "asset_id": "character/dlvdup_184136",
+                "version": 1,
+                "path": "dlvdup_184136@8x.png"
+              },
+              {
+                "asset_id": "character/dlv_184136",
+                "version": 1,
+                "path": "dlv_184136@8x.png"
+              },
+              {
+                "asset_id": "character/dlvdup_184057",
+                "version": 1,
+                "path": "dlvdup_184057@8x.png"
+              },
+              {
+                "asset_id": "character/dlv_184057",
+                "version": 1,
+                "path": "dlv_184057@8x.png"
+              },
+              {
+                "asset_id": "character/dlv_probe2",
+                "version": 1,
+                "path": "dlv_probe2@8x.png"
+              },
+              {
+                "asset_id": "character/dlv_probe1",
+                "version": 1,
+                "path": "dlv_probe1@8x.png"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "T10",
+      "name": "导入器安装 v1+v2，旧版本保留，工程原文件未动",
+      "status": "passed",
+      "detail": "registry versions=[1,2], catalog current=2, v1 哈希保持",
+      "evidence": null
+    },
+    {
+      "id": "T11",
+      "name": "重复安装幂等（不重写、不复制、不报错）",
+      "status": "passed",
+      "detail": "status=already_installed, installed_at 未变化",
+      "evidence": null
+    },
+    {
+      "id": "T12",
+      "name": "文件损坏识别（篡改 1 字节 → 服务与导入器双拒绝 → 恢复）",
+      "status": "passed",
+      "detail": "sha256 不符被捕获；恢复后 verify=true",
+      "evidence": null
+    },
+    {
+      "id": "T13",
+      "name": "异常路径识别（manifest 穿越 + API 目录穿越）",
+      "status": "passed",
+      "detail": "导入器拒绝 PATH_DEPTH；API 分别 422/400 UNSAFE_PATH",
+      "evidence": null
+    },
+    {
+      "id": "T14",
+      "name": "版本冲突保护（同版本不同内容拒绝覆盖）",
+      "status": "passed",
+      "detail": "VERSION_CONFLICT，v1 字节未变",
+      "evidence": null
+    },
+    {
+      "id": "T15",
+      "name": "Godot 4.7.2 导入并加载全部六类资产",
+      "status": "passed",
+      "detail": "16 个资产，A=v2/4帧，类别=['action', 'character', 'effect', 'expression', 'prop', 'scene']",
+      "evidence": {
+        "probe": {
+          "assets": [
+            {
+              "animations": [
+                "default",
+                "walk"
+              ],
+              "frames": 4,
+              "id": "action/knight_walk",
+              "ok": true,
+              "size": [
+                32,
+                32
+              ],
+              "version": 1
+            },
+            {
+              "animations": [
+                "default",
+                "idle"
+              ],
+              "frames": 4,
+              "id": "character/dlv_184057",
+              "ok": true,
+              "size": [
+                32,
+                32
+              ],
+              "version": 2
+            },
+            {
+              "animations": [
+                "default",
+                "idle"
+              ],
+              "frames": 4,
+              "id": "character/dlv_184136",
+              "ok": true,
+              "size": [
+                32,
+                32
+              ],
+              "version": 2
+            },
+            {
+              "animations": [
+                "default",
+                "idle"
+              ],
+              "frames": 4,
+              "id": "character/dlv_184207",
+              "ok": true,
+              "size": [
+                32,
+                32
+              ],
+              "version": 2
+            },
+            {
+              "animations": [
+                "default",
+                "idle"
+              ],
+              "frames": 4,
+              "id": "character/dlv_184251",
+              "ok": true,
+              "size": [
+                32,
+                32
+              ],
+              "version": 2
+            },
+            {
+              "animations": [
+                "default",
+                "idle"
+              ],
+              "frames": 4,
+              "id": "character/dlv_probe1",
+              "ok": true,
+              "size": [
+                32,
+                32
+              ],
+              "version": 1
+            },
+            {
+              "animations": [
+                "default",
+                "idle"
+              ],
+              "frames": 4,
+              "id": "character/dlv_probe2",
+              "ok": true,
+              "size": [
+                32,
+                32
+              ],
+              "version": 1
+            },
+            {
+              "animations": [
+                "default",
+                "idle"
+              ],
+              "frames": 4,
+              "id": "character/dlvdup_184057",
+              "ok": true,
+              "size": [
+                32,
+                32
+              ],
+              "version": 1
+            },
+            {
+              "animations": [
+                "default",
+                "idle"
+              ],
+              "frames": 4,
+              "id": "character/dlvdup_184136",
+              "ok": true,
+              "size": [
+                32,
+                32
+              ],
+              "version": 1
+            },
+            {
+              "animations": [
+                "default",
+                "idle"
+              ],
+              "frames": 4,
+              "id": "character/dlvdup_184207",
+              "ok": true,
+              "size": [
+                32,
+                32
+              ],
+              "version": 1
+            },
+            {
+              "animations": [
+                "default",
+                "idle"
+              ],
+              "frames": 4,
+              "id": "character/dlvdup_184251",
+              "ok": true,
+              "size": [
+                32,
+                32
+              ],
+              "version": 1
+            },
+            {
+              "animations": [
+                "default",
+                "idle"
+              ],
+              "frames": 4,
+              "id": "character/hero_knight",
+              "ok": true,
+              "size": [
+                32,
+                32
+              ],
+              "version": 1
+            },
+            {
+              "animations": [
+                "burst",
+                "default"
+              ],
+              "frames": 4,
+              "id": "effect/spark_burst",
+              "ok": true,
+              "size": [
+                16,
+                16
+              ],
+              "version": 1
+            },
+            {
+              "animations": [
+                "default",
+                "smile"
+              ],
+              "frames": 2,
+              "id": "expression/hero_smile",
+              "ok": true,
+              "size": [
+                32,
+                32
+              ],
+              "version": 1
+            },
+            {
+              "animations": [
+                "default"
+              ],
+              "frames": 1,
+              "id": "prop/potion_red",
+              "ok": true,
+              "size": [
+                16,
+                16
+              ],
+              "version": 1
+            },
+            {
+              "id": "scene/meadow_village",
+              "ok": true,
+              "size": [
+                96,
+                64
+              ],
+              "version": 1
+            }
+          ],
+          "catalog": true,
+          "errors": [],
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "T16",
+      "name": "安装后完整性校验（忽略 Godot .import 侧车）",
+      "status": "passed",
+      "detail": "checked_versions=20",
+      "evidence": null
+    },
+    {
+      "id": "T17",
+      "name": "原始资产保留（服务端源 + 工程 v1 均未覆盖）",
+      "status": "passed",
+      "detail": "v1 tree hash 未变，源 PNG 存在",
+      "evidence": null
+    },
+    {
+      "id": "T18",
+      "name": "交付回执 + catalog/registry 一致性",
+      "status": "passed",
+      "detail": "receipt=already_installed, assets=16",
+      "evidence": null
+    }
+  ]
+}

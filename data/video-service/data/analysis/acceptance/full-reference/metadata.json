@@ -1,0 +1,74 @@
+{
+  "path": "videos/acceptance/reference-3cuts.mp4",
+  "container": "mov,mp4,m4a,3gp,3g2,mj2",
+  "duration": 6.0,
+  "size_bytes": 34827,
+  "bit_rate": 46436,
+  "has_video": true,
+  "has_audio": true,
+  "streams": [
+    {
+      "index": 0,
+      "type": "video",
+      "codec": "h264",
+      "profile": "High",
+      "width": 480,
+      "height": 270,
+      "pix_fmt": "yuv420p",
+      "fps": 12.0,
+      "sample_rate": null,
+      "channels": null,
+      "bit_rate": "12849",
+      "duration": 6.0,
+      "nb_frames": 72,
+      "language": "und"
+    },
+    {
+      "index": 1,
+      "type": "audio",
+      "codec": "aac",
+      "profile": "LC",
+      "width": null,
+      "height": null,
+      "pix_fmt": null,
+      "fps": null,
+      "sample_rate": "48000",
+      "channels": 1,
+      "bit_rate": "27935",
+      "duration": 6.0,
+      "nb_frames": 283,
+      "language": "und"
+    }
+  ],
+  "video": {
+    "codec": "h264",
+    "profile": "High",
+    "width": 480,
+    "height": 270,
+    "fps": 12.0,
+    "pix_fmt": "yuv420p",
+    "nb_frames": 72,
+    "duration": 6.0,
+    "bit_rate": 12849,
+    "sample_aspect_ratio": "1:1",
+    "display_aspect_ratio": "16:9",
+    "color_range": null,
+    "color_space": null,
+    "time_base": "1/12288"
+  },
+  "audio": {
+    "codec": "aac",
+    "sample_rate": 48000,
+    "channels": 1,
+    "channel_layout": "mono",
+    "bit_rate": 27935,
+    "duration": 6.0,
+    "sample_fmt": "fltp"
+  },
+  "derived": {
+    "frame_count_estimate": 72,
+    "av_duration_drift_seconds": 0.0,
+    "is_pixel_art_candidate": true
+  },
+  "outputs": []
+}

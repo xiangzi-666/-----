@@ -1,0 +1,41 @@
+{
+  "bind_errors": [
+    {
+      "code": "ANIMATION_NOT_FOUND",
+      "message": "OrbAnim 中没有动画 dance（现有: bob, spin）",
+      "path": "OrbAnim"
+    }
+  ],
+  "engine_tag": "",
+  "errors": [
+    {
+      "code": "ANIMATION_NOT_FOUND",
+      "fields": {
+        "path": "OrbAnim"
+      },
+      "message": "OrbAnim 中没有动画 dance（现有: bob, spin）"
+    }
+  ],
+  "label": "animation_missing",
+  "mode": "render",
+  "ok": false,
+  "render": {
+    "fps": 30.0,
+    "frame_end": 5,
+    "frame_start": 0,
+    "height": 180,
+    "prefix": "frame_",
+    "width": 320
+  },
+  "runtime": {
+    "adapter": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "display_driver": "Windows",
+    "elapsed_ms": 61,
+    "godot": "4.7.2-stable (official)",
+    "os": "Windows",
+    "started_at": "2026-12-07T11:11:11Z"
+  },
+  "scene": "res://fixtures/stage_demo.tscn",
+  "task_path": "E:\\AnimationLab\\director-runtime-spike\\tasks\\invalid\\animation_missing.json",
+  "warnings": []
+}

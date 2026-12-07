@@ -1,0 +1,102 @@
+{
+  "schema": "asset-delivery/1",
+  "bundle_id": "a3c6e3e8add7",
+  "created_at": "2026-12-07T18:38:36+08:00",
+  "asset": {
+    "id": "action/knight_walk",
+    "category": "action",
+    "name": "knight_walk",
+    "display_name": "Knight Walk",
+    "version": 1,
+    "tags": [
+      "walk",
+      "4f"
+    ],
+    "approved": {
+      "hash": "4055fb631e5a255462c63cb885d6db90fb2b81eac6cc5c75dfc0a19215649dc0",
+      "by": "seed_showcase",
+      "at": "2026-12-07T18:38:36+08:00",
+      "note": "showcase asset for delivery verification",
+      "file_count": 5
+    },
+    "metadata": {},
+    "custom_metadata": {}
+  },
+  "source": {
+    "dir": "animations/knight_walk_172714",
+    "job_id": null,
+    "art_origin": null
+  },
+  "files": [
+    {
+      "path": "action/knight_walk/knight_walk_172714.gif",
+      "size_bytes": 13065,
+      "sha256": "3daae29a6b0e957828fc942976d28b8cf1accb3e4837d3efda35362164c19a02",
+      "role": "preview_animation"
+    },
+    {
+      "path": "action/knight_walk/knight_walk_172714_frame1.png",
+      "size_bytes": 639,
+      "sha256": "8805c085e02c52641043f70ac9aa6a4b057bf906f989f9f21b958f19c9be68b1",
+      "role": "preview",
+      "width": 32,
+      "height": 32
+    },
+    {
+      "path": "action/knight_walk/knight_walk_172714_preview.png",
+      "size_bytes": 4391,
+      "sha256": "3aab5ac621f4a8065d99421fc79f3734cfac6f21e2c16fd5c230b6de1ecd42dc",
+      "role": "preview",
+      "width": 778,
+      "height": 212
+    },
+    {
+      "path": "action/knight_walk/knight_walk_172714_sheet.json",
+      "size_bytes": 1493,
+      "sha256": "cfba90ec5fbb266911b666c91f1ddc4cd3f7df54ac2a318318488725845d775d",
+      "role": "spritesheet_json"
+    },
+    {
+      "path": "action/knight_walk/knight_walk_172714_sheet.png",
+      "size_bytes": 1036,
+      "sha256": "6731162d2b5c9b564c34495c0de27f1b9985d89af1d7b4a385a22060a92b24ab",
+      "role": "spritesheet_png",
+      "width": 133,
+      "height": 34
+    }
+  ],
+  "content_hash": "4055fb631e5a255462c63cb885d6db90fb2b81eac6cc5c75dfc0a19215649dc0",
+  "godot": {
+    "res_dir": "res://assets/delivered/action/knight_walk/v1",
+    "primary": "res://assets/delivered/action/knight_walk/v1/knight_walk_172714_frame1.png",
+    "sheet_png": "res://assets/delivered/action/knight_walk/v1/knight_walk_172714_sheet.png",
+    "sheet_json": "res://assets/delivered/action/knight_walk/v1/knight_walk_172714_sheet.json",
+    "frames": 4,
+    "durations_ms": null,
+    "canvas": [
+      32,
+      32
+    ],
+    "suggested_fps": null,
+    "texture_filter": "nearest",
+    "import_note": "1x PNG 是母版；@Nx 仅预览。Godot 用 Nearest，整数缩放。"
+  },
+  "target_project": "godot-asset-lab",
+  "note": "",
+  "duplicates": {
+    "assets": [],
+    "files": [
+      {
+        "path": "action/knight_walk/knight_walk_172714_frame1.png",
+        "sha256": "8805c085e02c52641043f70ac9aa6a4b057bf906f989f9f21b958f19c9be68b1",
+        "other_asset": "character/dlv_probe1",
+        "other_version": 1,
+        "other_path": "dlv_probe1.png"
+      }
+    ]
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "manifest_sha256": "d71cbdffe9dfe463affe4bb783b65de976c5184937f2e9132f523c30121656a5"
+  }
+}

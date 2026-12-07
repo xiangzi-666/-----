@@ -1,0 +1,8 @@
+{
+  "format": "director.runtime.test-task",
+  "version": 1,
+  "label": "scene_missing",
+  "scene": "res://fixtures/does_not_exist.tscn",
+  "render": {"width": 320, "height": 180, "fps": 30, "frame_start": 0, "frame_end": 5},
+  "ops": []
+}

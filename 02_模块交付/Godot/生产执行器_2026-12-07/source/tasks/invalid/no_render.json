@@ -1,0 +1,7 @@
+{
+  "format": "director.runtime.test-task",
+  "version": 1,
+  "label": "no_render",
+  "scene": "res://fixtures/stage_demo.tscn",
+  "ops": []
+}

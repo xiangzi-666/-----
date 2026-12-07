@@ -1,0 +1,56 @@
+[
+  {
+    "asset_id": "character/hero_knight",
+    "version": 1,
+    "bundle_id": "c45e964b0ce3",
+    "content_hash": "011b044ca4e3824e772fd16c5ba644f5299a36dcaad66d6f3890f2bf670af0ae",
+    "files": 5,
+    "bytes": 17552.0,
+    "manifest_sha256": "8f881eba1427e0498c381ca095041e047fed542a6a49c1d75a984df9baa83030"
+  },
+  {
+    "asset_id": "action/knight_walk",
+    "version": 1,
+    "bundle_id": "a3c6e3e8add7",
+    "content_hash": "4055fb631e5a255462c63cb885d6db90fb2b81eac6cc5c75dfc0a19215649dc0",
+    "files": 5,
+    "bytes": 20624.0,
+    "manifest_sha256": "d71cbdffe9dfe463affe4bb783b65de976c5184937f2e9132f523c30121656a5"
+  },
+  {
+    "asset_id": "expression/hero_smile",
+    "version": 1,
+    "bundle_id": "e0894a31cf92",
+    "content_hash": "034650e54b87726dfb5d5a3df36ae35fe5303ba6a889be39a2392e759f16a1c2",
+    "files": 4,
+    "bytes": 2732.0,
+    "manifest_sha256": "f0141bf22772e84116eb299575e674689235d103605ecb68de97028193a4953e"
+  },
+  {
+    "asset_id": "prop/potion_red",
+    "version": 1,
+    "bundle_id": "95ad5faa83e5",
+    "content_hash": "405b6a46a1f3b49f8323091079e3d83fd2c4a7be22ae954fd1d14473e3f55f29",
+    "files": 4,
+    "bytes": 1816.0,
+    "manifest_sha256": "163a6e0456b7f47e175fae8600b270297b7dae7c1e7fcdccd37daeaf24da4cc5"
+  },
+  {
+    "asset_id": "scene/meadow_village",
+    "version": 1,
+    "bundle_id": "e3ea0c491b4b",
+    "content_hash": "da6445a5612b3096102b571eb3cee7b8d4c14968e0ba63e05876ddaf02776e3c",
+    "files": 2,
+    "bytes": 5351.0,
+    "manifest_sha256": "24fb64d6106a680bcae1a7cbd65c27c4f0834653563540bba9762c35796172be"
+  },
+  {
+    "asset_id": "effect/spark_burst",
+    "version": 1,
+    "bundle_id": "c6058a6b449d",
+    "content_hash": "ebdc90d576a5f5198b826f76417db5523d4e2d0666d369e07ed0d8d3781bdfc1",
+    "files": 4,
+    "bytes": 2556.0,
+    "manifest_sha256": "8036e3c62e71cf487abcfa31b6e4c6c85bce95c04f6a6a7d750c5de0febeeb63"
+  }
+]

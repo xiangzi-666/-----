@@ -1,0 +1,88 @@
+{
+  "distinct_actions": 1,
+  "distinct_stands": 8,
+  "id": "SC-F",
+  "intent": {
+    "action": "press_button",
+    "actor": "*",
+    "interaction_point": "button_L",
+    "target": "fx_prop_P3",
+    "time": 5.0
+  },
+  "name": "同一导演意图跨角色复用",
+  "rows": [
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A1",
+      "contact_frame": 24,
+      "reason": "OK",
+      "stand_x": 185.0,
+      "status": "PASS"
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A2",
+      "contact_frame": 24,
+      "reason": "OK",
+      "stand_x": 177.0,
+      "status": "PASS"
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A3",
+      "contact_frame": 24,
+      "reason": "OK",
+      "stand_x": 169.0,
+      "status": "PASS"
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A4",
+      "contact_frame": 24,
+      "reason": "OK",
+      "stand_x": 182.0,
+      "status": "PASS"
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A5",
+      "contact_frame": 24,
+      "reason": "OK",
+      "stand_x": 176.0,
+      "status": "PASS"
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A6",
+      "contact_frame": 24,
+      "reason": "OK",
+      "stand_x": 168.0,
+      "status": "PASS"
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A7",
+      "contact_frame": 24,
+      "reason": "OK",
+      "stand_x": 181.0,
+      "status": "PASS"
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A8",
+      "contact_frame": 24,
+      "reason": "OK",
+      "stand_x": 175.0,
+      "status": "PASS"
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A9",
+      "contact_frame": 24,
+      "reason": "OK",
+      "stand_x": 168.0,
+      "status": "PASS"
+    }
+  ],
+  "status": "PASS"
+}

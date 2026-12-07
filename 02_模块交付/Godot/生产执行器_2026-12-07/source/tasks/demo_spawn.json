@@ -1,0 +1,73 @@
+{
+  "format": "director.runtime.test-task",
+  "version": 1,
+  "label": "demo_spawn",
+  "note": "临时测试指令（非正式 DSL）：运行时创建两个基础体，再对创建出来的对象做位移动画",
+  "scene": "res://fixtures/stage_demo.tscn",
+  "render": {
+    "width": 640,
+    "height": 360,
+    "fps": 24,
+    "frame_start": 0,
+    "frame_end": 47,
+    "prefix": "spawn_"
+  },
+  "ops": [
+    {
+      "op": "spawn_object",
+      "name": "Crate",
+      "parent": ".",
+      "shape": "box",
+      "size": [0.8, 0.8, 0.8],
+      "color": [0.86, 0.36, 0.30],
+      "position": [-1.2, 0.4, 1.6]
+    },
+    {
+      "op": "spawn_object",
+      "name": "Ball",
+      "parent": ".",
+      "shape": "sphere",
+      "size": [0.62, 0.62, 0.62],
+      "color": "#5aa9ff",
+      "position": [1.4, 0.31, 1.3]
+    },
+    {
+      "op": "animate_object",
+      "node": "Crate",
+      "property": "position",
+      "from": [-1.2, 0.4, 1.6],
+      "to": [0.9, 0.4, 1.6],
+      "start_frame": 0,
+      "end_frame": 47,
+      "easing": "smoothstep"
+    },
+    {
+      "op": "animate_object",
+      "node": "Ball",
+      "property": "scale",
+      "from": [1.0, 1.0, 1.0],
+      "to": [1.6, 1.6, 1.6],
+      "start_frame": 12,
+      "end_frame": 47,
+      "easing": "ease_out"
+    },
+    {
+      "op": "place_object",
+      "node": "Actor",
+      "position": [-2.6, 0.75, 0.4]
+    },
+    {
+      "op": "control_camera",
+      "node": "Camera3D",
+      "mode": "look_at",
+      "position": [0.2, 2.6, 6.8],
+      "target": [0.0, 0.85, 0.3],
+      "fov": 44
+    },
+    {
+      "op": "inspect_scene",
+      "file": "scene_spawn.json",
+      "frame": 0
+    }
+  ]
+}

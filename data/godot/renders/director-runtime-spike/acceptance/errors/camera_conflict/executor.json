@@ -1,0 +1,59 @@
+{
+  "command": "run",
+  "task": "E:\\AnimationLab\\director-runtime-spike\\tasks\\invalid\\camera_conflict.json",
+  "label": "camera_conflict",
+  "project": "E:\\AnimationLab\\director-runtime-spike",
+  "out": "E:\\AnimationLab\\renders\\director-runtime-spike\\acceptance\\errors\\camera_conflict",
+  "ok": false,
+  "exit_code": 4,
+  "elapsed_seconds": 1.231,
+  "frames": null,
+  "resolution": null,
+  "fps": null,
+  "validation": {
+    "ok": false,
+    "problems": [
+      "Godot 退出码 4"
+    ]
+  },
+  "engine_error": null,
+  "validation_errors": [
+    {
+      "code": "CAMERA_CONFLICT",
+      "message": "同一个相机节点出现多条 control_camera: Camera3D",
+      "path": "$.ops"
+    }
+  ],
+  "bind_errors": [],
+  "engine_command": [
+    "E:\\AnimationLab\\tools\\Godot\\Godot_v4.7.2-stable_win64_console.exe",
+    "--path",
+    "E:\\AnimationLab\\director-runtime-spike",
+    "--scene",
+    "res://runtime/boot.tscn",
+    "--rendering-driver",
+    "vulkan",
+    "--resolution",
+    "320x180",
+    "--position",
+    "-6000,-6000",
+    "--disable-vsync",
+    "--fixed-fps",
+    "30",
+    "--quit-after",
+    "618",
+    "--log-file",
+    "E:\\AnimationLab\\renders\\director-runtime-spike\\acceptance\\errors\\camera_conflict\\godot.log",
+    "--",
+    "--task",
+    "E:\\AnimationLab\\director-runtime-spike\\tasks\\invalid\\camera_conflict.json",
+    "--out",
+    "E:\\AnimationLab\\renders\\director-runtime-spike\\acceptance\\errors\\camera_conflict",
+    "--mode",
+    "render",
+    "--engine-tag",
+    ""
+  ],
+  "godot_log": "E:\\AnimationLab\\renders\\director-runtime-spike\\acceptance\\errors\\camera_conflict\\godot.log",
+  "runtime_log": "E:\\AnimationLab\\renders\\director-runtime-spike\\acceptance\\errors\\camera_conflict\\runtime.log"
+}

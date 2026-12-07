@@ -1,0 +1,7 @@
+returncode=0 timed_out=False
+--- stdout ---
+png -> hero_smile.png (32x32 @1x)
+spritesheet -> hero_smile_sheet.png (67x34, 2 frames, horizontal) + json
+
+--- stderr ---
+

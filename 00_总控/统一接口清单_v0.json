@@ -1,0 +1,381 @@
+{
+  "schema": "animationlab-interface-registry/0.1",
+  "generated_at": "2026-12-07T18:37:20+08:00",
+  "updated_at": "2026-12-07T19:14:00+08:00",
+  "archived_at": "2026-12-07T18:45:00+08:00",
+  "baseline": {
+    "name": "抖音 AI 动画生产系统合并方案",
+    "version": "1.2",
+    "date": "2026-12-07",
+    "file": "C:\\Users\\10839\\Documents\\Codex\\2026-12-07\\referenced-chatgpt-conversation-this-is-an\\outputs\\抖音AI动画生产系统_安装部署更新_2026-12-07.docx",
+    "project_copy": "E:\\抖音流水线\\01_基线\\抖音AI动画生产系统_合并方案_v1.2_2026-12-07.docx"
+  },
+  "conventions": {
+    "timezone": "Asia/Shanghai (+08:00)",
+    "time_format": "ISO8601 with offset",
+    "duration_unit": "seconds (float, 3 decimals) — 统一替换现有 duration_ms",
+    "path_policy": "all client paths relative to declared data_root; absolute paths, '..' and symlink escapes rejected",
+    "id_policy": "asset_id=<category>/<name>; asset_ref=<asset_id>@<integer version>; bundle_id=12 hex; run_id=n8n execution id",
+    "error_envelope": {
+      "error": {
+        "code": "UPPER_SNAKE",
+        "message": "human readable",
+        "details": {},
+        "retryable": false
+      }
+    },
+    "error_codes": [
+      "INVALID_REQUEST",
+      "PATH_NOT_ALLOWED",
+      "NOT_FOUND",
+      "CONFLICT",
+      "UNSUPPORTED_MEDIA",
+      "OUTPUT_EXISTS",
+      "JOB_TIMEOUT",
+      "CANCELLED",
+      "INTERRUPTED_BY_RESTART",
+      "HASH_MISMATCH",
+      "INTERNAL"
+    ]
+  },
+  "services": [
+    {
+      "id": "asset-service",
+      "version": "1.0.0",
+      "role": "像素资产执行层（无生成模型）",
+      "host_url": "http://127.0.0.1:8101",
+      "n8n_url": "http://asset-service:8101",
+      "networks": ["n8n-net", "asset-service-net"],
+      "data_roots": {
+        "assets": "/data/assets",
+        "temp": "/data/temp",
+        "exchange": "/exchange"
+      },
+      "status": "running_healthy",
+      "endpoints": [
+        {"method": "GET", "path": "/health", "status": "deployed"},
+        {"method": "GET", "path": "/capabilities", "status": "deployed"},
+        {"method": "GET", "path": "/openapi.json", "status": "deployed"},
+        {"method": "GET", "path": "/jobs", "status": "deployed"},
+        {"method": "GET", "path": "/jobs/{job_id}", "status": "deployed"},
+        {"method": "POST", "path": "/assets/upload", "status": "deployed"},
+        {"method": "POST", "path": "/assets/character", "status": "deployed"},
+        {"method": "POST", "path": "/assets/scene", "status": "deployed"},
+        {"method": "POST", "path": "/assets/prop", "status": "deployed"},
+        {"method": "POST", "path": "/assets/spritesheet", "status": "deployed"},
+        {"method": "POST", "path": "/assets/animation", "status": "deployed"},
+        {"method": "POST", "path": "/assets/transform", "status": "deployed"},
+        {"method": "POST", "path": "/assets/validate", "status": "deployed"},
+        {"method": "GET", "path": "/assets/index", "status": "deployed_verified"},
+        {"method": "POST", "path": "/assets/register", "status": "deployed_verified"},
+        {"method": "POST", "path": "/assets/approve", "status": "deployed_verified"},
+        {"method": "POST", "path": "/delivery/export", "status": "deployed_verified"},
+        {"method": "GET", "path": "/delivery/bundles", "status": "deployed_verified"},
+        {"method": "GET", "path": "/delivery/bundles/{bundle_id}", "status": "deployed_verified"},
+        {"method": "POST", "path": "/delivery/verify", "status": "deployed_verified"},
+        {"method": "GET", "path": "/delivery/status", "status": "deployed_verified"}
+      ],
+      "acceptance": {
+        "report": "E:\\抖音流水线\\02_模块交付\\素材服务\\交付机制_2026-12-07\\acceptance_report_17cases_2026-12-07.json",
+        "ran_at": "2026-12-07T18:43:36+08:00",
+        "passed": 17,
+        "failed": 0,
+        "not_verified": 0,
+        "not_verified_item": null,
+        "delivery_e2e": {
+          "report": "E:\\抖音流水线\\02_模块交付\\素材服务\\交付机制_2026-12-07\\delivery_report_18cases_2026-12-07.json",
+          "ran_at": "2026-12-07T18:42:51+08:00",
+          "passed": 18,
+          "failed": 0
+        },
+        "stale_vs_running": false
+      },
+      "delivery": {
+        "exchange_host": "E:\\AnimationLab\\exchange",
+        "exchange_container": "/exchange",
+        "outbox": "outbox/<bundle_id>/{manifest.json,files/...}",
+        "importer": "tools/godot_delivery/godot_delivery.py",
+        "importer_commands": ["import", "verify", "list", "recover"],
+        "target_project": "E:\\AnimationLab\\projects\\godot-asset-lab",
+        "install_root": "res://assets/delivered/<category>/<name>/vN/",
+        "catalog": "res://assets/delivered/catalog.json",
+        "autoload": "AssetDelivery=*res://delivery/asset_library.gd",
+        "godot_probe": "res://delivery/delivery_probe.tscn",
+        "six_class_bundles": {
+          "character/hero_knight": "c45e964b0ce3",
+          "action/knight_walk": "a3c6e3e8add7",
+          "expression/hero_smile": "e0894a31cf92",
+          "prop/potion_red": "95ad5faa83e5",
+          "scene/meadow_village": "e3ea0c491b4b",
+          "effect/spark_burst": "c6058a6b449d"
+        },
+        "rule": "container never mounts the Godot project; Windows importer is the only writer"
+      }
+    },
+    {
+      "id": "video-service",
+      "version": "1.0.0",
+      "role": "编码/合成/音频/字幕/分析/技术质检",
+      "host_url": "http://127.0.0.1:8102",
+      "n8n_url": "http://video-service:8102",
+      "networks": ["n8n-net"],
+      "data_roots": {
+        "root": "/data",
+        "renders": "/data/renders (ro)",
+        "references": "/data/references (ro)"
+      },
+      "status": "running_healthy",
+      "endpoints": [
+        {"method": "GET", "path": "/health", "status": "deployed_verified"},
+        {"method": "GET", "path": "/capabilities", "status": "deployed_verified"},
+        {"method": "GET", "path": "/version", "status": "deployed_verified"},
+        {"method": "GET", "path": "/jobs", "status": "deployed_verified"},
+        {"method": "GET", "path": "/jobs/{job_id}", "status": "deployed_verified"},
+        {"method": "POST", "path": "/jobs/{job_id}/cancel", "status": "deployed_verified"},
+        {"method": "POST", "path": "/jobs/{job_id}/retry", "status": "deployed_verified"},
+        {"method": "POST", "path": "/video/encode", "status": "deployed_verified"},
+        {"method": "POST", "path": "/video/concat", "status": "deployed_verified"},
+        {"method": "POST", "path": "/video/compose", "status": "deployed_verified"},
+        {"method": "POST", "path": "/video/convert", "status": "deployed_verified"},
+        {"method": "POST", "path": "/video/trim", "status": "deployed_verified"},
+        {"method": "POST", "path": "/audio/extract", "status": "deployed_verified"},
+        {"method": "POST", "path": "/audio/mix", "status": "deployed_verified"},
+        {"method": "POST", "path": "/audio/normalize", "status": "deployed_verified"},
+        {"method": "POST", "path": "/subtitle/burn", "status": "deployed_verified"},
+        {"method": "POST", "path": "/subtitle/validate", "status": "deployed_verified"},
+        {"method": "POST", "path": "/analysis/metadata", "status": "deployed_verified"},
+        {"method": "POST", "path": "/analysis/scenes", "status": "deployed_verified"},
+        {"method": "POST", "path": "/analysis/keyframes", "status": "deployed_verified"},
+        {"method": "POST", "path": "/analysis/motion", "status": "deployed_verified"},
+        {"method": "POST", "path": "/analysis/color", "status": "deployed_verified"},
+        {"method": "POST", "path": "/analysis/audio", "status": "deployed_verified"},
+        {"method": "POST", "path": "/analysis/contact-sheet", "status": "deployed_verified"},
+        {"method": "POST", "path": "/analysis/full", "status": "deployed_verified"},
+        {"method": "POST", "path": "/quality/check", "status": "deployed_verified"}
+      ],
+      "acceptance": {
+        "pytest": "56 passed in 29.28s",
+        "acceptance": "28 passed, 0 failed, 0 skipped in 62.9s",
+        "summary": "new-chat-3/video-service/data/analysis/acceptance/summary.json",
+        "generated_at": "2026-12-07T17:54:31+08:00"
+      }
+    },
+    {
+      "id": "godot-engine",
+      "version": "4.7.2.stable.official.ed1daf0bf",
+      "role": "二维像素场景与帧渲染",
+      "host_path": "E:\\AnimationLab\\tools\\Godot\\Godot_v4.7.2-stable_win64_console.exe",
+      "projects": [
+        "E:\\AnimationLab\\projects\\engine-smoke-test",
+        "E:\\AnimationLab\\projects\\godot-engine-lab",
+        "E:\\AnimationLab\\projects\\godot-asset-lab",
+        "E:\\AnimationLab\\projects\\godot-contact-lab"
+      ],
+      "status": "executor_delivered",
+      "executor": {
+        "project": "E:\\AnimationLab\\director-runtime-spike",
+        "entry": "tools/director_runtime.py",
+        "commands": ["run", "inspect", "encode", "verify", "doctor"],
+        "godot_scene": "res://runtime/boot.tscn",
+        "task_format": "director.runtime.test-task v1",
+        "task_format_note": "临时测试格式，不是正式导演 DSL，后续由 DSL 编译器替换",
+        "ops": ["place_object", "animate_object", "play_action", "control_camera", "spawn_object"],
+        "outputs": ["frames/*.png", "manifest.json", "summary.json", "task.used.json", "executor.json", "runtime.log", "errors.log", "state_trace.jsonl"],
+        "determinism": "每帧从场景初始变换重算；绝对帧号 frame/fps 定位；RGBA8 像素 SHA256 + PNG 文件 SHA256",
+        "headless": "不可渲染（视口 64x64、无渲染适配器、frame_post_draw 不触发）；render+headless 直接拒绝",
+        "exit_codes": {"0": "成功", "2": "参数错误/输出目录非空", "3": "任务缺失或 JSON 解析失败", "4": "任务校验或节点绑定失败", "5": "运行期失败", "6": "输出失败/帧缺失/确定性不一致", "7": "超时", "8": "Godot 启动失败", "9": "FFmpeg 失败"},
+        "acceptance": {
+          "report": "E:\\抖音流水线\\02_模块交付\\Godot\\生产执行器_2026-12-07\\TEST-REPORT.md",
+          "detail": "E:\\抖音流水线\\03_证据\\Godot执行器_2026-12-07\\acceptance_45项.json",
+          "ran_at": "2026-12-07T19:11:20+08:00",
+          "passed": 45,
+          "failed": 0,
+          "determinism": "det-a/det-b 60 帧、act-a/act-b 90 帧的像素哈希与 PNG 字节哈希全部一致；第三次独立调用 example-call 亦一致"
+        },
+        "limits": ["窗口模式需可用的交互式桌面会话", "跨工程执行要求目标工程自带 runtime/", "单进程串行", "跨 GPU/驱动不保证逐字节一致"]
+      },
+      "interfaces": [
+        {"kind": "cli", "name": "director_runtime run", "status": "delivered", "evidence": "45/45 acceptance; 640x360x60f 2.58s, 1280x720x90f 6.46s"},
+        {"kind": "cli", "name": "director_runtime inspect", "status": "delivered", "evidence": "scene.json 两次文本完全一致"},
+        {"kind": "cli", "name": "director_runtime encode", "status": "delivered", "evidence": "ffmpeg libx264/yuv420p 640x360 60f 30fps; ffprobe 回读一致"},
+        {"kind": "cli", "name": "director_runtime verify", "status": "delivered", "evidence": "manifest 双哈希 + state_trace 逐行比对 + 关键帧"},
+        {"kind": "cli", "name": "director_runtime doctor", "status": "delivered", "evidence": "环境自检（Godot/FFmpeg/GPU）"},
+        {"kind": "cli", "name": "render_shot", "status": "partial", "evidence": "Render-Shot.ps1 --write-movie --fixed-fps 30 --quit-after 300"},
+        {"kind": "cli", "name": "capture_viewport", "status": "delivered", "evidence": "director-runtime-spike/runtime/boot.gd; windowed OK, headless rejected"},
+        {"kind": "file", "name": "task.json (test)", "status": "delivered", "format": "director.runtime.test-task v1"},
+        {"kind": "file", "name": "manifest.json (render)", "status": "delivered", "fields": ["count", "width", "height", "pixel_format", "frames[].index/file/bytes/sha256/pixel_sha256"]},
+        {"kind": "file", "name": "shot.json (legacy)", "status": "deployed", "fields": ["interactionFrame", "signalFrame", "signalColor", "assets{actor,walk,prop}"]},
+        {"kind": "file", "name": "catalog.json", "status": "deployed", "format": "slot -> id -> res:// path (PackedScene/JSON)"}
+      ]
+    },
+    {
+      "id": "n8n",
+      "version": "3.4.4",
+      "role": "编排/调度/审核流转",
+      "host_url": "http://127.0.0.1:5678",
+      "networks": ["bridge", "n8n-net", "searxng_default"],
+      "status": "skeleton_only",
+      "workflows": [
+        {"id": "AnimPngSmoke2026", "name": "AnimationLab · PNG 转 MP4 验证", "active": true, "role": "legacy smoke (FFmpeg bridge)"},
+        {"id": "xYJF00P1vBIKnQM1", "name": "AnimationLab · 像素动画导演 v0.1", "active": false, "role": "director flow", "last_status": "error_404"},
+        {"id": "XNajE3moqjFK9H82", "name": "DIR-CORE · 知识与决策中心接口 v0.1", "active": false, "role": "stub"},
+        {"id": "CBr7T1fnZRYhlHOY", "name": "DIR-02 · 外部视频逆向学习接口 v0.1", "active": false, "role": "stub"},
+        {"id": "IoF2s9OBmp8Q3EeD", "name": "DIR-03 · 作品评审与反馈接口 v0.1", "active": false, "role": "stub"},
+        {"id": "aX6MVFQSghJgn1ex", "name": "DIR-04 · 导演实验与优化接口 v0.1", "active": false, "role": "stub"}
+      ],
+      "execution_evidence": {
+        "total": 12,
+        "director_errors": [
+          {"execution_id": 11, "time_cst": "2026-12-07T16:27:43", "node": "生成结构化导演方案", "http": 404, "message": "The resource you are requesting could not be found"},
+          {"execution_id": 9, "time_cst": "2026-12-07T16:26:02", "node": "生成结构化导演方案", "http": 404},
+          {"execution_id": 7, "time_cst": "2026-12-07T16:24:13", "node": "生成结构化导演方案", "http": 404}
+        ]
+      }
+    },
+    {
+      "id": "postgres",
+      "version": "17.12",
+      "role": "共享知识与业务数据库（规划）",
+      "host_url": "127.0.0.1:5432",
+      "networks": ["pg-local-net"],
+      "status": "unused",
+      "business_tables": 0,
+      "note": "appdb 只有 pg_stat_statements 视图；不在 n8n-net"
+    },
+    {
+      "id": "review-system",
+      "version": "spec-1.0.0",
+      "role": "独立评审（Gate A/B）",
+      "status": "design_only",
+      "spec_path": "E:\\AnimationLab\\review-spec",
+      "files": [
+        "01-review-architecture.md",
+        "02-review-report.schema.json",
+        "02-review-report.example.json",
+        "03-review-standards-and-anchors.md"
+      ],
+      "runtime": "missing",
+      "n8n_entry": "DIR-03 returns not_connected"
+    }
+  ],
+  "contracts": {
+    "service_health": {
+      "version": "0.1",
+      "required": ["status", "service", "version", "api_version", "uptime_seconds", "data_root", "data_root_writable", "jobs"],
+      "jobs_required": ["queued", "running", "succeeded", "failed", "cancelled"],
+      "adapters_required": [
+        "asset-service: uptime_s -> uptime_seconds; add service/api_version; add cancelled=0",
+        "video-service: already conforms except data_root path name"
+      ]
+    },
+    "job": {
+      "version": "0.1",
+      "required": ["job_id", "type", "status", "progress", "stage", "client_request_id", "created_at", "started_at", "finished_at", "duration_seconds", "request", "result", "outputs", "error", "links"],
+      "status_enum": ["queued", "running", "succeeded", "failed", "cancelled"],
+      "adapters_required": [
+        "asset-service: kind -> type; duration_ms -> duration_seconds; add progress/stage/links/client_request_id",
+        "video-service: already conforms; add client_request_id echo"
+      ]
+    },
+    "asset_delivery": {
+      "version": "asset-delivery/1",
+      "required": ["schema", "bundle_id", "created_at", "asset", "files", "content_hash", "integrity", "godot", "target_project"],
+      "asset_required": ["id", "category", "name", "version", "approved"],
+      "file_required": ["path", "role", "size_bytes", "sha256"],
+      "integrity_required": ["algorithm", "manifest_sha256"],
+      "install_rule": "verify manifest_sha256 + each file sha256; install to res://assets/delivered/<category>/<name>/v<version>/; atomic catalog switch; write import_report.json"
+    },
+    "asset_descriptor": {
+      "version": "asset-descriptor/1",
+      "status": "proposed",
+      "required": ["schema", "asset_id", "version", "kind", "origin", "bounds", "pixels_per_unit", "height_px", "width_px", "facing_supported", "rig", "contact_points", "actions", "interaction_actions"],
+      "prop_required": ["interaction_points", "body", "interaction_types"]
+    },
+    "director_dsl": {
+      "version": "0.1",
+      "status": "draft_not_frozen",
+      "required": ["dsl_version", "work_id", "request_id", "fps", "canvas", "assets", "scenes", "shots"],
+      "shot_required": ["shot_id", "intent", "duration_frames", "camera", "actors", "events"],
+      "event_required": ["frame", "type", "actor", "action"],
+      "event_types": ["move", "interact", "state"],
+      "gap_vs_current": [
+        "current n8n validates only shot_id/intent/scene/camera/duration_frames/asset_refs/events(action,frame)",
+        "no actor/target/interaction_point/side/state",
+        "no scenes/initial state/sound/subtitle/transition"
+      ]
+    },
+    "render_manifest": {
+      "version": "render-manifest/1",
+      "status": "proposed",
+      "required": ["schema", "work_id", "shot_id", "engine", "fps", "frame_count", "resolution", "asset_versions", "dsl_sha256", "frames_dir", "pattern", "started_at", "finished_at"]
+    },
+    "review_report": {
+      "version": "1.0.0",
+      "schema_path": "E:\\AnimationLab\\review-spec\\02-review-report.schema.json",
+      "required": ["schema_version", "report_id", "project_id", "artifact_id", "artifact_type", "gate", "created_at", "reviewer", "inputs", "technical", "issues", "aesthetic_scores", "hard_fail", "verdict"],
+      "mapping_required": {
+        "project_id": "work_id",
+        "artifact_id": "sha256(media)",
+        "request_id": "optional new field",
+        "preview_ref": "optional new field"
+      },
+      "l1_rule": "call video-service /quality/check + /analysis/*; do not reimplement ffmpeg filters"
+    },
+    "n8n_run": {
+      "version": "0.1",
+      "run_id": "n8n execution id",
+      "propagation": "X-Request-Id: {{$execution.id}}/<stage> on every HTTP call; services echo client_request_id",
+      "status": "not_implemented_in_services"
+    }
+  },
+  "id_map": [
+    {"id": "asset_id", "form": "category/name", "example": "character/hero_knight"},
+    {"id": "asset_ref", "form": "asset_id@version", "example": "character/hero_knight@1"},
+    {"id": "bundle_id", "form": "12 hex", "example": "c45e964b0ce3"},
+    {"id": "work_id", "form": "project/episode", "example": "ep01"},
+    {"id": "request_id", "form": "director request", "example": "req-001"},
+    {"id": "run_id", "form": "n8n execution", "example": "12345"},
+    {"id": "report_id", "form": "review report", "example": "uuid"},
+    {"id": "artifact_id", "form": "sha256(media)", "example": "…"}
+  ],
+  "conflicts": [
+    {"id": "C-01", "severity": "blocker", "title": "asset-service 元数据缺少交互字段", "evidence": "metadata/character/hero_knight.json vs godot-contact-lab/data/actors/a1.json", "impact": "素材无法直接进入 resolver/Godot"},
+    {"id": "C-02", "severity": "blocker", "title": "Godot shot.json 与导演 DSL 不同构", "evidence": "timeline.gd vs n8n 校验镜头与编译时间轴", "impact": "无编译器则导演方案不可执行"},
+    {"id": "C-03", "severity": "blocker", "title": "DSL 事件缺 actor/target/interaction_point", "evidence": "n8n events 校验只接受 action+frame", "impact": "无法表达交互"},
+    {"id": "C-04", "severity": "major", "title": "评审 project_id/artifact_id 与 work_id/request_id 无映射", "evidence": "review schema vs n8n 导演流", "impact": "报告无法回指请求"},
+    {"id": "C-05", "severity": "major", "title": "毫秒/秒混用", "evidence": "asset duration_ms; video duration_seconds; review duration_ms", "impact": "汇总换算错误"},
+    {"id": "C-06", "severity": "major", "title": "job 对象字段不一致", "evidence": "asset vs video /jobs/{id}", "impact": "n8n 需两套轮询逻辑"},
+    {"id": "C-07", "severity": "major", "title": "错误码 NOT_FOUND vs JOB_NOT_FOUND", "evidence": "实测 404 响应", "impact": "分支判断重复"},
+    {"id": "C-08", "severity": "major", "title": "路径根三套", "evidence": "/data/assets vs /data vs /exchange", "impact": "路径拼接错误"},
+    {"id": "C-09", "severity": "major", "title": "资产 ID 规范不统一", "evidence": "registry category/name vs catalog courier@1", "impact": "引用与版本追踪混乱"},
+    {"id": "C-10", "severity": "minor", "title": "health/capabilities 结构不一致", "evidence": "实测两个 /health", "impact": "无法统一探针"},
+    {"id": "C-11", "severity": "major", "title": "资产版本语义不一致", "evidence": "registry delivery version vs Godot @1", "impact": "无法判断镜头使用哪版资产"},
+    {"id": "C-12", "severity": "major", "title": "质量阈值冲突", "evidence": "video /quality/check defaults vs review-spec 03", "impact": "同一片 QC pass / review fail"},
+    {"id": "C-13", "severity": "major", "title": "资产逐帧时长与 30fps 不对齐", "evidence": "150ms -> 4.5 frames; suggested_fps 6.67", "impact": "播放抖动/时长漂移"}
+  ],
+  "duplicates": [
+    {"id": "D-01", "title": "FFmpeg 双栈", "evidence": "n8n/server.mjs vs video-service", "action": "production only video-service"},
+    {"id": "D-02", "title": "任务状态四套", "evidence": "asset JSON / video SQLite / n8n execution / DIR-CORE task_runs", "action": "run_id + client_request_id, no fifth queue"},
+    {"id": "D-03", "title": "技术质检重复", "evidence": "video /quality/check vs review L1", "action": "review calls service"},
+    {"id": "D-04", "title": "逆向分析重复", "evidence": "video /analysis/* vs DIR-02 stages", "action": "DIR-02 orchestrates video-service"},
+    {"id": "D-05", "title": "资产校验重叠", "evidence": "asset /assets/validate vs contact missing_fields", "action": "split art vs gameplay validation"},
+    {"id": "D-06", "title": "截图两套", "evidence": "Render-Shot.ps1 vs probe.gd", "action": "one canonical render path"},
+    {"id": "D-07", "title": "DSL 语义埋在 n8n Code 节点", "evidence": "30 行 JS 编译 timeline", "action": "extract dsl-compiler"}
+  ],
+  "gates": [
+    {"stage": "S0", "name": "契约冻结", "dod": "4 schemas + golden sample"},
+    {"stage": "S1", "name": "素材消费端", "dod": "bundle c45e imported, hash verified, static sprite rendered"},
+    {"stage": "S2", "name": "位图资产管线", "dod": "1 character + 1 prop imported, interaction <=1px"},
+    {"stage": "S3", "name": "DSL 编译器", "dod": "1 shot 300 frames from DSL"},
+    {"stage": "S4", "name": "无人值守渲染", "dod": "3 consecutive unattended runs"},
+    {"stage": "S5", "name": "n8n 生产主链", "dod": "one 10-30s MP4 end-to-end with run_id"},
+    {"stage": "S6", "name": "独立评审", "dod": "Gate A reject broken fixture; Gate B pass good cut"},
+    {"stage": "S7", "name": "导演 Agent 服务", "dod": "director flow 3 consecutive successes"},
+    {"stage": "S8", "name": "知识与进化", "dod": "PG tables + DIR-02 reuse + DIR-04 A/B"}
+  ],
+  "summary": {
+    "closed_loop_ready": false,
+    "longest_verified_chain": "Godot 300 PNG -> video-service compose/QC -> 29s MP4",
+    "blockers": ["P0-01 material consumer", "P0-02 DSL compiler", "P0-03 director service", "P0-04 review runtime", "P0-05 sprite pipeline", "P0-06 unattended render"]
+  }
+}

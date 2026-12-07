@@ -1,0 +1,3758 @@
+{
+ "testRun": {
+  "startedAt": "2026-12-06T22:46:57.526582",
+  "finishedAt": "2026-12-06T22:51:31",
+  "godotVersion": "4.7.2-stable (official)",
+  "engineProject": {
+   "path": "E:\\AnimationLab\\projects\\godot-asset-lab",
+   "version": "asset-lab@2026-12-06 (unchanged)"
+  },
+  "originalProject": {
+   "path": "E:\\AnimationLab\\projects\\godot-engine-lab",
+   "version": "pre-refactor@2026-12-06 (unchanged)"
+  },
+  "fixtureProject": {
+   "path": "E:\\AnimationLab\\projects\\godot-contact-lab",
+   "marked": "TEST FIXTURE"
+  },
+  "renderSpec": {
+   "fps": 30,
+   "framesPerSequence": 300,
+   "resolution": "320x180",
+   "durationSeconds": 10
+  }
+ },
+ "engineeringAudit": {
+  "godot": "4.7.2.stable.official.ed1daf0bf",
+  "renderer": "gl_compatibility",
+  "assetsAre": "procedurally drawn Node2D (_draw with draw_rect), not sprite sheets / not AnimatedSprite2D",
+  "catalog": "assets/catalog.json maps '<id>@<version>' to a scene or json path; version exists only in the key",
+  "hardcodedInTimeline": [
+   "x=72 start",
+   "x=282 stop (from prop.stand_offset_x -22)",
+   "x=377 exit",
+   "frames 45 / 132 / 202 / 261",
+   "camera 160/178/295/118, zoom 2",
+   "clamps 178/334/397, follow offsets +70/+52"
+  ],
+  "assetDrivenSpatialParameter": "only prop.stand_offset_x (single scalar), no contact point anywhere",
+  "newActorCosts": "a new actor requires a new .tscn + a new .gd subclass (ranger.gd extends actor.gd)",
+  "newPropCosts": "a new prop requires a new .tscn + a new .gd subclass (terminal.gd extends beacon.gd)",
+  "contactConceptPresent": false
+ },
+ "regression": {
+  "A_migrationIdentity": {
+   "framesCompared": 300,
+   "identicalFrames": 300,
+   "verdict": "PASS",
+   "evidence": "regression/compare-original-vs-baseline.json"
+  },
+  "B_characterSwap": {
+   "framesCompared": 300,
+   "changedFrames": 300,
+   "firstChanged": 0,
+   "lastChanged": 299,
+   "stateSamples": "8/8 FRAME_STATE identical (actorX, pose, shot, cameraX, zoom, beaconOn)",
+   "verdict": "PASS",
+   "note": "all 300 frames differ because the character is redrawn; the walk path, stop position, camera and trigger frames are unchanged, and no prop pixel outside the arm overlap zone changes"
+  },
+  "C_actionSwap": {
+   "framesCompared": 300,
+   "changedFrames": 146,
+   "identicalFrames": 154,
+   "firstChanged": 45,
+   "lastChanged": 260,
+   "verdict": "PASS"
+  },
+  "D_propSwap": {
+   "framesCompared": 300,
+   "changedFrames": 300,
+   "verdict": "PASS",
+   "note": "prop redrawn from frame 0; state samples identical, so no coordinate offset was introduced"
+  },
+  "E_combinedSwap": {
+   "framesCompared": 300,
+   "identicalFrames": 300,
+   "verdict": "PASS"
+  },
+  "contactBehaviourInBaseline": {
+   "firstAdjacentFrame": 144,
+   "minHandToPropGapPx": 1,
+   "note": "at zoom 2 a 1 screen px gap equals 0.5 source px; the hand never overlaps the prop silhouette and there is no declared contact frame"
+  }
+ },
+ "metadataAudit": {
+  "existingAssets": {
+   "courier": {
+    "hasId": false,
+    "hasVersion": false,
+    "hasOrigin": false,
+    "hasBounds": false,
+    "hasHeight": false,
+    "hasFacing": false,
+    "hasContactPoints": false,
+    "hasActions": false,
+    "hasContactFrame": false
+   },
+   "ranger": {
+    "hasId": false,
+    "hasVersion": false,
+    "hasContactPoints": false,
+    "hasActions": false
+   },
+   "beacon": {
+    "hasId": false,
+    "hasVersion": false,
+    "hasInteractionPoints": false,
+    "hasStandOffset": true
+   },
+   "terminal": {
+    "hasId": false,
+    "hasVersion": false,
+    "hasInteractionPoints": false,
+    "hasStandOffset": true
+   },
+   "steady/spring": {
+    "action_id": false,
+    "version": false,
+    "frames": false,
+    "fps": false,
+    "duration": false,
+    "contact_frame": false,
+    "posture": false,
+    "requirements": false,
+    "rootMotion": false
+   },
+   "shot.json": {
+    "hasCoordinates": false,
+    "hasAssetSelection": true,
+    "hasInteractionIntent": false
+   }
+  },
+  "hardcodedRelationships": [
+   "actor x anchors 72/282/377",
+   "interaction frame 132",
+   "signal frame 150",
+   "camera moves",
+   "one scalar stand_offset_x per prop"
+  ],
+  "fixtureCoveredFields": [
+   "asset_id",
+   "version",
+   "kind",
+   "origin",
+   "bounds",
+   "height_px",
+   "width_px",
+   "rig.shoulder",
+   "rig.arm_length",
+   "rig.posture_drop",
+   "contact_points per action",
+   "actions",
+   "facing",
+   "aim_limits",
+   "requirements",
+   "contact_frame",
+   "posture",
+   "interaction_points[]",
+   "world_offset",
+   "facing per point",
+   "kind per point",
+   "state/trigger",
+   "obstacles",
+   "scene bounds"
+  ],
+  "verdict": "PASS (fixture proves the field set is sufficient); existing assets do not declare any of it"
+ },
+ "compatibility": {
+  "combinations": 108,
+  "pass": 92,
+  "fail": 16,
+  "blocked": 0,
+  "failureReasons": {
+   "BODY_COLLISION": 4,
+   "ARM_TOO_SHORT_FOR_HEIGHT": 12
+  },
+  "maxContactErrorPx": 0,
+  "maxPixelContactErrorPx": 0,
+  "oracleMismatches": 0,
+  "directionCoverage": {
+   "left": 54,
+   "right": 54
+  },
+  "actionSelection": {
+   "press_stand": 84,
+   "press_crouch": 8,
+   "reach_touch": 2,
+   "none": 14
+  },
+  "cases": [
+   {
+    "case_id": "M-A1-P1-L",
+    "actor": "fx_actor_A1",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P1",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "left",
+     "point": "button_L"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 181.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A1-P1-R",
+    "actor": "fx_actor_A1",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P1",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "right",
+     "point": "button_R"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 259.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A1-P2-L",
+    "actor": "fx_actor_A1",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P2",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "left",
+     "point": "button_L"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 199.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A1-P2-R",
+    "actor": "fx_actor_A1",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P2",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "right",
+     "point": "button_R"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 241.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A1-P3-L",
+    "actor": "fx_actor_A1",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P3",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "left",
+     "point": "button_L"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 185.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A1-P3-R",
+    "actor": "fx_actor_A1",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P3",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "right",
+     "point": "button_R"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 255.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A1-P4-L",
+    "actor": "fx_actor_A1",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P4",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "left",
+     "point": "button_L"
+    },
+    "expected": {
+     "status": "FAIL",
+     "reason": "BODY_COLLISION"
+    },
+    "actual": {
+     "status": "FAIL",
+     "reason": "BODY_COLLISION",
+     "action": "",
+     "contact_frame": -1,
+     "stand_x": null
+    },
+    "contact_error_px": null,
+    "pixel_contact_error_px": null,
+    "contact_frame": -1,
+    "rendered_frames": 1,
+    "failed_reason": "BODY_COLLISION",
+    "final_status": "FAIL"
+   },
+   {
+    "case_id": "M-A1-P4-R",
+    "actor": "fx_actor_A1",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P4",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "right",
+     "point": "button_R"
+    },
+    "expected": {
+     "status": "FAIL",
+     "reason": "BODY_COLLISION"
+    },
+    "actual": {
+     "status": "FAIL",
+     "reason": "BODY_COLLISION",
+     "action": "",
+     "contact_frame": -1,
+     "stand_x": null
+    },
+    "contact_error_px": null,
+    "pixel_contact_error_px": null,
+    "contact_frame": -1,
+    "rendered_frames": 1,
+    "failed_reason": "BODY_COLLISION",
+    "final_status": "FAIL"
+   },
+   {
+    "case_id": "M-A1-P5-L",
+    "actor": "fx_actor_A1",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P5",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "left",
+     "point": "button_L"
+    },
+    "expected": {
+     "status": "FAIL",
+     "reason": "ARM_TOO_SHORT_FOR_HEIGHT"
+    },
+    "actual": {
+     "status": "FAIL",
+     "reason": "ARM_TOO_SHORT_FOR_HEIGHT",
+     "action": "",
+     "contact_frame": -1,
+     "stand_x": null
+    },
+    "contact_error_px": null,
+    "pixel_contact_error_px": null,
+    "contact_frame": -1,
+    "rendered_frames": 1,
+    "failed_reason": "ARM_TOO_SHORT_FOR_HEIGHT",
+    "final_status": "FAIL"
+   },
+   {
+    "case_id": "M-A1-P5-R",
+    "actor": "fx_actor_A1",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P5",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "right",
+     "point": "button_R"
+    },
+    "expected": {
+     "status": "FAIL",
+     "reason": "ARM_TOO_SHORT_FOR_HEIGHT"
+    },
+    "actual": {
+     "status": "FAIL",
+     "reason": "ARM_TOO_SHORT_FOR_HEIGHT",
+     "action": "",
+     "contact_frame": -1,
+     "stand_x": null
+    },
+    "contact_error_px": null,
+    "pixel_contact_error_px": null,
+    "contact_frame": -1,
+    "rendered_frames": 1,
+    "failed_reason": "ARM_TOO_SHORT_FOR_HEIGHT",
+    "final_status": "FAIL"
+   },
+   {
+    "case_id": "M-A1-P6-L",
+    "actor": "fx_actor_A1",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P6",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "left",
+     "point": "button_L"
+    },
+    "expected": {
+     "status": "FAIL",
+     "reason": "ARM_TOO_SHORT_FOR_HEIGHT"
+    },
+    "actual": {
+     "status": "FAIL",
+     "reason": "ARM_TOO_SHORT_FOR_HEIGHT",
+     "action": "",
+     "contact_frame": -1,
+     "stand_x": null
+    },
+    "contact_error_px": null,
+    "pixel_contact_error_px": null,
+    "contact_frame": -1,
+    "rendered_frames": 1,
+    "failed_reason": "ARM_TOO_SHORT_FOR_HEIGHT",
+    "final_status": "FAIL"
+   },
+   {
+    "case_id": "M-A1-P6-R",
+    "actor": "fx_actor_A1",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P6",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "right",
+     "point": "button_R"
+    },
+    "expected": {
+     "status": "FAIL",
+     "reason": "ARM_TOO_SHORT_FOR_HEIGHT"
+    },
+    "actual": {
+     "status": "FAIL",
+     "reason": "ARM_TOO_SHORT_FOR_HEIGHT",
+     "action": "",
+     "contact_frame": -1,
+     "stand_x": null
+    },
+    "contact_error_px": null,
+    "pixel_contact_error_px": null,
+    "contact_frame": -1,
+    "rendered_frames": 1,
+    "failed_reason": "ARM_TOO_SHORT_FOR_HEIGHT",
+    "final_status": "FAIL"
+   },
+   {
+    "case_id": "M-A2-P1-L",
+    "actor": "fx_actor_A2",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P1",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "left",
+     "point": "button_L"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 175.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A2-P1-R",
+    "actor": "fx_actor_A2",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P1",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "right",
+     "point": "button_R"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 265.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A2-P2-L",
+    "actor": "fx_actor_A2",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P2",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "left",
+     "point": "button_L"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 193.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A2-P2-R",
+    "actor": "fx_actor_A2",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P2",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "right",
+     "point": "button_R"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 247.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A2-P3-L",
+    "actor": "fx_actor_A2",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P3",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "left",
+     "point": "button_L"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 177.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A2-P3-R",
+    "actor": "fx_actor_A2",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P3",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "right",
+     "point": "button_R"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 263.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A2-P4-L",
+    "actor": "fx_actor_A2",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P4",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "left",
+     "point": "button_L"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 195.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A2-P4-R",
+    "actor": "fx_actor_A2",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P4",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "right",
+     "point": "button_R"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 245.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A2-P5-L",
+    "actor": "fx_actor_A2",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P5",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "left",
+     "point": "button_L"
+    },
+    "expected": {
+     "status": "FAIL",
+     "reason": "ARM_TOO_SHORT_FOR_HEIGHT"
+    },
+    "actual": {
+     "status": "FAIL",
+     "reason": "ARM_TOO_SHORT_FOR_HEIGHT",
+     "action": "",
+     "contact_frame": -1,
+     "stand_x": null
+    },
+    "contact_error_px": null,
+    "pixel_contact_error_px": null,
+    "contact_frame": -1,
+    "rendered_frames": 1,
+    "failed_reason": "ARM_TOO_SHORT_FOR_HEIGHT",
+    "final_status": "FAIL"
+   },
+   {
+    "case_id": "M-A2-P5-R",
+    "actor": "fx_actor_A2",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P5",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "right",
+     "point": "button_R"
+    },
+    "expected": {
+     "status": "FAIL",
+     "reason": "ARM_TOO_SHORT_FOR_HEIGHT"
+    },
+    "actual": {
+     "status": "FAIL",
+     "reason": "ARM_TOO_SHORT_FOR_HEIGHT",
+     "action": "",
+     "contact_frame": -1,
+     "stand_x": null
+    },
+    "contact_error_px": null,
+    "pixel_contact_error_px": null,
+    "contact_frame": -1,
+    "rendered_frames": 1,
+    "failed_reason": "ARM_TOO_SHORT_FOR_HEIGHT",
+    "final_status": "FAIL"
+   },
+   {
+    "case_id": "M-A2-P6-L",
+    "actor": "fx_actor_A2",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P6",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "left",
+     "point": "button_L"
+    },
+    "expected": {
+     "status": "FAIL",
+     "reason": "ARM_TOO_SHORT_FOR_HEIGHT"
+    },
+    "actual": {
+     "status": "FAIL",
+     "reason": "ARM_TOO_SHORT_FOR_HEIGHT",
+     "action": "",
+     "contact_frame": -1,
+     "stand_x": null
+    },
+    "contact_error_px": null,
+    "pixel_contact_error_px": null,
+    "contact_frame": -1,
+    "rendered_frames": 1,
+    "failed_reason": "ARM_TOO_SHORT_FOR_HEIGHT",
+    "final_status": "FAIL"
+   },
+   {
+    "case_id": "M-A2-P6-R",
+    "actor": "fx_actor_A2",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P6",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "right",
+     "point": "button_R"
+    },
+    "expected": {
+     "status": "FAIL",
+     "reason": "ARM_TOO_SHORT_FOR_HEIGHT"
+    },
+    "actual": {
+     "status": "FAIL",
+     "reason": "ARM_TOO_SHORT_FOR_HEIGHT",
+     "action": "",
+     "contact_frame": -1,
+     "stand_x": null
+    },
+    "contact_error_px": null,
+    "pixel_contact_error_px": null,
+    "contact_frame": -1,
+    "rendered_frames": 1,
+    "failed_reason": "ARM_TOO_SHORT_FOR_HEIGHT",
+    "final_status": "FAIL"
+   },
+   {
+    "case_id": "M-A3-P1-L",
+    "actor": "fx_actor_A3",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P1",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "left",
+     "point": "button_L"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 168.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A3-P1-R",
+    "actor": "fx_actor_A3",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P1",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "right",
+     "point": "button_R"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 272.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A3-P2-L",
+    "actor": "fx_actor_A3",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P2",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "left",
+     "point": "button_L"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 186.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A3-P2-R",
+    "actor": "fx_actor_A3",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P2",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "right",
+     "point": "button_R"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 254.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A3-P3-L",
+    "actor": "fx_actor_A3",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P3",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "left",
+     "point": "button_L"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 169.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A3-P3-R",
+    "actor": "fx_actor_A3",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P3",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "right",
+     "point": "button_R"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 271.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A3-P4-L",
+    "actor": "fx_actor_A3",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P4",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "left",
+     "point": "button_L"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 187.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A3-P4-R",
+    "actor": "fx_actor_A3",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P4",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "right",
+     "point": "button_R"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 253.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A3-P5-L",
+    "actor": "fx_actor_A3",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P5",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "left",
+     "point": "button_L"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 175.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A3-P5-R",
+    "actor": "fx_actor_A3",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P5",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "right",
+     "point": "button_R"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 265.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A3-P6-L",
+    "actor": "fx_actor_A3",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P6",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "left",
+     "point": "button_L"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 193.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A3-P6-R",
+    "actor": "fx_actor_A3",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P6",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "right",
+     "point": "button_R"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 247.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A4-P1-L",
+    "actor": "fx_actor_A4",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P1",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "left",
+     "point": "button_L"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 181.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A4-P1-R",
+    "actor": "fx_actor_A4",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P1",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "right",
+     "point": "button_R"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 259.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A4-P2-L",
+    "actor": "fx_actor_A4",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P2",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "left",
+     "point": "button_L"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 199.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A4-P2-R",
+    "actor": "fx_actor_A4",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P2",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "right",
+     "point": "button_R"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 241.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A4-P3-L",
+    "actor": "fx_actor_A4",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P3",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "left",
+     "point": "button_L"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 182.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A4-P3-R",
+    "actor": "fx_actor_A4",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P3",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "right",
+     "point": "button_R"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 258.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A4-P4-L",
+    "actor": "fx_actor_A4",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P4",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "left",
+     "point": "button_L"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 200.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A4-P4-R",
+    "actor": "fx_actor_A4",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P4",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "right",
+     "point": "button_R"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 240.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A4-P5-L",
+    "actor": "fx_actor_A4",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P5",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "left",
+     "point": "button_L"
+    },
+    "expected": {
+     "status": "FAIL",
+     "reason": "ARM_TOO_SHORT_FOR_HEIGHT"
+    },
+    "actual": {
+     "status": "FAIL",
+     "reason": "ARM_TOO_SHORT_FOR_HEIGHT",
+     "action": "",
+     "contact_frame": -1,
+     "stand_x": null
+    },
+    "contact_error_px": null,
+    "pixel_contact_error_px": null,
+    "contact_frame": -1,
+    "rendered_frames": 1,
+    "failed_reason": "ARM_TOO_SHORT_FOR_HEIGHT",
+    "final_status": "FAIL"
+   },
+   {
+    "case_id": "M-A4-P5-R",
+    "actor": "fx_actor_A4",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P5",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "right",
+     "point": "button_R"
+    },
+    "expected": {
+     "status": "FAIL",
+     "reason": "ARM_TOO_SHORT_FOR_HEIGHT"
+    },
+    "actual": {
+     "status": "FAIL",
+     "reason": "ARM_TOO_SHORT_FOR_HEIGHT",
+     "action": "",
+     "contact_frame": -1,
+     "stand_x": null
+    },
+    "contact_error_px": null,
+    "pixel_contact_error_px": null,
+    "contact_frame": -1,
+    "rendered_frames": 1,
+    "failed_reason": "ARM_TOO_SHORT_FOR_HEIGHT",
+    "final_status": "FAIL"
+   },
+   {
+    "case_id": "M-A4-P6-L",
+    "actor": "fx_actor_A4",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P6",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "left",
+     "point": "button_L"
+    },
+    "expected": {
+     "status": "FAIL",
+     "reason": "ARM_TOO_SHORT_FOR_HEIGHT"
+    },
+    "actual": {
+     "status": "FAIL",
+     "reason": "ARM_TOO_SHORT_FOR_HEIGHT",
+     "action": "",
+     "contact_frame": -1,
+     "stand_x": null
+    },
+    "contact_error_px": null,
+    "pixel_contact_error_px": null,
+    "contact_frame": -1,
+    "rendered_frames": 1,
+    "failed_reason": "ARM_TOO_SHORT_FOR_HEIGHT",
+    "final_status": "FAIL"
+   },
+   {
+    "case_id": "M-A4-P6-R",
+    "actor": "fx_actor_A4",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P6",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "right",
+     "point": "button_R"
+    },
+    "expected": {
+     "status": "FAIL",
+     "reason": "ARM_TOO_SHORT_FOR_HEIGHT"
+    },
+    "actual": {
+     "status": "FAIL",
+     "reason": "ARM_TOO_SHORT_FOR_HEIGHT",
+     "action": "",
+     "contact_frame": -1,
+     "stand_x": null
+    },
+    "contact_error_px": null,
+    "pixel_contact_error_px": null,
+    "contact_frame": -1,
+    "rendered_frames": 1,
+    "failed_reason": "ARM_TOO_SHORT_FOR_HEIGHT",
+    "final_status": "FAIL"
+   },
+   {
+    "case_id": "M-A5-P1-L",
+    "actor": "fx_actor_A5",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P1",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "left",
+     "point": "button_L"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 175.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A5-P1-R",
+    "actor": "fx_actor_A5",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P1",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "right",
+     "point": "button_R"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 265.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A5-P2-L",
+    "actor": "fx_actor_A5",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P2",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "left",
+     "point": "button_L"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 193.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A5-P2-R",
+    "actor": "fx_actor_A5",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P2",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "right",
+     "point": "button_R"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 247.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A5-P3-L",
+    "actor": "fx_actor_A5",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P3",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "left",
+     "point": "button_L"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 176.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A5-P3-R",
+    "actor": "fx_actor_A5",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P3",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "right",
+     "point": "button_R"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 264.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A5-P4-L",
+    "actor": "fx_actor_A5",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P4",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "left",
+     "point": "button_L"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 194.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A5-P4-R",
+    "actor": "fx_actor_A5",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P4",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "right",
+     "point": "button_R"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 246.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A5-P5-L",
+    "actor": "fx_actor_A5",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P5",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "left",
+     "point": "button_L"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 183.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A5-P5-R",
+    "actor": "fx_actor_A5",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P5",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "right",
+     "point": "button_R"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 257.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A5-P6-L",
+    "actor": "fx_actor_A5",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P6",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "left",
+     "point": "button_L"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 201.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A5-P6-R",
+    "actor": "fx_actor_A5",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P6",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "right",
+     "point": "button_R"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 239.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A6-P1-L",
+    "actor": "fx_actor_A6",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P1",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "left",
+     "point": "button_L"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 168.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A6-P1-R",
+    "actor": "fx_actor_A6",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P1",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "right",
+     "point": "button_R"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 272.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A6-P2-L",
+    "actor": "fx_actor_A6",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P2",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "left",
+     "point": "button_L"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 186.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A6-P2-R",
+    "actor": "fx_actor_A6",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P2",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "right",
+     "point": "button_R"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 254.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A6-P3-L",
+    "actor": "fx_actor_A6",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P3",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "left",
+     "point": "button_L"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 168.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A6-P3-R",
+    "actor": "fx_actor_A6",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P3",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "right",
+     "point": "button_R"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 272.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A6-P4-L",
+    "actor": "fx_actor_A6",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P4",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "left",
+     "point": "button_L"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 186.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A6-P4-R",
+    "actor": "fx_actor_A6",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P4",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "right",
+     "point": "button_R"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 254.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A6-P5-L",
+    "actor": "fx_actor_A6",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P5",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "left",
+     "point": "button_L"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 172.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A6-P5-R",
+    "actor": "fx_actor_A6",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P5",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "right",
+     "point": "button_R"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 268.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A6-P6-L",
+    "actor": "fx_actor_A6",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P6",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "left",
+     "point": "button_L"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 190.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A6-P6-R",
+    "actor": "fx_actor_A6",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P6",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "right",
+     "point": "button_R"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 250.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A7-P1-L",
+    "actor": "fx_actor_A7",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P1",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "left",
+     "point": "button_L"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_crouch",
+     "contact_frame": 30,
+     "stand_x": 181.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 30,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A7-P1-R",
+    "actor": "fx_actor_A7",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P1",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "right",
+     "point": "button_R"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_crouch",
+     "contact_frame": 30,
+     "stand_x": 259.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 30,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A7-P2-L",
+    "actor": "fx_actor_A7",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P2",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "left",
+     "point": "button_L"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_crouch",
+     "contact_frame": 30,
+     "stand_x": 199.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 30,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A7-P2-R",
+    "actor": "fx_actor_A7",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P2",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "right",
+     "point": "button_R"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_crouch",
+     "contact_frame": 30,
+     "stand_x": 241.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 30,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A7-P3-L",
+    "actor": "fx_actor_A7",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P3",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "left",
+     "point": "button_L"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 181.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A7-P3-R",
+    "actor": "fx_actor_A7",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P3",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "right",
+     "point": "button_R"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 259.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A7-P4-L",
+    "actor": "fx_actor_A7",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P4",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "left",
+     "point": "button_L"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 199.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A7-P4-R",
+    "actor": "fx_actor_A7",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P4",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "right",
+     "point": "button_R"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 241.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A7-P5-L",
+    "actor": "fx_actor_A7",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P5",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "left",
+     "point": "button_L"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 186.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A7-P5-R",
+    "actor": "fx_actor_A7",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P5",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "right",
+     "point": "button_R"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 254.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A7-P6-L",
+    "actor": "fx_actor_A7",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P6",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "left",
+     "point": "button_L"
+    },
+    "expected": {
+     "status": "FAIL",
+     "reason": "BODY_COLLISION"
+    },
+    "actual": {
+     "status": "FAIL",
+     "reason": "BODY_COLLISION",
+     "action": "",
+     "contact_frame": -1,
+     "stand_x": null
+    },
+    "contact_error_px": null,
+    "pixel_contact_error_px": null,
+    "contact_frame": -1,
+    "rendered_frames": 1,
+    "failed_reason": "BODY_COLLISION",
+    "final_status": "FAIL"
+   },
+   {
+    "case_id": "M-A7-P6-R",
+    "actor": "fx_actor_A7",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P6",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "right",
+     "point": "button_R"
+    },
+    "expected": {
+     "status": "FAIL",
+     "reason": "BODY_COLLISION"
+    },
+    "actual": {
+     "status": "FAIL",
+     "reason": "BODY_COLLISION",
+     "action": "",
+     "contact_frame": -1,
+     "stand_x": null
+    },
+    "contact_error_px": null,
+    "pixel_contact_error_px": null,
+    "contact_frame": -1,
+    "rendered_frames": 1,
+    "failed_reason": "BODY_COLLISION",
+    "final_status": "FAIL"
+   },
+   {
+    "case_id": "M-A8-P1-L",
+    "actor": "fx_actor_A8",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P1",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "left",
+     "point": "button_L"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_crouch",
+     "contact_frame": 30,
+     "stand_x": 175.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 30,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A8-P1-R",
+    "actor": "fx_actor_A8",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P1",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "right",
+     "point": "button_R"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_crouch",
+     "contact_frame": 30,
+     "stand_x": 265.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 30,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A8-P2-L",
+    "actor": "fx_actor_A8",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P2",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "left",
+     "point": "button_L"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_crouch",
+     "contact_frame": 30,
+     "stand_x": 193.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 30,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A8-P2-R",
+    "actor": "fx_actor_A8",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P2",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "right",
+     "point": "button_R"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_crouch",
+     "contact_frame": 30,
+     "stand_x": 247.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 30,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A8-P3-L",
+    "actor": "fx_actor_A8",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P3",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "left",
+     "point": "button_L"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 175.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A8-P3-R",
+    "actor": "fx_actor_A8",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P3",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "right",
+     "point": "button_R"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 265.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A8-P4-L",
+    "actor": "fx_actor_A8",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P4",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "left",
+     "point": "button_L"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 193.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A8-P4-R",
+    "actor": "fx_actor_A8",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P4",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "right",
+     "point": "button_R"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 247.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A8-P5-L",
+    "actor": "fx_actor_A8",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P5",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "left",
+     "point": "button_L"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 178.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A8-P5-R",
+    "actor": "fx_actor_A8",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P5",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "right",
+     "point": "button_R"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 262.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A8-P6-L",
+    "actor": "fx_actor_A8",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P6",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "left",
+     "point": "button_L"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 196.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A8-P6-R",
+    "actor": "fx_actor_A8",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P6",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "right",
+     "point": "button_R"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 244.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A9-P1-L",
+    "actor": "fx_actor_A9",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P1",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "left",
+     "point": "button_L"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 168.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A9-P1-R",
+    "actor": "fx_actor_A9",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P1",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "right",
+     "point": "button_R"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 272.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A9-P2-L",
+    "actor": "fx_actor_A9",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P2",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "left",
+     "point": "button_L"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 186.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A9-P2-R",
+    "actor": "fx_actor_A9",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P2",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "right",
+     "point": "button_R"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 254.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A9-P3-L",
+    "actor": "fx_actor_A9",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P3",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "left",
+     "point": "button_L"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 168.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A9-P3-R",
+    "actor": "fx_actor_A9",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P3",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "right",
+     "point": "button_R"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 272.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A9-P4-L",
+    "actor": "fx_actor_A9",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P4",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "left",
+     "point": "button_L"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 186.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A9-P4-R",
+    "actor": "fx_actor_A9",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P4",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "right",
+     "point": "button_R"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 254.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A9-P5-L",
+    "actor": "fx_actor_A9",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P5",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "left",
+     "point": "button_L"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 170.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A9-P5-R",
+    "actor": "fx_actor_A9",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P5",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "right",
+     "point": "button_R"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 270.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A9-P6-L",
+    "actor": "fx_actor_A9",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P6",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "left",
+     "point": "button_L"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 188.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "M-A9-P6-R",
+    "actor": "fx_actor_A9",
+    "actor_version": "1.0.0",
+    "prop": "fx_prop_P6",
+    "prop_version": "1.0.0",
+    "input": {
+     "direction": "right",
+     "point": "button_R"
+    },
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK",
+     "action": "press_stand",
+     "contact_frame": 24,
+     "stand_x": 252.0
+    },
+    "contact_error_px": 0.0,
+    "pixel_contact_error_px": 0.0,
+    "contact_frame": 24,
+    "rendered_frames": 1,
+    "failed_reason": null,
+    "final_status": "PASS"
+   }
+  ],
+  "verdict": "PASS"
+ },
+ "interaction": {
+  "scenarios": [
+   {
+    "id": "SC-A",
+    "name": "单角色连续操作两个道具",
+    "status": "PASS",
+    "checks": {
+     "actions_resolved": true,
+     "first_pass": true,
+     "no_state_leak": true,
+     "second_pass": true,
+     "stand_differs": true,
+     "two_events": true
+    }
+   },
+   {
+    "id": "SC-B",
+    "name": "两角色分别操作不同道具",
+    "status": "PASS",
+    "checks": {
+     "actor1_pass": true,
+     "actor2_pass": true,
+     "different_stands": true,
+     "independent_events": true,
+     "independent_states": true
+    }
+   },
+   {
+    "id": "SC-C",
+    "name": "两角色争用同一交互点",
+    "status": "PASS",
+    "checks": {
+     "after_release_pass": true,
+     "first_pass": true,
+     "second_blocked": true,
+     "second_no_event": true
+    }
+   },
+   {
+    "id": "SC-D",
+    "name": "交互失败后重新尝试",
+    "status": "PASS",
+    "checks": {
+     "first_blocked": true,
+     "no_event_on_failure": true,
+     "prop_state_only_after_success": true,
+     "retry_pass": true,
+     "retry_single_event": true
+    }
+   },
+   {
+    "id": "SC-E",
+    "name": "动作/事件时序异常",
+    "status": "PASS",
+    "checks": {}
+   },
+   {
+    "id": "SC-F",
+    "name": "同一导演意图跨角色复用",
+    "status": "PASS",
+    "checks": {}
+   }
+  ],
+  "timingProbes": [
+   {
+    "case_id": "EV-01",
+    "status": "PASS",
+    "reason": "OK",
+    "expected": "PASS",
+    "match": true
+   },
+   {
+    "case_id": "EV-02",
+    "status": "FAIL",
+    "reason": "EVENT_EARLY",
+    "expected": "FAIL",
+    "match": true
+   },
+   {
+    "case_id": "EV-03",
+    "status": "FAIL",
+    "reason": "EVENT_LATE",
+    "expected": "FAIL",
+    "match": true
+   },
+   {
+    "case_id": "EV-04",
+    "status": "FAIL",
+    "reason": "ACTION_INTERRUPTED",
+    "expected": "FAIL",
+    "match": true
+   },
+   {
+    "case_id": "EV-05",
+    "status": "FAIL",
+    "reason": "FACING_MISMATCH",
+    "expected": "FAIL",
+    "match": true
+   },
+   {
+    "case_id": "EV-06",
+    "status": "FAIL",
+    "reason": "ANIMATION_FINISHED_NO_CONTACT",
+    "expected": "FAIL",
+    "match": true
+   }
+  ],
+  "intentStability": {
+   "intent": {
+    "action": "press_button",
+    "actor": "*",
+    "interaction_point": "button_L",
+    "target": "fx_prop_P3",
+    "time": 5.0
+   },
+   "actorsTested": 9,
+   "distinctStandPositions": 8,
+   "distinctActions": 1
+  },
+  "verdict": "PASS"
+ },
+ "anomalies": {
+  "count": 20,
+  "matched": 20,
+  "cases": [
+   {
+    "case_id": "AN-01",
+    "desc": "按钮高于角色可达高度",
+    "expected": {
+     "status": "FAIL",
+     "reason": "ARM_TOO_SHORT_FOR_HEIGHT"
+    },
+    "actual": {
+     "status": "FAIL",
+     "reason": "ARM_TOO_SHORT_FOR_HEIGHT"
+    },
+    "contact_error_px": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "AN-02",
+    "desc": "远位按钮要求站位侵入道具实体",
+    "expected": {
+     "status": "FAIL",
+     "reason": "BODY_COLLISION"
+    },
+    "actual": {
+     "status": "FAIL",
+     "reason": "BODY_COLLISION"
+    },
+    "contact_error_px": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "AN-03",
+    "desc": "角色需站位超出场景左边界",
+    "expected": {
+     "status": "FAIL",
+     "reason": "SCENE_BOUND"
+    },
+    "actual": {
+     "status": "FAIL",
+     "reason": "SCENE_BOUND"
+    },
+    "contact_error_px": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "AN-04",
+    "desc": "接触通道被障碍物遮挡",
+    "expected": {
+     "status": "FAIL",
+     "reason": "BLOCKED_BY_OBSTACLE"
+    },
+    "actual": {
+     "status": "FAIL",
+     "reason": "BLOCKED_BY_OBSTACLE"
+    },
+    "contact_error_px": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "AN-05",
+    "desc": "角色缺少该动作的手部接触点",
+    "expected": {
+     "status": "FAIL",
+     "reason": "MISSING_ACTOR_CONTACT_POINT"
+    },
+    "actual": {
+     "status": "FAIL",
+     "reason": "MISSING_ACTOR_CONTACT_POINT"
+    },
+    "contact_error_px": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "AN-06",
+    "desc": "道具交互点不存在",
+    "expected": {
+     "status": "FAIL",
+     "reason": "MISSING_PROP_INTERACTION_POINT"
+    },
+    "actual": {
+     "status": "FAIL",
+     "reason": "MISSING_PROP_INTERACTION_POINT"
+    },
+    "contact_error_px": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "AN-07",
+    "desc": "动作未声明接触帧",
+    "expected": {
+     "status": "FAIL",
+     "reason": "ACTION_MISSING_CONTACT_FRAME"
+    },
+    "actual": {
+     "status": "FAIL",
+     "reason": "ACTION_MISSING_CONTACT_FRAME"
+    },
+    "contact_error_px": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "AN-08",
+    "desc": "动作能力要求与角色不符",
+    "expected": {
+     "status": "FAIL",
+     "reason": "ACTION_INCOMPATIBLE"
+    },
+    "actual": {
+     "status": "FAIL",
+     "reason": "ACTION_INCOMPATIBLE"
+    },
+    "contact_error_px": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "AN-09",
+    "desc": "交互点不支持所需交互类型",
+    "expected": {
+     "status": "FAIL",
+     "reason": "INTERACTION_TYPE_UNSUPPORTED"
+    },
+    "actual": {
+     "status": "FAIL",
+     "reason": "INTERACTION_TYPE_UNSUPPORTED"
+    },
+    "contact_error_px": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "AN-10",
+    "desc": "从错误一侧接近交互点",
+    "expected": {
+     "status": "FAIL",
+     "reason": "DIRECTION_NOT_SUPPORTED"
+    },
+    "actual": {
+     "status": "FAIL",
+     "reason": "DIRECTION_NOT_SUPPORTED"
+    },
+    "contact_error_px": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "AN-11",
+    "desc": "交互点被其他对象遮挡",
+    "expected": {
+     "status": "FAIL",
+     "reason": "OCCLUDED"
+    },
+    "actual": {
+     "status": "FAIL",
+     "reason": "OCCLUDED"
+    },
+    "contact_error_px": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "AN-12",
+    "desc": "交互点已被其他角色占用",
+    "expected": {
+     "status": "FAIL",
+     "reason": "CONFLICT_OCCUPIED"
+    },
+    "actual": {
+     "status": "FAIL",
+     "reason": "CONFLICT_OCCUPIED"
+    },
+    "contact_error_px": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "AN-13",
+    "desc": "动作接触点相对目标偏移 2.0 px",
+    "expected": {
+     "status": "FAIL",
+     "reason": "CONTACT_MISMATCH"
+    },
+    "actual": {
+     "status": "FAIL",
+     "reason": "CONTACT_MISMATCH"
+    },
+    "contact_error_px": 2.0,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "AN-14",
+    "desc": "动作接触点相对目标偏移 1.0 px",
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "contact_error_px": 1.0,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "AN-15",
+    "desc": "动作接触点相对目标偏移 1.5 px",
+    "expected": {
+     "status": "FAIL",
+     "reason": "CONTACT_MISMATCH"
+    },
+    "actual": {
+     "status": "FAIL",
+     "reason": "CONTACT_MISMATCH"
+    },
+    "contact_error_px": 1.5,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "AN-16",
+    "desc": "资产版本不存在",
+    "expected": {
+     "status": "FAIL",
+     "reason": "VERSION_NOT_FOUND"
+    },
+    "actual": {
+     "status": "FAIL",
+     "reason": "VERSION_NOT_FOUND"
+    },
+    "contact_error_px": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "AN-17",
+    "desc": "资产加载失败",
+    "expected": {
+     "status": "FAIL",
+     "reason": "ASSET_LOAD_FAILED"
+    },
+    "actual": {
+     "status": "FAIL",
+     "reason": "ASSET_LOAD_FAILED"
+    },
+    "contact_error_px": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "AN-18",
+    "desc": "站位与道具实体恰好相切（边界值）",
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "contact_error_px": 0.0,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "AN-19",
+    "desc": "道具实体再深 1 px 即判定穿模",
+    "expected": {
+     "status": "FAIL",
+     "reason": "BODY_COLLISION"
+    },
+    "actual": {
+     "status": "FAIL",
+     "reason": "BODY_COLLISION"
+    },
+    "contact_error_px": null,
+    "final_status": "PASS"
+   },
+   {
+    "case_id": "AN-20",
+    "desc": "过顶按压动作被能力匹配选中",
+    "expected": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "actual": {
+     "status": "PASS",
+     "reason": "OK"
+    },
+    "contact_error_px": 0.0,
+    "final_status": "PASS"
+   }
+  ],
+  "verdict": "PASS"
+ },
+ "determinism": {
+  "matrixRuns": 2,
+  "caseResultsIdentical": 108,
+  "renderedPngIdentical": 108,
+  "fullSampleDoubleRender": {
+   "frames": 300,
+   "identical": 300,
+   "resolution": "320x180",
+   "fps": 30
+  },
+  "videoMetadata": {
+   "frames": 300,
+   "fps": "30/1",
+   "resolution": "640x360 (encoded)",
+   "duration": "10.000000"
+  },
+  "verdict": "PASS"
+ },
+ "performance": {
+  "matrix108Ms": 494,
+  "perCaseMedianMs": 4,
+  "anomaliesMs": 21,
+  "scenariosMs": 25,
+  "fullSampleRenderSeconds": 1.73
+ },
+ "defects": [
+  {
+   "id": "D-01",
+   "severity": "high",
+   "title": "工程内不存在接触点概念",
+   "detail": "角色/道具元数据没有任何接触点，交互仅靠手部像素与道具轮廓相邻（最小间距 1 屏幕像素）达成。"
+  },
+  {
+   "id": "D-02",
+   "severity": "high",
+   "title": "交互时机与接触帧无定义关系",
+   "detail": "信号帧固定 150，手在 144 帧已贴到道具、159 帧才最大伸展；触发早于最大接触 9 帧，无任何数据声明。"
+  },
+  {
+   "id": "D-03",
+   "severity": "high",
+   "title": "空间关系硬编码在 timeline.gd",
+   "detail": "72/282/377、45/132/202/261、镜头 295/118/zoom2 全部写死，唯一资产化参数是 prop.stand_offset_x。"
+  },
+  {
+   "id": "D-04",
+   "severity": "medium",
+   "title": "新资产必须写代码",
+   "detail": "ranger.gd extends actor.gd、terminal.gd extends beacon.gd，新角色/道具是新增脚本而非新增数据。"
+  },
+  {
+   "id": "D-05",
+   "severity": "medium",
+   "title": "无资产版本与能力声明",
+   "detail": "版本仅存在于 catalog 键字符串；动作无帧率/时长/接触帧/姿态/适用条件。"
+  },
+  {
+   "id": "D-06",
+   "severity": "low",
+   "title": "无交互可执行性判定",
+   "detail": "现有工程无法回答'这个角色能否按到这个按钮'，只能靠人工摆放。"
+  },
+  {
+   "id": "D-07",
+   "severity": "medium",
+   "title": "无事件时序校验",
+   "detail": "只要动画播完就事件成功；提前触发/延后触发/中途打断/播完未触发四类错误在原工程全部无法检出（对照 SC-E）。"
+  },
+  {
+   "id": "D-08",
+   "severity": "low",
+   "title": "无资产版本校验路径",
+   "detail": "catalog 键找不到时表现为加载失败或静默回退，没有可追踪错误码（对照 AN-16/AN-17）。"
+  },
+  {
+   "id": "D-09",
+   "severity": "medium",
+   "title": "资产是程序化绘制脚本而非位图资产",
+   "detail": "全部角色/道具由 draw_rect 绘制，工程内没有任何贴图文件，无法对接 sprite sheet / 图集 / 骨骼工具链。"
+  },
+  {
+   "id": "F-01",
+   "severity": "medium",
+   "title": "动作带位与道具高度档位不匹配（夹具方案）",
+   "detail": "reach_touch 在 108 例中 0 次被选中，press_overhead 仅在 AN-20 出现，存在'存在但永远选不中'的僵尸动作。"
+  },
+  {
+   "id": "F-02",
+   "severity": "low",
+   "title": "夹具手部锚点由几何对齐，真实美术资产会带 1-3 px 误差（夹具方案）",
+   "detail": "按钮 world_offset 与手部色块是配合设计的；换 sprite 资产后容差策略需按资产重新校准。"
+  }
+ ],
+ "requiredAssetFields": [
+  "asset_id",
+  "version",
+  "kind",
+  "origin(foot_anchor/base_center)",
+  "bounds",
+  "character.height_px/width_px",
+  "rig.shoulder",
+  "rig.arm_length",
+  "rig.posture_drop",
+  "contact_points[hand:<action>]",
+  "action.contact_frame",
+  "action.posture",
+  "action.aim_limits",
+  "action.requirements",
+  "prop.interaction_points[]",
+  "point.world_offset",
+  "point.facing",
+  "point.kind",
+  "point.state",
+  "scene.ground_y",
+  "scene.bounds",
+  "scene.obstacles"
+ ],
+ "verdicts": {
+  "A_assetSwap": "PASS",
+  "B_spatialAdaptation": "PASS",
+  "C_contactAccuracy": "PASS (single contact frame only)",
+  "D_stability": "PASS",
+  "E_extensibility": "PASS",
+  "existingProjectReadiness": "FAIL",
+  "blocked": "none",
+  "notTested": [
+   "contact point trajectory across the whole reach (only the contact frame was measured)",
+   "bitmap sprite-sheet asset pipeline (all assets are procedurally drawn)",
+   "skeletal animation / IK (deliberately not introduced)",
+   "multi-contact-frame actions (hold, double touch)"
+  ],
+  "overall": "PASS (on TEST FIXTURE + resolver proof; existing project lacks the capability)"
+ }
+}

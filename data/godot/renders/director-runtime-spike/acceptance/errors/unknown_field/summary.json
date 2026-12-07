@@ -1,0 +1,46 @@
+{
+  "engine_tag": "",
+  "errors": [
+    {
+      "code": "UNKNOWN_FIELD",
+      "fields": {
+        "path": "$.ops[0]"
+      },
+      "message": "未知字段 postion"
+    },
+    {
+      "code": "PLACE_EMPTY",
+      "fields": {
+        "path": "$.ops[0]"
+      },
+      "message": "place_object 至少需要 position / rotation_deg / scale 之一"
+    }
+  ],
+  "label": "",
+  "mode": "render",
+  "ok": false,
+  "render": {},
+  "runtime": {
+    "adapter": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "display_driver": "Windows",
+    "elapsed_ms": 1,
+    "godot": "4.7.2-stable (official)",
+    "os": "Windows",
+    "started_at": "2026-12-07T11:11:04Z"
+  },
+  "scene": "",
+  "task_path": "E:\\AnimationLab\\director-runtime-spike\\tasks\\invalid\\unknown_field.json",
+  "validation_errors": [
+    {
+      "code": "UNKNOWN_FIELD",
+      "message": "未知字段 postion",
+      "path": "$.ops[0]"
+    },
+    {
+      "code": "PLACE_EMPTY",
+      "message": "place_object 至少需要 position / rotation_deg / scale 之一",
+      "path": "$.ops[0]"
+    }
+  ],
+  "warnings": []
+}

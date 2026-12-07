@@ -1,0 +1,56 @@
+{
+  "dsl": "director-dsl",
+  "schemaVersion": "0.1",
+  "kind": "document",
+  "project": {
+    "id": "overlap-events",
+    "title": "同一主体事件重叠",
+    "fps": 30,
+    "width": 320,
+    "height": 180
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "actors": [
+        {
+          "id": "a",
+          "assetId": "fx_actor_A1",
+          "assetVersion": "1.0.0",
+          "position": { "x": 72, "y": 139 },
+          "facing": "right"
+        }
+      ],
+      "props": []
+    }
+  ],
+  "timeline": [
+    {
+      "id": "sh1",
+      "scene": "s1",
+      "start": 0,
+      "end": 100,
+      "camera": [
+        { "id": "c1", "start": 0, "duration": 100, "action": "fixed", "position": { "x": 160, "y": 90 } }
+      ],
+      "events": [
+        {
+          "id": "e1",
+          "subject": "a",
+          "start": 10,
+          "duration": 30,
+          "type": "move",
+          "to": { "x": 100, "y": 139 }
+        },
+        {
+          "id": "e2",
+          "subject": "a",
+          "start": 20,
+          "duration": 30,
+          "type": "move",
+          "to": { "x": 150, "y": 139 }
+        }
+      ]
+    }
+  ]
+}

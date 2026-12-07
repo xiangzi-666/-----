@@ -1,0 +1,64 @@
+name: asset-service
+
+services:
+  asset-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        PIP_INDEX_URL: ${PIP_INDEX_URL:-https://pypi.tuna.tsinghua.edu.cn/simple}
+    image: asset-service:1.0.0
+    container_name: asset-service
+    restart: unless-stopped
+    # 8101 只绑定回环地址：宿主机/本机脚本可测，外部网卡不暴露。
+    # n8n 走 n8n-net 内部地址 http://asset-service:8101 访问，不依赖端口映射。
+    ports:
+      - "127.0.0.1:8101:8101"
+    environment:
+      TZ: Asia/Shanghai
+      ASSET_ROOT: /data/assets
+      TEMP_ROOT: /data/temp
+      PIXEL_ART_STUDIO_ROOT: /opt/pixel-art-studio
+      # 唯一与 Windows 共享的可写交付目录（绝不挂载 Godot 工程）
+      EXCHANGE_ROOT: /exchange
+      DELIVERY_REQUIRE_APPROVAL: "${DELIVERY_REQUIRE_APPROVAL:-1}"
+      JOB_WORKERS: "2"
+      JOB_TIMEOUT_S: "180"
+      MAX_UPLOAD_MB: "32"
+      MAX_SCRIPT_KB: "256"
+      ALLOW_BUILD_SCRIPT: "1"
+      ALLOW_SOURCE_IMAGE: "1"
+      LOG_LEVEL: info
+    volumes:
+      # Windows 与容器共享资产目录（Bind Mount，双向读写）
+      - ./assets:/data/assets
+      - ./temp:/data/temp
+      # 独立资产交换目录：容器只能写这里，Godot 工程不进入容器
+      - type: bind
+        source: ${EXCHANGE_DIR:-E:/AnimationLab/exchange}
+        target: /exchange
+    networks:
+      - default
+      - n8n-net
+    # 运行期加固：只读根文件系统 + 无特权 + 资源上限
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 1g
+    cpus: 2.0
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  default:
+    name: asset-service-net
+  n8n-net:
+    external: true
+    name: n8n-net

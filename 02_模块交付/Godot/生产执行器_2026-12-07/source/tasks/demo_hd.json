@@ -1,0 +1,57 @@
+{
+  "format": "director.runtime.test-task",
+  "version": 1,
+  "label": "demo_hd",
+  "note": "临时测试指令（非正式 DSL）：1280x720 吞吐与画质基准",
+  "scene": "res://fixtures/stage_demo.tscn",
+  "render": {
+    "width": 1280,
+    "height": 720,
+    "fps": 30,
+    "frame_start": 0,
+    "frame_end": 89,
+    "prefix": "hd_"
+  },
+  "ops": [
+    {
+      "op": "animate_object",
+      "node": "Actor",
+      "property": "position",
+      "from": [-2.8, 0.75, 0.5],
+      "to": [1.1, 0.75, 0.5],
+      "start_frame": 0,
+      "end_frame": 89,
+      "easing": "ease_in_out"
+    },
+    {
+      "op": "animate_object",
+      "node": "Prop",
+      "property": "rotation_deg",
+      "from": [0, 0, 0],
+      "to": [0, 300, 0],
+      "start_frame": 0,
+      "end_frame": 89,
+      "easing": "linear"
+    },
+    {
+      "op": "control_camera",
+      "node": "Camera3D",
+      "mode": "look_at",
+      "position_from": [0, 3.4, 8.6],
+      "position_to": [0, 2.3, 6.4],
+      "target_from": [0, 0.9, 0],
+      "target_to": [0.2, 0.95, 0],
+      "start_frame": 0,
+      "end_frame": 89,
+      "easing": "smoothstep"
+    },
+    {
+      "op": "play_action",
+      "node": "OrbAnim",
+      "animation": "bob",
+      "start_frame": 0,
+      "speed": 1.0,
+      "loop": true
+    }
+  ]
+}

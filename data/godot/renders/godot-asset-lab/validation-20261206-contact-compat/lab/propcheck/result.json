@@ -1,0 +1,140 @@
+{
+  "elapsed_ms": 33,
+  "godot_version": "4.7.2-stable (official)",
+  "mode": "propcheck",
+  "perf": [],
+  "props": [
+    {
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\propcheck/frames/prop-fx_prop_P1.png",
+      "point_world": {
+        "button_L": [
+          194.0,
+          126.0
+        ],
+        "button_R": [
+          246.0,
+          126.0
+        ],
+        "lever_L": [
+          200.0,
+          131.0
+        ],
+        "lever_R": [
+          240.0,
+          131.0
+        ]
+      },
+      "prop": "fx_prop_P1"
+    },
+    {
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\propcheck/frames/prop-fx_prop_P2.png",
+      "point_world": {
+        "button_L": [
+          212.0,
+          126.0
+        ],
+        "button_R": [
+          228.0,
+          126.0
+        ],
+        "lever_L": [
+          200.0,
+          131.0
+        ],
+        "lever_R": [
+          240.0,
+          131.0
+        ]
+      },
+      "prop": "fx_prop_P2"
+    },
+    {
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\propcheck/frames/prop-fx_prop_P3.png",
+      "point_world": {
+        "button_L": [
+          194.0,
+          118.0
+        ],
+        "button_R": [
+          246.0,
+          118.0
+        ],
+        "lever_L": [
+          200.0,
+          131.0
+        ],
+        "lever_R": [
+          240.0,
+          131.0
+        ]
+      },
+      "prop": "fx_prop_P3"
+    },
+    {
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\propcheck/frames/prop-fx_prop_P4.png",
+      "point_world": {
+        "button_L": [
+          212.0,
+          118.0
+        ],
+        "button_R": [
+          228.0,
+          118.0
+        ],
+        "lever_L": [
+          200.0,
+          131.0
+        ],
+        "lever_R": [
+          240.0,
+          131.0
+        ]
+      },
+      "prop": "fx_prop_P4"
+    },
+    {
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\propcheck/frames/prop-fx_prop_P5.png",
+      "point_world": {
+        "button_L": [
+          194.0,
+          109.0
+        ],
+        "button_R": [
+          246.0,
+          109.0
+        ],
+        "lever_L": [
+          200.0,
+          131.0
+        ],
+        "lever_R": [
+          240.0,
+          131.0
+        ]
+      },
+      "prop": "fx_prop_P5"
+    },
+    {
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\propcheck/frames/prop-fx_prop_P6.png",
+      "point_world": {
+        "button_L": [
+          212.0,
+          109.0
+        ],
+        "button_R": [
+          228.0,
+          109.0
+        ],
+        "lever_L": [
+          200.0,
+          131.0
+        ],
+        "lever_R": [
+          240.0,
+          131.0
+        ]
+      },
+      "prop": "fx_prop_P6"
+    }
+  ]
+}

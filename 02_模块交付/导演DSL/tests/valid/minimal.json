@@ -1,0 +1,62 @@
+{
+  "dsl": "director-dsl",
+  "schemaVersion": "0.1",
+  "kind": "document",
+  "project": {
+    "id": "minimal",
+    "title": "最小示例",
+    "fps": 30,
+    "width": 320,
+    "height": 180
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "actors": [
+        {
+          "id": "a",
+          "assetId": "fx_actor_A1",
+          "assetVersion": "1.0.0",
+          "position": { "x": 72, "y": 139 },
+          "facing": "right"
+        }
+      ],
+      "props": [
+        {
+          "id": "pr",
+          "assetId": "fx_prop_P1",
+          "assetVersion": "1.0.0",
+          "position": { "x": 220, "y": 139 },
+          "facing": "right"
+        }
+      ]
+    }
+  ],
+  "timeline": [
+    {
+      "id": "sh1",
+      "scene": "s1",
+      "start": 0,
+      "end": 100,
+      "camera": [
+        {
+          "id": "c1",
+          "start": 0,
+          "duration": 100,
+          "action": "fixed",
+          "position": { "x": 160, "y": 90 }
+        }
+      ],
+      "events": [
+        {
+          "id": "e1",
+          "subject": "a",
+          "start": 10,
+          "duration": 20,
+          "type": "move",
+          "to": { "x": 100, "y": 139 }
+        }
+      ]
+    }
+  ]
+}

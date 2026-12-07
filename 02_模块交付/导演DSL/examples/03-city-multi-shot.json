@@ -1,0 +1,230 @@
+{
+  "dsl": "director-dsl",
+  "schemaVersion": "0.1",
+  "kind": "document",
+  "project": {
+    "id": "city-to-forest",
+    "title": "City to Forest — Multi Shot",
+    "fps": 30,
+    "width": 320,
+    "height": 180,
+    "script": {
+      "title": "从城市到森林",
+      "summary": "信使在城市终端完成操作后进入森林，点亮信标。",
+      "beats": [
+        "城市：走向终端",
+        "城市：按下按钮",
+        "切换森林",
+        "森林：走向信标并点亮"
+      ]
+    }
+  },
+  "scenes": [
+    {
+      "id": "city-day",
+      "name": "城市·昼",
+      "width": 400,
+      "height": 180,
+      "groundY": 139,
+      "bounds": { "left": 8, "right": 392 },
+      "backdrop": "#192442",
+      "actors": [
+        {
+          "id": "courier",
+          "name": "信使",
+          "assetId": "fx_actor_A1",
+          "assetVersion": "1.0.0",
+          "position": { "x": 72, "y": 139 },
+          "facing": "right",
+          "state": { "action": "idle" }
+        }
+      ],
+      "props": [
+        {
+          "id": "terminal",
+          "name": "终端",
+          "assetId": "fx_prop_P2",
+          "assetVersion": "1.0.0",
+          "position": { "x": 220, "y": 139 },
+          "facing": "right",
+          "state": { "signal": "off" }
+        }
+      ],
+      "obstacles": []
+    },
+    {
+      "id": "forest",
+      "name": "森林",
+      "width": 320,
+      "height": 180,
+      "groundY": 139,
+      "bounds": { "left": 8, "right": 312 },
+      "backdrop": "#12271c",
+      "actors": [
+        {
+          "id": "courier",
+          "name": "信使",
+          "assetId": "fx_actor_A1",
+          "assetVersion": "1.0.0",
+          "position": { "x": 40, "y": 139 },
+          "facing": "right",
+          "state": { "action": "idle" }
+        }
+      ],
+      "props": [
+        {
+          "id": "beacon",
+          "name": "信标",
+          "assetId": "fx_prop_P1",
+          "assetVersion": "1.0.0",
+          "position": { "x": 200, "y": 139 },
+          "facing": "right",
+          "state": { "signal": "off" }
+        }
+      ],
+      "obstacles": []
+    }
+  ],
+  "timeline": [
+    {
+      "id": "shot-01",
+      "scene": "city-day",
+      "start": 0,
+      "end": 120,
+      "intent": "城市全景，信使走向终端",
+      "emotion": "日常",
+      "camera": [
+        {
+          "id": "cam-pan-city",
+          "start": 0,
+          "duration": 120,
+          "action": "pan",
+          "from": { "x": 160, "y": 90 },
+          "to": { "x": 200, "y": 90 }
+        }
+      ],
+      "events": [
+        {
+          "id": "walk-to-terminal",
+          "subject": "courier",
+          "start": 20,
+          "duration": 60,
+          "type": "move",
+          "to": { "x": 196, "y": 139 },
+          "facing": "right"
+        }
+      ],
+      "media": {
+        "subtitle": [
+          { "id": "sub-01", "start": 0, "duration": 60, "text": "白天的城市。" }
+        ]
+      }
+    },
+    {
+      "id": "shot-02",
+      "scene": "city-day",
+      "start": 120,
+      "end": 240,
+      "intent": "特写按下按钮的动作",
+      "emotion": "专注",
+      "camera": [
+        {
+          "id": "cam-close-terminal",
+          "start": 120,
+          "duration": 60,
+          "action": "close_up",
+          "position": { "x": 210, "y": 118 },
+          "zoom": 2
+        },
+        {
+          "id": "cam-follow-city",
+          "start": 180,
+          "duration": 60,
+          "action": "follow",
+          "target": "courier",
+          "offset": { "x": 60, "y": 0 },
+          "clamp": { "x": [160, 320] }
+        }
+      ],
+      "events": [
+        {
+          "id": "press-terminal",
+          "subject": "courier",
+          "start": 140,
+          "duration": 60,
+          "type": "interact",
+          "target": "terminal",
+          "point": "button_L",
+          "kind": "press"
+        }
+      ],
+      "media": {
+        "audio": [
+          {
+            "id": "sfx-press",
+            "start": 160,
+            "duration": 0,
+            "type": "sfx",
+            "src": "audio/sfx_press.ogg"
+          }
+        ],
+        "subtitle": [
+          { "id": "sub-02", "start": 120, "duration": 60, "text": "信使按下按钮。" }
+        ]
+      }
+    },
+    {
+      "id": "shot-03",
+      "scene": "forest",
+      "start": 240,
+      "end": 360,
+      "intent": "场景切换到森林，信使走向信标并点亮",
+      "emotion": "静谧",
+      "camera": [
+        {
+          "id": "cam-pan-forest",
+          "start": 240,
+          "duration": 120,
+          "action": "pan",
+          "from": { "x": 160, "y": 90 },
+          "to": { "x": 140, "y": 90 }
+        }
+      ],
+      "events": [
+        {
+          "id": "walk-to-beacon",
+          "subject": "courier",
+          "start": 260,
+          "duration": 60,
+          "type": "move",
+          "to": { "x": 176, "y": 139 },
+          "facing": "right"
+        },
+        {
+          "id": "beacon-on",
+          "subject": "beacon",
+          "start": 320,
+          "duration": 0,
+          "type": "set_state",
+          "state": { "signal": "on", "color": "#6cdeff" }
+        }
+      ],
+      "media": {
+        "audio": [
+          {
+            "id": "nar-forest",
+            "start": 240,
+            "duration": 80,
+            "type": "narration",
+            "src": "audio/narration_forest.ogg",
+            "text": "进入森林，天色渐暗。",
+            "volume": 0.9
+          }
+        ],
+        "subtitle": [
+          { "id": "sub-03", "start": 240, "duration": 80, "text": "进入森林，天色渐暗。" }
+        ]
+      }
+    }
+  ]
+}

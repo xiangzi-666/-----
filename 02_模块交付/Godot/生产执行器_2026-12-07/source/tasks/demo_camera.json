@@ -1,0 +1,55 @@
+{
+  "format": "director.runtime.test-task",
+  "version": 1,
+  "label": "demo_camera",
+  "note": "临时测试指令（非正式 DSL）：不同分辨率/帧率，镜头环绕 + 变焦，道具持续旋转",
+  "scene": "res://fixtures/stage_demo.tscn",
+  "render": {
+    "width": 960,
+    "height": 540,
+    "fps": 24,
+    "frame_start": 0,
+    "frame_end": 71,
+    "prefix": "cam_"
+  },
+  "ops": [
+    {
+      "op": "place_object",
+      "node": "Actor",
+      "position": [-1.4, 0.75, 0.9],
+      "rotation_deg": [0, 18, 0]
+    },
+    {
+      "op": "animate_object",
+      "node": "Prop",
+      "property": "rotation_deg",
+      "from": [0, 20, 0],
+      "to": [0, 380, 0],
+      "start_frame": 0,
+      "end_frame": 71,
+      "easing": "linear"
+    },
+    {
+      "op": "control_camera",
+      "node": "Camera3D",
+      "mode": "look_at",
+      "position_from": [-3.6, 2.6, 6.4],
+      "position_to": [3.2, 3.4, 6.0],
+      "target_from": [-1.0, 0.9, 0.4],
+      "target_to": [1.6, 1.0, 0.2],
+      "fov_from": 46,
+      "fov_to": 34,
+      "start_frame": 0,
+      "end_frame": 71,
+      "easing": "ease_in_out"
+    },
+    {
+      "op": "play_action",
+      "node": "OrbAnim",
+      "animation": "bob",
+      "start_frame": 0,
+      "speed": 0.75,
+      "loop": true
+    }
+  ]
+}

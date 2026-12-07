@@ -1,0 +1,198 @@
+{
+ "job_id": "c648be1e91b6",
+ "kind": "character",
+ "status": "succeeded",
+ "created_at": "2026-12-07T18:37:45+08:00",
+ "started_at": "2026-12-07T18:37:45+08:00",
+ "finished_at": "2026-12-07T18:37:46+08:00",
+ "duration_ms": 570,
+ "request": {
+  "name": "spark_burst",
+  "source": "build_script",
+  "template": null,
+  "params": {},
+  "build_script": "from pixelstudio import Sprite\n\nOUT = \"#1a1c2c\"\nY = \"#ffec27\"\nO = \"#ffcd75\"\nW = \"#f4f4f4\"\n\ns = Sprite(16, 16, palette=[OUT, Y, O, W])\n\ndef spark(radius, color, core):\n    s.rect(8 - radius, 8, 8 + radius, 8, color)\n    s.rect(8, 8 - radius, 8, 8 + radius, color)\n    s.rect(8 - 1, 8 - 1, 8 + 1, 8 + 1, core)\n\ns.frame(1)\ns.px(8, 8, W)\ns.add_frame(copy=False)\ns.frame(2)\nspark(1, Y, W)\ns.add_frame(copy=False)\ns.frame(3)\nspark(3, O, Y)\ns.rect(7, 7, 9, 9, W)\ns.add_frame(copy=False)\ns.frame(4)\nspark(5, Y, W)\ns.px(8 - 4, 8 - 4, O)\ns.px(8 + 4, 8 - 4, O)\ns.px(8 - 4, 8 + 4, O)\ns.px(8 + 4, 8 + 4, O)\ns.set_duration(90, frames=[1, 2, 3, 4])\ns.tag(\"burst\", 1, 4)\ns.save_png(\"spark_burst.png\")\ns.save_spritesheet(\"spark_burst_sheet.png\", layout=\"horizontal\", padding=1)",
+  "build_script_path": null,
+  "source_image": null,
+  "clean": {
+   "strip_checker": false,
+   "scale": "auto",
+   "max_colors": 24,
+   "harden_alpha": true,
+   "despeckle": 2,
+   "dedupe": 10,
+   "dehalo": false,
+   "quantize_dither": false
+  },
+  "output_dir": "effects/spark_burst",
+  "overwrite": false,
+  "scale": 8,
+  "formats": [
+   "png",
+   "png_scaled",
+   "sheet"
+  ],
+  "palette": null,
+  "sheet_layout": "grid",
+  "sheet_padding": 1,
+  "metadata": {}
+ },
+ "result": {
+  "asset": {
+   "name": "spark_burst",
+   "kind": "character",
+   "dir": "effects/spark_burst",
+   "primary": "effects/spark_burst/spark_burst.png"
+  },
+  "art_origin": "upstream_build_script",
+  "template": null,
+  "canvas": [
+   69,
+   18
+  ],
+  "frames": 4,
+  "durations_ms": [
+   90,
+   90,
+   90,
+   90
+  ],
+  "tags": [
+   {
+    "name": "burst",
+    "from": 0,
+    "to": 3,
+    "direction": "forward"
+   }
+  ],
+  "palette": null,
+  "stats": null,
+  "warnings": [],
+  "outputs": [
+   {
+    "path": "effects/spark_burst/build.py",
+    "container_path": "/data/assets/effects/spark_burst/build.py",
+    "size_bytes": 760,
+    "sha256": "1f4a44cbac1f4ac7baca6b09c77efeca33c43bcd47208bb66bfea00c9cb718ef",
+    "kind": "script"
+   },
+   {
+    "path": "effects/spark_burst/run.log",
+    "container_path": "/data/assets/effects/spark_burst/run.log",
+    "size_bytes": 170,
+    "sha256": "8af2cfe4c4599f374b3e0e510da9ce094a932d755bcc68f0be4883dddfd7ceaa",
+    "kind": "log"
+   },
+   {
+    "path": "effects/spark_burst/spark_burst.png",
+    "container_path": "/data/assets/effects/spark_burst/spark_burst.png",
+    "size_bytes": 129,
+    "sha256": "256e9df498264ebe0c4ecaf42621ffbf046a9cce26a2252b479d5f37a82b57dd",
+    "kind": "png",
+    "format": "PNG",
+    "width": 16,
+    "height": 16,
+    "mode": "RGBA",
+    "has_transparency": true
+   },
+   {
+    "path": "effects/spark_burst/spark_burst_sheet.json",
+    "container_path": "/data/assets/effects/spark_burst/spark_burst_sheet.json",
+    "size_bytes": 1481,
+    "sha256": "ec4f1790b2ad36d4729d44a92e17a0b768fa0f328758f026955aa60b87c95960",
+    "kind": "json"
+   },
+   {
+    "path": "effects/spark_burst/spark_burst_sheet.png",
+    "container_path": "/data/assets/effects/spark_burst/spark_burst_sheet.png",
+    "size_bytes": 186,
+    "sha256": "5f841a8bf0d403f2a7fe559466c1e42fad0fde7d1f1dbc94ede746d0d3e10f46",
+    "kind": "png",
+    "format": "PNG",
+    "width": 69,
+    "height": 18,
+    "mode": "RGBA",
+    "has_transparency": true
+   }
+  ],
+  "metadata": {
+   "path": "metadata/character/spark_burst.json",
+   "container_path": "/data/assets/metadata/character/spark_burst.json"
+  },
+  "promoted": {
+   "target": "effects/spark_burst",
+   "previous_version": null,
+   "file_count": 5
+  },
+  "script": {
+   "bytes": 760,
+   "duration_ms": 241,
+   "returncode": 0,
+   "stdout": "png -> spark_burst.png (16x16 @1x)\nspritesheet -> spark_burst_sheet.png (69x18, 4 frames, horizontal) + json\n"
+  },
+  "pipeline": null,
+  "validation": [
+   {
+    "id": "file_exists",
+    "level": "error",
+    "passed": true,
+    "detail": "spark_burst.png (129 bytes)"
+   },
+   {
+    "id": "format",
+    "level": "info",
+    "passed": true,
+    "detail": "format=PNG, mode=RGBA"
+   },
+   {
+    "id": "dimensions",
+    "level": "info",
+    "passed": true,
+    "detail": "16x16"
+   },
+   {
+    "id": "alpha_channel",
+    "level": "info",
+    "passed": true,
+    "detail": "含 alpha 通道"
+   },
+   {
+    "id": "binary_alpha",
+    "level": "warning",
+    "passed": true,
+    "detail": "alpha 为二值"
+   },
+   {
+    "id": "color_count",
+    "level": "info",
+    "passed": true,
+    "detail": "3 种不透明颜色"
+   },
+   {
+    "id": "pixel_grid",
+    "level": "warning",
+    "passed": true,
+    "detail": "已是 1x 母版"
+   },
+   {
+    "id": "file_size",
+    "level": "warning",
+    "passed": true,
+    "detail": "0.5 bytes/px"
+   },
+   {
+    "id": "isolated_pixels",
+    "level": "warning",
+    "passed": false,
+    "detail": "4 个孤立像素（噪声/毛刺）"
+   }
+  ],
+  "duration_ms": 553
+ },
+ "error": null,
+ "logs": [
+  "running build script (760 bytes)",
+  "published -> effects/spark_burst",
+  "job finished OK"
+ ]
+}

@@ -1,0 +1,10 @@
+ERROR: [UNKNOWN_FIELD] 未知字段 postion
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] error (res://runtime/runtime_log.gd:42)
+       [1] _ready (res://runtime/boot.gd:81)
+ERROR: [PLACE_EMPTY] place_object 至少需要 position / rotation_deg / scale 之一
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] error (res://runtime/runtime_log.gd:42)
+       [1] _ready (res://runtime/boot.gd:81)

@@ -1,0 +1,13 @@
+{
+  "schema": "delivery-receipt/1",
+  "bundle_id": "c45e964b0ce3",
+  "project": "E:\\AnimationLab\\projects\\godot-asset-lab",
+  "at": "2026-12-07T18:43:03+08:00",
+  "status": "already_installed",
+  "asset_id": "character/hero_knight",
+  "version": 1,
+  "target": "res://assets/delivered/character/hero_knight/v1",
+  "content_hash": "011b044ca4e3824e772fd16c5ba644f5299a36dcaad66d6f3890f2bf670af0ae",
+  "warnings": [],
+  "error": null
+}

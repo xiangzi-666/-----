@@ -1,0 +1,2 @@
+2026-12-07T11:11:07Z INFO     runtime.start mode=render task=E:\AnimationLab\director-runtime-spike\tasks\invalid\frame_range.json godot="4.7.2-stable (official)" display_driver=Windows adapter="NVIDIA GeForce RTX 4060 Laptop GPU" os=Windows
+2026-12-07T11:11:07Z ERROR    frame_end(10) 不能小于 frame_start(30) path=$.render.frame_end

@@ -1,0 +1,37 @@
+{
+  "elapsed_ms": 1289,
+  "engine_tag": "",
+  "errors": [],
+  "fps": 30.0,
+  "frame_end": 89,
+  "frame_start": 0,
+  "frames_written": 90,
+  "inspect_errors": [],
+  "label": "demo_action",
+  "manifest": "manifest.json",
+  "mode": "render",
+  "ok": true,
+  "render": {
+    "fps": 30.0,
+    "frame_end": 89,
+    "frame_start": 0,
+    "height": 270,
+    "prefix": "act_",
+    "width": 480
+  },
+  "resolution": [
+    480,
+    270
+  ],
+  "runtime": {
+    "adapter": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "display_driver": "Windows",
+    "elapsed_ms": 1353,
+    "godot": "4.7.2-stable (official)",
+    "os": "Windows",
+    "started_at": "2026-12-07T11:10:44Z"
+  },
+  "scene": "res://fixtures/stage_demo.tscn",
+  "task_path": "E:\\AnimationLab\\director-runtime-spike\\tasks\\demo_action.json",
+  "warnings": []
+}

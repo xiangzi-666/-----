@@ -1,0 +1,78 @@
+{
+  "generatedAt": "2026-12-07T10:55:09.265Z",
+  "environment": {
+    "node": "v22.23.2",
+    "platform": "win32 x64",
+    "codexBinary": "C:\\Users\\10839\\AppData\\Local\\OpenAI\\Codex\\bin\\45e749ac65b97f3a\\codex.exe",
+    "codexIgnoreUserConfig": true,
+    "codexSandbox": "read-only",
+    "projectRoot": "E:\\AnimationLab\\director-agent"
+  },
+  "checks": [
+    {
+      "id": "C1",
+      "name": "Codex CLI 存在、可执行、已完成认证",
+      "status": "pass",
+      "durationMs": 176,
+      "evidence": {
+        "binary": "C:\\Users\\10839\\AppData\\Local\\OpenAI\\Codex\\bin\\45e749ac65b97f3a\\codex.exe",
+        "version": "codex-cli 0.173.0-alpha.4.1",
+        "authenticated": true,
+        "authMode": "ChatGPT",
+        "latencyMs": 176
+      },
+      "error": null
+    },
+    {
+      "id": "C2",
+      "name": "codex exec 无人值守原生调用返回预期 token",
+      "status": "pass",
+      "durationMs": 19948,
+      "evidence": {
+        "threadId": "01a25024-5239-7923-8499-39b455630384",
+        "finalText": "CODEX_SMOKE_OK",
+        "usage": {
+          "input_tokens": 17413,
+          "cached_input_tokens": 13952,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 9,
+          "reasoning_output_tokens": 0
+        },
+        "durationMs": 19948,
+        "stderrTail": ""
+      },
+      "error": null
+    },
+    {
+      "id": "C3",
+      "name": "端到端导演任务：结构化输出 + MCP 工具调用 + 产物落盘",
+      "status": "fail",
+      "durationMs": 2128,
+      "evidence": {},
+      "error": "Task ended failed: Codex exited with code 1."
+    },
+    {
+      "id": "C4",
+      "name": "评审意见驱动修改：resume 同一 thread 并重新产出",
+      "status": "fail",
+      "durationMs": 1,
+      "evidence": {},
+      "error": "Task is failed, cannot revise."
+    }
+  ],
+  "taskId": "task-mxd5lw8t-35b415",
+  "taskState": "failed",
+  "workspace": "E:\\AnimationLab\\director-agent\\workspace\\codex-verification\\runs\\task-mxd5lw8t-35b415",
+  "reportJson": "data/reports/codex-verification-2026-12-07T10-54-47-002Z.json",
+  "limitations": [
+    "Godot 预演当前为 dry-run：godot_capture 只返回 simulated，不启动 Godot、不修改 Godot 工程。",
+    "本报告验证的是“Codex 能驱动导演 Agent 产出结构化方案并调用 MCP 工具”，不代表画面审美质量已达标。",
+    "Codex 模型、网络与账号策略可能变化；每次重跑都会生成新的报告，旧报告不代表当前状态。",
+    "成本字段依赖 config 中的 pricing；默认未配置价格，因此只报告 token 用量，不报告金额。"
+  ],
+  "summary": {
+    "passed": 2,
+    "failed": 2,
+    "total": 4
+  }
+}

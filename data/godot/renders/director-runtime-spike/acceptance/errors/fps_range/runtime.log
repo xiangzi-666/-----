@@ -1,0 +1,2 @@
+2026-12-07T11:11:08Z INFO     runtime.start mode=render task=E:\AnimationLab\director-runtime-spike\tasks\invalid\fps_range.json godot="4.7.2-stable (official)" display_driver=Windows adapter="NVIDIA GeForce RTX 4060 Laptop GPU" os=Windows
+2026-12-07T11:11:08Z ERROR    fps 必须在 1.000..240.000 之间: 0.0 path=$.render.fps

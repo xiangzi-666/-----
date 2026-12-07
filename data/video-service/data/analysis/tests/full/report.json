@@ -1,0 +1,552 @@
+{
+  "input": "temp/_test_assets/reference-3cuts-audio.mp4",
+  "output_dir": "analysis/tests/full",
+  "generated_at": "2026-12-07T10:00:55.356642+00:00",
+  "service": {
+    "name": "data"
+  },
+  "summary": {
+    "duration": 6.0,
+    "resolution": [
+      320,
+      180
+    ],
+    "fps": 12.0,
+    "has_audio": true,
+    "scene_count": 3,
+    "cut_count": 2,
+    "cut_rate_per_minute": 20.0,
+    "avg_shot_seconds": 2.0,
+    "keyframes": 3,
+    "clips": 3,
+    "motion_mean": 0.01603,
+    "static_seconds": 5.75,
+    "dominant_color": "#007F00",
+    "temperature": "neutral",
+    "audio_mean_dbfs": -61.6,
+    "silence_ratio": 0.5833
+  },
+  "scenes": [
+    {
+      "index": 0,
+      "start": 0.0,
+      "end": 2.0,
+      "duration": 2.0
+    },
+    {
+      "index": 1,
+      "start": 2.0,
+      "end": 4.0,
+      "duration": 2.0
+    },
+    {
+      "index": 2,
+      "start": 4.0,
+      "end": 6.0,
+      "duration": 2.0
+    }
+  ],
+  "scene_metrics": {
+    "cut_count": 2,
+    "cut_rate_per_minute": 20.0,
+    "duration_stats": {
+      "count": 3,
+      "min": 2.0,
+      "max": 2.0,
+      "mean": 2.0,
+      "median": 2.0,
+      "stdev": 0.0
+    },
+    "duration_histogram": [
+      {
+        "bucket": "0-1s",
+        "count": 0
+      },
+      {
+        "bucket": "1-2s",
+        "count": 0
+      },
+      {
+        "bucket": "2-4s",
+        "count": 3
+      },
+      {
+        "bucket": "4-8s",
+        "count": 0
+      },
+      {
+        "bucket": "8-16s",
+        "count": 0
+      },
+      {
+        "bucket": "16s+",
+        "count": 0
+      }
+    ],
+    "avg_shot_seconds": 2.0,
+    "detector": {
+      "name": "ContentDetector",
+      "threshold": 27.0,
+      "min_scene_len_frames": 12,
+      "downscale": 2,
+      "frame_skip": 0
+    }
+  },
+  "keyframes": [
+    {
+      "index": 0,
+      "timestamp": 1.0,
+      "timecode": "00:00:01.000",
+      "scene": "S00",
+      "path": "analysis/tests/full/keyframes/kf_000_00-00-01.000.png"
+    },
+    {
+      "index": 1,
+      "timestamp": 3.0,
+      "timecode": "00:00:03.000",
+      "scene": "S01",
+      "path": "analysis/tests/full/keyframes/kf_001_00-00-03.000.png"
+    },
+    {
+      "index": 2,
+      "timestamp": 5.0,
+      "timecode": "00:00:05.000",
+      "scene": "S02",
+      "path": "analysis/tests/full/keyframes/kf_002_00-00-05.000.png"
+    }
+  ],
+  "keyframes_truncated": false,
+  "contact_sheet": {
+    "path": "analysis/tests/full/contact-sheets/contact-sheet.jpg",
+    "width": 984,
+    "height": 248,
+    "cells": 3,
+    "columns": 3
+  },
+  "clips": [
+    {
+      "role": "clip",
+      "path": "analysis/tests/full/clips/scene_000.mp4",
+      "name": "scene_000.mp4",
+      "size_bytes": 6276,
+      "scene": 0,
+      "start": 0.0,
+      "duration": 2.0
+    },
+    {
+      "role": "clip",
+      "path": "analysis/tests/full/clips/scene_001.mp4",
+      "name": "scene_001.mp4",
+      "size_bytes": 34403,
+      "scene": 1,
+      "start": 2.0,
+      "duration": 2.0
+    },
+    {
+      "role": "clip",
+      "path": "analysis/tests/full/clips/scene_002.mp4",
+      "name": "scene_002.mp4",
+      "size_bytes": 6823,
+      "scene": 2,
+      "start": 4.0,
+      "duration": 2.0
+    }
+  ],
+  "motion": {
+    "sampling": {
+      "sample_fps": 4.0,
+      "analysis_size": [
+        160,
+        90
+      ]
+    },
+    "thresholds": {
+      "static_threshold": 0.004,
+      "min_static_seconds": 1.0
+    },
+    "frame_pairs": 23,
+    "motion": {
+      "mean": 0.01603,
+      "p95": 0.16588,
+      "max": 0.18431,
+      "still_ratio": 0.913,
+      "trend_per_sample": 0.0
+    },
+    "static_intervals": [
+      {
+        "start": 0.0,
+        "end": 2.0,
+        "duration": 2.0
+      },
+      {
+        "start": 2.0,
+        "end": 4.0,
+        "duration": 2.0
+      },
+      {
+        "start": 4.0,
+        "end": 5.75,
+        "duration": 1.75
+      }
+    ],
+    "static_seconds": 5.75
+  },
+  "motion_series": [
+    {
+      "t": 0.25,
+      "diff": 0.0
+    },
+    {
+      "t": 0.5,
+      "diff": 0.0
+    },
+    {
+      "t": 0.75,
+      "diff": 0.0
+    },
+    {
+      "t": 1.0,
+      "diff": 0.0
+    },
+    {
+      "t": 1.25,
+      "diff": 0.0
+    },
+    {
+      "t": 1.5,
+      "diff": 0.0
+    },
+    {
+      "t": 1.75,
+      "diff": 0.0
+    },
+    {
+      "t": 2.0,
+      "diff": 0.18431
+    },
+    {
+      "t": 2.25,
+      "diff": 0.0
+    },
+    {
+      "t": 2.5,
+      "diff": 0.0
+    },
+    {
+      "t": 2.75,
+      "diff": 0.0
+    },
+    {
+      "t": 3.0,
+      "diff": 0.0
+    },
+    {
+      "t": 3.25,
+      "diff": 0.0
+    },
+    {
+      "t": 3.5,
+      "diff": 0.0
+    },
+    {
+      "t": 3.75,
+      "diff": 0.0
+    },
+    {
+      "t": 4.0,
+      "diff": 0.18431
+    },
+    {
+      "t": 4.25,
+      "diff": 0.0
+    },
+    {
+      "t": 4.5,
+      "diff": 0.0
+    },
+    {
+      "t": 4.75,
+      "diff": 0.0
+    },
+    {
+      "t": 5.0,
+      "diff": 0.0
+    },
+    {
+      "t": 5.25,
+      "diff": 0.0
+    },
+    {
+      "t": 5.5,
+      "diff": 0.0
+    },
+    {
+      "t": 5.75,
+      "diff": 0.0
+    }
+  ],
+  "color": {
+    "samples": 3,
+    "interval_seconds": 2.0,
+    "analysis_size": [
+      64,
+      36
+    ],
+    "dominant_colors": [
+      {
+        "hex": "#007F00",
+        "rgb": [
+          0,
+          127,
+          0
+        ],
+        "share": 0.3333
+      },
+      {
+        "hex": "#0000FD",
+        "rgb": [
+          0,
+          0,
+          253
+        ],
+        "share": 0.3333
+      },
+      {
+        "hex": "#FC0000",
+        "rgb": [
+          252,
+          0,
+          0
+        ],
+        "share": 0.3333
+      }
+    ],
+    "brightness": {
+      "mean": 0.234,
+      "min": 0.1137,
+      "max": 0.2941,
+      "trend_per_sample": 0.0
+    },
+    "saturation_mean": 1.0,
+    "contrast_mean": 0.0,
+    "color_temperature_bias": -0.33,
+    "temperature_label": "neutral"
+  },
+  "color_series": [
+    {
+      "t": 0.0,
+      "mean_rgb": [
+        252,
+        0,
+        0
+      ],
+      "brightness": 0.2941,
+      "saturation": 1.0,
+      "contrast": 0.0
+    },
+    {
+      "t": 2.0,
+      "mean_rgb": [
+        0,
+        0,
+        253
+      ],
+      "brightness": 0.1137,
+      "saturation": 1.0,
+      "contrast": 0.0
+    },
+    {
+      "t": 4.0,
+      "mean_rgb": [
+        0,
+        127,
+        0
+      ],
+      "brightness": 0.2941,
+      "saturation": 1.0,
+      "contrast": 0.0
+    }
+  ],
+  "audio": {
+    "has_audio": true,
+    "window_seconds": 0.5,
+    "duration": 6.0,
+    "loudness": {
+      "mean_dbfs": -61.6,
+      "max_dbfs": -23.01,
+      "min_dbfs": -86.75,
+      "p10_dbfs": -33.11,
+      "p95_dbfs": -23.01,
+      "dynamic_range_db": 10.1,
+      "clipping_samples": 0,
+      "trend_per_window": 0.8207
+    },
+    "silence": {
+      "threshold_dbfs": -45.0,
+      "min_duration": 0.4,
+      "intervals": [
+        {
+          "start": 0.0,
+          "end": 2.25,
+          "duration": 2.25
+        },
+        {
+          "start": 4.5,
+          "end": 5.75,
+          "duration": 1.25
+        }
+      ],
+      "total_seconds": 3.5,
+      "ratio": 0.5833
+    },
+    "rhythm": {
+      "onset_count": 1,
+      "candidates": [
+        {
+          "timestamp": 2.25,
+          "strength_db": 63.68
+        }
+      ],
+      "estimated_bpm": null
+    },
+    "series": [
+      {
+        "t": 0.25,
+        "dbfs": -86.74
+      },
+      {
+        "t": 0.75,
+        "dbfs": -86.75
+      },
+      {
+        "t": 1.25,
+        "dbfs": -86.75
+      },
+      {
+        "t": 1.75,
+        "dbfs": -86.75
+      },
+      {
+        "t": 2.25,
+        "dbfs": -23.07
+      },
+      {
+        "t": 2.75,
+        "dbfs": -23.01
+      },
+      {
+        "t": 3.25,
+        "dbfs": -23.02
+      },
+      {
+        "t": 3.75,
+        "dbfs": -23.02
+      },
+      {
+        "t": 4.25,
+        "dbfs": -39.81
+      },
+      {
+        "t": 4.75,
+        "dbfs": -86.75
+      },
+      {
+        "t": 5.25,
+        "dbfs": -86.75
+      },
+      {
+        "t": 5.75,
+        "dbfs": -86.75
+      }
+    ],
+    "audio_file": "analysis/tests/full/audio/track.wav"
+  },
+  "metadata": {
+    "container": "mov,mp4,m4a,3gp,3g2,mj2",
+    "bit_rate": 41776,
+    "size_bytes": 31332,
+    "streams": [
+      {
+        "index": 0,
+        "type": "video",
+        "codec": "h264",
+        "profile": "High",
+        "width": 320,
+        "height": 180,
+        "pix_fmt": "yuv420p",
+        "fps": 12.0,
+        "sample_rate": null,
+        "channels": null,
+        "bit_rate": "4636",
+        "duration": 6.0,
+        "nb_frames": 72,
+        "language": "und"
+      },
+      {
+        "index": 1,
+        "type": "audio",
+        "codec": "aac",
+        "profile": "LC",
+        "width": null,
+        "height": null,
+        "pix_fmt": null,
+        "fps": null,
+        "sample_rate": "48000",
+        "channels": 1,
+        "bit_rate": "31476",
+        "duration": 6.0,
+        "nb_frames": 283,
+        "language": "und"
+      }
+    ]
+  },
+  "for_multimodal_model": {
+    "note": "objective measurements only; semantic interpretation is the caller's job",
+    "shots": [
+      {
+        "index": 0,
+        "start": 0.0,
+        "end": 2.0,
+        "duration": 2.0,
+        "keyframe": "analysis/tests/full/keyframes/kf_000_00-00-01.000.png",
+        "clip": "analysis/tests/full/clips/scene_000.mp4"
+      },
+      {
+        "index": 1,
+        "start": 2.0,
+        "end": 4.0,
+        "duration": 2.0,
+        "keyframe": "analysis/tests/full/keyframes/kf_001_00-00-03.000.png",
+        "clip": "analysis/tests/full/clips/scene_001.mp4"
+      },
+      {
+        "index": 2,
+        "start": 4.0,
+        "end": 6.0,
+        "duration": 2.0,
+        "keyframe": "analysis/tests/full/keyframes/kf_002_00-00-05.000.png",
+        "clip": "analysis/tests/full/clips/scene_002.mp4"
+      }
+    ],
+    "contact_sheet": "analysis/tests/full/contact-sheets/contact-sheet.jpg",
+    "audio_track": "analysis/tests/full/audio/track.wav",
+    "metrics": [
+      "scenes",
+      "keyframes",
+      "motion",
+      "color",
+      "audio"
+    ]
+  },
+  "artifacts": {
+    "report": "analysis/tests/full/report.json",
+    "scenes": "analysis/tests/full/scenes.json",
+    "metadata": "analysis/tests/full/metadata.json",
+    "motion": "analysis/tests/full/motion.json",
+    "color": "analysis/tests/full/color.json",
+    "audio": "analysis/tests/full/audio.json",
+    "keyframes_dir": "analysis/tests/full/keyframes",
+    "clips_dir": "analysis/tests/full/clips",
+    "contact_sheets_dir": "analysis/tests/full/contact-sheets"
+  }
+}

@@ -1,0 +1,5431 @@
+{
+  "cases": [
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A1",
+      "actor_arm_class": "short",
+      "actor_arm_length_px": 12.0,
+      "actor_height_px": 22,
+      "actor_start_x": 64.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        194.0,
+        126.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 181.0
+        }
+      ],
+      "case_id": "M-A1-P1-L",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "left",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A1",
+        "interaction_point": "button_L",
+        "target": "fx_prop_P1"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A1-P1-L.png",
+      "point": "button_L",
+      "prop": "fx_prop_P1",
+      "prop_point_height_px": 13.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 181.0,
+      "status": "PASS",
+      "target": [
+        194.0,
+        126.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A1",
+      "actor_arm_class": "short",
+      "actor_arm_length_px": 12.0,
+      "actor_height_px": 22,
+      "actor_start_x": 296.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        246.0,
+        126.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 259.0
+        }
+      ],
+      "case_id": "M-A1-P1-R",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "right",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A1",
+        "interaction_point": "button_R",
+        "target": "fx_prop_P1"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A1-P1-R.png",
+      "point": "button_R",
+      "prop": "fx_prop_P1",
+      "prop_point_height_px": 13.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 259.0,
+      "status": "PASS",
+      "target": [
+        246.0,
+        126.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A1",
+      "actor_arm_class": "short",
+      "actor_arm_length_px": 12.0,
+      "actor_height_px": 22,
+      "actor_start_x": 64.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        212.0,
+        126.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 199.0
+        }
+      ],
+      "case_id": "M-A1-P2-L",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "left",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A1",
+        "interaction_point": "button_L",
+        "target": "fx_prop_P2"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A1-P2-L.png",
+      "point": "button_L",
+      "prop": "fx_prop_P2",
+      "prop_point_height_px": 13.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 199.0,
+      "status": "PASS",
+      "target": [
+        212.0,
+        126.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A1",
+      "actor_arm_class": "short",
+      "actor_arm_length_px": 12.0,
+      "actor_height_px": 22,
+      "actor_start_x": 296.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        228.0,
+        126.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 241.0
+        }
+      ],
+      "case_id": "M-A1-P2-R",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "right",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A1",
+        "interaction_point": "button_R",
+        "target": "fx_prop_P2"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A1-P2-R.png",
+      "point": "button_R",
+      "prop": "fx_prop_P2",
+      "prop_point_height_px": 13.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 241.0,
+      "status": "PASS",
+      "target": [
+        228.0,
+        126.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A1",
+      "actor_arm_class": "short",
+      "actor_arm_length_px": 12.0,
+      "actor_height_px": 22,
+      "actor_start_x": 64.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        194.0,
+        118.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 185.0
+        }
+      ],
+      "case_id": "M-A1-P3-L",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "left",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A1",
+        "interaction_point": "button_L",
+        "target": "fx_prop_P3"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A1-P3-L.png",
+      "point": "button_L",
+      "prop": "fx_prop_P3",
+      "prop_point_height_px": 21.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 185.0,
+      "status": "PASS",
+      "target": [
+        194.0,
+        118.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A1",
+      "actor_arm_class": "short",
+      "actor_arm_length_px": 12.0,
+      "actor_height_px": 22,
+      "actor_start_x": 296.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        246.0,
+        118.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 255.0
+        }
+      ],
+      "case_id": "M-A1-P3-R",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "right",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A1",
+        "interaction_point": "button_R",
+        "target": "fx_prop_P3"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A1-P3-R.png",
+      "point": "button_R",
+      "prop": "fx_prop_P3",
+      "prop_point_height_px": 21.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 255.0,
+      "status": "PASS",
+      "target": [
+        246.0,
+        118.0
+      ]
+    },
+    {
+      "action": "",
+      "actor": "fx_actor_A1",
+      "actor_arm_class": "short",
+      "actor_arm_length_px": 12.0,
+      "actor_height_px": 22,
+      "actor_start_x": 64.0,
+      "actor_version": "1.0.0",
+      "actual": [],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "BODY_COLLISION"
+        },
+        {
+          "action": "reach_touch",
+          "reason": "BODY_COLLISION"
+        }
+      ],
+      "case_id": "M-A1-P4-L",
+      "contact_error": null,
+      "contact_frame": -1,
+      "direction": "left",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A1",
+        "interaction_point": "button_L",
+        "target": "fx_prop_P4"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A1-P4-L.png",
+      "point": "button_L",
+      "prop": "fx_prop_P4",
+      "prop_point_height_px": 21.0,
+      "prop_version": "1.0.0",
+      "reason": "BODY_COLLISION",
+      "render_mode": "refused",
+      "stand_x": null,
+      "status": "FAIL",
+      "target": [
+        212.0,
+        118.0
+      ]
+    },
+    {
+      "action": "",
+      "actor": "fx_actor_A1",
+      "actor_arm_class": "short",
+      "actor_arm_length_px": 12.0,
+      "actor_height_px": 22,
+      "actor_start_x": 296.0,
+      "actor_version": "1.0.0",
+      "actual": [],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "BODY_COLLISION"
+        },
+        {
+          "action": "reach_touch",
+          "reason": "BODY_COLLISION"
+        }
+      ],
+      "case_id": "M-A1-P4-R",
+      "contact_error": null,
+      "contact_frame": -1,
+      "direction": "right",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A1",
+        "interaction_point": "button_R",
+        "target": "fx_prop_P4"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A1-P4-R.png",
+      "point": "button_R",
+      "prop": "fx_prop_P4",
+      "prop_point_height_px": 21.0,
+      "prop_version": "1.0.0",
+      "reason": "BODY_COLLISION",
+      "render_mode": "refused",
+      "stand_x": null,
+      "status": "FAIL",
+      "target": [
+        228.0,
+        118.0
+      ]
+    },
+    {
+      "action": "",
+      "actor": "fx_actor_A1",
+      "actor_arm_class": "short",
+      "actor_arm_length_px": 12.0,
+      "actor_height_px": 22,
+      "actor_start_x": 64.0,
+      "actor_version": "1.0.0",
+      "actual": [],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "aim_range": [
+            7.8,
+            23.4
+          ],
+          "reason": "HEIGHT_OUT_OF_REACH",
+          "target_height": 30.0
+        },
+        {
+          "action": "reach_touch",
+          "aim_range": [
+            10.2,
+            23.04
+          ],
+          "reason": "HEIGHT_OUT_OF_REACH",
+          "target_height": 30.0
+        },
+        {
+          "action": "press_crouch",
+          "aim_range": [
+            1.8,
+            12.6
+          ],
+          "reason": "HEIGHT_OUT_OF_REACH",
+          "target_height": 30.0
+        }
+      ],
+      "case_id": "M-A1-P5-L",
+      "contact_error": null,
+      "contact_frame": -1,
+      "direction": "left",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A1",
+        "interaction_point": "button_L",
+        "target": "fx_prop_P5"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A1-P5-L.png",
+      "point": "button_L",
+      "prop": "fx_prop_P5",
+      "prop_point_height_px": 30.0,
+      "prop_version": "1.0.0",
+      "reason": "ARM_TOO_SHORT_FOR_HEIGHT",
+      "render_mode": "refused",
+      "stand_x": null,
+      "status": "FAIL",
+      "target": [
+        194.0,
+        109.0
+      ]
+    },
+    {
+      "action": "",
+      "actor": "fx_actor_A1",
+      "actor_arm_class": "short",
+      "actor_arm_length_px": 12.0,
+      "actor_height_px": 22,
+      "actor_start_x": 296.0,
+      "actor_version": "1.0.0",
+      "actual": [],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "aim_range": [
+            7.8,
+            23.4
+          ],
+          "reason": "HEIGHT_OUT_OF_REACH",
+          "target_height": 30.0
+        },
+        {
+          "action": "reach_touch",
+          "aim_range": [
+            10.2,
+            23.04
+          ],
+          "reason": "HEIGHT_OUT_OF_REACH",
+          "target_height": 30.0
+        },
+        {
+          "action": "press_crouch",
+          "aim_range": [
+            1.8,
+            12.6
+          ],
+          "reason": "HEIGHT_OUT_OF_REACH",
+          "target_height": 30.0
+        }
+      ],
+      "case_id": "M-A1-P5-R",
+      "contact_error": null,
+      "contact_frame": -1,
+      "direction": "right",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A1",
+        "interaction_point": "button_R",
+        "target": "fx_prop_P5"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A1-P5-R.png",
+      "point": "button_R",
+      "prop": "fx_prop_P5",
+      "prop_point_height_px": 30.0,
+      "prop_version": "1.0.0",
+      "reason": "ARM_TOO_SHORT_FOR_HEIGHT",
+      "render_mode": "refused",
+      "stand_x": null,
+      "status": "FAIL",
+      "target": [
+        246.0,
+        109.0
+      ]
+    },
+    {
+      "action": "",
+      "actor": "fx_actor_A1",
+      "actor_arm_class": "short",
+      "actor_arm_length_px": 12.0,
+      "actor_height_px": 22,
+      "actor_start_x": 64.0,
+      "actor_version": "1.0.0",
+      "actual": [],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "aim_range": [
+            7.8,
+            23.4
+          ],
+          "reason": "HEIGHT_OUT_OF_REACH",
+          "target_height": 30.0
+        },
+        {
+          "action": "reach_touch",
+          "aim_range": [
+            10.2,
+            23.04
+          ],
+          "reason": "HEIGHT_OUT_OF_REACH",
+          "target_height": 30.0
+        },
+        {
+          "action": "press_crouch",
+          "aim_range": [
+            1.8,
+            12.6
+          ],
+          "reason": "HEIGHT_OUT_OF_REACH",
+          "target_height": 30.0
+        }
+      ],
+      "case_id": "M-A1-P6-L",
+      "contact_error": null,
+      "contact_frame": -1,
+      "direction": "left",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A1",
+        "interaction_point": "button_L",
+        "target": "fx_prop_P6"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A1-P6-L.png",
+      "point": "button_L",
+      "prop": "fx_prop_P6",
+      "prop_point_height_px": 30.0,
+      "prop_version": "1.0.0",
+      "reason": "ARM_TOO_SHORT_FOR_HEIGHT",
+      "render_mode": "refused",
+      "stand_x": null,
+      "status": "FAIL",
+      "target": [
+        212.0,
+        109.0
+      ]
+    },
+    {
+      "action": "",
+      "actor": "fx_actor_A1",
+      "actor_arm_class": "short",
+      "actor_arm_length_px": 12.0,
+      "actor_height_px": 22,
+      "actor_start_x": 296.0,
+      "actor_version": "1.0.0",
+      "actual": [],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "aim_range": [
+            7.8,
+            23.4
+          ],
+          "reason": "HEIGHT_OUT_OF_REACH",
+          "target_height": 30.0
+        },
+        {
+          "action": "reach_touch",
+          "aim_range": [
+            10.2,
+            23.04
+          ],
+          "reason": "HEIGHT_OUT_OF_REACH",
+          "target_height": 30.0
+        },
+        {
+          "action": "press_crouch",
+          "aim_range": [
+            1.8,
+            12.6
+          ],
+          "reason": "HEIGHT_OUT_OF_REACH",
+          "target_height": 30.0
+        }
+      ],
+      "case_id": "M-A1-P6-R",
+      "contact_error": null,
+      "contact_frame": -1,
+      "direction": "right",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A1",
+        "interaction_point": "button_R",
+        "target": "fx_prop_P6"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A1-P6-R.png",
+      "point": "button_R",
+      "prop": "fx_prop_P6",
+      "prop_point_height_px": 30.0,
+      "prop_version": "1.0.0",
+      "reason": "ARM_TOO_SHORT_FOR_HEIGHT",
+      "render_mode": "refused",
+      "stand_x": null,
+      "status": "FAIL",
+      "target": [
+        228.0,
+        109.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A2",
+      "actor_arm_class": "standard",
+      "actor_arm_length_px": 18.0,
+      "actor_height_px": 22,
+      "actor_start_x": 64.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        194.0,
+        126.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 175.0
+        }
+      ],
+      "case_id": "M-A2-P1-L",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "left",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A2",
+        "interaction_point": "button_L",
+        "target": "fx_prop_P1"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A2-P1-L.png",
+      "point": "button_L",
+      "prop": "fx_prop_P1",
+      "prop_point_height_px": 13.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 175.0,
+      "status": "PASS",
+      "target": [
+        194.0,
+        126.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A2",
+      "actor_arm_class": "standard",
+      "actor_arm_length_px": 18.0,
+      "actor_height_px": 22,
+      "actor_start_x": 296.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        246.0,
+        126.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 265.0
+        }
+      ],
+      "case_id": "M-A2-P1-R",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "right",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A2",
+        "interaction_point": "button_R",
+        "target": "fx_prop_P1"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A2-P1-R.png",
+      "point": "button_R",
+      "prop": "fx_prop_P1",
+      "prop_point_height_px": 13.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 265.0,
+      "status": "PASS",
+      "target": [
+        246.0,
+        126.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A2",
+      "actor_arm_class": "standard",
+      "actor_arm_length_px": 18.0,
+      "actor_height_px": 22,
+      "actor_start_x": 64.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        212.0,
+        126.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 193.0
+        }
+      ],
+      "case_id": "M-A2-P2-L",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "left",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A2",
+        "interaction_point": "button_L",
+        "target": "fx_prop_P2"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A2-P2-L.png",
+      "point": "button_L",
+      "prop": "fx_prop_P2",
+      "prop_point_height_px": 13.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 193.0,
+      "status": "PASS",
+      "target": [
+        212.0,
+        126.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A2",
+      "actor_arm_class": "standard",
+      "actor_arm_length_px": 18.0,
+      "actor_height_px": 22,
+      "actor_start_x": 296.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        228.0,
+        126.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 247.0
+        }
+      ],
+      "case_id": "M-A2-P2-R",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "right",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A2",
+        "interaction_point": "button_R",
+        "target": "fx_prop_P2"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A2-P2-R.png",
+      "point": "button_R",
+      "prop": "fx_prop_P2",
+      "prop_point_height_px": 13.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 247.0,
+      "status": "PASS",
+      "target": [
+        228.0,
+        126.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A2",
+      "actor_arm_class": "standard",
+      "actor_arm_length_px": 18.0,
+      "actor_height_px": 22,
+      "actor_start_x": 64.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        194.0,
+        118.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 177.0
+        }
+      ],
+      "case_id": "M-A2-P3-L",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "left",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A2",
+        "interaction_point": "button_L",
+        "target": "fx_prop_P3"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A2-P3-L.png",
+      "point": "button_L",
+      "prop": "fx_prop_P3",
+      "prop_point_height_px": 21.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 177.0,
+      "status": "PASS",
+      "target": [
+        194.0,
+        118.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A2",
+      "actor_arm_class": "standard",
+      "actor_arm_length_px": 18.0,
+      "actor_height_px": 22,
+      "actor_start_x": 296.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        246.0,
+        118.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 263.0
+        }
+      ],
+      "case_id": "M-A2-P3-R",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "right",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A2",
+        "interaction_point": "button_R",
+        "target": "fx_prop_P3"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A2-P3-R.png",
+      "point": "button_R",
+      "prop": "fx_prop_P3",
+      "prop_point_height_px": 21.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 263.0,
+      "status": "PASS",
+      "target": [
+        246.0,
+        118.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A2",
+      "actor_arm_class": "standard",
+      "actor_arm_length_px": 18.0,
+      "actor_height_px": 22,
+      "actor_start_x": 64.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        212.0,
+        118.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 195.0
+        }
+      ],
+      "case_id": "M-A2-P4-L",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "left",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A2",
+        "interaction_point": "button_L",
+        "target": "fx_prop_P4"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A2-P4-L.png",
+      "point": "button_L",
+      "prop": "fx_prop_P4",
+      "prop_point_height_px": 21.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 195.0,
+      "status": "PASS",
+      "target": [
+        212.0,
+        118.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A2",
+      "actor_arm_class": "standard",
+      "actor_arm_length_px": 18.0,
+      "actor_height_px": 22,
+      "actor_start_x": 296.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        228.0,
+        118.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 245.0
+        }
+      ],
+      "case_id": "M-A2-P4-R",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "right",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A2",
+        "interaction_point": "button_R",
+        "target": "fx_prop_P4"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A2-P4-R.png",
+      "point": "button_R",
+      "prop": "fx_prop_P4",
+      "prop_point_height_px": 21.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 245.0,
+      "status": "PASS",
+      "target": [
+        228.0,
+        118.0
+      ]
+    },
+    {
+      "action": "",
+      "actor": "fx_actor_A2",
+      "actor_arm_class": "standard",
+      "actor_arm_length_px": 18.0,
+      "actor_height_px": 22,
+      "actor_start_x": 64.0,
+      "actor_version": "1.0.0",
+      "actual": [],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "aim_range": [
+            5.7,
+            29.1
+          ],
+          "reason": "HEIGHT_OUT_OF_REACH",
+          "target_height": 30.0
+        },
+        {
+          "action": "reach_touch",
+          "aim_range": [
+            9.3,
+            28.56
+          ],
+          "reason": "HEIGHT_OUT_OF_REACH",
+          "target_height": 30.0
+        },
+        {
+          "action": "press_crouch",
+          "aim_range": [
+            -0.3,
+            15.9
+          ],
+          "reason": "HEIGHT_OUT_OF_REACH",
+          "target_height": 30.0
+        }
+      ],
+      "case_id": "M-A2-P5-L",
+      "contact_error": null,
+      "contact_frame": -1,
+      "direction": "left",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A2",
+        "interaction_point": "button_L",
+        "target": "fx_prop_P5"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A2-P5-L.png",
+      "point": "button_L",
+      "prop": "fx_prop_P5",
+      "prop_point_height_px": 30.0,
+      "prop_version": "1.0.0",
+      "reason": "ARM_TOO_SHORT_FOR_HEIGHT",
+      "render_mode": "refused",
+      "stand_x": null,
+      "status": "FAIL",
+      "target": [
+        194.0,
+        109.0
+      ]
+    },
+    {
+      "action": "",
+      "actor": "fx_actor_A2",
+      "actor_arm_class": "standard",
+      "actor_arm_length_px": 18.0,
+      "actor_height_px": 22,
+      "actor_start_x": 296.0,
+      "actor_version": "1.0.0",
+      "actual": [],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "aim_range": [
+            5.7,
+            29.1
+          ],
+          "reason": "HEIGHT_OUT_OF_REACH",
+          "target_height": 30.0
+        },
+        {
+          "action": "reach_touch",
+          "aim_range": [
+            9.3,
+            28.56
+          ],
+          "reason": "HEIGHT_OUT_OF_REACH",
+          "target_height": 30.0
+        },
+        {
+          "action": "press_crouch",
+          "aim_range": [
+            -0.3,
+            15.9
+          ],
+          "reason": "HEIGHT_OUT_OF_REACH",
+          "target_height": 30.0
+        }
+      ],
+      "case_id": "M-A2-P5-R",
+      "contact_error": null,
+      "contact_frame": -1,
+      "direction": "right",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A2",
+        "interaction_point": "button_R",
+        "target": "fx_prop_P5"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A2-P5-R.png",
+      "point": "button_R",
+      "prop": "fx_prop_P5",
+      "prop_point_height_px": 30.0,
+      "prop_version": "1.0.0",
+      "reason": "ARM_TOO_SHORT_FOR_HEIGHT",
+      "render_mode": "refused",
+      "stand_x": null,
+      "status": "FAIL",
+      "target": [
+        246.0,
+        109.0
+      ]
+    },
+    {
+      "action": "",
+      "actor": "fx_actor_A2",
+      "actor_arm_class": "standard",
+      "actor_arm_length_px": 18.0,
+      "actor_height_px": 22,
+      "actor_start_x": 64.0,
+      "actor_version": "1.0.0",
+      "actual": [],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "aim_range": [
+            5.7,
+            29.1
+          ],
+          "reason": "HEIGHT_OUT_OF_REACH",
+          "target_height": 30.0
+        },
+        {
+          "action": "reach_touch",
+          "aim_range": [
+            9.3,
+            28.56
+          ],
+          "reason": "HEIGHT_OUT_OF_REACH",
+          "target_height": 30.0
+        },
+        {
+          "action": "press_crouch",
+          "aim_range": [
+            -0.3,
+            15.9
+          ],
+          "reason": "HEIGHT_OUT_OF_REACH",
+          "target_height": 30.0
+        }
+      ],
+      "case_id": "M-A2-P6-L",
+      "contact_error": null,
+      "contact_frame": -1,
+      "direction": "left",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A2",
+        "interaction_point": "button_L",
+        "target": "fx_prop_P6"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A2-P6-L.png",
+      "point": "button_L",
+      "prop": "fx_prop_P6",
+      "prop_point_height_px": 30.0,
+      "prop_version": "1.0.0",
+      "reason": "ARM_TOO_SHORT_FOR_HEIGHT",
+      "render_mode": "refused",
+      "stand_x": null,
+      "status": "FAIL",
+      "target": [
+        212.0,
+        109.0
+      ]
+    },
+    {
+      "action": "",
+      "actor": "fx_actor_A2",
+      "actor_arm_class": "standard",
+      "actor_arm_length_px": 18.0,
+      "actor_height_px": 22,
+      "actor_start_x": 296.0,
+      "actor_version": "1.0.0",
+      "actual": [],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "aim_range": [
+            5.7,
+            29.1
+          ],
+          "reason": "HEIGHT_OUT_OF_REACH",
+          "target_height": 30.0
+        },
+        {
+          "action": "reach_touch",
+          "aim_range": [
+            9.3,
+            28.56
+          ],
+          "reason": "HEIGHT_OUT_OF_REACH",
+          "target_height": 30.0
+        },
+        {
+          "action": "press_crouch",
+          "aim_range": [
+            -0.3,
+            15.9
+          ],
+          "reason": "HEIGHT_OUT_OF_REACH",
+          "target_height": 30.0
+        }
+      ],
+      "case_id": "M-A2-P6-R",
+      "contact_error": null,
+      "contact_frame": -1,
+      "direction": "right",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A2",
+        "interaction_point": "button_R",
+        "target": "fx_prop_P6"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A2-P6-R.png",
+      "point": "button_R",
+      "prop": "fx_prop_P6",
+      "prop_point_height_px": 30.0,
+      "prop_version": "1.0.0",
+      "reason": "ARM_TOO_SHORT_FOR_HEIGHT",
+      "render_mode": "refused",
+      "stand_x": null,
+      "status": "FAIL",
+      "target": [
+        228.0,
+        109.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A3",
+      "actor_arm_class": "long",
+      "actor_arm_length_px": 25.0,
+      "actor_height_px": 22,
+      "actor_start_x": 64.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        194.0,
+        126.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 168.0
+        }
+      ],
+      "case_id": "M-A3-P1-L",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "left",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A3",
+        "interaction_point": "button_L",
+        "target": "fx_prop_P1"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A3-P1-L.png",
+      "point": "button_L",
+      "prop": "fx_prop_P1",
+      "prop_point_height_px": 13.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 168.0,
+      "status": "PASS",
+      "target": [
+        194.0,
+        126.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A3",
+      "actor_arm_class": "long",
+      "actor_arm_length_px": 25.0,
+      "actor_height_px": 22,
+      "actor_start_x": 296.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        246.0,
+        126.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 272.0
+        }
+      ],
+      "case_id": "M-A3-P1-R",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "right",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A3",
+        "interaction_point": "button_R",
+        "target": "fx_prop_P1"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A3-P1-R.png",
+      "point": "button_R",
+      "prop": "fx_prop_P1",
+      "prop_point_height_px": 13.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 272.0,
+      "status": "PASS",
+      "target": [
+        246.0,
+        126.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A3",
+      "actor_arm_class": "long",
+      "actor_arm_length_px": 25.0,
+      "actor_height_px": 22,
+      "actor_start_x": 64.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        212.0,
+        126.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 186.0
+        }
+      ],
+      "case_id": "M-A3-P2-L",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "left",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A3",
+        "interaction_point": "button_L",
+        "target": "fx_prop_P2"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A3-P2-L.png",
+      "point": "button_L",
+      "prop": "fx_prop_P2",
+      "prop_point_height_px": 13.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 186.0,
+      "status": "PASS",
+      "target": [
+        212.0,
+        126.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A3",
+      "actor_arm_class": "long",
+      "actor_arm_length_px": 25.0,
+      "actor_height_px": 22,
+      "actor_start_x": 296.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        228.0,
+        126.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 254.0
+        }
+      ],
+      "case_id": "M-A3-P2-R",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "right",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A3",
+        "interaction_point": "button_R",
+        "target": "fx_prop_P2"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A3-P2-R.png",
+      "point": "button_R",
+      "prop": "fx_prop_P2",
+      "prop_point_height_px": 13.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 254.0,
+      "status": "PASS",
+      "target": [
+        228.0,
+        126.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A3",
+      "actor_arm_class": "long",
+      "actor_arm_length_px": 25.0,
+      "actor_height_px": 22,
+      "actor_start_x": 64.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        194.0,
+        118.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 169.0
+        }
+      ],
+      "case_id": "M-A3-P3-L",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "left",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A3",
+        "interaction_point": "button_L",
+        "target": "fx_prop_P3"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A3-P3-L.png",
+      "point": "button_L",
+      "prop": "fx_prop_P3",
+      "prop_point_height_px": 21.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 169.0,
+      "status": "PASS",
+      "target": [
+        194.0,
+        118.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A3",
+      "actor_arm_class": "long",
+      "actor_arm_length_px": 25.0,
+      "actor_height_px": 22,
+      "actor_start_x": 296.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        246.0,
+        118.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 271.0
+        }
+      ],
+      "case_id": "M-A3-P3-R",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "right",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A3",
+        "interaction_point": "button_R",
+        "target": "fx_prop_P3"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A3-P3-R.png",
+      "point": "button_R",
+      "prop": "fx_prop_P3",
+      "prop_point_height_px": 21.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 271.0,
+      "status": "PASS",
+      "target": [
+        246.0,
+        118.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A3",
+      "actor_arm_class": "long",
+      "actor_arm_length_px": 25.0,
+      "actor_height_px": 22,
+      "actor_start_x": 64.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        212.0,
+        118.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 187.0
+        }
+      ],
+      "case_id": "M-A3-P4-L",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "left",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A3",
+        "interaction_point": "button_L",
+        "target": "fx_prop_P4"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A3-P4-L.png",
+      "point": "button_L",
+      "prop": "fx_prop_P4",
+      "prop_point_height_px": 21.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 187.0,
+      "status": "PASS",
+      "target": [
+        212.0,
+        118.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A3",
+      "actor_arm_class": "long",
+      "actor_arm_length_px": 25.0,
+      "actor_height_px": 22,
+      "actor_start_x": 296.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        228.0,
+        118.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 253.0
+        }
+      ],
+      "case_id": "M-A3-P4-R",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "right",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A3",
+        "interaction_point": "button_R",
+        "target": "fx_prop_P4"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A3-P4-R.png",
+      "point": "button_R",
+      "prop": "fx_prop_P4",
+      "prop_point_height_px": 21.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 253.0,
+      "status": "PASS",
+      "target": [
+        228.0,
+        118.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A3",
+      "actor_arm_class": "long",
+      "actor_arm_length_px": 25.0,
+      "actor_height_px": 22,
+      "actor_start_x": 64.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        194.0,
+        109.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 175.0
+        }
+      ],
+      "case_id": "M-A3-P5-L",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "left",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A3",
+        "interaction_point": "button_L",
+        "target": "fx_prop_P5"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A3-P5-L.png",
+      "point": "button_L",
+      "prop": "fx_prop_P5",
+      "prop_point_height_px": 30.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 175.0,
+      "status": "PASS",
+      "target": [
+        194.0,
+        109.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A3",
+      "actor_arm_class": "long",
+      "actor_arm_length_px": 25.0,
+      "actor_height_px": 22,
+      "actor_start_x": 296.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        246.0,
+        109.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 265.0
+        }
+      ],
+      "case_id": "M-A3-P5-R",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "right",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A3",
+        "interaction_point": "button_R",
+        "target": "fx_prop_P5"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A3-P5-R.png",
+      "point": "button_R",
+      "prop": "fx_prop_P5",
+      "prop_point_height_px": 30.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 265.0,
+      "status": "PASS",
+      "target": [
+        246.0,
+        109.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A3",
+      "actor_arm_class": "long",
+      "actor_arm_length_px": 25.0,
+      "actor_height_px": 22,
+      "actor_start_x": 64.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        212.0,
+        109.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 193.0
+        }
+      ],
+      "case_id": "M-A3-P6-L",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "left",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A3",
+        "interaction_point": "button_L",
+        "target": "fx_prop_P6"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A3-P6-L.png",
+      "point": "button_L",
+      "prop": "fx_prop_P6",
+      "prop_point_height_px": 30.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 193.0,
+      "status": "PASS",
+      "target": [
+        212.0,
+        109.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A3",
+      "actor_arm_class": "long",
+      "actor_arm_length_px": 25.0,
+      "actor_height_px": 22,
+      "actor_start_x": 296.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        228.0,
+        109.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 247.0
+        }
+      ],
+      "case_id": "M-A3-P6-R",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "right",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A3",
+        "interaction_point": "button_R",
+        "target": "fx_prop_P6"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A3-P6-R.png",
+      "point": "button_R",
+      "prop": "fx_prop_P6",
+      "prop_point_height_px": 30.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 247.0,
+      "status": "PASS",
+      "target": [
+        228.0,
+        109.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A4",
+      "actor_arm_class": "short",
+      "actor_arm_length_px": 12.0,
+      "actor_height_px": 28,
+      "actor_start_x": 64.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        194.0,
+        126.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 181.0
+        }
+      ],
+      "case_id": "M-A4-P1-L",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "left",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A4",
+        "interaction_point": "button_L",
+        "target": "fx_prop_P1"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A4-P1-L.png",
+      "point": "button_L",
+      "prop": "fx_prop_P1",
+      "prop_point_height_px": 13.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 181.0,
+      "status": "PASS",
+      "target": [
+        194.0,
+        126.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A4",
+      "actor_arm_class": "short",
+      "actor_arm_length_px": 12.0,
+      "actor_height_px": 28,
+      "actor_start_x": 296.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        246.0,
+        126.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 259.0
+        }
+      ],
+      "case_id": "M-A4-P1-R",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "right",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A4",
+        "interaction_point": "button_R",
+        "target": "fx_prop_P1"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A4-P1-R.png",
+      "point": "button_R",
+      "prop": "fx_prop_P1",
+      "prop_point_height_px": 13.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 259.0,
+      "status": "PASS",
+      "target": [
+        246.0,
+        126.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A4",
+      "actor_arm_class": "short",
+      "actor_arm_length_px": 12.0,
+      "actor_height_px": 28,
+      "actor_start_x": 64.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        212.0,
+        126.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 199.0
+        }
+      ],
+      "case_id": "M-A4-P2-L",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "left",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A4",
+        "interaction_point": "button_L",
+        "target": "fx_prop_P2"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A4-P2-L.png",
+      "point": "button_L",
+      "prop": "fx_prop_P2",
+      "prop_point_height_px": 13.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 199.0,
+      "status": "PASS",
+      "target": [
+        212.0,
+        126.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A4",
+      "actor_arm_class": "short",
+      "actor_arm_length_px": 12.0,
+      "actor_height_px": 28,
+      "actor_start_x": 296.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        228.0,
+        126.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 241.0
+        }
+      ],
+      "case_id": "M-A4-P2-R",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "right",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A4",
+        "interaction_point": "button_R",
+        "target": "fx_prop_P2"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A4-P2-R.png",
+      "point": "button_R",
+      "prop": "fx_prop_P2",
+      "prop_point_height_px": 13.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 241.0,
+      "status": "PASS",
+      "target": [
+        228.0,
+        126.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A4",
+      "actor_arm_class": "short",
+      "actor_arm_length_px": 12.0,
+      "actor_height_px": 28,
+      "actor_start_x": 64.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        194.0,
+        118.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 182.0
+        }
+      ],
+      "case_id": "M-A4-P3-L",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "left",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A4",
+        "interaction_point": "button_L",
+        "target": "fx_prop_P3"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A4-P3-L.png",
+      "point": "button_L",
+      "prop": "fx_prop_P3",
+      "prop_point_height_px": 21.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 182.0,
+      "status": "PASS",
+      "target": [
+        194.0,
+        118.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A4",
+      "actor_arm_class": "short",
+      "actor_arm_length_px": 12.0,
+      "actor_height_px": 28,
+      "actor_start_x": 296.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        246.0,
+        118.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 258.0
+        }
+      ],
+      "case_id": "M-A4-P3-R",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "right",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A4",
+        "interaction_point": "button_R",
+        "target": "fx_prop_P3"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A4-P3-R.png",
+      "point": "button_R",
+      "prop": "fx_prop_P3",
+      "prop_point_height_px": 21.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 258.0,
+      "status": "PASS",
+      "target": [
+        246.0,
+        118.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A4",
+      "actor_arm_class": "short",
+      "actor_arm_length_px": 12.0,
+      "actor_height_px": 28,
+      "actor_start_x": 64.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        212.0,
+        118.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 200.0
+        }
+      ],
+      "case_id": "M-A4-P4-L",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "left",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A4",
+        "interaction_point": "button_L",
+        "target": "fx_prop_P4"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A4-P4-L.png",
+      "point": "button_L",
+      "prop": "fx_prop_P4",
+      "prop_point_height_px": 21.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 200.0,
+      "status": "PASS",
+      "target": [
+        212.0,
+        118.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A4",
+      "actor_arm_class": "short",
+      "actor_arm_length_px": 12.0,
+      "actor_height_px": 28,
+      "actor_start_x": 296.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        228.0,
+        118.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 240.0
+        }
+      ],
+      "case_id": "M-A4-P4-R",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "right",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A4",
+        "interaction_point": "button_R",
+        "target": "fx_prop_P4"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A4-P4-R.png",
+      "point": "button_R",
+      "prop": "fx_prop_P4",
+      "prop_point_height_px": 21.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 240.0,
+      "status": "PASS",
+      "target": [
+        228.0,
+        118.0
+      ]
+    },
+    {
+      "action": "",
+      "actor": "fx_actor_A4",
+      "actor_arm_class": "short",
+      "actor_arm_length_px": 12.0,
+      "actor_height_px": 28,
+      "actor_start_x": 64.0,
+      "actor_version": "1.0.0",
+      "actual": [],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "aim_range": [
+            10.8,
+            26.4
+          ],
+          "reason": "HEIGHT_OUT_OF_REACH",
+          "target_height": 30.0
+        },
+        {
+          "action": "reach_touch",
+          "aim_range": [
+            13.2,
+            26.04
+          ],
+          "reason": "HEIGHT_OUT_OF_REACH",
+          "target_height": 30.0
+        },
+        {
+          "action": "press_crouch",
+          "aim_range": [
+            4.8,
+            15.6
+          ],
+          "reason": "HEIGHT_OUT_OF_REACH",
+          "target_height": 30.0
+        }
+      ],
+      "case_id": "M-A4-P5-L",
+      "contact_error": null,
+      "contact_frame": -1,
+      "direction": "left",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A4",
+        "interaction_point": "button_L",
+        "target": "fx_prop_P5"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A4-P5-L.png",
+      "point": "button_L",
+      "prop": "fx_prop_P5",
+      "prop_point_height_px": 30.0,
+      "prop_version": "1.0.0",
+      "reason": "ARM_TOO_SHORT_FOR_HEIGHT",
+      "render_mode": "refused",
+      "stand_x": null,
+      "status": "FAIL",
+      "target": [
+        194.0,
+        109.0
+      ]
+    },
+    {
+      "action": "",
+      "actor": "fx_actor_A4",
+      "actor_arm_class": "short",
+      "actor_arm_length_px": 12.0,
+      "actor_height_px": 28,
+      "actor_start_x": 296.0,
+      "actor_version": "1.0.0",
+      "actual": [],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "aim_range": [
+            10.8,
+            26.4
+          ],
+          "reason": "HEIGHT_OUT_OF_REACH",
+          "target_height": 30.0
+        },
+        {
+          "action": "reach_touch",
+          "aim_range": [
+            13.2,
+            26.04
+          ],
+          "reason": "HEIGHT_OUT_OF_REACH",
+          "target_height": 30.0
+        },
+        {
+          "action": "press_crouch",
+          "aim_range": [
+            4.8,
+            15.6
+          ],
+          "reason": "HEIGHT_OUT_OF_REACH",
+          "target_height": 30.0
+        }
+      ],
+      "case_id": "M-A4-P5-R",
+      "contact_error": null,
+      "contact_frame": -1,
+      "direction": "right",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A4",
+        "interaction_point": "button_R",
+        "target": "fx_prop_P5"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A4-P5-R.png",
+      "point": "button_R",
+      "prop": "fx_prop_P5",
+      "prop_point_height_px": 30.0,
+      "prop_version": "1.0.0",
+      "reason": "ARM_TOO_SHORT_FOR_HEIGHT",
+      "render_mode": "refused",
+      "stand_x": null,
+      "status": "FAIL",
+      "target": [
+        246.0,
+        109.0
+      ]
+    },
+    {
+      "action": "",
+      "actor": "fx_actor_A4",
+      "actor_arm_class": "short",
+      "actor_arm_length_px": 12.0,
+      "actor_height_px": 28,
+      "actor_start_x": 64.0,
+      "actor_version": "1.0.0",
+      "actual": [],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "aim_range": [
+            10.8,
+            26.4
+          ],
+          "reason": "HEIGHT_OUT_OF_REACH",
+          "target_height": 30.0
+        },
+        {
+          "action": "reach_touch",
+          "aim_range": [
+            13.2,
+            26.04
+          ],
+          "reason": "HEIGHT_OUT_OF_REACH",
+          "target_height": 30.0
+        },
+        {
+          "action": "press_crouch",
+          "aim_range": [
+            4.8,
+            15.6
+          ],
+          "reason": "HEIGHT_OUT_OF_REACH",
+          "target_height": 30.0
+        }
+      ],
+      "case_id": "M-A4-P6-L",
+      "contact_error": null,
+      "contact_frame": -1,
+      "direction": "left",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A4",
+        "interaction_point": "button_L",
+        "target": "fx_prop_P6"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A4-P6-L.png",
+      "point": "button_L",
+      "prop": "fx_prop_P6",
+      "prop_point_height_px": 30.0,
+      "prop_version": "1.0.0",
+      "reason": "ARM_TOO_SHORT_FOR_HEIGHT",
+      "render_mode": "refused",
+      "stand_x": null,
+      "status": "FAIL",
+      "target": [
+        212.0,
+        109.0
+      ]
+    },
+    {
+      "action": "",
+      "actor": "fx_actor_A4",
+      "actor_arm_class": "short",
+      "actor_arm_length_px": 12.0,
+      "actor_height_px": 28,
+      "actor_start_x": 296.0,
+      "actor_version": "1.0.0",
+      "actual": [],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "aim_range": [
+            10.8,
+            26.4
+          ],
+          "reason": "HEIGHT_OUT_OF_REACH",
+          "target_height": 30.0
+        },
+        {
+          "action": "reach_touch",
+          "aim_range": [
+            13.2,
+            26.04
+          ],
+          "reason": "HEIGHT_OUT_OF_REACH",
+          "target_height": 30.0
+        },
+        {
+          "action": "press_crouch",
+          "aim_range": [
+            4.8,
+            15.6
+          ],
+          "reason": "HEIGHT_OUT_OF_REACH",
+          "target_height": 30.0
+        }
+      ],
+      "case_id": "M-A4-P6-R",
+      "contact_error": null,
+      "contact_frame": -1,
+      "direction": "right",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A4",
+        "interaction_point": "button_R",
+        "target": "fx_prop_P6"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A4-P6-R.png",
+      "point": "button_R",
+      "prop": "fx_prop_P6",
+      "prop_point_height_px": 30.0,
+      "prop_version": "1.0.0",
+      "reason": "ARM_TOO_SHORT_FOR_HEIGHT",
+      "render_mode": "refused",
+      "stand_x": null,
+      "status": "FAIL",
+      "target": [
+        228.0,
+        109.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A5",
+      "actor_arm_class": "standard",
+      "actor_arm_length_px": 18.0,
+      "actor_height_px": 28,
+      "actor_start_x": 64.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        194.0,
+        126.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 175.0
+        }
+      ],
+      "case_id": "M-A5-P1-L",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "left",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A5",
+        "interaction_point": "button_L",
+        "target": "fx_prop_P1"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A5-P1-L.png",
+      "point": "button_L",
+      "prop": "fx_prop_P1",
+      "prop_point_height_px": 13.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 175.0,
+      "status": "PASS",
+      "target": [
+        194.0,
+        126.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A5",
+      "actor_arm_class": "standard",
+      "actor_arm_length_px": 18.0,
+      "actor_height_px": 28,
+      "actor_start_x": 296.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        246.0,
+        126.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 265.0
+        }
+      ],
+      "case_id": "M-A5-P1-R",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "right",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A5",
+        "interaction_point": "button_R",
+        "target": "fx_prop_P1"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A5-P1-R.png",
+      "point": "button_R",
+      "prop": "fx_prop_P1",
+      "prop_point_height_px": 13.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 265.0,
+      "status": "PASS",
+      "target": [
+        246.0,
+        126.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A5",
+      "actor_arm_class": "standard",
+      "actor_arm_length_px": 18.0,
+      "actor_height_px": 28,
+      "actor_start_x": 64.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        212.0,
+        126.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 193.0
+        }
+      ],
+      "case_id": "M-A5-P2-L",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "left",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A5",
+        "interaction_point": "button_L",
+        "target": "fx_prop_P2"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A5-P2-L.png",
+      "point": "button_L",
+      "prop": "fx_prop_P2",
+      "prop_point_height_px": 13.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 193.0,
+      "status": "PASS",
+      "target": [
+        212.0,
+        126.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A5",
+      "actor_arm_class": "standard",
+      "actor_arm_length_px": 18.0,
+      "actor_height_px": 28,
+      "actor_start_x": 296.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        228.0,
+        126.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 247.0
+        }
+      ],
+      "case_id": "M-A5-P2-R",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "right",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A5",
+        "interaction_point": "button_R",
+        "target": "fx_prop_P2"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A5-P2-R.png",
+      "point": "button_R",
+      "prop": "fx_prop_P2",
+      "prop_point_height_px": 13.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 247.0,
+      "status": "PASS",
+      "target": [
+        228.0,
+        126.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A5",
+      "actor_arm_class": "standard",
+      "actor_arm_length_px": 18.0,
+      "actor_height_px": 28,
+      "actor_start_x": 64.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        194.0,
+        118.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 176.0
+        }
+      ],
+      "case_id": "M-A5-P3-L",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "left",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A5",
+        "interaction_point": "button_L",
+        "target": "fx_prop_P3"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A5-P3-L.png",
+      "point": "button_L",
+      "prop": "fx_prop_P3",
+      "prop_point_height_px": 21.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 176.0,
+      "status": "PASS",
+      "target": [
+        194.0,
+        118.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A5",
+      "actor_arm_class": "standard",
+      "actor_arm_length_px": 18.0,
+      "actor_height_px": 28,
+      "actor_start_x": 296.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        246.0,
+        118.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 264.0
+        }
+      ],
+      "case_id": "M-A5-P3-R",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "right",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A5",
+        "interaction_point": "button_R",
+        "target": "fx_prop_P3"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A5-P3-R.png",
+      "point": "button_R",
+      "prop": "fx_prop_P3",
+      "prop_point_height_px": 21.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 264.0,
+      "status": "PASS",
+      "target": [
+        246.0,
+        118.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A5",
+      "actor_arm_class": "standard",
+      "actor_arm_length_px": 18.0,
+      "actor_height_px": 28,
+      "actor_start_x": 64.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        212.0,
+        118.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 194.0
+        }
+      ],
+      "case_id": "M-A5-P4-L",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "left",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A5",
+        "interaction_point": "button_L",
+        "target": "fx_prop_P4"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A5-P4-L.png",
+      "point": "button_L",
+      "prop": "fx_prop_P4",
+      "prop_point_height_px": 21.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 194.0,
+      "status": "PASS",
+      "target": [
+        212.0,
+        118.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A5",
+      "actor_arm_class": "standard",
+      "actor_arm_length_px": 18.0,
+      "actor_height_px": 28,
+      "actor_start_x": 296.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        228.0,
+        118.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 246.0
+        }
+      ],
+      "case_id": "M-A5-P4-R",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "right",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A5",
+        "interaction_point": "button_R",
+        "target": "fx_prop_P4"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A5-P4-R.png",
+      "point": "button_R",
+      "prop": "fx_prop_P4",
+      "prop_point_height_px": 21.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 246.0,
+      "status": "PASS",
+      "target": [
+        228.0,
+        118.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A5",
+      "actor_arm_class": "standard",
+      "actor_arm_length_px": 18.0,
+      "actor_height_px": 28,
+      "actor_start_x": 64.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        194.0,
+        109.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 183.0
+        }
+      ],
+      "case_id": "M-A5-P5-L",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "left",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A5",
+        "interaction_point": "button_L",
+        "target": "fx_prop_P5"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A5-P5-L.png",
+      "point": "button_L",
+      "prop": "fx_prop_P5",
+      "prop_point_height_px": 30.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 183.0,
+      "status": "PASS",
+      "target": [
+        194.0,
+        109.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A5",
+      "actor_arm_class": "standard",
+      "actor_arm_length_px": 18.0,
+      "actor_height_px": 28,
+      "actor_start_x": 296.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        246.0,
+        109.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 257.0
+        }
+      ],
+      "case_id": "M-A5-P5-R",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "right",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A5",
+        "interaction_point": "button_R",
+        "target": "fx_prop_P5"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A5-P5-R.png",
+      "point": "button_R",
+      "prop": "fx_prop_P5",
+      "prop_point_height_px": 30.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 257.0,
+      "status": "PASS",
+      "target": [
+        246.0,
+        109.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A5",
+      "actor_arm_class": "standard",
+      "actor_arm_length_px": 18.0,
+      "actor_height_px": 28,
+      "actor_start_x": 64.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        212.0,
+        109.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 201.0
+        }
+      ],
+      "case_id": "M-A5-P6-L",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "left",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A5",
+        "interaction_point": "button_L",
+        "target": "fx_prop_P6"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A5-P6-L.png",
+      "point": "button_L",
+      "prop": "fx_prop_P6",
+      "prop_point_height_px": 30.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 201.0,
+      "status": "PASS",
+      "target": [
+        212.0,
+        109.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A5",
+      "actor_arm_class": "standard",
+      "actor_arm_length_px": 18.0,
+      "actor_height_px": 28,
+      "actor_start_x": 296.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        228.0,
+        109.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 239.0
+        }
+      ],
+      "case_id": "M-A5-P6-R",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "right",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A5",
+        "interaction_point": "button_R",
+        "target": "fx_prop_P6"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A5-P6-R.png",
+      "point": "button_R",
+      "prop": "fx_prop_P6",
+      "prop_point_height_px": 30.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 239.0,
+      "status": "PASS",
+      "target": [
+        228.0,
+        109.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A6",
+      "actor_arm_class": "long",
+      "actor_arm_length_px": 25.0,
+      "actor_height_px": 28,
+      "actor_start_x": 64.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        194.0,
+        126.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 168.0
+        }
+      ],
+      "case_id": "M-A6-P1-L",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "left",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A6",
+        "interaction_point": "button_L",
+        "target": "fx_prop_P1"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A6-P1-L.png",
+      "point": "button_L",
+      "prop": "fx_prop_P1",
+      "prop_point_height_px": 13.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 168.0,
+      "status": "PASS",
+      "target": [
+        194.0,
+        126.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A6",
+      "actor_arm_class": "long",
+      "actor_arm_length_px": 25.0,
+      "actor_height_px": 28,
+      "actor_start_x": 296.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        246.0,
+        126.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 272.0
+        }
+      ],
+      "case_id": "M-A6-P1-R",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "right",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A6",
+        "interaction_point": "button_R",
+        "target": "fx_prop_P1"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A6-P1-R.png",
+      "point": "button_R",
+      "prop": "fx_prop_P1",
+      "prop_point_height_px": 13.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 272.0,
+      "status": "PASS",
+      "target": [
+        246.0,
+        126.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A6",
+      "actor_arm_class": "long",
+      "actor_arm_length_px": 25.0,
+      "actor_height_px": 28,
+      "actor_start_x": 64.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        212.0,
+        126.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 186.0
+        }
+      ],
+      "case_id": "M-A6-P2-L",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "left",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A6",
+        "interaction_point": "button_L",
+        "target": "fx_prop_P2"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A6-P2-L.png",
+      "point": "button_L",
+      "prop": "fx_prop_P2",
+      "prop_point_height_px": 13.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 186.0,
+      "status": "PASS",
+      "target": [
+        212.0,
+        126.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A6",
+      "actor_arm_class": "long",
+      "actor_arm_length_px": 25.0,
+      "actor_height_px": 28,
+      "actor_start_x": 296.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        228.0,
+        126.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 254.0
+        }
+      ],
+      "case_id": "M-A6-P2-R",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "right",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A6",
+        "interaction_point": "button_R",
+        "target": "fx_prop_P2"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A6-P2-R.png",
+      "point": "button_R",
+      "prop": "fx_prop_P2",
+      "prop_point_height_px": 13.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 254.0,
+      "status": "PASS",
+      "target": [
+        228.0,
+        126.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A6",
+      "actor_arm_class": "long",
+      "actor_arm_length_px": 25.0,
+      "actor_height_px": 28,
+      "actor_start_x": 64.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        194.0,
+        118.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 168.0
+        }
+      ],
+      "case_id": "M-A6-P3-L",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "left",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A6",
+        "interaction_point": "button_L",
+        "target": "fx_prop_P3"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A6-P3-L.png",
+      "point": "button_L",
+      "prop": "fx_prop_P3",
+      "prop_point_height_px": 21.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 168.0,
+      "status": "PASS",
+      "target": [
+        194.0,
+        118.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A6",
+      "actor_arm_class": "long",
+      "actor_arm_length_px": 25.0,
+      "actor_height_px": 28,
+      "actor_start_x": 296.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        246.0,
+        118.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 272.0
+        }
+      ],
+      "case_id": "M-A6-P3-R",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "right",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A6",
+        "interaction_point": "button_R",
+        "target": "fx_prop_P3"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A6-P3-R.png",
+      "point": "button_R",
+      "prop": "fx_prop_P3",
+      "prop_point_height_px": 21.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 272.0,
+      "status": "PASS",
+      "target": [
+        246.0,
+        118.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A6",
+      "actor_arm_class": "long",
+      "actor_arm_length_px": 25.0,
+      "actor_height_px": 28,
+      "actor_start_x": 64.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        212.0,
+        118.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 186.0
+        }
+      ],
+      "case_id": "M-A6-P4-L",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "left",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A6",
+        "interaction_point": "button_L",
+        "target": "fx_prop_P4"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A6-P4-L.png",
+      "point": "button_L",
+      "prop": "fx_prop_P4",
+      "prop_point_height_px": 21.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 186.0,
+      "status": "PASS",
+      "target": [
+        212.0,
+        118.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A6",
+      "actor_arm_class": "long",
+      "actor_arm_length_px": 25.0,
+      "actor_height_px": 28,
+      "actor_start_x": 296.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        228.0,
+        118.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 254.0
+        }
+      ],
+      "case_id": "M-A6-P4-R",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "right",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A6",
+        "interaction_point": "button_R",
+        "target": "fx_prop_P4"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A6-P4-R.png",
+      "point": "button_R",
+      "prop": "fx_prop_P4",
+      "prop_point_height_px": 21.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 254.0,
+      "status": "PASS",
+      "target": [
+        228.0,
+        118.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A6",
+      "actor_arm_class": "long",
+      "actor_arm_length_px": 25.0,
+      "actor_height_px": 28,
+      "actor_start_x": 64.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        194.0,
+        109.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 172.0
+        }
+      ],
+      "case_id": "M-A6-P5-L",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "left",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A6",
+        "interaction_point": "button_L",
+        "target": "fx_prop_P5"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A6-P5-L.png",
+      "point": "button_L",
+      "prop": "fx_prop_P5",
+      "prop_point_height_px": 30.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 172.0,
+      "status": "PASS",
+      "target": [
+        194.0,
+        109.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A6",
+      "actor_arm_class": "long",
+      "actor_arm_length_px": 25.0,
+      "actor_height_px": 28,
+      "actor_start_x": 296.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        246.0,
+        109.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 268.0
+        }
+      ],
+      "case_id": "M-A6-P5-R",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "right",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A6",
+        "interaction_point": "button_R",
+        "target": "fx_prop_P5"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A6-P5-R.png",
+      "point": "button_R",
+      "prop": "fx_prop_P5",
+      "prop_point_height_px": 30.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 268.0,
+      "status": "PASS",
+      "target": [
+        246.0,
+        109.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A6",
+      "actor_arm_class": "long",
+      "actor_arm_length_px": 25.0,
+      "actor_height_px": 28,
+      "actor_start_x": 64.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        212.0,
+        109.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 190.0
+        }
+      ],
+      "case_id": "M-A6-P6-L",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "left",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A6",
+        "interaction_point": "button_L",
+        "target": "fx_prop_P6"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A6-P6-L.png",
+      "point": "button_L",
+      "prop": "fx_prop_P6",
+      "prop_point_height_px": 30.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 190.0,
+      "status": "PASS",
+      "target": [
+        212.0,
+        109.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A6",
+      "actor_arm_class": "long",
+      "actor_arm_length_px": 25.0,
+      "actor_height_px": 28,
+      "actor_start_x": 296.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        228.0,
+        109.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 250.0
+        }
+      ],
+      "case_id": "M-A6-P6-R",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "right",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A6",
+        "interaction_point": "button_R",
+        "target": "fx_prop_P6"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A6-P6-R.png",
+      "point": "button_R",
+      "prop": "fx_prop_P6",
+      "prop_point_height_px": 30.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 250.0,
+      "status": "PASS",
+      "target": [
+        228.0,
+        109.0
+      ]
+    },
+    {
+      "action": "press_crouch",
+      "actor": "fx_actor_A7",
+      "actor_arm_class": "short",
+      "actor_arm_length_px": 12.0,
+      "actor_height_px": 36,
+      "actor_start_x": 64.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        194.0,
+        126.0
+      ],
+      "attempts": [
+        {
+          "action": "press_crouch",
+          "reason": "OK",
+          "stand_x": 181.0
+        }
+      ],
+      "case_id": "M-A7-P1-L",
+      "contact_error": 0.0,
+      "contact_frame": 30,
+      "direction": "left",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A7",
+        "interaction_point": "button_L",
+        "target": "fx_prop_P1"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A7-P1-L.png",
+      "point": "button_L",
+      "prop": "fx_prop_P1",
+      "prop_point_height_px": 13.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 181.0,
+      "status": "PASS",
+      "target": [
+        194.0,
+        126.0
+      ]
+    },
+    {
+      "action": "press_crouch",
+      "actor": "fx_actor_A7",
+      "actor_arm_class": "short",
+      "actor_arm_length_px": 12.0,
+      "actor_height_px": 36,
+      "actor_start_x": 296.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        246.0,
+        126.0
+      ],
+      "attempts": [
+        {
+          "action": "press_crouch",
+          "reason": "OK",
+          "stand_x": 259.0
+        }
+      ],
+      "case_id": "M-A7-P1-R",
+      "contact_error": 0.0,
+      "contact_frame": 30,
+      "direction": "right",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A7",
+        "interaction_point": "button_R",
+        "target": "fx_prop_P1"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A7-P1-R.png",
+      "point": "button_R",
+      "prop": "fx_prop_P1",
+      "prop_point_height_px": 13.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 259.0,
+      "status": "PASS",
+      "target": [
+        246.0,
+        126.0
+      ]
+    },
+    {
+      "action": "press_crouch",
+      "actor": "fx_actor_A7",
+      "actor_arm_class": "short",
+      "actor_arm_length_px": 12.0,
+      "actor_height_px": 36,
+      "actor_start_x": 64.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        212.0,
+        126.0
+      ],
+      "attempts": [
+        {
+          "action": "press_crouch",
+          "reason": "OK",
+          "stand_x": 199.0
+        }
+      ],
+      "case_id": "M-A7-P2-L",
+      "contact_error": 0.0,
+      "contact_frame": 30,
+      "direction": "left",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A7",
+        "interaction_point": "button_L",
+        "target": "fx_prop_P2"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A7-P2-L.png",
+      "point": "button_L",
+      "prop": "fx_prop_P2",
+      "prop_point_height_px": 13.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 199.0,
+      "status": "PASS",
+      "target": [
+        212.0,
+        126.0
+      ]
+    },
+    {
+      "action": "press_crouch",
+      "actor": "fx_actor_A7",
+      "actor_arm_class": "short",
+      "actor_arm_length_px": 12.0,
+      "actor_height_px": 36,
+      "actor_start_x": 296.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        228.0,
+        126.0
+      ],
+      "attempts": [
+        {
+          "action": "press_crouch",
+          "reason": "OK",
+          "stand_x": 241.0
+        }
+      ],
+      "case_id": "M-A7-P2-R",
+      "contact_error": 0.0,
+      "contact_frame": 30,
+      "direction": "right",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A7",
+        "interaction_point": "button_R",
+        "target": "fx_prop_P2"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A7-P2-R.png",
+      "point": "button_R",
+      "prop": "fx_prop_P2",
+      "prop_point_height_px": 13.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 241.0,
+      "status": "PASS",
+      "target": [
+        228.0,
+        126.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A7",
+      "actor_arm_class": "short",
+      "actor_arm_length_px": 12.0,
+      "actor_height_px": 36,
+      "actor_start_x": 64.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        194.0,
+        118.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 181.0
+        }
+      ],
+      "case_id": "M-A7-P3-L",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "left",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A7",
+        "interaction_point": "button_L",
+        "target": "fx_prop_P3"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A7-P3-L.png",
+      "point": "button_L",
+      "prop": "fx_prop_P3",
+      "prop_point_height_px": 21.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 181.0,
+      "status": "PASS",
+      "target": [
+        194.0,
+        118.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A7",
+      "actor_arm_class": "short",
+      "actor_arm_length_px": 12.0,
+      "actor_height_px": 36,
+      "actor_start_x": 296.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        246.0,
+        118.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 259.0
+        }
+      ],
+      "case_id": "M-A7-P3-R",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "right",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A7",
+        "interaction_point": "button_R",
+        "target": "fx_prop_P3"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A7-P3-R.png",
+      "point": "button_R",
+      "prop": "fx_prop_P3",
+      "prop_point_height_px": 21.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 259.0,
+      "status": "PASS",
+      "target": [
+        246.0,
+        118.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A7",
+      "actor_arm_class": "short",
+      "actor_arm_length_px": 12.0,
+      "actor_height_px": 36,
+      "actor_start_x": 64.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        212.0,
+        118.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 199.0
+        }
+      ],
+      "case_id": "M-A7-P4-L",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "left",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A7",
+        "interaction_point": "button_L",
+        "target": "fx_prop_P4"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A7-P4-L.png",
+      "point": "button_L",
+      "prop": "fx_prop_P4",
+      "prop_point_height_px": 21.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 199.0,
+      "status": "PASS",
+      "target": [
+        212.0,
+        118.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A7",
+      "actor_arm_class": "short",
+      "actor_arm_length_px": 12.0,
+      "actor_height_px": 36,
+      "actor_start_x": 296.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        228.0,
+        118.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 241.0
+        }
+      ],
+      "case_id": "M-A7-P4-R",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "right",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A7",
+        "interaction_point": "button_R",
+        "target": "fx_prop_P4"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A7-P4-R.png",
+      "point": "button_R",
+      "prop": "fx_prop_P4",
+      "prop_point_height_px": 21.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 241.0,
+      "status": "PASS",
+      "target": [
+        228.0,
+        118.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A7",
+      "actor_arm_class": "short",
+      "actor_arm_length_px": 12.0,
+      "actor_height_px": 36,
+      "actor_start_x": 64.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        194.0,
+        109.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 186.0
+        }
+      ],
+      "case_id": "M-A7-P5-L",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "left",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A7",
+        "interaction_point": "button_L",
+        "target": "fx_prop_P5"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A7-P5-L.png",
+      "point": "button_L",
+      "prop": "fx_prop_P5",
+      "prop_point_height_px": 30.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 186.0,
+      "status": "PASS",
+      "target": [
+        194.0,
+        109.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A7",
+      "actor_arm_class": "short",
+      "actor_arm_length_px": 12.0,
+      "actor_height_px": 36,
+      "actor_start_x": 296.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        246.0,
+        109.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 254.0
+        }
+      ],
+      "case_id": "M-A7-P5-R",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "right",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A7",
+        "interaction_point": "button_R",
+        "target": "fx_prop_P5"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A7-P5-R.png",
+      "point": "button_R",
+      "prop": "fx_prop_P5",
+      "prop_point_height_px": 30.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 254.0,
+      "status": "PASS",
+      "target": [
+        246.0,
+        109.0
+      ]
+    },
+    {
+      "action": "",
+      "actor": "fx_actor_A7",
+      "actor_arm_class": "short",
+      "actor_arm_length_px": 12.0,
+      "actor_height_px": 36,
+      "actor_start_x": 64.0,
+      "actor_version": "1.0.0",
+      "actual": [],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "BODY_COLLISION"
+        },
+        {
+          "action": "reach_touch",
+          "reason": "BODY_COLLISION"
+        },
+        {
+          "action": "press_overhead",
+          "reason": "BODY_COLLISION"
+        }
+      ],
+      "case_id": "M-A7-P6-L",
+      "contact_error": null,
+      "contact_frame": -1,
+      "direction": "left",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A7",
+        "interaction_point": "button_L",
+        "target": "fx_prop_P6"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A7-P6-L.png",
+      "point": "button_L",
+      "prop": "fx_prop_P6",
+      "prop_point_height_px": 30.0,
+      "prop_version": "1.0.0",
+      "reason": "BODY_COLLISION",
+      "render_mode": "refused",
+      "stand_x": null,
+      "status": "FAIL",
+      "target": [
+        212.0,
+        109.0
+      ]
+    },
+    {
+      "action": "",
+      "actor": "fx_actor_A7",
+      "actor_arm_class": "short",
+      "actor_arm_length_px": 12.0,
+      "actor_height_px": 36,
+      "actor_start_x": 296.0,
+      "actor_version": "1.0.0",
+      "actual": [],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "BODY_COLLISION"
+        },
+        {
+          "action": "reach_touch",
+          "reason": "BODY_COLLISION"
+        },
+        {
+          "action": "press_overhead",
+          "reason": "BODY_COLLISION"
+        }
+      ],
+      "case_id": "M-A7-P6-R",
+      "contact_error": null,
+      "contact_frame": -1,
+      "direction": "right",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A7",
+        "interaction_point": "button_R",
+        "target": "fx_prop_P6"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A7-P6-R.png",
+      "point": "button_R",
+      "prop": "fx_prop_P6",
+      "prop_point_height_px": 30.0,
+      "prop_version": "1.0.0",
+      "reason": "BODY_COLLISION",
+      "render_mode": "refused",
+      "stand_x": null,
+      "status": "FAIL",
+      "target": [
+        228.0,
+        109.0
+      ]
+    },
+    {
+      "action": "press_crouch",
+      "actor": "fx_actor_A8",
+      "actor_arm_class": "standard",
+      "actor_arm_length_px": 18.0,
+      "actor_height_px": 36,
+      "actor_start_x": 64.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        194.0,
+        126.0
+      ],
+      "attempts": [
+        {
+          "action": "press_crouch",
+          "reason": "OK",
+          "stand_x": 175.0
+        }
+      ],
+      "case_id": "M-A8-P1-L",
+      "contact_error": 0.0,
+      "contact_frame": 30,
+      "direction": "left",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A8",
+        "interaction_point": "button_L",
+        "target": "fx_prop_P1"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A8-P1-L.png",
+      "point": "button_L",
+      "prop": "fx_prop_P1",
+      "prop_point_height_px": 13.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 175.0,
+      "status": "PASS",
+      "target": [
+        194.0,
+        126.0
+      ]
+    },
+    {
+      "action": "press_crouch",
+      "actor": "fx_actor_A8",
+      "actor_arm_class": "standard",
+      "actor_arm_length_px": 18.0,
+      "actor_height_px": 36,
+      "actor_start_x": 296.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        246.0,
+        126.0
+      ],
+      "attempts": [
+        {
+          "action": "press_crouch",
+          "reason": "OK",
+          "stand_x": 265.0
+        }
+      ],
+      "case_id": "M-A8-P1-R",
+      "contact_error": 0.0,
+      "contact_frame": 30,
+      "direction": "right",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A8",
+        "interaction_point": "button_R",
+        "target": "fx_prop_P1"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A8-P1-R.png",
+      "point": "button_R",
+      "prop": "fx_prop_P1",
+      "prop_point_height_px": 13.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 265.0,
+      "status": "PASS",
+      "target": [
+        246.0,
+        126.0
+      ]
+    },
+    {
+      "action": "press_crouch",
+      "actor": "fx_actor_A8",
+      "actor_arm_class": "standard",
+      "actor_arm_length_px": 18.0,
+      "actor_height_px": 36,
+      "actor_start_x": 64.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        212.0,
+        126.0
+      ],
+      "attempts": [
+        {
+          "action": "press_crouch",
+          "reason": "OK",
+          "stand_x": 193.0
+        }
+      ],
+      "case_id": "M-A8-P2-L",
+      "contact_error": 0.0,
+      "contact_frame": 30,
+      "direction": "left",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A8",
+        "interaction_point": "button_L",
+        "target": "fx_prop_P2"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A8-P2-L.png",
+      "point": "button_L",
+      "prop": "fx_prop_P2",
+      "prop_point_height_px": 13.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 193.0,
+      "status": "PASS",
+      "target": [
+        212.0,
+        126.0
+      ]
+    },
+    {
+      "action": "press_crouch",
+      "actor": "fx_actor_A8",
+      "actor_arm_class": "standard",
+      "actor_arm_length_px": 18.0,
+      "actor_height_px": 36,
+      "actor_start_x": 296.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        228.0,
+        126.0
+      ],
+      "attempts": [
+        {
+          "action": "press_crouch",
+          "reason": "OK",
+          "stand_x": 247.0
+        }
+      ],
+      "case_id": "M-A8-P2-R",
+      "contact_error": 0.0,
+      "contact_frame": 30,
+      "direction": "right",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A8",
+        "interaction_point": "button_R",
+        "target": "fx_prop_P2"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A8-P2-R.png",
+      "point": "button_R",
+      "prop": "fx_prop_P2",
+      "prop_point_height_px": 13.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 247.0,
+      "status": "PASS",
+      "target": [
+        228.0,
+        126.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A8",
+      "actor_arm_class": "standard",
+      "actor_arm_length_px": 18.0,
+      "actor_height_px": 36,
+      "actor_start_x": 64.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        194.0,
+        118.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 175.0
+        }
+      ],
+      "case_id": "M-A8-P3-L",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "left",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A8",
+        "interaction_point": "button_L",
+        "target": "fx_prop_P3"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A8-P3-L.png",
+      "point": "button_L",
+      "prop": "fx_prop_P3",
+      "prop_point_height_px": 21.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 175.0,
+      "status": "PASS",
+      "target": [
+        194.0,
+        118.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A8",
+      "actor_arm_class": "standard",
+      "actor_arm_length_px": 18.0,
+      "actor_height_px": 36,
+      "actor_start_x": 296.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        246.0,
+        118.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 265.0
+        }
+      ],
+      "case_id": "M-A8-P3-R",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "right",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A8",
+        "interaction_point": "button_R",
+        "target": "fx_prop_P3"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A8-P3-R.png",
+      "point": "button_R",
+      "prop": "fx_prop_P3",
+      "prop_point_height_px": 21.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 265.0,
+      "status": "PASS",
+      "target": [
+        246.0,
+        118.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A8",
+      "actor_arm_class": "standard",
+      "actor_arm_length_px": 18.0,
+      "actor_height_px": 36,
+      "actor_start_x": 64.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        212.0,
+        118.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 193.0
+        }
+      ],
+      "case_id": "M-A8-P4-L",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "left",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A8",
+        "interaction_point": "button_L",
+        "target": "fx_prop_P4"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A8-P4-L.png",
+      "point": "button_L",
+      "prop": "fx_prop_P4",
+      "prop_point_height_px": 21.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 193.0,
+      "status": "PASS",
+      "target": [
+        212.0,
+        118.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A8",
+      "actor_arm_class": "standard",
+      "actor_arm_length_px": 18.0,
+      "actor_height_px": 36,
+      "actor_start_x": 296.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        228.0,
+        118.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 247.0
+        }
+      ],
+      "case_id": "M-A8-P4-R",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "right",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A8",
+        "interaction_point": "button_R",
+        "target": "fx_prop_P4"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A8-P4-R.png",
+      "point": "button_R",
+      "prop": "fx_prop_P4",
+      "prop_point_height_px": 21.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 247.0,
+      "status": "PASS",
+      "target": [
+        228.0,
+        118.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A8",
+      "actor_arm_class": "standard",
+      "actor_arm_length_px": 18.0,
+      "actor_height_px": 36,
+      "actor_start_x": 64.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        194.0,
+        109.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 178.0
+        }
+      ],
+      "case_id": "M-A8-P5-L",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "left",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A8",
+        "interaction_point": "button_L",
+        "target": "fx_prop_P5"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A8-P5-L.png",
+      "point": "button_L",
+      "prop": "fx_prop_P5",
+      "prop_point_height_px": 30.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 178.0,
+      "status": "PASS",
+      "target": [
+        194.0,
+        109.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A8",
+      "actor_arm_class": "standard",
+      "actor_arm_length_px": 18.0,
+      "actor_height_px": 36,
+      "actor_start_x": 296.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        246.0,
+        109.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 262.0
+        }
+      ],
+      "case_id": "M-A8-P5-R",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "right",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A8",
+        "interaction_point": "button_R",
+        "target": "fx_prop_P5"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A8-P5-R.png",
+      "point": "button_R",
+      "prop": "fx_prop_P5",
+      "prop_point_height_px": 30.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 262.0,
+      "status": "PASS",
+      "target": [
+        246.0,
+        109.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A8",
+      "actor_arm_class": "standard",
+      "actor_arm_length_px": 18.0,
+      "actor_height_px": 36,
+      "actor_start_x": 64.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        212.0,
+        109.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 196.0
+        }
+      ],
+      "case_id": "M-A8-P6-L",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "left",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A8",
+        "interaction_point": "button_L",
+        "target": "fx_prop_P6"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A8-P6-L.png",
+      "point": "button_L",
+      "prop": "fx_prop_P6",
+      "prop_point_height_px": 30.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 196.0,
+      "status": "PASS",
+      "target": [
+        212.0,
+        109.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A8",
+      "actor_arm_class": "standard",
+      "actor_arm_length_px": 18.0,
+      "actor_height_px": 36,
+      "actor_start_x": 296.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        228.0,
+        109.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 244.0
+        }
+      ],
+      "case_id": "M-A8-P6-R",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "right",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A8",
+        "interaction_point": "button_R",
+        "target": "fx_prop_P6"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A8-P6-R.png",
+      "point": "button_R",
+      "prop": "fx_prop_P6",
+      "prop_point_height_px": 30.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 244.0,
+      "status": "PASS",
+      "target": [
+        228.0,
+        109.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A9",
+      "actor_arm_class": "long",
+      "actor_arm_length_px": 25.0,
+      "actor_height_px": 36,
+      "actor_start_x": 64.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        194.0,
+        126.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 168.0
+        }
+      ],
+      "case_id": "M-A9-P1-L",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "left",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A9",
+        "interaction_point": "button_L",
+        "target": "fx_prop_P1"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A9-P1-L.png",
+      "point": "button_L",
+      "prop": "fx_prop_P1",
+      "prop_point_height_px": 13.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 168.0,
+      "status": "PASS",
+      "target": [
+        194.0,
+        126.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A9",
+      "actor_arm_class": "long",
+      "actor_arm_length_px": 25.0,
+      "actor_height_px": 36,
+      "actor_start_x": 296.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        246.0,
+        126.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 272.0
+        }
+      ],
+      "case_id": "M-A9-P1-R",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "right",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A9",
+        "interaction_point": "button_R",
+        "target": "fx_prop_P1"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A9-P1-R.png",
+      "point": "button_R",
+      "prop": "fx_prop_P1",
+      "prop_point_height_px": 13.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 272.0,
+      "status": "PASS",
+      "target": [
+        246.0,
+        126.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A9",
+      "actor_arm_class": "long",
+      "actor_arm_length_px": 25.0,
+      "actor_height_px": 36,
+      "actor_start_x": 64.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        212.0,
+        126.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 186.0
+        }
+      ],
+      "case_id": "M-A9-P2-L",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "left",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A9",
+        "interaction_point": "button_L",
+        "target": "fx_prop_P2"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A9-P2-L.png",
+      "point": "button_L",
+      "prop": "fx_prop_P2",
+      "prop_point_height_px": 13.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 186.0,
+      "status": "PASS",
+      "target": [
+        212.0,
+        126.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A9",
+      "actor_arm_class": "long",
+      "actor_arm_length_px": 25.0,
+      "actor_height_px": 36,
+      "actor_start_x": 296.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        228.0,
+        126.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 254.0
+        }
+      ],
+      "case_id": "M-A9-P2-R",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "right",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A9",
+        "interaction_point": "button_R",
+        "target": "fx_prop_P2"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A9-P2-R.png",
+      "point": "button_R",
+      "prop": "fx_prop_P2",
+      "prop_point_height_px": 13.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 254.0,
+      "status": "PASS",
+      "target": [
+        228.0,
+        126.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A9",
+      "actor_arm_class": "long",
+      "actor_arm_length_px": 25.0,
+      "actor_height_px": 36,
+      "actor_start_x": 64.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        194.0,
+        118.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 168.0
+        }
+      ],
+      "case_id": "M-A9-P3-L",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "left",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A9",
+        "interaction_point": "button_L",
+        "target": "fx_prop_P3"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A9-P3-L.png",
+      "point": "button_L",
+      "prop": "fx_prop_P3",
+      "prop_point_height_px": 21.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 168.0,
+      "status": "PASS",
+      "target": [
+        194.0,
+        118.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A9",
+      "actor_arm_class": "long",
+      "actor_arm_length_px": 25.0,
+      "actor_height_px": 36,
+      "actor_start_x": 296.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        246.0,
+        118.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 272.0
+        }
+      ],
+      "case_id": "M-A9-P3-R",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "right",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A9",
+        "interaction_point": "button_R",
+        "target": "fx_prop_P3"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A9-P3-R.png",
+      "point": "button_R",
+      "prop": "fx_prop_P3",
+      "prop_point_height_px": 21.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 272.0,
+      "status": "PASS",
+      "target": [
+        246.0,
+        118.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A9",
+      "actor_arm_class": "long",
+      "actor_arm_length_px": 25.0,
+      "actor_height_px": 36,
+      "actor_start_x": 64.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        212.0,
+        118.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 186.0
+        }
+      ],
+      "case_id": "M-A9-P4-L",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "left",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A9",
+        "interaction_point": "button_L",
+        "target": "fx_prop_P4"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A9-P4-L.png",
+      "point": "button_L",
+      "prop": "fx_prop_P4",
+      "prop_point_height_px": 21.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 186.0,
+      "status": "PASS",
+      "target": [
+        212.0,
+        118.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A9",
+      "actor_arm_class": "long",
+      "actor_arm_length_px": 25.0,
+      "actor_height_px": 36,
+      "actor_start_x": 296.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        228.0,
+        118.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 254.0
+        }
+      ],
+      "case_id": "M-A9-P4-R",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "right",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A9",
+        "interaction_point": "button_R",
+        "target": "fx_prop_P4"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A9-P4-R.png",
+      "point": "button_R",
+      "prop": "fx_prop_P4",
+      "prop_point_height_px": 21.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 254.0,
+      "status": "PASS",
+      "target": [
+        228.0,
+        118.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A9",
+      "actor_arm_class": "long",
+      "actor_arm_length_px": 25.0,
+      "actor_height_px": 36,
+      "actor_start_x": 64.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        194.0,
+        109.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 170.0
+        }
+      ],
+      "case_id": "M-A9-P5-L",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "left",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A9",
+        "interaction_point": "button_L",
+        "target": "fx_prop_P5"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A9-P5-L.png",
+      "point": "button_L",
+      "prop": "fx_prop_P5",
+      "prop_point_height_px": 30.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 170.0,
+      "status": "PASS",
+      "target": [
+        194.0,
+        109.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A9",
+      "actor_arm_class": "long",
+      "actor_arm_length_px": 25.0,
+      "actor_height_px": 36,
+      "actor_start_x": 296.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        246.0,
+        109.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 270.0
+        }
+      ],
+      "case_id": "M-A9-P5-R",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "right",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A9",
+        "interaction_point": "button_R",
+        "target": "fx_prop_P5"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A9-P5-R.png",
+      "point": "button_R",
+      "prop": "fx_prop_P5",
+      "prop_point_height_px": 30.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 270.0,
+      "status": "PASS",
+      "target": [
+        246.0,
+        109.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A9",
+      "actor_arm_class": "long",
+      "actor_arm_length_px": 25.0,
+      "actor_height_px": 36,
+      "actor_start_x": 64.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        212.0,
+        109.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 188.0
+        }
+      ],
+      "case_id": "M-A9-P6-L",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "left",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A9",
+        "interaction_point": "button_L",
+        "target": "fx_prop_P6"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A9-P6-L.png",
+      "point": "button_L",
+      "prop": "fx_prop_P6",
+      "prop_point_height_px": 30.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 188.0,
+      "status": "PASS",
+      "target": [
+        212.0,
+        109.0
+      ]
+    },
+    {
+      "action": "press_stand",
+      "actor": "fx_actor_A9",
+      "actor_arm_class": "long",
+      "actor_arm_length_px": 25.0,
+      "actor_height_px": 36,
+      "actor_start_x": 296.0,
+      "actor_version": "1.0.0",
+      "actual": [
+        228.0,
+        109.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 252.0
+        }
+      ],
+      "case_id": "M-A9-P6-R",
+      "contact_error": 0.0,
+      "contact_frame": 24,
+      "direction": "right",
+      "group": "matrix",
+      "intent": {
+        "action": "press_button",
+        "actor": "fx_actor_A9",
+        "interaction_point": "button_R",
+        "target": "fx_prop_P6"
+      },
+      "png": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\run2/frames/M-A9-P6-R.png",
+      "point": "button_R",
+      "prop": "fx_prop_P6",
+      "prop_point_height_px": 30.0,
+      "prop_version": "1.0.0",
+      "reason": "OK",
+      "render_mode": "executed",
+      "stand_x": 252.0,
+      "status": "PASS",
+      "target": [
+        228.0,
+        109.0
+      ]
+    }
+  ],
+  "count": 108,
+  "elapsed_ms": 456,
+  "godot_version": "4.7.2-stable (official)",
+  "matrix_elapsed_ms": 454,
+  "mode": "matrix",
+  "perf": [
+    {
+      "case": "M-A1-P1-L",
+      "ms": 12
+    },
+    {
+      "case": "M-A1-P1-R",
+      "ms": 5
+    },
+    {
+      "case": "M-A1-P2-L",
+      "ms": 4
+    },
+    {
+      "case": "M-A1-P2-R",
+      "ms": 6
+    },
+    {
+      "case": "M-A1-P3-L",
+      "ms": 7
+    },
+    {
+      "case": "M-A1-P3-R",
+      "ms": 3
+    },
+    {
+      "case": "M-A1-P4-L",
+      "ms": 5
+    },
+    {
+      "case": "M-A1-P4-R",
+      "ms": 3
+    },
+    {
+      "case": "M-A1-P5-L",
+      "ms": 4
+    },
+    {
+      "case": "M-A1-P5-R",
+      "ms": 4
+    },
+    {
+      "case": "M-A1-P6-L",
+      "ms": 4
+    },
+    {
+      "case": "M-A1-P6-R",
+      "ms": 3
+    },
+    {
+      "case": "M-A2-P1-L",
+      "ms": 4
+    },
+    {
+      "case": "M-A2-P1-R",
+      "ms": 3
+    },
+    {
+      "case": "M-A2-P2-L",
+      "ms": 4
+    },
+    {
+      "case": "M-A2-P2-R",
+      "ms": 3
+    },
+    {
+      "case": "M-A2-P3-L",
+      "ms": 5
+    },
+    {
+      "case": "M-A2-P3-R",
+      "ms": 3
+    },
+    {
+      "case": "M-A2-P4-L",
+      "ms": 4
+    },
+    {
+      "case": "M-A2-P4-R",
+      "ms": 3
+    },
+    {
+      "case": "M-A2-P5-L",
+      "ms": 4
+    },
+    {
+      "case": "M-A2-P5-R",
+      "ms": 3
+    },
+    {
+      "case": "M-A2-P6-L",
+      "ms": 4
+    },
+    {
+      "case": "M-A2-P6-R",
+      "ms": 3
+    },
+    {
+      "case": "M-A3-P1-L",
+      "ms": 5
+    },
+    {
+      "case": "M-A3-P1-R",
+      "ms": 3
+    },
+    {
+      "case": "M-A3-P2-L",
+      "ms": 5
+    },
+    {
+      "case": "M-A3-P2-R",
+      "ms": 5
+    },
+    {
+      "case": "M-A3-P3-L",
+      "ms": 6
+    },
+    {
+      "case": "M-A3-P3-R",
+      "ms": 7
+    },
+    {
+      "case": "M-A3-P4-L",
+      "ms": 4
+    },
+    {
+      "case": "M-A3-P4-R",
+      "ms": 4
+    },
+    {
+      "case": "M-A3-P5-L",
+      "ms": 5
+    },
+    {
+      "case": "M-A3-P5-R",
+      "ms": 3
+    },
+    {
+      "case": "M-A3-P6-L",
+      "ms": 4
+    },
+    {
+      "case": "M-A3-P6-R",
+      "ms": 3
+    },
+    {
+      "case": "M-A4-P1-L",
+      "ms": 4
+    },
+    {
+      "case": "M-A4-P1-R",
+      "ms": 4
+    },
+    {
+      "case": "M-A4-P2-L",
+      "ms": 3
+    },
+    {
+      "case": "M-A4-P2-R",
+      "ms": 4
+    },
+    {
+      "case": "M-A4-P3-L",
+      "ms": 4
+    },
+    {
+      "case": "M-A4-P3-R",
+      "ms": 4
+    },
+    {
+      "case": "M-A4-P4-L",
+      "ms": 3
+    },
+    {
+      "case": "M-A4-P4-R",
+      "ms": 3
+    },
+    {
+      "case": "M-A4-P5-L",
+      "ms": 4
+    },
+    {
+      "case": "M-A4-P5-R",
+      "ms": 4
+    },
+    {
+      "case": "M-A4-P6-L",
+      "ms": 7
+    },
+    {
+      "case": "M-A4-P6-R",
+      "ms": 4
+    },
+    {
+      "case": "M-A5-P1-L",
+      "ms": 5
+    },
+    {
+      "case": "M-A5-P1-R",
+      "ms": 4
+    },
+    {
+      "case": "M-A5-P2-L",
+      "ms": 3
+    },
+    {
+      "case": "M-A5-P2-R",
+      "ms": 4
+    },
+    {
+      "case": "M-A5-P3-L",
+      "ms": 5
+    },
+    {
+      "case": "M-A5-P3-R",
+      "ms": 4
+    },
+    {
+      "case": "M-A5-P4-L",
+      "ms": 4
+    },
+    {
+      "case": "M-A5-P4-R",
+      "ms": 4
+    },
+    {
+      "case": "M-A5-P5-L",
+      "ms": 4
+    },
+    {
+      "case": "M-A5-P5-R",
+      "ms": 7
+    },
+    {
+      "case": "M-A5-P6-L",
+      "ms": 4
+    },
+    {
+      "case": "M-A5-P6-R",
+      "ms": 4
+    },
+    {
+      "case": "M-A6-P1-L",
+      "ms": 3
+    },
+    {
+      "case": "M-A6-P1-R",
+      "ms": 3
+    },
+    {
+      "case": "M-A6-P2-L",
+      "ms": 4
+    },
+    {
+      "case": "M-A6-P2-R",
+      "ms": 3
+    },
+    {
+      "case": "M-A6-P3-L",
+      "ms": 5
+    },
+    {
+      "case": "M-A6-P3-R",
+      "ms": 3
+    },
+    {
+      "case": "M-A6-P4-L",
+      "ms": 4
+    },
+    {
+      "case": "M-A6-P4-R",
+      "ms": 4
+    },
+    {
+      "case": "M-A6-P5-L",
+      "ms": 4
+    },
+    {
+      "case": "M-A6-P5-R",
+      "ms": 4
+    },
+    {
+      "case": "M-A6-P6-L",
+      "ms": 3
+    },
+    {
+      "case": "M-A6-P6-R",
+      "ms": 4
+    },
+    {
+      "case": "M-A7-P1-L",
+      "ms": 4
+    },
+    {
+      "case": "M-A7-P1-R",
+      "ms": 3
+    },
+    {
+      "case": "M-A7-P2-L",
+      "ms": 3
+    },
+    {
+      "case": "M-A7-P2-R",
+      "ms": 4
+    },
+    {
+      "case": "M-A7-P3-L",
+      "ms": 4
+    },
+    {
+      "case": "M-A7-P3-R",
+      "ms": 4
+    },
+    {
+      "case": "M-A7-P4-L",
+      "ms": 4
+    },
+    {
+      "case": "M-A7-P4-R",
+      "ms": 4
+    },
+    {
+      "case": "M-A7-P5-L",
+      "ms": 4
+    },
+    {
+      "case": "M-A7-P5-R",
+      "ms": 4
+    },
+    {
+      "case": "M-A7-P6-L",
+      "ms": 6
+    },
+    {
+      "case": "M-A7-P6-R",
+      "ms": 5
+    },
+    {
+      "case": "M-A8-P1-L",
+      "ms": 3
+    },
+    {
+      "case": "M-A8-P1-R",
+      "ms": 3
+    },
+    {
+      "case": "M-A8-P2-L",
+      "ms": 5
+    },
+    {
+      "case": "M-A8-P2-R",
+      "ms": 3
+    },
+    {
+      "case": "M-A8-P3-L",
+      "ms": 3
+    },
+    {
+      "case": "M-A8-P3-R",
+      "ms": 7
+    },
+    {
+      "case": "M-A8-P4-L",
+      "ms": 4
+    },
+    {
+      "case": "M-A8-P4-R",
+      "ms": 5
+    },
+    {
+      "case": "M-A8-P5-L",
+      "ms": 3
+    },
+    {
+      "case": "M-A8-P5-R",
+      "ms": 5
+    },
+    {
+      "case": "M-A8-P6-L",
+      "ms": 5
+    },
+    {
+      "case": "M-A8-P6-R",
+      "ms": 3
+    },
+    {
+      "case": "M-A9-P1-L",
+      "ms": 4
+    },
+    {
+      "case": "M-A9-P1-R",
+      "ms": 3
+    },
+    {
+      "case": "M-A9-P2-L",
+      "ms": 3
+    },
+    {
+      "case": "M-A9-P2-R",
+      "ms": 5
+    },
+    {
+      "case": "M-A9-P3-L",
+      "ms": 3
+    },
+    {
+      "case": "M-A9-P3-R",
+      "ms": 4
+    },
+    {
+      "case": "M-A9-P4-L",
+      "ms": 3
+    },
+    {
+      "case": "M-A9-P4-R",
+      "ms": 8
+    },
+    {
+      "case": "M-A9-P5-L",
+      "ms": 4
+    },
+    {
+      "case": "M-A9-P5-R",
+      "ms": 5
+    },
+    {
+      "case": "M-A9-P6-L",
+      "ms": 7
+    },
+    {
+      "case": "M-A9-P6-R",
+      "ms": 4
+    }
+  ]
+}

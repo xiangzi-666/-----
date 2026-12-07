@@ -1,0 +1,56 @@
+{
+  "dsl": "director-dsl",
+  "schemaVersion": "0.1",
+  "kind": "document",
+  "project": {
+    "id": "interact-non-prop",
+    "title": "interact 目标不是道具",
+    "fps": 30,
+    "width": 320,
+    "height": 180
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "actors": [
+        {
+          "id": "a",
+          "assetId": "fx_actor_A1",
+          "assetVersion": "1.0.0",
+          "position": { "x": 72, "y": 139 },
+          "facing": "right"
+        },
+        {
+          "id": "b",
+          "assetId": "fx_actor_A2",
+          "assetVersion": "1.0.0",
+          "position": { "x": 200, "y": 139 },
+          "facing": "left"
+        }
+      ],
+      "props": []
+    }
+  ],
+  "timeline": [
+    {
+      "id": "sh1",
+      "scene": "s1",
+      "start": 0,
+      "end": 100,
+      "camera": [
+        { "id": "c1", "start": 0, "duration": 100, "action": "fixed", "position": { "x": 160, "y": 90 } }
+      ],
+      "events": [
+        {
+          "id": "e1",
+          "subject": "a",
+          "start": 10,
+          "duration": 20,
+          "type": "interact",
+          "target": "b",
+          "point": "button_L"
+        }
+      ]
+    }
+  ]
+}

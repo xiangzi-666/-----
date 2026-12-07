@@ -1,0 +1,20 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.325 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4060 Laptop GPU
+
+RUNTIME_PROGRESS {"done":1,"frame":100,"pct":3,"png_bytes":6928,"total":30}
+RUNTIME_PROGRESS {"done":3,"frame":102,"pct":10,"png_bytes":6876,"total":30}
+RUNTIME_PROGRESS {"done":5,"frame":104,"pct":16,"png_bytes":6953,"total":30}
+RUNTIME_PROGRESS {"done":7,"frame":106,"pct":23,"png_bytes":6863,"total":30}
+RUNTIME_PROGRESS {"done":9,"frame":108,"pct":30,"png_bytes":6918,"total":30}
+RUNTIME_PROGRESS {"done":11,"frame":110,"pct":36,"png_bytes":6902,"total":30}
+RUNTIME_PROGRESS {"done":13,"frame":112,"pct":43,"png_bytes":6983,"total":30}
+RUNTIME_PROGRESS {"done":15,"frame":114,"pct":50,"png_bytes":6889,"total":30}
+RUNTIME_PROGRESS {"done":17,"frame":116,"pct":56,"png_bytes":6953,"total":30}
+RUNTIME_PROGRESS {"done":19,"frame":118,"pct":63,"png_bytes":6938,"total":30}
+RUNTIME_PROGRESS {"done":21,"frame":120,"pct":70,"png_bytes":6908,"total":30}
+RUNTIME_PROGRESS {"done":23,"frame":122,"pct":76,"png_bytes":6942,"total":30}
+RUNTIME_PROGRESS {"done":25,"frame":124,"pct":83,"png_bytes":6904,"total":30}
+RUNTIME_PROGRESS {"done":27,"frame":126,"pct":90,"png_bytes":6927,"total":30}
+RUNTIME_PROGRESS {"done":29,"frame":128,"pct":96,"png_bytes":6897,"total":30}
+RUNTIME_PROGRESS {"done":30,"frame":129,"pct":100,"png_bytes":6947,"total":30}
+RUNTIME_SUMMARY {"elapsed_ms":225,"engine_tag":"","errors":[],"fps":30.0,"frame_end":129,"frame_start":100,"frames_written":30,"inspect_errors":[],"label":"partial_range","manifest":"manifest.json","mode":"render","ok":true,"render":{"fps":30.0,"frame_end":129,"frame_start":100,"height":180,"prefix":"part_","width":320},"resolution":[320,180],"runtime":{"adapter":"NVIDIA GeForce RTX 4060 Laptop GPU","display_driver":"Windows","elapsed_ms":288,"godot":"4.7.2-stable (official)","os":"Windows","started_at":"2026-12-07T11:11:18Z"},"scene":"res://fixtures/stage_demo.tscn","task_path":"E:\\AnimationLab\\director-runtime-spike\\tasks\\partial_range.json","warnings":[]}

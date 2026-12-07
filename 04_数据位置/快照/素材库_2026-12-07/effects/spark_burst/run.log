@@ -1,0 +1,7 @@
+returncode=0 timed_out=False
+--- stdout ---
+png -> spark_burst.png (16x16 @1x)
+spritesheet -> spark_burst_sheet.png (69x18, 4 frames, horizontal) + json
+
+--- stderr ---
+

@@ -1,0 +1,199 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AnimationLab Director Plan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "title",
+    "logline",
+    "visualThesis",
+    "narrativeBeats",
+    "scenes",
+    "shots",
+    "soundPlan",
+    "toolUsage",
+    "risks",
+    "reviewResponse"
+  ],
+  "properties": {
+    "title": {
+      "type": "string"
+    },
+    "logline": {
+      "type": "string"
+    },
+    "visualThesis": {
+      "type": "string"
+    },
+    "narrativeBeats": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "purpose",
+          "tension",
+          "description"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "tension": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "scenes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "dramaticPurpose",
+          "staging",
+          "characters",
+          "props"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "dramaticPurpose": {
+            "type": "string"
+          },
+          "staging": {
+            "type": "string"
+          },
+          "characters": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "props": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "shots": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "sceneId",
+          "shotSize",
+          "angle",
+          "lensMm",
+          "movement",
+          "durationSeconds",
+          "description",
+          "action",
+          "cameraMotivation",
+          "transition"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "sceneId": {
+            "type": "string"
+          },
+          "shotSize": {
+            "type": "string"
+          },
+          "angle": {
+            "type": "string"
+          },
+          "lensMm": {
+            "type": "number",
+            "minimum": 8,
+            "maximum": 200
+          },
+          "movement": {
+            "type": "string"
+          },
+          "durationSeconds": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 60
+          },
+          "description": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          },
+          "cameraMotivation": {
+            "type": "string"
+          },
+          "transition": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "soundPlan": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "toolUsage": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tool",
+          "purpose",
+          "result"
+        ],
+        "properties": {
+          "tool": {
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "result": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "risks": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "reviewResponse": {
+      "type": "string"
+    }
+  }
+}

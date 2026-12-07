@@ -1,0 +1,13 @@
+{
+  "taskId": "task-mxd5eud6-ecea5c",
+  "productionId": "demo-mock",
+  "title": "导演台本演示：雨夜信标",
+  "mode": "mock",
+  "createdAt": "2026-12-07T10:49:38.106Z",
+  "budget": {
+    "maxWallClockMs": 1200000,
+    "maxTokens": 250000,
+    "maxToolCalls": 40,
+    "maxCostUsd": null
+  }
+}

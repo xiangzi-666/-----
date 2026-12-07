@@ -1,0 +1,707 @@
+{
+ "dir": "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\regression\\baseline",
+ "width": 320,
+ "height": 180,
+ "frames": [
+  {
+   "frame": 131,
+   "exists": true,
+   "groups": {
+    "hand": {
+     "count": 242,
+     "bbox": [
+      102,
+      113,
+      229,
+      125
+     ],
+     "centroid": [
+      176.4,
+      118.87
+     ]
+    },
+    "prop": {
+     "count": 368,
+     "bbox": [
+      121,
+      110,
+      138,
+      138
+     ],
+     "centroid": [
+      129.24,
+      123.01
+     ]
+    }
+   },
+   "distances": {
+    "hand:prop": 9
+   }
+  },
+  {
+   "frame": 133,
+   "exists": true,
+   "groups": {
+    "hand": {
+     "count": 1012,
+     "bbox": [
+      126,
+      80,
+      303,
+      113
+     ],
+     "centroid": [
+      262.83,
+      93.2
+     ]
+    },
+    "prop": {
+     "count": 1472,
+     "bbox": [
+      160,
+      74,
+      195,
+      131
+     ],
+     "centroid": [
+      176.98,
+      100.52
+     ]
+    }
+   },
+   "distances": {
+    "hand:prop": 9
+   }
+  },
+  {
+   "frame": 135,
+   "exists": true,
+   "groups": {
+    "hand": {
+     "count": 1012,
+     "bbox": [
+      126,
+      80,
+      303,
+      113
+     ],
+     "centroid": [
+      262.95,
+      93.2
+     ]
+    },
+    "prop": {
+     "count": 1472,
+     "bbox": [
+      160,
+      74,
+      195,
+      131
+     ],
+     "centroid": [
+      176.98,
+      100.52
+     ]
+    }
+   },
+   "distances": {
+    "hand:prop": 7
+   }
+  },
+  {
+   "frame": 137,
+   "exists": true,
+   "groups": {
+    "hand": {
+     "count": 1012,
+     "bbox": [
+      126,
+      80,
+      303,
+      113
+     ],
+     "centroid": [
+      262.95,
+      93.2
+     ]
+    },
+    "prop": {
+     "count": 1472,
+     "bbox": [
+      160,
+      74,
+      195,
+      131
+     ],
+     "centroid": [
+      176.98,
+      100.52
+     ]
+    }
+   },
+   "distances": {
+    "hand:prop": 7
+   }
+  },
+  {
+   "frame": 139,
+   "exists": true,
+   "groups": {
+    "hand": {
+     "count": 1012,
+     "bbox": [
+      126,
+      80,
+      303,
+      113
+     ],
+     "centroid": [
+      263.07,
+      93.2
+     ]
+    },
+    "prop": {
+     "count": 1472,
+     "bbox": [
+      160,
+      74,
+      195,
+      131
+     ],
+     "centroid": [
+      176.98,
+      100.52
+     ]
+    }
+   },
+   "distances": {
+    "hand:prop": 5
+   }
+  },
+  {
+   "frame": 141,
+   "exists": true,
+   "groups": {
+    "hand": {
+     "count": 1012,
+     "bbox": [
+      126,
+      80,
+      303,
+      113
+     ],
+     "centroid": [
+      263.19,
+      93.2
+     ]
+    },
+    "prop": {
+     "count": 1472,
+     "bbox": [
+      160,
+      74,
+      195,
+      131
+     ],
+     "centroid": [
+      176.98,
+      100.52
+     ]
+    }
+   },
+   "distances": {
+    "hand:prop": 3
+   }
+  },
+  {
+   "frame": 143,
+   "exists": true,
+   "groups": {
+    "hand": {
+     "count": 1012,
+     "bbox": [
+      126,
+      80,
+      303,
+      113
+     ],
+     "centroid": [
+      263.19,
+      93.2
+     ]
+    },
+    "prop": {
+     "count": 1472,
+     "bbox": [
+      160,
+      74,
+      195,
+      131
+     ],
+     "centroid": [
+      176.98,
+      100.52
+     ]
+    }
+   },
+   "distances": {
+    "hand:prop": 3
+   }
+  },
+  {
+   "frame": 145,
+   "exists": true,
+   "groups": {
+    "hand": {
+     "count": 1012,
+     "bbox": [
+      126,
+      80,
+      303,
+      113
+     ],
+     "centroid": [
+      263.31,
+      93.2
+     ]
+    },
+    "prop": {
+     "count": 1472,
+     "bbox": [
+      160,
+      74,
+      195,
+      131
+     ],
+     "centroid": [
+      176.98,
+      100.52
+     ]
+    }
+   },
+   "distances": {
+    "hand:prop": 1
+   }
+  },
+  {
+   "frame": 147,
+   "exists": true,
+   "groups": {
+    "hand": {
+     "count": 1012,
+     "bbox": [
+      126,
+      80,
+      303,
+      113
+     ],
+     "centroid": [
+      263.42,
+      93.2
+     ]
+    },
+    "prop": {
+     "count": 1472,
+     "bbox": [
+      160,
+      74,
+      195,
+      131
+     ],
+     "centroid": [
+      176.98,
+      100.52
+     ]
+    }
+   },
+   "distances": {
+    "hand:prop": 1
+   }
+  },
+  {
+   "frame": 149,
+   "exists": true,
+   "groups": {
+    "hand": {
+     "count": 1012,
+     "bbox": [
+      126,
+      80,
+      303,
+      113
+     ],
+     "centroid": [
+      263.42,
+      93.2
+     ]
+    },
+    "prop": {
+     "count": 1472,
+     "bbox": [
+      160,
+      74,
+      195,
+      131
+     ],
+     "centroid": [
+      176.98,
+      100.52
+     ]
+    }
+   },
+   "distances": {
+    "hand:prop": 1
+   }
+  },
+  {
+   "frame": 151,
+   "exists": true,
+   "groups": {
+    "hand": {
+     "count": 1012,
+     "bbox": [
+      126,
+      80,
+      303,
+      113
+     ],
+     "centroid": [
+      263.54,
+      93.2
+     ]
+    },
+    "prop": {
+     "count": 1520,
+     "bbox": [
+      154,
+      64,
+      203,
+      131
+     ],
+     "centroid": [
+      177.01,
+      99.67
+     ]
+    }
+   },
+   "distances": {
+    "hand:prop": 1
+   }
+  },
+  {
+   "frame": 153,
+   "exists": true,
+   "groups": {
+    "hand": {
+     "count": 1012,
+     "bbox": [
+      126,
+      80,
+      303,
+      113
+     ],
+     "centroid": [
+      263.66,
+      93.2
+     ]
+    },
+    "prop": {
+     "count": 1520,
+     "bbox": [
+      154,
+      64,
+      203,
+      131
+     ],
+     "centroid": [
+      177.01,
+      99.67
+     ]
+    }
+   },
+   "distances": {
+    "hand:prop": 1
+   }
+  },
+  {
+   "frame": 155,
+   "exists": true,
+   "groups": {
+    "hand": {
+     "count": 1012,
+     "bbox": [
+      126,
+      80,
+      303,
+      113
+     ],
+     "centroid": [
+      263.66,
+      93.2
+     ]
+    },
+    "prop": {
+     "count": 1520,
+     "bbox": [
+      152,
+      62,
+      205,
+      131
+     ],
+     "centroid": [
+      177.01,
+      99.64
+     ]
+    }
+   },
+   "distances": {
+    "hand:prop": 1
+   }
+  },
+  {
+   "frame": 157,
+   "exists": true,
+   "groups": {
+    "hand": {
+     "count": 1012,
+     "bbox": [
+      126,
+      80,
+      303,
+      113
+     ],
+     "centroid": [
+      263.78,
+      93.2
+     ]
+    },
+    "prop": {
+     "count": 1520,
+     "bbox": [
+      152,
+      62,
+      205,
+      131
+     ],
+     "centroid": [
+      177.01,
+      99.64
+     ]
+    }
+   },
+   "distances": {
+    "hand:prop": 1
+   }
+  },
+  {
+   "frame": 159,
+   "exists": true,
+   "groups": {
+    "hand": {
+     "count": 1012,
+     "bbox": [
+      126,
+      80,
+      303,
+      113
+     ],
+     "centroid": [
+      263.9,
+      93.2
+     ]
+    },
+    "prop": {
+     "count": 1500,
+     "bbox": [
+      150,
+      60,
+      207,
+      131
+     ],
+     "centroid": [
+      177.1,
+      99.49
+     ]
+    }
+   },
+   "distances": {
+    "hand:prop": 1
+   }
+  },
+  {
+   "frame": 161,
+   "exists": true,
+   "groups": {
+    "hand": {
+     "count": 1012,
+     "bbox": [
+      126,
+      80,
+      303,
+      113
+     ],
+     "centroid": [
+      263.9,
+      93.2
+     ]
+    },
+    "prop": {
+     "count": 1500,
+     "bbox": [
+      150,
+      60,
+      207,
+      131
+     ],
+     "centroid": [
+      177.1,
+      99.49
+     ]
+    }
+   },
+   "distances": {
+    "hand:prop": 1
+   }
+  },
+  {
+   "frame": 163,
+   "exists": true,
+   "groups": {
+    "hand": {
+     "count": 1012,
+     "bbox": [
+      126,
+      80,
+      303,
+      113
+     ],
+     "centroid": [
+      263.9,
+      93.2
+     ]
+    },
+    "prop": {
+     "count": 1500,
+     "bbox": [
+      148,
+      58,
+      209,
+      131
+     ],
+     "centroid": [
+      177.1,
+      99.45
+     ]
+    }
+   },
+   "distances": {
+    "hand:prop": 1
+   }
+  },
+  {
+   "frame": 165,
+   "exists": true,
+   "groups": {
+    "hand": {
+     "count": 1012,
+     "bbox": [
+      126,
+      80,
+      303,
+      113
+     ],
+     "centroid": [
+      263.9,
+      93.2
+     ]
+    },
+    "prop": {
+     "count": 1500,
+     "bbox": [
+      148,
+      58,
+      209,
+      131
+     ],
+     "centroid": [
+      177.1,
+      99.45
+     ]
+    }
+   },
+   "distances": {
+    "hand:prop": 1
+   }
+  },
+  {
+   "frame": 167,
+   "exists": true,
+   "groups": {
+    "hand": {
+     "count": 1012,
+     "bbox": [
+      126,
+      80,
+      303,
+      113
+     ],
+     "centroid": [
+      263.9,
+      93.2
+     ]
+    },
+    "prop": {
+     "count": 1500,
+     "bbox": [
+      154,
+      64,
+      203,
+      131
+     ],
+     "centroid": [
+      177.1,
+      99.55
+     ]
+    }
+   },
+   "distances": {
+    "hand:prop": 1
+   }
+  },
+  {
+   "frame": 169,
+   "exists": true,
+   "groups": {
+    "hand": {
+     "count": 1012,
+     "bbox": [
+      126,
+      80,
+      303,
+      113
+     ],
+     "centroid": [
+      263.9,
+      93.2
+     ]
+    },
+    "prop": {
+     "count": 1500,
+     "bbox": [
+      154,
+      64,
+      203,
+      131
+     ],
+     "centroid": [
+      177.1,
+      99.55
+     ]
+    }
+   },
+   "distances": {
+    "hand:prop": 1
+   }
+  }
+ ]
+}

@@ -1,0 +1,60 @@
+{
+  "input": "temp/_test_assets/reference-3cuts-audio.mp4",
+  "mode": "uniform",
+  "output_dir": "analysis/tests/keyframes",
+  "requested": 6,
+  "truncated_to_max_frames": false,
+  "max_frames": 60,
+  "frames": [
+    {
+      "index": 0,
+      "timestamp": 0.857,
+      "timecode": "00:00:00.857",
+      "path": "analysis/tests/keyframes/keyframes/kf_000_00-00-00.857.png",
+      "label": "00:00:00.857"
+    },
+    {
+      "index": 1,
+      "timestamp": 1.714,
+      "timecode": "00:00:01.714",
+      "path": "analysis/tests/keyframes/keyframes/kf_001_00-00-01.714.png",
+      "label": "00:00:01.714"
+    },
+    {
+      "index": 2,
+      "timestamp": 2.571,
+      "timecode": "00:00:02.571",
+      "path": "analysis/tests/keyframes/keyframes/kf_002_00-00-02.571.png",
+      "label": "00:00:02.571"
+    },
+    {
+      "index": 3,
+      "timestamp": 3.429,
+      "timecode": "00:00:03.429",
+      "path": "analysis/tests/keyframes/keyframes/kf_003_00-00-03.429.png",
+      "label": "00:00:03.429"
+    },
+    {
+      "index": 4,
+      "timestamp": 4.286,
+      "timecode": "00:00:04.286",
+      "path": "analysis/tests/keyframes/keyframes/kf_004_00-00-04.286.png",
+      "label": "00:00:04.286"
+    },
+    {
+      "index": 5,
+      "timestamp": 5.143,
+      "timecode": "00:00:05.143",
+      "path": "analysis/tests/keyframes/keyframes/kf_005_00-00-05.143.png",
+      "label": "00:00:05.143"
+    }
+  ],
+  "contact_sheet": {
+    "path": "analysis/tests/keyframes/contact-sheets/contact-sheet-2a6f65e0.jpg",
+    "width": 744,
+    "height": 368,
+    "cells": 6,
+    "columns": 3
+  },
+  "scenes": null
+}

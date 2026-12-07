@@ -1,0 +1,189 @@
+{
+ "job_id": "ebcb40b4d2e9",
+ "kind": "animation",
+ "status": "succeeded",
+ "created_at": "2026-12-07T17:22:13+08:00",
+ "started_at": "2026-12-07T17:22:13+08:00",
+ "finished_at": "2026-12-07T17:22:14+08:00",
+ "duration_ms": 436,
+ "request": {
+  "input": "inputs/knight_strip.png",
+  "name": "knight_walk_172208",
+  "frame_width": 32,
+  "frame_height": 32,
+  "cols": null,
+  "rows": null,
+  "frame_count": null,
+  "fps": null,
+  "durations_ms": [
+   120,
+   120,
+   160,
+   120
+  ],
+  "tag": "walk",
+  "loop": 0,
+  "gif_scale": 6,
+  "transparent": true,
+  "output_dir": null,
+  "overwrite": false
+ },
+ "result": {
+  "asset": {
+   "name": "knight_walk_172208",
+   "kind": "animation",
+   "dir": "animations/knight_walk_172208",
+   "primary": "animations/knight_walk_172208/knight_walk_172208.gif"
+  },
+  "grid": {
+   "cols": 4,
+   "rows": 1,
+   "frames": 4
+  },
+  "durations_ms": [
+   120,
+   120,
+   160,
+   120
+  ],
+  "avg_fps": 7.69,
+  "gif": {
+   "path": "animations/knight_walk_172208/knight_walk_172208.gif",
+   "container_path": "/data/assets/animations/knight_walk_172208/knight_walk_172208.gif",
+   "size_bytes": 13089,
+   "sha256": "e378075b94d12f13256c2da64fed078aecc91c7d8e7d925a6332cbe2dc4d7e81",
+   "kind": "gif",
+   "format": "GIF",
+   "width": 192,
+   "height": 192,
+   "mode": "P",
+   "frames": 4
+  },
+  "outputs": [
+   {
+    "path": "animations/knight_walk_172208/knight_walk_172208.gif",
+    "container_path": "/data/assets/animations/knight_walk_172208/knight_walk_172208.gif",
+    "size_bytes": 13089,
+    "sha256": "e378075b94d12f13256c2da64fed078aecc91c7d8e7d925a6332cbe2dc4d7e81",
+    "kind": "gif",
+    "format": "GIF",
+    "width": 192,
+    "height": 192,
+    "mode": "P",
+    "frames": 4
+   },
+   {
+    "path": "animations/knight_walk_172208/knight_walk_172208_frame1.png",
+    "container_path": "/data/assets/animations/knight_walk_172208/knight_walk_172208_frame1.png",
+    "size_bytes": 649,
+    "sha256": "2041831f7862e2ae2fab20be81970fcc0dc72dbdbdc66f42ae0b84cfbd235af9",
+    "kind": "png",
+    "format": "PNG",
+    "width": 32,
+    "height": 32,
+    "mode": "RGBA",
+    "has_transparency": true
+   },
+   {
+    "path": "animations/knight_walk_172208/knight_walk_172208_preview.png",
+    "container_path": "/data/assets/animations/knight_walk_172208/knight_walk_172208_preview.png",
+    "size_bytes": 4382,
+    "sha256": "dd9a855a2b004769c326b7ce243276b2c5c90f58ea854d8999c5d870c07d1f48",
+    "kind": "png",
+    "format": "PNG",
+    "width": 778,
+    "height": 212,
+    "mode": "RGB",
+    "has_transparency": false
+   },
+   {
+    "path": "animations/knight_walk_172208/knight_walk_172208_sheet.json",
+    "container_path": "/data/assets/animations/knight_walk_172208/knight_walk_172208_sheet.json",
+    "size_bytes": 1493,
+    "sha256": "58a702fe7a1a60441c2afe01b8a0d07983fccd28ededbe7da8e77fde3a26453c",
+    "kind": "json"
+   },
+   {
+    "path": "animations/knight_walk_172208/knight_walk_172208_sheet.png",
+    "container_path": "/data/assets/animations/knight_walk_172208/knight_walk_172208_sheet.png",
+    "size_bytes": 1018,
+    "sha256": "31f4f15d81723ae20070062965a166071a81f5e253c3e98b44651476bb36c420",
+    "kind": "png",
+    "format": "PNG",
+    "width": 133,
+    "height": 34,
+    "mode": "RGBA",
+    "has_transparency": true
+   }
+  ],
+  "metadata": {
+   "path": "metadata/animation/knight_walk_172208.json",
+   "container_path": "/data/assets/metadata/animation/knight_walk_172208.json"
+  },
+  "promoted": {
+   "target": "animations/knight_walk_172208",
+   "previous_version": null,
+   "file_count": 5
+  },
+  "validation": [
+   {
+    "id": "file_exists",
+    "level": "error",
+    "passed": true,
+    "detail": "knight_walk_172208_sheet.png (1018 bytes)"
+   },
+   {
+    "id": "format",
+    "level": "info",
+    "passed": true,
+    "detail": "format=PNG, mode=RGBA"
+   },
+   {
+    "id": "dimensions",
+    "level": "info",
+    "passed": true,
+    "detail": "133x34"
+   },
+   {
+    "id": "alpha_channel",
+    "level": "info",
+    "passed": true,
+    "detail": "含 alpha 通道"
+   },
+   {
+    "id": "binary_alpha",
+    "level": "warning",
+    "passed": true,
+    "detail": "alpha 为二值"
+   },
+   {
+    "id": "color_count",
+    "level": "info",
+    "passed": true,
+    "detail": "18 种不透明颜色"
+   },
+   {
+    "id": "pixel_grid",
+    "level": "warning",
+    "passed": true,
+    "detail": "已是 1x 母版"
+   },
+   {
+    "id": "file_size",
+    "level": "warning",
+    "passed": true,
+    "detail": "0.2 bytes/px"
+   },
+   {
+    "id": "isolated_pixels",
+    "level": "warning",
+    "passed": true,
+    "detail": "无孤立像素"
+   }
+  ]
+ },
+ "error": null,
+ "logs": [
+  "job finished OK"
+ ]
+}

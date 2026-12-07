@@ -1,0 +1,13 @@
+{
+  "schema": "delivery-receipt/1",
+  "bundle_id": "d44c5bcfeb02",
+  "project": "E:\\AnimationLab\\projects\\godot-asset-lab",
+  "at": "2026-12-07T18:43:04+08:00",
+  "status": "already_installed",
+  "asset_id": "character/dlvdup_184057",
+  "version": 1,
+  "target": "res://assets/delivered/character/dlvdup_184057/v1",
+  "content_hash": "0fb8201f57ef9941e6a79f64c27fc237a8acd8b96a8ae5d46b3cb05ef0ae96ee",
+  "warnings": [],
+  "error": null
+}

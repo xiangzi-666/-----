@@ -1,0 +1,87 @@
+{
+  "format": "director.runtime.test-task",
+  "label": "demo_camera",
+  "ops": [
+    {
+      "node": "Actor",
+      "op": "place_object",
+      "position": [
+        -1.4,
+        0.75,
+        0.9
+      ],
+      "rotation_deg": [
+        0.0,
+        18.0,
+        0.0
+      ]
+    },
+    {
+      "easing": "linear",
+      "end_frame": 71,
+      "from": [
+        0.0,
+        20.0,
+        0.0
+      ],
+      "node": "Prop",
+      "op": "animate_object",
+      "property": "rotation_deg",
+      "start_frame": 0,
+      "to": [
+        0.0,
+        380.0,
+        0.0
+      ]
+    },
+    {
+      "easing": "ease_in_out",
+      "end_frame": 71,
+      "fov_from": 46.0,
+      "fov_to": 34.0,
+      "mode": "look_at",
+      "node": "Camera3D",
+      "op": "control_camera",
+      "position_from": [
+        -3.6,
+        2.6,
+        6.4
+      ],
+      "position_to": [
+        3.2,
+        3.4,
+        6.0
+      ],
+      "start_frame": 0,
+      "target_from": [
+        -1.0,
+        0.9,
+        0.4
+      ],
+      "target_to": [
+        1.6,
+        1.0,
+        0.2
+      ]
+    },
+    {
+      "animation": "bob",
+      "loop": true,
+      "node": "OrbAnim",
+      "offset": 0.0,
+      "op": "play_action",
+      "speed": 0.75,
+      "start_frame": 0
+    }
+  ],
+  "render": {
+    "fps": 24.0,
+    "frame_end": 71,
+    "frame_start": 0,
+    "height": 540,
+    "prefix": "cam_",
+    "width": 960
+  },
+  "scene": "res://fixtures/stage_demo.tscn",
+  "version": 1
+}

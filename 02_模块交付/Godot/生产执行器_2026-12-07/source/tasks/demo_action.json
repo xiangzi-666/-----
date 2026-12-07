@@ -1,0 +1,45 @@
+{
+  "format": "director.runtime.test-task",
+  "version": 1,
+  "label": "demo_action",
+  "note": "临时测试指令（非正式 DSL）：低分辨率、只靠 AnimationPlayer 驱动，验证片段 seek/循环/倍速",
+  "scene": "res://fixtures/stage_demo.tscn",
+  "render": {
+    "width": 480,
+    "height": 270,
+    "fps": 30,
+    "frame_start": 0,
+    "frame_end": 89,
+    "prefix": "act_"
+  },
+  "ops": [
+    {
+      "op": "place_object",
+      "node": "Actor",
+      "position": [-2.2, 0.75, 0.6],
+      "rotation_deg": [0, -12, 0]
+    },
+    {
+      "op": "place_object",
+      "node": "Prop",
+      "position": [2.0, 0.45, 0.4],
+      "rotation_deg": [0, 35, 0]
+    },
+    {
+      "op": "control_camera",
+      "node": "Camera3D",
+      "mode": "look_at",
+      "position": [0.4, 2.4, 6.6],
+      "target": [0.1, 1.05, 0],
+      "fov": 42
+    },
+    {
+      "op": "play_action",
+      "node": "OrbAnim",
+      "animation": "spin",
+      "start_frame": 0,
+      "speed": 1.25,
+      "loop": true
+    }
+  ]
+}

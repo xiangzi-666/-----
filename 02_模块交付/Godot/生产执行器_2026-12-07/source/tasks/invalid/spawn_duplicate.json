@@ -1,0 +1,10 @@
+{
+  "format": "director.runtime.test-task",
+  "version": 1,
+  "label": "spawn_duplicate",
+  "scene": "res://fixtures/stage_demo.tscn",
+  "render": {"width": 320, "height": 180, "fps": 30, "frame_start": 0, "frame_end": 3},
+  "ops": [
+    {"op": "spawn_object", "name": "Actor", "shape": "box", "size": [1, 1, 1], "position": [0, 1, 0]}
+  ]
+}

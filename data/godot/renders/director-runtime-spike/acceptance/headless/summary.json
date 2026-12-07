@@ -1,0 +1,29 @@
+{
+  "engine_tag": "",
+  "error": {
+    "code": "HEADLESS_CANNOT_RENDER",
+    "message": "headless 模式没有渲染设备，无法输出 PNG；渲染请使用窗口模式（不传 --headless）"
+  },
+  "errors": [
+    {
+      "code": "HEADLESS_CANNOT_RENDER",
+      "fields": {},
+      "message": "headless 模式没有渲染设备，无法输出 PNG；渲染请使用窗口模式（不传 --headless）"
+    }
+  ],
+  "label": "",
+  "mode": "render",
+  "ok": false,
+  "render": {},
+  "runtime": {
+    "adapter": "",
+    "display_driver": "headless",
+    "elapsed_ms": 1,
+    "godot": "4.7.2-stable (official)",
+    "os": "Windows",
+    "started_at": "2026-12-07T11:11:18Z"
+  },
+  "scene": "",
+  "task_path": "E:\\AnimationLab\\director-runtime-spike\\tasks\\demo_basic.json",
+  "warnings": []
+}

@@ -1,0 +1,52 @@
+{
+ "job_id": "c461c5ea76e7",
+ "kind": "prop",
+ "status": "failed",
+ "created_at": "2026-12-07T18:43:42+08:00",
+ "started_at": "2026-12-07T18:43:42+08:00",
+ "finished_at": "2026-12-07T18:43:42+08:00",
+ "duration_ms": 23,
+ "request": {
+  "name": "badtype",
+  "source": "template",
+  "template": null,
+  "params": {
+   "type": "nope"
+  },
+  "build_script": null,
+  "build_script_path": null,
+  "source_image": null,
+  "clean": {
+   "strip_checker": false,
+   "scale": "auto",
+   "max_colors": 24,
+   "harden_alpha": true,
+   "despeckle": 2,
+   "dedupe": 10,
+   "dehalo": false,
+   "quantize_dither": false
+  },
+  "output_dir": null,
+  "overwrite": false,
+  "scale": 8,
+  "formats": [
+   "png",
+   "png_scaled",
+   "sheet",
+   "gif"
+  ],
+  "palette": null,
+  "sheet_layout": "grid",
+  "sheet_padding": 1,
+  "metadata": {}
+ },
+ "result": null,
+ "error": {
+  "code": "INVALID_PARAM",
+  "message": "未知道具类型 'nope'，可选：['potion', 'crate', 'coin', 'chest', 'key', 'sword']"
+ },
+ "logs": [
+  "template=prop params={\"type\": \"nope\"}",
+  "job failed: INVALID_PARAM: 未知道具类型 'nope'，可选：['potion', 'crate', 'coin', 'chest', 'key', 'sword']"
+ ]
+}

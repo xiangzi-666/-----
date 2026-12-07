@@ -1,0 +1,762 @@
+{
+  "count": 6,
+  "elapsed_ms": 25,
+  "godot_version": "4.7.2-stable (official)",
+  "mode": "scenarios",
+  "perf": [],
+  "scenarios": [
+    {
+      "checks": {
+        "actions_resolved": true,
+        "first_pass": true,
+        "no_state_leak": true,
+        "second_pass": true,
+        "stand_differs": true,
+        "two_events": true
+      },
+      "first": {
+        "contact_error": 0.0,
+        "contact_frame": 24,
+        "event_frames": [
+          24
+        ],
+        "executed": true,
+        "facing": "left",
+        "final_reason": "OK",
+        "final_status": "PASS",
+        "prop_state": "on",
+        "reasons": [],
+        "resolve": {
+          "action": "press_stand",
+          "actual": [
+            194.0,
+            118.0
+          ],
+          "attempts": [
+            {
+              "action": "press_stand",
+              "reason": "OK",
+              "stand_x": 176.0
+            }
+          ],
+          "contact_frame": 24,
+          "error": 0.0,
+          "reason": "OK",
+          "stand_x": 176.0,
+          "status": "PASS",
+          "target": [
+            194.0,
+            118.0
+          ]
+        },
+        "trigger_frame": 24
+      },
+      "id": "SC-A",
+      "name": "单角色连续操作两个道具",
+      "second": {
+        "contact_error": 0.0,
+        "contact_frame": 24,
+        "event_frames": [
+          24
+        ],
+        "executed": true,
+        "facing": "left",
+        "final_reason": "OK",
+        "final_status": "PASS",
+        "prop_state": "on",
+        "reasons": [],
+        "resolve": {
+          "action": "press_stand",
+          "actual": [
+            212.0,
+            118.0
+          ],
+          "attempts": [
+            {
+              "action": "press_stand",
+              "reason": "OK",
+              "stand_x": 194.0
+            }
+          ],
+          "contact_frame": 24,
+          "error": 0.0,
+          "reason": "OK",
+          "stand_x": 194.0,
+          "status": "PASS",
+          "target": [
+            212.0,
+            118.0
+          ]
+        },
+        "trigger_frame": 24
+      },
+      "shots": [
+        "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\scenarios/frames/SA-A-console.png",
+        "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\scenarios/frames/SA-A-beacon.png"
+      ],
+      "status": "PASS"
+    },
+    {
+      "actor1": {
+        "contact_error": 0.0,
+        "contact_frame": 24,
+        "event_frames": [
+          24
+        ],
+        "executed": true,
+        "facing": "left",
+        "final_reason": "OK",
+        "final_status": "PASS",
+        "prop_state": "on",
+        "reasons": [],
+        "resolve": {
+          "action": "press_stand",
+          "actual": [
+            194.0,
+            118.0
+          ],
+          "attempts": [
+            {
+              "action": "press_stand",
+              "reason": "OK",
+              "stand_x": 176.0
+            }
+          ],
+          "contact_frame": 24,
+          "error": 0.0,
+          "reason": "OK",
+          "stand_x": 176.0,
+          "status": "PASS",
+          "target": [
+            194.0,
+            118.0
+          ]
+        },
+        "trigger_frame": 24
+      },
+      "actor2": {
+        "contact_error": 0.0,
+        "contact_frame": 24,
+        "event_frames": [
+          24
+        ],
+        "executed": true,
+        "facing": "left",
+        "final_reason": "OK",
+        "final_status": "PASS",
+        "prop_state": "on",
+        "reasons": [],
+        "resolve": {
+          "action": "press_stand",
+          "actual": [
+            260.0,
+            109.0
+          ],
+          "attempts": [
+            {
+              "action": "press_stand",
+              "reason": "OK",
+              "stand_x": 236.0
+            }
+          ],
+          "contact_frame": 24,
+          "error": 0.0,
+          "reason": "OK",
+          "stand_x": 236.0,
+          "status": "PASS",
+          "target": [
+            260.0,
+            109.0
+          ]
+        },
+        "trigger_frame": 24
+      },
+      "checks": {
+        "actor1_pass": true,
+        "actor2_pass": true,
+        "different_stands": true,
+        "independent_events": true,
+        "independent_states": true
+      },
+      "id": "SC-B",
+      "name": "两角色分别操作不同道具",
+      "shots": [
+        "E:\\AnimationLab\\renders\\godot-asset-lab\\validation-20261206-contact-compat\\lab\\scenarios/frames/SB-two-actors.png"
+      ],
+      "status": "PASS"
+    },
+    {
+      "after_release": {
+        "contact_error": 0.0,
+        "contact_frame": 24,
+        "event_frames": [
+          24
+        ],
+        "executed": true,
+        "facing": "left",
+        "final_reason": "OK",
+        "final_status": "PASS",
+        "prop_state": "on",
+        "reasons": [],
+        "resolve": {
+          "action": "press_stand",
+          "actual": [
+            194.0,
+            118.0
+          ],
+          "attempts": [
+            {
+              "action": "press_stand",
+              "reason": "OK",
+              "stand_x": 168.0
+            }
+          ],
+          "contact_frame": 24,
+          "error": 0.0,
+          "reason": "OK",
+          "stand_x": 168.0,
+          "status": "PASS",
+          "target": [
+            194.0,
+            118.0
+          ]
+        },
+        "trigger_frame": 24
+      },
+      "blocked": {
+        "event_frames": [],
+        "executed": false,
+        "final_reason": "CONFLICT_OCCUPIED",
+        "final_status": "BLOCKED",
+        "resolve": {
+          "action": "",
+          "actual": [],
+          "attempts": [],
+          "contact_frame": -1,
+          "error": null,
+          "reason": "CONFLICT_OCCUPIED",
+          "stand_x": null,
+          "status": "FAIL",
+          "target": [
+            194.0,
+            118.0
+          ]
+        }
+      },
+      "checks": {
+        "after_release_pass": true,
+        "first_pass": true,
+        "second_blocked": true,
+        "second_no_event": true
+      },
+      "first": {
+        "contact_error": 0.0,
+        "contact_frame": 24,
+        "event_frames": [
+          24
+        ],
+        "executed": true,
+        "facing": "left",
+        "final_reason": "OK",
+        "final_status": "PASS",
+        "prop_state": "on",
+        "reasons": [],
+        "resolve": {
+          "action": "press_stand",
+          "actual": [
+            194.0,
+            118.0
+          ],
+          "attempts": [
+            {
+              "action": "press_stand",
+              "reason": "OK",
+              "stand_x": 176.0
+            }
+          ],
+          "contact_frame": 24,
+          "error": 0.0,
+          "reason": "OK",
+          "stand_x": 176.0,
+          "status": "PASS",
+          "target": [
+            194.0,
+            118.0
+          ]
+        },
+        "trigger_frame": 24
+      },
+      "id": "SC-C",
+      "name": "两角色争用同一交互点",
+      "status": "PASS"
+    },
+    {
+      "checks": {
+        "first_blocked": true,
+        "no_event_on_failure": true,
+        "prop_state_only_after_success": true,
+        "retry_pass": true,
+        "retry_single_event": true
+      },
+      "failed": {
+        "event_frames": [],
+        "executed": false,
+        "final_reason": "ARM_TOO_SHORT_FOR_HEIGHT",
+        "final_status": "BLOCKED",
+        "resolve": {
+          "action": "",
+          "actual": [],
+          "attempts": [
+            {
+              "action": "press_stand",
+              "aim_range": [
+                7.8,
+                23.4
+              ],
+              "reason": "HEIGHT_OUT_OF_REACH",
+              "target_height": 30.0
+            },
+            {
+              "action": "reach_touch",
+              "aim_range": [
+                10.2,
+                23.04
+              ],
+              "reason": "HEIGHT_OUT_OF_REACH",
+              "target_height": 30.0
+            },
+            {
+              "action": "press_crouch",
+              "aim_range": [
+                1.8,
+                12.6
+              ],
+              "reason": "HEIGHT_OUT_OF_REACH",
+              "target_height": 30.0
+            }
+          ],
+          "contact_frame": -1,
+          "error": null,
+          "reachable_height_range": [
+            1.8,
+            23.4
+          ],
+          "reason": "ARM_TOO_SHORT_FOR_HEIGHT",
+          "stand_x": null,
+          "status": "FAIL",
+          "target": [
+            194.0,
+            109.0
+          ]
+        }
+      },
+      "id": "SC-D",
+      "name": "交互失败后重新尝试",
+      "retry": {
+        "contact_error": 0.0,
+        "contact_frame": 24,
+        "event_frames": [
+          24
+        ],
+        "executed": true,
+        "facing": "left",
+        "final_reason": "OK",
+        "final_status": "PASS",
+        "prop_state": "on",
+        "reasons": [],
+        "resolve": {
+          "action": "press_stand",
+          "actual": [
+            194.0,
+            118.0
+          ],
+          "attempts": [
+            {
+              "action": "press_stand",
+              "reason": "OK",
+              "stand_x": 185.0
+            }
+          ],
+          "contact_frame": 24,
+          "error": 0.0,
+          "reason": "OK",
+          "stand_x": 185.0,
+          "status": "PASS",
+          "target": [
+            194.0,
+            118.0
+          ]
+        },
+        "trigger_frame": 24
+      },
+      "status": "PASS"
+    },
+    {
+      "cases": [
+        {
+          "case_id": "EV-01",
+          "desc": "触发帧等于接触帧",
+          "expected": "PASS",
+          "expected_reason": "OK",
+          "match": true,
+          "trace": {
+            "contact_error": 0.0,
+            "contact_frame": 24,
+            "event_frames": [
+              24
+            ],
+            "executed": true,
+            "facing": "left",
+            "final_reason": "OK",
+            "final_status": "PASS",
+            "prop_state": "on",
+            "reasons": [],
+            "resolve": {
+              "action": "press_stand",
+              "actual": [
+                194.0,
+                118.0
+              ],
+              "attempts": [
+                {
+                  "action": "press_stand",
+                  "reason": "OK",
+                  "stand_x": 176.0
+                }
+              ],
+              "contact_frame": 24,
+              "error": 0.0,
+              "reason": "OK",
+              "stand_x": 176.0,
+              "status": "PASS",
+              "target": [
+                194.0,
+                118.0
+              ]
+            },
+            "trigger_frame": 24
+          }
+        },
+        {
+          "case_id": "EV-02",
+          "desc": "提前 6 帧触发",
+          "expected": "FAIL",
+          "expected_reason": "EVENT_EARLY",
+          "match": true,
+          "trace": {
+            "contact_error": 0.0,
+            "contact_frame": 24,
+            "event_frames": [
+              18
+            ],
+            "executed": true,
+            "facing": "left",
+            "final_reason": "EVENT_EARLY",
+            "final_status": "FAIL",
+            "prop_state": "on",
+            "reasons": [
+              "EVENT_EARLY"
+            ],
+            "resolve": {
+              "action": "press_stand",
+              "actual": [
+                194.0,
+                118.0
+              ],
+              "attempts": [
+                {
+                  "action": "press_stand",
+                  "reason": "OK",
+                  "stand_x": 176.0
+                }
+              ],
+              "contact_frame": 24,
+              "error": 0.0,
+              "reason": "OK",
+              "stand_x": 176.0,
+              "status": "PASS",
+              "target": [
+                194.0,
+                118.0
+              ]
+            },
+            "trigger_frame": 18
+          }
+        },
+        {
+          "case_id": "EV-03",
+          "desc": "延后 8 帧触发",
+          "expected": "FAIL",
+          "expected_reason": "EVENT_LATE",
+          "match": true,
+          "trace": {
+            "contact_error": 0.0,
+            "contact_frame": 24,
+            "event_frames": [
+              32
+            ],
+            "executed": true,
+            "facing": "left",
+            "final_reason": "EVENT_LATE",
+            "final_status": "FAIL",
+            "prop_state": "on",
+            "reasons": [
+              "EVENT_LATE"
+            ],
+            "resolve": {
+              "action": "press_stand",
+              "actual": [
+                194.0,
+                118.0
+              ],
+              "attempts": [
+                {
+                  "action": "press_stand",
+                  "reason": "OK",
+                  "stand_x": 176.0
+                }
+              ],
+              "contact_frame": 24,
+              "error": 0.0,
+              "reason": "OK",
+              "stand_x": 176.0,
+              "status": "PASS",
+              "target": [
+                194.0,
+                118.0
+              ]
+            },
+            "trigger_frame": 32
+          }
+        },
+        {
+          "case_id": "EV-04",
+          "desc": "动作中途被切换",
+          "expected": "FAIL",
+          "expected_reason": "ACTION_INTERRUPTED",
+          "match": true,
+          "trace": {
+            "contact_error": 0.0,
+            "contact_frame": 24,
+            "event_frames": [
+              24
+            ],
+            "executed": true,
+            "facing": "left",
+            "final_reason": "ACTION_INTERRUPTED",
+            "final_status": "FAIL",
+            "prop_state": "on",
+            "reasons": [
+              "ACTION_INTERRUPTED"
+            ],
+            "resolve": {
+              "action": "press_stand",
+              "actual": [
+                194.0,
+                118.0
+              ],
+              "attempts": [
+                {
+                  "action": "press_stand",
+                  "reason": "OK",
+                  "stand_x": 176.0
+                }
+              ],
+              "contact_frame": 24,
+              "error": 0.0,
+              "reason": "OK",
+              "stand_x": 176.0,
+              "status": "PASS",
+              "target": [
+                194.0,
+                118.0
+              ]
+            },
+            "trigger_frame": 24
+          }
+        },
+        {
+          "case_id": "EV-05",
+          "desc": "朝向错误",
+          "expected": "FAIL",
+          "expected_reason": "FACING_MISMATCH",
+          "match": true,
+          "trace": {
+            "contact_error": 0.0,
+            "contact_frame": 24,
+            "event_frames": [
+              24
+            ],
+            "executed": true,
+            "facing": "right",
+            "final_reason": "FACING_MISMATCH",
+            "final_status": "FAIL",
+            "prop_state": "on",
+            "reasons": [
+              "FACING_MISMATCH"
+            ],
+            "resolve": {
+              "action": "press_stand",
+              "actual": [
+                194.0,
+                118.0
+              ],
+              "attempts": [
+                {
+                  "action": "press_stand",
+                  "reason": "OK",
+                  "stand_x": 176.0
+                }
+              ],
+              "contact_frame": 24,
+              "error": 0.0,
+              "reason": "OK",
+              "stand_x": 176.0,
+              "status": "PASS",
+              "target": [
+                194.0,
+                118.0
+              ]
+            },
+            "trigger_frame": 24
+          }
+        },
+        {
+          "case_id": "EV-06",
+          "desc": "动画播完仍未触发交互",
+          "expected": "FAIL",
+          "expected_reason": "ANIMATION_FINISHED_NO_CONTACT",
+          "match": true,
+          "trace": {
+            "contact_error": 0.0,
+            "contact_frame": 24,
+            "event_frames": [],
+            "executed": true,
+            "facing": "left",
+            "final_reason": "ANIMATION_FINISHED_NO_CONTACT",
+            "final_status": "FAIL",
+            "prop_state": "idle",
+            "reasons": [
+              "ANIMATION_FINISHED_NO_CONTACT"
+            ],
+            "resolve": {
+              "action": "press_stand",
+              "actual": [
+                194.0,
+                118.0
+              ],
+              "attempts": [
+                {
+                  "action": "press_stand",
+                  "reason": "OK",
+                  "stand_x": 176.0
+                }
+              ],
+              "contact_frame": 24,
+              "error": 0.0,
+              "reason": "OK",
+              "stand_x": 176.0,
+              "status": "PASS",
+              "target": [
+                194.0,
+                118.0
+              ]
+            },
+            "trigger_frame": 60
+          }
+        }
+      ],
+      "id": "SC-E",
+      "name": "动作/事件时序异常",
+      "status": "PASS"
+    },
+    {
+      "distinct_actions": 1,
+      "distinct_stands": 8,
+      "id": "SC-F",
+      "intent": {
+        "action": "press_button",
+        "actor": "*",
+        "interaction_point": "button_L",
+        "target": "fx_prop_P3",
+        "time": 5.0
+      },
+      "name": "同一导演意图跨角色复用",
+      "rows": [
+        {
+          "action": "press_stand",
+          "actor": "fx_actor_A1",
+          "contact_frame": 24,
+          "reason": "OK",
+          "stand_x": 185.0,
+          "status": "PASS"
+        },
+        {
+          "action": "press_stand",
+          "actor": "fx_actor_A2",
+          "contact_frame": 24,
+          "reason": "OK",
+          "stand_x": 177.0,
+          "status": "PASS"
+        },
+        {
+          "action": "press_stand",
+          "actor": "fx_actor_A3",
+          "contact_frame": 24,
+          "reason": "OK",
+          "stand_x": 169.0,
+          "status": "PASS"
+        },
+        {
+          "action": "press_stand",
+          "actor": "fx_actor_A4",
+          "contact_frame": 24,
+          "reason": "OK",
+          "stand_x": 182.0,
+          "status": "PASS"
+        },
+        {
+          "action": "press_stand",
+          "actor": "fx_actor_A5",
+          "contact_frame": 24,
+          "reason": "OK",
+          "stand_x": 176.0,
+          "status": "PASS"
+        },
+        {
+          "action": "press_stand",
+          "actor": "fx_actor_A6",
+          "contact_frame": 24,
+          "reason": "OK",
+          "stand_x": 168.0,
+          "status": "PASS"
+        },
+        {
+          "action": "press_stand",
+          "actor": "fx_actor_A7",
+          "contact_frame": 24,
+          "reason": "OK",
+          "stand_x": 181.0,
+          "status": "PASS"
+        },
+        {
+          "action": "press_stand",
+          "actor": "fx_actor_A8",
+          "contact_frame": 24,
+          "reason": "OK",
+          "stand_x": 175.0,
+          "status": "PASS"
+        },
+        {
+          "action": "press_stand",
+          "actor": "fx_actor_A9",
+          "contact_frame": 24,
+          "reason": "OK",
+          "stand_x": 168.0,
+          "status": "PASS"
+        }
+      ],
+      "status": "PASS"
+    }
+  ]
+}

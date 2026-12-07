@@ -1,0 +1,539 @@
+{
+  "generated_at": "2026-12-07T18:43:27+08:00",
+  "asset_service": {
+    "health": {
+      "status": "ok",
+      "version": "1.0.0",
+      "uptime_s": 4,
+      "engine_ready": true,
+      "engine_error": null,
+      "asset_root": "/data/assets",
+      "asset_root_writable": true,
+      "exchange_root": "/exchange",
+      "exchange_writable": true,
+      "detail": "ok",
+      "jobs": {
+        "queued": 0,
+        "running": 0,
+        "succeeded": 99,
+        "failed": 16
+      }
+    },
+    "capabilities": {
+      "service": {
+        "name": "asset-service",
+        "version": "1.0.0",
+        "role": "asset execution layer (no AI generation inside)",
+        "openapi": "/openapi.json",
+        "docs": "/docs"
+      },
+      "versions": {
+        "python": "3.12.16",
+        "fastapi": "0.165.2",
+        "uvicorn": "0.55.0",
+        "pillow": "13.0.0",
+        "pixel_art_studio": {
+          "version": "1.0.0",
+          "root": "/opt/pixel-art-studio",
+          "license": "MIT",
+          "engine_module": "pixelstudio.py",
+          "lpc_adapter": true,
+          "import_error": null
+        }
+      },
+      "modes": {
+        "template": "self_implemented_template —— 本服务自研的参数化绘制，用上游引擎落像素",
+        "build_script": "upstream_build_script —— 上游项目的真实工作方式（脚本即作品源码）",
+        "source_image": "upstream_pixelpipe_pipeline —— 上游 pixelpipe 的清理/锁色能力",
+        "sheet_repack": "upstream_engine_repack — 上游 save_spritesheet 能力",
+        "animation": "upstream_engine_animation —— 上游 set_duration/tag/save_gif 能力"
+      },
+      "palettes": [
+        "c64",
+        "endesga32",
+        "gameboy",
+        "onebit",
+        "pico8",
+        "sweetie16"
+      ],
+      "templates": {
+        "character": {
+          "name": "character",
+          "canvas": "32x32 (fixed)",
+          "params": {
+            "frames": "idle 帧数，默认 4",
+            "skin": "#hex 皮肤基色",
+            "hair": "#hex 头发基色",
+            "cloth": "#hex 衣服基色",
+            "metal": "#hex 金属（护甲/护盾/靴）基色",
+            "accent": "#hex 点缀色（扣子、宝石）",
+            "bob": "[int] 逐帧垂直位移，默认 [0,0,-1,0]",
+            "idle_ms": "单帧时长毫秒，默认 150"
+          },
+          "outputs": [
+            "png",
+            "png_scaled",
+            "sheet+json",
+            "gif"
+          ]
+        },
+        "scene": {
+          "name": "scene",
+          "canvas": "96x64 (可改 width/height，最小 48x32)",
+          "params": {
+            "theme": "meadow | desert | night",
+            "width": "画布宽，默认 96",
+            "height": "画布高，默认 64",
+            "trees": "树木数量，默认 2",
+            "seed": "细节噪声种子（同种子出图完全一致）"
+          },
+          "outputs": [
+            "png",
+            "png_scaled"
+          ]
+        },
+        "prop": {
+          "name": "prop",
+          "canvas": "16x16 (fixed)",
+          "params": {
+            "type": "potion | crate | coin | chest | key | sword",
+            "liquid": "#hex 药水液体色（potion）",
+            "wood": "#hex 木料色（crate/chest）",
+            "metal": "#hex 金属色（coin/chest/key/sword）",
+            "accent": "#hex 点缀色"
+          },
+          "outputs": [
+            "png",
+            "png_scaled"
+          ]
+        }
+      },
+      "endpoints": {
+        "GET /health": {
+          "available": true,
+          "notes": "引擎不可用时 status=degraded"
+        },
+        "GET /capabilities": {
+          "available": true
+        },
+        "GET /jobs": {
+          "available": true,
+          "notes": "最近任务列表"
+        },
+        "GET /jobs/{job_id}": {
+          "available": true
+        },
+        "POST /assets/upload": {
+          "available": true,
+          "limits": {
+            "max_mb": 32
+          }
+        },
+        "POST /assets/character": {
+          "available": true,
+          "modes": {
+            "template": "内置 32x32 chibi 参数化模板（自研）",
+            "build_script": "执行上传的 build.py（上游真实契约）",
+            "source_image": "pixelpipe 确定性清理（需要已有图片）"
+          }
+        },
+        "POST /assets/scene": {
+          "available": true,
+          "modes": {
+            "template": "内置 96x64 场景模板（自研，静态背景）",
+            "build_script": "执行上传的 build.py",
+            "source_image": "pixelpipe 确定性清理"
+          }
+        },
+        "POST /assets/prop": {
+          "available": true,
+          "modes": {
+            "template": "内置 16x16 道具模板（自研，6 种类型）",
+            "build_script": "执行上传的 build.py",
+            "source_image": "pixelpipe 确定性清理"
+          }
+        },
+        "POST /assets/spritesheet": {
+          "available": true,
+          "notes": "切帧 + 重排 + Aseprite 兼容 JSON"
+        },
+        "POST /assets/animation": {
+          "available": true,
+          "notes": "逐帧时长 / tag / GIF + sheet + JSON"
+        },
+        "POST /assets/transform": {
+          "available": true,
+          "notes": "整数缩放 / 裁切 / 调色板锁定，只输出 PNG"
+        },
+        "POST /assets/validate": {
+          "available": true,
+          "notes": "同步执行，返回逐项 checks"
+        },
+        "POST /assets/register": {
+          "available": true,
+          "notes": "资产入库：<category>/<name> 统一 ID，校验目录与 PNG"
+        },
+        "GET /assets/index": {
+          "available": true,
+          "notes": "注册表：类别、版本、审批状态、内容哈希"
+        },
+        "POST /assets/approve": {
+          "available": true,
+          "notes": "审核通过并绑定当前内容哈希；内容变化后审批自动失效"
+        },
+        "POST /delivery/export": {
+          "available": true,
+          "notes": "生成 bundle 到 /exchange/outbox（原子提交 + sha256）"
+        },
+        "GET /delivery/bundles": {
+          "available": true
+        },
+        "GET /delivery/bundles/{bundle_id}": {
+          "available": true
+        },
+        "POST /delivery/verify": {
+          "available": true,
+          "notes": "逐文件复核 bundle 完整性"
+        },
+        "GET /delivery/status": {
+          "available": true,
+          "notes": "交换目录挂载/可写性与最近 bundle"
+        }
+      },
+      "limits": {
+        "job_workers": 2,
+        "job_timeout_s": 180,
+        "max_upload_mb": 32,
+        "max_script_kb": 256,
+        "allow_build_script": true,
+        "allow_source_image": true,
+        "integer_scaling_only": true
+      },
+      "not_available": [
+        "容器内没有任何文生图/扩散模型：构图、配色、造型由 n8n + LLM 侧决定（标记为 AI 依赖）",
+        "LPC 64x64 通用人形表（scripts/lpc.py）随镜像提供但尚未封装成 HTTP 接口",
+        "视差分层场景、Autotile 47-blob 自动拼接未实现",
+        "Godot 工程不挂载进容器（避免整目录可写风险）：资产经 /exchange/outbox 交付，由 Windows 侧 tools/godot_delivery 校验后原子安装"
+      ],
+      "godot": {
+        "project_found": false,
+        "root": null,
+        "note": "未挂载 Godot 工程（这是有意的：容器不持有工程写权限）。资产经 /exchange/outbox 交付，Windows 侧 tools/godot_delivery 校验后原子安装到 res://assets/delivered，并生成 catalog.json。",
+        "verified": false
+      },
+      "delivery": {
+        "exchange_root": "/exchange",
+        "exchange_writable": true,
+        "require_approval": true,
+        "categories": [
+          "character",
+          "action",
+          "expression",
+          "prop",
+          "scene",
+          "effect"
+        ],
+        "bundle_layout": "outbox/<bundle_id>/{manifest.json,files/<category>/<name>/...}",
+        "import_tool": "tools/godot_delivery/godot_delivery.py（Windows 侧，独立进程）",
+        "flow": [
+          "generate",
+          "register(入库)",
+          "approve(审核)",
+          "export(交付)",
+          "import(Windows 安装)"
+        ]
+      }
+    },
+    "openapi_paths": [
+      "/health",
+      "/capabilities",
+      "/assets/character",
+      "/assets/scene",
+      "/assets/prop",
+      "/assets/spritesheet",
+      "/assets/animation",
+      "/assets/transform",
+      "/assets/validate",
+      "/assets/upload",
+      "/assets/index",
+      "/assets/register",
+      "/assets/approve",
+      "/delivery/export",
+      "/delivery/bundles",
+      "/delivery/bundles/{bundle_id}",
+      "/delivery/verify",
+      "/delivery/status",
+      "/jobs",
+      "/jobs/{job_id}"
+    ]
+  },
+  "video_service": {
+    "health": {
+      "status": "ok",
+      "service": "video-service",
+      "version": "1.0.0",
+      "api_version": "v1",
+      "uptime_seconds": 2858.6,
+      "data_root": "/data",
+      "data_root_writable": true,
+      "data_root_error": null,
+      "disk": {
+        "total_gb": 1006.85,
+        "free_gb": 947.17,
+        "used_gb": 8.46
+      },
+      "media": {
+        "ffmpeg": "ffmpeg version 7.1.6-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+        "ffprobe": "ffprobe version 7.1.6-0+deb13u1 Copyright (c) 2007-2026 the FFmpeg developers"
+      },
+      "jobs": {
+        "cancelled": 24,
+        "failed": 75,
+        "succeeded": 472
+      },
+      "concurrency": {
+        "max_concurrent_jobs": 1,
+        "ffmpeg_threads": 4,
+        "job_timeout_seconds": 1800
+      }
+    },
+    "capabilities": {
+      "service": {
+        "name": "video-service",
+        "version": "1.0.0",
+        "api_version": "v1"
+      },
+      "software": {
+        "ffmpeg": "ffmpeg version 7.1.6-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+        "ffprobe": "ffprobe version 7.1.6-0+deb13u1 Copyright (c) 2007-2026 the FFmpeg developers",
+        "python": "3.11.18",
+        "opencv": "4.10.0",
+        "numpy": "1.26.4",
+        "pillow": "11.0.0",
+        "pyscenedetect": "0.6.5",
+        "fastapi": "0.115.6"
+      },
+      "job_types": [
+        "analysis.audio",
+        "analysis.color",
+        "analysis.contact_sheet",
+        "analysis.full",
+        "analysis.keyframes",
+        "analysis.metadata",
+        "analysis.motion",
+        "analysis.scenes",
+        "audio.extract",
+        "audio.mix",
+        "audio.normalize",
+        "quality.check",
+        "subtitle.burn",
+        "subtitle.validate",
+        "video.compose",
+        "video.concat",
+        "video.convert",
+        "video.encode",
+        "video.trim"
+      ],
+      "paths": {
+        "root": "/data",
+        "areas": [
+          "renders",
+          "videos",
+          "audio",
+          "subtitles",
+          "references",
+          "analysis",
+          "temp"
+        ],
+        "read_only": [
+          "renders",
+          "references"
+        ],
+        "rule": "all paths are relative to the data root; absolute paths, '..', symlink escapes and writes into renders/references are rejected"
+      },
+      "limits": {
+        "max_concurrent_jobs": 1,
+        "ffmpeg_threads": 4,
+        "job_timeout_seconds": 1800,
+        "max_output_pixels": 20736000,
+        "temp_retention_hours": 24.0,
+        "max_keyframes_per_request": 300,
+        "max_scenes_per_clip_job": 1000
+      },
+      "video": {
+        "containers": [
+          ".mp4",
+          ".mkv",
+          ".mov",
+          ".webm",
+          ".avi"
+        ],
+        "codecs": [
+          "libx264",
+          "libx264rgb",
+          "libx265",
+          "mpeg4",
+          "libvpx-vp9"
+        ],
+        "pixel_scaling": {
+          "modes": [
+            "nearest",
+            "bilinear",
+            "bicubic",
+            "lanczos"
+          ],
+          "default": "nearest + integer factor + pad",
+          "note": "fractional interpolation is never used for pixel art unless requested"
+        },
+        "transitions": [
+          "none",
+          "fade",
+          "dissolve",
+          "wipeleft",
+          "wiperight",
+          "slideleft",
+          "slideright",
+          "circleopen",
+          "pixelize"
+        ]
+      },
+      "audio": {
+        "containers": [
+          ".wav",
+          ".mp3",
+          ".aac",
+          ".m4a",
+          ".flac",
+          ".ogg"
+        ],
+        "sample_rates": "8000-192000",
+        "normalisation": "EBU R128 two-pass loudnorm (measured_I/TP/LRA)",
+        "tts": "not deployed; external voice files are expected at /data/audio"
+      },
+      "subtitles": {
+        "formats": [
+          ".srt",
+          ".ass",
+          ".ssa",
+          ".vtt"
+        ],
+        "burn_in": true,
+        "fonts": [
+          "Noto Sans CJK SC",
+          "DejaVu Sans"
+        ],
+        "chinese": "fonts-noto-cjk is installed, force_style accepts a CJK font"
+      },
+      "analysis": {
+        "scene_detection": [
+          "ContentDetector",
+          "AdaptiveDetector (PySceneDetect)"
+        ],
+        "keyframe_modes": [
+          "uniform",
+          "interval",
+          "scene",
+          "timestamps"
+        ],
+        "metrics": [
+          "motion",
+          "colour palette",
+          "brightness curve",
+          "loudness curve",
+          "silence intervals",
+          "rhythm candidates",
+          "shot durations"
+        ],
+        "not_supported": [
+          "story understanding",
+          "emotion / intent recognition",
+          "aesthetic scoring",
+          "director rule updates"
+        ],
+        "note": "semantic interpretation belongs to the multimodal model and the director-learning workflow, not to this service"
+      },
+      "quality": {
+        "default_thresholds": {
+          "decode": {
+            "enabled": true
+          },
+          "av_sync": {
+            "max_drift_ms": 150
+          },
+          "black": {
+            "enabled": true,
+            "min_duration": 0.5,
+            "picture_ratio": 0.98,
+            "pixel_threshold": 0.1,
+            "max_ratio": 0.02
+          },
+          "freeze": {
+            "enabled": true,
+            "noise_db": -60,
+            "min_duration": 6.0,
+            "max_ratio": 0.45
+          },
+          "duplicate_frames": {
+            "enabled": true,
+            "max_ratio": 0.9
+          },
+          "fps": {
+            "tolerance": 0.01
+          },
+          "duration": {
+            "tolerance_seconds": 0.5
+          }
+        }
+      },
+      "async_model": {
+        "statuses": [
+          "queued",
+          "running",
+          "succeeded",
+          "failed",
+          "cancelled"
+        ],
+        "persistence": "SQLite in /data/state/jobs.db; interrupted jobs are marked failed (never succeeded) after a restart",
+        "cancel": "POST /jobs/{id}/cancel kills the running ffmpeg process"
+      }
+    },
+    "openapi_paths": [
+      "/health",
+      "/capabilities",
+      "/jobs",
+      "/jobs/{job_id}",
+      "/jobs/{job_id}/cancel",
+      "/jobs/{job_id}/retry",
+      "/video/encode",
+      "/video/concat",
+      "/video/convert",
+      "/video/trim",
+      "/video/compose",
+      "/audio/extract",
+      "/audio/mix",
+      "/audio/normalize",
+      "/subtitle/burn",
+      "/subtitle/validate",
+      "/analysis/metadata",
+      "/analysis/scenes",
+      "/analysis/keyframes",
+      "/analysis/motion",
+      "/analysis/color",
+      "/analysis/audio",
+      "/analysis/contact-sheet",
+      "/analysis/full",
+      "/quality/check",
+      "/version"
+    ]
+  },
+  "containers": [
+    "asset-service|asset-service:1.0.0|Up 5 seconds (healthy)|127.0.0.1:8101->8101/tcp",
+    "video-service|video-service:1.0.0|Up 47 minutes (healthy)|127.0.0.1:8102->8102/tcp",
+    "pg-local|postgres:17-alpine|Up 2 hours (healthy)|127.0.0.1:5432->5432/tcp",
+    "n8n-sandbox-sandbox-runner-1-1|ghcr.io/n8n-io/n8n-sandbox-service-runner-dind:1.18.0|Up 19 hours|2375-2376/tcp, 8080/tcp",
+    "n8n-sandbox-sandbox-api-1|ghcr.io/n8n-io/n8n-sandbox-service-api:1.18.0|Up 19 hours (healthy)|8080/tcp, 9090/tcp",
+    "searxng-core|searxng/searxng:latest|Up 20 hours|0.0.0.0:8080->8080/tcp, [::]:8080->8080/tcp",
+    "searxng-valkey|valkey/valkey:9-alpine|Up 20 hours|6379/tcp",
+    "n8n|docker.n8n.io/n8nio/n8n|Up 2 days|0.0.0.0:5678->5678/tcp, [::]:5678->5678/tcp"
+  ]
+}

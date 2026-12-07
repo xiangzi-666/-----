@@ -1,0 +1,64 @@
+{
+  "command": "run",
+  "task": "E:\\AnimationLab\\director-runtime-spike\\tasks\\invalid\\unknown_field.json",
+  "label": "unknown_field",
+  "project": "E:\\AnimationLab\\director-runtime-spike",
+  "out": "E:\\AnimationLab\\renders\\director-runtime-spike\\acceptance\\errors\\unknown_field",
+  "ok": false,
+  "exit_code": 4,
+  "elapsed_seconds": 1.179,
+  "frames": null,
+  "resolution": null,
+  "fps": null,
+  "validation": {
+    "ok": false,
+    "problems": [
+      "Godot 退出码 4"
+    ]
+  },
+  "engine_error": null,
+  "validation_errors": [
+    {
+      "code": "UNKNOWN_FIELD",
+      "message": "未知字段 postion",
+      "path": "$.ops[0]"
+    },
+    {
+      "code": "PLACE_EMPTY",
+      "message": "place_object 至少需要 position / rotation_deg / scale 之一",
+      "path": "$.ops[0]"
+    }
+  ],
+  "bind_errors": [],
+  "engine_command": [
+    "E:\\AnimationLab\\tools\\Godot\\Godot_v4.7.2-stable_win64_console.exe",
+    "--path",
+    "E:\\AnimationLab\\director-runtime-spike",
+    "--scene",
+    "res://runtime/boot.tscn",
+    "--rendering-driver",
+    "vulkan",
+    "--resolution",
+    "320x180",
+    "--position",
+    "-6000,-6000",
+    "--disable-vsync",
+    "--fixed-fps",
+    "30",
+    "--quit-after",
+    "618",
+    "--log-file",
+    "E:\\AnimationLab\\renders\\director-runtime-spike\\acceptance\\errors\\unknown_field\\godot.log",
+    "--",
+    "--task",
+    "E:\\AnimationLab\\director-runtime-spike\\tasks\\invalid\\unknown_field.json",
+    "--out",
+    "E:\\AnimationLab\\renders\\director-runtime-spike\\acceptance\\errors\\unknown_field",
+    "--mode",
+    "render",
+    "--engine-tag",
+    ""
+  ],
+  "godot_log": "E:\\AnimationLab\\renders\\director-runtime-spike\\acceptance\\errors\\unknown_field\\godot.log",
+  "runtime_log": "E:\\AnimationLab\\renders\\director-runtime-spike\\acceptance\\errors\\unknown_field\\runtime.log"
+}

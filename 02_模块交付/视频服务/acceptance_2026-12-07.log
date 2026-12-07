@@ -1,0 +1,32 @@
+[PASS] service.health: HTTP 200, data_root_writable=True, jobs={'cancelled': 12, 'failed': 46, 'succeeded': 242}
+[PASS] service.capabilities: 19 job types; ffmpeg=ffmpeg version 7.1.6-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers; opencv=4.10.0; scenedetect=0.6.5
+[PASS] service.openapi: 26 documented paths
+[PASS] storage.windows_share: writable=videos OK; renders mounted read-only=True; files: {'renders': 5630, 'videos': 29, 'subtitles': 2, 'analysis': 29}
+[PASS] video.encode.godot_frames: 300 frames (renders/godot-engine-lab/validation-20261206/baseline) -> shot-01-neutral.mp4 960x540 @30/1 10.000000s, 125484 bytes
+[PASS] video.encode.pixel_sharpness: 1px checkerboard 64->512 (8x): nearest center MAE=0.03 (pixels kept intact 100.0%), lanczos MAE=4.61 (contrast 119.6 vs 115.7)
+[PASS] video.encode.multi_shot: encoded 3 shots: videos/acceptance/shot-01-neutral.mp4, videos/acceptance/shot-02.mp4, videos/acceptance/shot-03.mp4
+[PASS] video.concat.transitions: 3 shots -> concat-film.mp4, 29.200000s, 446392 bytes
+[PASS] video.compose.full_pipeline: final-compose.mp4: 960x540 @30/1, 29.000000s, audio=aac (mean -18.7 dBFS), 1344123 bytes
+[PASS] media.av_sync: video 29.000s vs audio 28.992s -> drift 8.0 ms
+[PASS] audio.mix.voice_bgm_sfx: mix.wav: 8.000s, pcm_s16le, mean -19.0 dBFS, normalized=True
+[PASS] audio.silent_input_tolerated: silent frame.wav mixed without failure; normalization_applied=False, note=input is silent or too quiet to measure; copied without normalisation
+[PASS] audio.extract.from_video: from-final.wav: 28.992000s 48000Hz x2
+[PASS] subtitle.burn.chinese: white pixels 0 -> 4423 after burning Chinese SRT (font Noto Sans CJK SC)
+[PASS] subtitle.validate.timeline: status=pass, cues=3, last_end=23.8s
+[PASS] subtitle.validate.detects_overlap: status=fail, overlaps=1
+[PASS] quality.check.final_video: overall=pass; decode=pass; av_sync=pass; freeze=0.00%; black=0.00%; dup=0.57%
+[PASS] analysis.scenes.cut_detection: 3 scenes, cuts=[2.0, 4.0] (ground truth 2.0s, 4.0s), rate=20.0/min
+[PASS] analysis.keyframes.and_contact_sheet: 9 keyframes + contact sheet analysis/acceptance/keyframes/contact-sheets/contact-sheet-2703c5d0.jpg (984x664)
+[PASS] analysis.motion: mean=0.01198, static=11.25s, peaks=5
+[PASS] analysis.color: palette=['#131C3A', '#22283D', '#2F394C', '#475162'], brightness=0.1662, temperature=cool
+[PASS] analysis.audio: mean=-23.44dBFS, silence=0.0%, onsets=1, bpm~None
+[PASS] analysis.contact_sheet.standalone: analysis/acceptance/contact-sheets/film-sheet.jpg (1310x664)
+[PASS] analysis.full.multimodal_package: film: 1 scene(s), 1 keyframes, 1 clips, sheet=analysis/acceptance/full/contact-sheets/contact-sheet.jpg, audio=analysis/acceptance/full/audio/track.wav | 3-cut reference: 3 scenes, 3 keyframes, 3 clips
+[PASS] security.invalid_inputs: HTTP codes {'traversal': 400, 'absolute': 400, 'missing': 404, 'bad_param': 422, 'unknown_field': 422, 'readonly': 400}
+[PASS] jobs.failure_and_retry: first status=failed (INVALID_REQUEST), retry HTTP 202 -> failed
+[PASS] jobs.persistence_visible: job bd0b823d289f4df0b79c94d706233ef8 recorded in SQLite; total jobs 200 -> 200
+[PASS] jobs.cancel: status=cancelled, cancel_requested=True
+
+==============================================================================
+acceptance: 28 passed, 0 failed, 0 skipped in 62.9s
+summary written to /data/analysis/acceptance/summary.json

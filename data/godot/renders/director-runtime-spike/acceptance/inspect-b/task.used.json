@@ -1,0 +1,112 @@
+{
+  "format": "director.runtime.test-task",
+  "label": "demo_basic",
+  "ops": [
+    {
+      "node": "Actor",
+      "op": "place_object",
+      "position": [
+        -2.6,
+        0.75,
+        0.4
+      ]
+    },
+    {
+      "node": "Prop",
+      "op": "place_object",
+      "rotation_deg": [
+        0.0,
+        20.0,
+        0.0
+      ]
+    },
+    {
+      "easing": "smoothstep",
+      "end_frame": 53,
+      "from": [
+        -2.6,
+        0.75,
+        0.4
+      ],
+      "node": "Actor",
+      "op": "animate_object",
+      "property": "position",
+      "start_frame": 6,
+      "to": [
+        0.9,
+        0.75,
+        0.4
+      ]
+    },
+    {
+      "easing": "linear",
+      "end_frame": 59,
+      "from": [
+        0.0,
+        20.0,
+        0.0
+      ],
+      "node": "Prop",
+      "op": "animate_object",
+      "property": "rotation_deg",
+      "start_frame": 0,
+      "to": [
+        0.0,
+        380.0,
+        0.0
+      ]
+    },
+    {
+      "easing": "smoothstep",
+      "end_frame": 59,
+      "mode": "look_at",
+      "node": "Camera3D",
+      "op": "control_camera",
+      "position_from": [
+        0.0,
+        2.8,
+        7.8
+      ],
+      "position_to": [
+        0.6,
+        2.2,
+        6.2
+      ],
+      "start_frame": 0,
+      "target_from": [
+        0.0,
+        0.85,
+        0.0
+      ],
+      "target_to": [
+        0.3,
+        0.9,
+        0.0
+      ]
+    },
+    {
+      "animation": "bob",
+      "loop": true,
+      "node": "OrbAnim",
+      "offset": 0.0,
+      "op": "play_action",
+      "speed": 1.0,
+      "start_frame": 0
+    },
+    {
+      "file": "scene_frame0.json",
+      "frame": 0,
+      "op": "inspect_scene"
+    }
+  ],
+  "render": {
+    "fps": 30.0,
+    "frame_end": 59,
+    "frame_start": 0,
+    "height": 360,
+    "prefix": "frame_",
+    "width": 640
+  },
+  "scene": "res://fixtures/stage_demo.tscn",
+  "version": 1
+}

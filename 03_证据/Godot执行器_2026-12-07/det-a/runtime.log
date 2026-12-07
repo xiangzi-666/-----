@@ -1,0 +1,27 @@
+2026-12-07T11:10:36Z INFO     runtime.start mode=render task=E:\AnimationLab\director-runtime-spike\tasks\demo_basic.json godot="4.7.2-stable (official)" display_driver=Windows adapter="NVIDIA GeForce RTX 4060 Laptop GPU" os=Windows
+2026-12-07T11:10:36Z INFO     plan.accepted label=demo_basic scene=res://fixtures/stage_demo.tscn width=640 height=360 fps=30.0 frames=60 ops=7
+2026-12-07T11:10:36Z INFO     viewport.ready size=[640,360] window=[640,360]
+2026-12-07T11:10:36Z INFO     inspect.snapshot file=scene_frame0.json frame=0 nodes=11
+2026-12-07T11:10:36Z INFO     render.begin total=60 fps=30.0 trace=true
+2026-12-07T11:10:36Z PROGRESS frame 1/60 frame=0 done=1 total=60 pct=1 png_bytes=16960
+2026-12-07T11:10:36Z PROGRESS frame 4/60 frame=3 done=4 total=60 pct=6 png_bytes=17142
+2026-12-07T11:10:36Z PROGRESS frame 7/60 frame=6 done=7 total=60 pct=11 png_bytes=17614
+2026-12-07T11:10:36Z PROGRESS frame 10/60 frame=9 done=10 total=60 pct=16 png_bytes=17206
+2026-12-07T11:10:36Z PROGRESS frame 13/60 frame=12 done=13 total=60 pct=21 png_bytes=17253
+2026-12-07T11:10:36Z PROGRESS frame 16/60 frame=15 done=16 total=60 pct=26 png_bytes=17013
+2026-12-07T11:10:36Z PROGRESS frame 19/60 frame=18 done=19 total=60 pct=31 png_bytes=17328
+2026-12-07T11:10:37Z PROGRESS frame 22/60 frame=21 done=22 total=60 pct=36 png_bytes=17522
+2026-12-07T11:10:37Z PROGRESS frame 25/60 frame=24 done=25 total=60 pct=41 png_bytes=17012
+2026-12-07T11:10:37Z PROGRESS frame 28/60 frame=27 done=28 total=60 pct=46 png_bytes=16973
+2026-12-07T11:10:37Z PROGRESS frame 31/60 frame=30 done=31 total=60 pct=51 png_bytes=16829
+2026-12-07T11:10:37Z PROGRESS frame 34/60 frame=33 done=34 total=60 pct=56 png_bytes=17088
+2026-12-07T11:10:37Z PROGRESS frame 37/60 frame=36 done=37 total=60 pct=61 png_bytes=17079
+2026-12-07T11:10:37Z PROGRESS frame 40/60 frame=39 done=40 total=60 pct=66 png_bytes=16719
+2026-12-07T11:10:37Z PROGRESS frame 43/60 frame=42 done=43 total=60 pct=71 png_bytes=16649
+2026-12-07T11:10:37Z PROGRESS frame 46/60 frame=45 done=46 total=60 pct=76 png_bytes=16594
+2026-12-07T11:10:37Z PROGRESS frame 49/60 frame=48 done=49 total=60 pct=81 png_bytes=16961
+2026-12-07T11:10:37Z PROGRESS frame 52/60 frame=51 done=52 total=60 pct=86 png_bytes=17382
+2026-12-07T11:10:37Z PROGRESS frame 55/60 frame=54 done=55 total=60 pct=91 png_bytes=17262
+2026-12-07T11:10:37Z PROGRESS frame 58/60 frame=57 done=58 total=60 pct=96 png_bytes=17084
+2026-12-07T11:10:37Z PROGRESS frame 60/60 frame=59 done=60 total=60 pct=100 png_bytes=16946
+2026-12-07T11:10:37Z INFO     render.done frames=60 elapsed_ms=1114 fps_effective=53.86

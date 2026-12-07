@@ -1,0 +1,397 @@
+{
+  "input": "videos/acceptance/final-compose.mp4",
+  "output_dir": "analysis/acceptance/color",
+  "samples": 29,
+  "interval_seconds": 1.0,
+  "analysis_size": [
+    64,
+    36
+  ],
+  "dominant_colors": [
+    {
+      "hex": "#131C3A",
+      "rgb": [
+        19,
+        28,
+        58
+      ],
+      "share": 0.4549
+    },
+    {
+      "hex": "#22283D",
+      "rgb": [
+        34,
+        40,
+        61
+      ],
+      "share": 0.3247
+    },
+    {
+      "hex": "#2F394C",
+      "rgb": [
+        47,
+        57,
+        76
+      ],
+      "share": 0.1401
+    },
+    {
+      "hex": "#475162",
+      "rgb": [
+        71,
+        81,
+        98
+      ],
+      "share": 0.0631
+    },
+    {
+      "hex": "#98A096",
+      "rgb": [
+        152,
+        160,
+        150
+      ],
+      "share": 0.0172
+    }
+  ],
+  "average_color": {
+    "hex": "#222A42",
+    "rgb": [
+      34,
+      42,
+      66
+    ]
+  },
+  "brightness": {
+    "mean": 0.1662,
+    "min": 0.1492,
+    "max": 0.2017,
+    "stdev": 0.0212,
+    "trend_per_sample": 7.4e-05
+  },
+  "saturation_mean": 0.5253,
+  "contrast_mean": 0.0836,
+  "color_temperature_bias": -32.1,
+  "temperature_label": "cool",
+  "series": [
+    {
+      "t": 0.0,
+      "mean_rgb": [
+        30,
+        39,
+        63
+      ],
+      "brightness": 0.1524,
+      "saturation": 0.5483,
+      "contrast": 0.0775
+    },
+    {
+      "t": 1.0,
+      "mean_rgb": [
+        30,
+        39,
+        63
+      ],
+      "brightness": 0.1521,
+      "saturation": 0.5487,
+      "contrast": 0.0773
+    },
+    {
+      "t": 2.0,
+      "mean_rgb": [
+        31,
+        40,
+        64
+      ],
+      "brightness": 0.1562,
+      "saturation": 0.5422,
+      "contrast": 0.0848
+    },
+    {
+      "t": 3.0,
+      "mean_rgb": [
+        31,
+        39,
+        64
+      ],
+      "brightness": 0.1565,
+      "saturation": 0.5364,
+      "contrast": 0.0753
+    },
+    {
+      "t": 4.0,
+      "mean_rgb": [
+        42,
+        51,
+        72
+      ],
+      "brightness": 0.1971,
+      "saturation": 0.4746,
+      "contrast": 0.1041
+    },
+    {
+      "t": 5.0,
+      "mean_rgb": [
+        43,
+        52,
+        73
+      ],
+      "brightness": 0.2017,
+      "saturation": 0.474,
+      "contrast": 0.1153
+    },
+    {
+      "t": 6.0,
+      "mean_rgb": [
+        43,
+        52,
+        73
+      ],
+      "brightness": 0.2017,
+      "saturation": 0.474,
+      "contrast": 0.1153
+    },
+    {
+      "t": 7.0,
+      "mean_rgb": [
+        30,
+        38,
+        63
+      ],
+      "brightness": 0.1528,
+      "saturation": 0.5455,
+      "contrast": 0.0694
+    },
+    {
+      "t": 8.0,
+      "mean_rgb": [
+        30,
+        38,
+        63
+      ],
+      "brightness": 0.1516,
+      "saturation": 0.5464,
+      "contrast": 0.0664
+    },
+    {
+      "t": 9.0,
+      "mean_rgb": [
+        30,
+        38,
+        63
+      ],
+      "brightness": 0.1521,
+      "saturation": 0.5468,
+      "contrast": 0.0686
+    },
+    {
+      "t": 10.0,
+      "mean_rgb": [
+        30,
+        39,
+        63
+      ],
+      "brightness": 0.1519,
+      "saturation": 0.5483,
+      "contrast": 0.0759
+    },
+    {
+      "t": 11.0,
+      "mean_rgb": [
+        30,
+        38,
+        63
+      ],
+      "brightness": 0.1517,
+      "saturation": 0.5486,
+      "contrast": 0.0759
+    },
+    {
+      "t": 12.0,
+      "mean_rgb": [
+        32,
+        40,
+        64
+      ],
+      "brightness": 0.158,
+      "saturation": 0.5374,
+      "contrast": 0.0849
+    },
+    {
+      "t": 13.0,
+      "mean_rgb": [
+        31,
+        39,
+        63
+      ],
+      "brightness": 0.1559,
+      "saturation": 0.5372,
+      "contrast": 0.0737
+    },
+    {
+      "t": 14.0,
+      "mean_rgb": [
+        42,
+        51,
+        72
+      ],
+      "brightness": 0.1977,
+      "saturation": 0.4739,
+      "contrast": 0.1057
+    },
+    {
+      "t": 15.0,
+      "mean_rgb": [
+        42,
+        52,
+        73
+      ],
+      "brightness": 0.2015,
+      "saturation": 0.4768,
+      "contrast": 0.1146
+    },
+    {
+      "t": 16.0,
+      "mean_rgb": [
+        30,
+        39,
+        63
+      ],
+      "brightness": 0.1526,
+      "saturation": 0.547,
+      "contrast": 0.0689
+    },
+    {
+      "t": 17.0,
+      "mean_rgb": [
+        30,
+        39,
+        63
+      ],
+      "brightness": 0.1528,
+      "saturation": 0.5467,
+      "contrast": 0.0688
+    },
+    {
+      "t": 18.0,
+      "mean_rgb": [
+        30,
+        38,
+        63
+      ],
+      "brightness": 0.1521,
+      "saturation": 0.5479,
+      "contrast": 0.0683
+    },
+    {
+      "t": 19.0,
+      "mean_rgb": [
+        29,
+        38,
+        63
+      ],
+      "brightness": 0.1492,
+      "saturation": 0.5513,
+      "contrast": 0.062
+    },
+    {
+      "t": 20.0,
+      "mean_rgb": [
+        29,
+        38,
+        63
+      ],
+      "brightness": 0.1512,
+      "saturation": 0.5486,
+      "contrast": 0.0744
+    },
+    {
+      "t": 21.0,
+      "mean_rgb": [
+        31,
+        39,
+        63
+      ],
+      "brightness": 0.1553,
+      "saturation": 0.5425,
+      "contrast": 0.0823
+    },
+    {
+      "t": 22.0,
+      "mean_rgb": [
+        31,
+        39,
+        63
+      ],
+      "brightness": 0.1556,
+      "saturation": 0.5367,
+      "contrast": 0.0725
+    },
+    {
+      "t": 23.0,
+      "mean_rgb": [
+        43,
+        51,
+        72
+      ],
+      "brightness": 0.2003,
+      "saturation": 0.4664,
+      "contrast": 0.1069
+    },
+    {
+      "t": 24.0,
+      "mean_rgb": [
+        43,
+        52,
+        73
+      ],
+      "brightness": 0.2016,
+      "saturation": 0.4745,
+      "contrast": 0.1154
+    },
+    {
+      "t": 25.0,
+      "mean_rgb": [
+        43,
+        52,
+        73
+      ],
+      "brightness": 0.2017,
+      "saturation": 0.474,
+      "contrast": 0.1153
+    },
+    {
+      "t": 26.0,
+      "mean_rgb": [
+        30,
+        38,
+        63
+      ],
+      "brightness": 0.1528,
+      "saturation": 0.5455,
+      "contrast": 0.0694
+    },
+    {
+      "t": 27.0,
+      "mean_rgb": [
+        30,
+        38,
+        63
+      ],
+      "brightness": 0.1517,
+      "saturation": 0.5464,
+      "contrast": 0.0664
+    },
+    {
+      "t": 28.0,
+      "mean_rgb": [
+        30,
+        38,
+        63
+      ],
+      "brightness": 0.1521,
+      "saturation": 0.5469,
+      "contrast": 0.0686
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+
+-------------------------------------------------------------------------------
+   ROBOCOPY     ::     Robust File Copy for Windows                              
+-------------------------------------------------------------------------------
+
+  Started : 2026127 19:31:21
+   Source : C:\Users\10839\Doubao\chats\2026-12-07\new-chat-2\asset-service\assets\
+     Dest : E:\¶¶ÒôÁ÷Ë®Ïß\data\asset-service\assets\
+
+    Files : *.*
+	    
+  Options : *.* /NDL /NFL /S /E /DCOPY:DAT /COPY:DAT /NP /XJ /R:1 /W:1 
+
+------------------------------------------------------------------------------
+
+
+------------------------------------------------------------------------------
+
+               Total    Copied   Skipped  Mismatch    FAILED    Extras
+    Dirs :        91        91         0         0         0         0
+   Files :       305       305         0         0         0         0
+   Bytes :   887.7 k   887.7 k         0         0         0         0
+   Times :   0:00:00   0:00:00                       0:00:00   0:00:00
+
+
+   Speed :           5,254,560 Bytes/sec.
+   Speed :             300.668 MegaBytes/min.
+   Ended : 2026127 19:31:21
+

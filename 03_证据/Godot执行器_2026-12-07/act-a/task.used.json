@@ -1,0 +1,72 @@
+{
+  "format": "director.runtime.test-task",
+  "label": "demo_action",
+  "ops": [
+    {
+      "node": "Actor",
+      "op": "place_object",
+      "position": [
+        -2.2,
+        0.75,
+        0.6
+      ],
+      "rotation_deg": [
+        0.0,
+        -12.0,
+        0.0
+      ]
+    },
+    {
+      "node": "Prop",
+      "op": "place_object",
+      "position": [
+        2.0,
+        0.45,
+        0.4
+      ],
+      "rotation_deg": [
+        0.0,
+        35.0,
+        0.0
+      ]
+    },
+    {
+      "easing": "smoothstep",
+      "end_frame": 89,
+      "fov": 42.0,
+      "mode": "look_at",
+      "node": "Camera3D",
+      "op": "control_camera",
+      "position": [
+        0.4,
+        2.4,
+        6.6
+      ],
+      "start_frame": 0,
+      "target": [
+        0.1,
+        1.05,
+        0.0
+      ]
+    },
+    {
+      "animation": "spin",
+      "loop": true,
+      "node": "OrbAnim",
+      "offset": 0.0,
+      "op": "play_action",
+      "speed": 1.25,
+      "start_frame": 0
+    }
+  ],
+  "render": {
+    "fps": 30.0,
+    "frame_end": 89,
+    "frame_start": 0,
+    "height": 270,
+    "prefix": "act_",
+    "width": 480
+  },
+  "scene": "res://fixtures/stage_demo.tscn",
+  "version": 1
+}

@@ -1,0 +1,30 @@
+
+> animationlab-director-agent@0.1.0 demo:mock
+> node dist/scripts/demo-mock.js
+
+Submitting mock demo task...
+Draft ready: Mock 导演方案：3 个镜头 / 1 个场景（simulated）
+Artifacts: {
+  "workspace": "E:\\AnimationLab\\director-agent\\workspace\\demo-mock\\runs\\task-mxd6qvrp-2a4fef",
+  "runDir": "E:\\AnimationLab\\director-agent\\workspace\\demo-mock\\runs\\task-mxd6qvrp-2a4fef",
+  "planMd": "E:\\AnimationLab\\director-agent\\workspace\\demo-mock\\runs\\task-mxd6qvrp-2a4fef\\plan\\visual-plan.md",
+  "scriptMd": "E:\\AnimationLab\\director-agent\\workspace\\demo-mock\\runs\\task-mxd6qvrp-2a4fef\\script\\director-script.md",
+  "scriptJson": "E:\\AnimationLab\\director-agent\\workspace\\demo-mock\\runs\\task-mxd6qvrp-2a4fef\\script\\director-script.json",
+  "executionRecord": "E:\\AnimationLab\\director-agent\\workspace\\demo-mock\\runs\\task-mxd6qvrp-2a4fef\\execution\\record.json"
+}
+{
+  "taskId": "task-mxd6qvrp-2a4fef",
+  "state": "succeeded",
+  "simulated": true,
+  "reviewRounds": 2,
+  "summary": "Mock 导演方案（第 1 轮修改）：3 个镜头（simulated）",
+  "artifacts": {
+    "workspace": "E:\\AnimationLab\\director-agent\\workspace\\demo-mock\\runs\\task-mxd6qvrp-2a4fef",
+    "runDir": "E:\\AnimationLab\\director-agent\\workspace\\demo-mock\\runs\\task-mxd6qvrp-2a4fef",
+    "planMd": "E:\\AnimationLab\\director-agent\\workspace\\demo-mock\\runs\\task-mxd6qvrp-2a4fef\\plan\\visual-plan.md",
+    "scriptMd": "E:\\AnimationLab\\director-agent\\workspace\\demo-mock\\runs\\task-mxd6qvrp-2a4fef\\script\\director-script.md",
+    "scriptJson": "E:\\AnimationLab\\director-agent\\workspace\\demo-mock\\runs\\task-mxd6qvrp-2a4fef\\script\\director-script.json",
+    "executionRecord": "E:\\AnimationLab\\director-agent\\workspace\\demo-mock\\runs\\task-mxd6qvrp-2a4fef\\execution\\record.json"
+  },
+  "workspace": "E:\\AnimationLab\\director-agent\\workspace\\demo-mock\\runs\\task-mxd6qvrp-2a4fef"
+}

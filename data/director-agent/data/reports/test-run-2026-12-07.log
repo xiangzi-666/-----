@@ -1,0 +1,116 @@
+
+> animationlab-director-agent@0.1.0 test
+> node --test dist/test/*.test.js
+
+TAP version 13
+# Subtest: HTTP API: auth, submit, poll, result, events, idempotency
+ok 1 - HTTP API: auth, submit, poll, result, events, idempotency
+  ---
+  duration_ms: 454.6454
+  type: 'test'
+  ...
+# Subtest: HTTP API: review approve completes a draft
+ok 2 - HTTP API: review approve completes a draft
+  ---
+  duration_ms: 281.8573
+  type: 'test'
+  ...
+# Subtest: wall-clock timeout aborts a running mock task
+ok 3 - wall-clock timeout aborts a running mock task
+  ---
+  duration_ms: 303.8025
+  type: 'test'
+  ...
+# Subtest: cancel a running task reaches cancelled quickly
+ok 4 - cancel a running task reaches cancelled quickly
+  ---
+  duration_ms: 136.154
+  type: 'test'
+  ...
+# Subtest: cancel a queued task does not start it
+ok 5 - cancel a queued task does not start it
+  ---
+  duration_ms: 189.1425
+  type: 'test'
+  ...
+# Subtest: tool-call budget blocks the third call and fails the task
+ok 6 - tool-call budget blocks the third call and fails the task
+  ---
+  duration_ms: 146.1362
+  type: 'test'
+  ...
+# Subtest: service restart marks an interrupted running task as failed, never success
+ok 7 - service restart marks an interrupted running task as failed, never success
+  ---
+  duration_ms: 170.9924
+  type: 'test'
+  ...
+# Subtest: idempotency key returns the same task
+ok 8 - idempotency key returns the same task
+  ---
+  duration_ms: 155.4722
+  type: 'test'
+  ...
+# Subtest: queue limit rejects extra queued work
+ok 9 - queue limit rejects extra queued work
+  ---
+  duration_ms: 93.5864
+  type: 'test'
+  ...
+# Subtest: mock lifecycle: draft -> revise -> approve with artifacts and tool audit
+ok 10 - mock lifecycle: draft -> revise -> approve with artifacts and tool audit
+  ---
+  duration_ms: 579.4114
+  type: 'test'
+  ...
+# Subtest: reject ends the task as failed with review_rejected
+ok 11 - reject ends the task as failed with review_rejected
+  ---
+  duration_ms: 224.3006
+  type: 'test'
+  ...
+# Subtest: MCP stdio server exposes tools and writes only inside the run workspace
+ok 12 - MCP stdio server exposes tools and writes only inside the run workspace
+  ---
+  duration_ms: 236.065
+  type: 'test'
+  ...
+# Subtest: knowledge and asset search return grounded results
+ok 13 - knowledge and asset search return grounded results
+  ---
+  duration_ms: 72.6356
+  type: 'test'
+  ...
+# Subtest: write_artifact enforces path whitelist and traversal protection
+ok 14 - write_artifact enforces path whitelist and traversal protection
+  ---
+  duration_ms: 89.5839
+  type: 'test'
+  ...
+# Subtest: tool budget denies calls beyond the limit
+ok 15 - tool budget denies calls beyond the limit
+  ---
+  duration_ms: 72.9413
+  type: 'test'
+  ...
+# Subtest: unknown tool is denied, not executed
+ok 16 - unknown tool is denied, not executed
+  ---
+  duration_ms: 61.5517
+  type: 'test'
+  ...
+# Subtest: dsl_validate uses the existing read-only validator
+ok 17 - dsl_validate uses the existing read-only validator
+  ---
+  duration_ms: 215.1504
+  type: 'test'
+  ...
+1..17
+# tests 17
+# suites 0
+# pass 17
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1336.5617

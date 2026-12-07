@@ -1,0 +1,105 @@
+{
+  "after_release": {
+    "contact_error": 0.0,
+    "contact_frame": 24,
+    "event_frames": [
+      24
+    ],
+    "executed": true,
+    "facing": "left",
+    "final_reason": "OK",
+    "final_status": "PASS",
+    "prop_state": "on",
+    "reasons": [],
+    "resolve": {
+      "action": "press_stand",
+      "actual": [
+        194.0,
+        118.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 168.0
+        }
+      ],
+      "contact_frame": 24,
+      "error": 0.0,
+      "reason": "OK",
+      "stand_x": 168.0,
+      "status": "PASS",
+      "target": [
+        194.0,
+        118.0
+      ]
+    },
+    "trigger_frame": 24
+  },
+  "blocked": {
+    "event_frames": [],
+    "executed": false,
+    "final_reason": "CONFLICT_OCCUPIED",
+    "final_status": "BLOCKED",
+    "resolve": {
+      "action": "",
+      "actual": [],
+      "attempts": [],
+      "contact_frame": -1,
+      "error": null,
+      "reason": "CONFLICT_OCCUPIED",
+      "stand_x": null,
+      "status": "FAIL",
+      "target": [
+        194.0,
+        118.0
+      ]
+    }
+  },
+  "checks": {
+    "after_release_pass": true,
+    "first_pass": true,
+    "second_blocked": true,
+    "second_no_event": true
+  },
+  "first": {
+    "contact_error": 0.0,
+    "contact_frame": 24,
+    "event_frames": [
+      24
+    ],
+    "executed": true,
+    "facing": "left",
+    "final_reason": "OK",
+    "final_status": "PASS",
+    "prop_state": "on",
+    "reasons": [],
+    "resolve": {
+      "action": "press_stand",
+      "actual": [
+        194.0,
+        118.0
+      ],
+      "attempts": [
+        {
+          "action": "press_stand",
+          "reason": "OK",
+          "stand_x": 176.0
+        }
+      ],
+      "contact_frame": 24,
+      "error": 0.0,
+      "reason": "OK",
+      "stand_x": 176.0,
+      "status": "PASS",
+      "target": [
+        194.0,
+        118.0
+      ]
+    },
+    "trigger_frame": 24
+  },
+  "id": "SC-C",
+  "name": "两角色争用同一交互点",
+  "status": "PASS"
+}

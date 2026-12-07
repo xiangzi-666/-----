@@ -1,0 +1,61 @@
+{
+  "id": "task-mxd5eud6-ecea5c",
+  "productionId": "demo-mock",
+  "title": "导演台本演示：雨夜信标",
+  "brief": "雨夜，一座无名小站。信使要穿过空站台，点亮尽头的信标。全片约 12 秒，无对白。用人物与信标的距离、站台负空间表达迟疑；结尾用一次接触完成状态变化。",
+  "script": null,
+  "mode": "mock",
+  "state": "succeeded",
+  "phase": "finalize",
+  "createdAt": "2026-12-07T10:49:38.106Z",
+  "updatedAt": "2026-12-07T10:49:39.368Z",
+  "startedAt": "2026-12-07T10:49:38.127Z",
+  "finishedAt": "2026-12-07T10:49:39.376Z",
+  "budget": {
+    "maxWallClockMs": 1200000,
+    "maxTokens": 250000,
+    "maxToolCalls": 40,
+    "maxCostUsd": null
+  },
+  "usage": {
+    "wallClockMs": 970,
+    "inputTokens": 0,
+    "outputTokens": 0,
+    "totalTokens": 0,
+    "toolCalls": 10,
+    "costUsd": null
+  },
+  "review": {
+    "required": true,
+    "round": 2,
+    "maxRounds": 2,
+    "decision": "approve",
+    "notes": "Demo approval after revision.",
+    "reviewer": "demo-reviewer",
+    "decidedAt": "2026-12-07T10:49:39.376Z",
+    "history": [
+      {
+        "round": 1,
+        "decision": "revise",
+        "notes": "请把第 1 个镜头的空间调度写得更具体：明确人物与信标在 320×180 画面中的大致位置、谁占前景、负空间留在哪一侧，并说明这个调度如何表达\"迟疑\"。不要只写\"建立空间关系\"。",
+        "reviewer": "demo-reviewer",
+        "at": "2026-12-07T10:49:38.846Z"
+      },
+      {
+        "round": 2,
+        "decision": "approve",
+        "notes": "Demo approval after revision.",
+        "reviewer": "demo-reviewer",
+        "at": "2026-12-07T10:49:39.376Z"
+      }
+    ]
+  },
+  "attempts": 2,
+  "maxAttempts": 1,
+  "threadId": null,
+  "workspace": "E:\\AnimationLab\\director-agent\\workspace\\demo-mock\\runs\\task-mxd5eud6-ecea5c",
+  "resultPath": "E:\\AnimationLab\\director-agent\\data\\tasks\\task-mxd5eud6-ecea5c\\result.json",
+  "failure": null,
+  "idempotencyKey": null,
+  "tags": []
+}

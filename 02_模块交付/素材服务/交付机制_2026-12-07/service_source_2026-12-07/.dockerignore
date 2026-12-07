@@ -1,0 +1,15 @@
+.git
+.gitignore
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+assets
+temp
+tests
+*.log
+.env
+README.md
+docs
+vendor/pixel-art-studio/docs
+vendor/pixel-art-studio/pixel-art
+vendor/pixel-art-studio/examples

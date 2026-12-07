@@ -1,0 +1,93 @@
+{
+  "has_audio": true,
+  "window_seconds": 0.5,
+  "duration": 6.0,
+  "loudness": {
+    "mean_dbfs": -66.26,
+    "max_dbfs": -24.17,
+    "min_dbfs": -86.76,
+    "p10_dbfs": -26.52,
+    "p95_dbfs": -24.17,
+    "dynamic_range_db": 2.34,
+    "clipping_samples": 0,
+    "trend_per_window": 0.0064
+  },
+  "silence": {
+    "threshold_dbfs": -45.0,
+    "min_duration": 0.4,
+    "intervals": [
+      {
+        "start": 0.0,
+        "end": 2.25,
+        "duration": 2.25
+      },
+      {
+        "start": 4.0,
+        "end": 5.75,
+        "duration": 1.75
+      }
+    ],
+    "total_seconds": 4.0,
+    "ratio": 0.6667
+  },
+  "rhythm": {
+    "onset_count": 1,
+    "candidates": [
+      {
+        "timestamp": 2.25,
+        "strength_db": 60.07
+      }
+    ],
+    "estimated_bpm": null
+  },
+  "series": [
+    {
+      "t": 0.25,
+      "dbfs": -86.76
+    },
+    {
+      "t": 0.75,
+      "dbfs": -86.75
+    },
+    {
+      "t": 1.25,
+      "dbfs": -86.75
+    },
+    {
+      "t": 1.75,
+      "dbfs": -86.75
+    },
+    {
+      "t": 2.25,
+      "dbfs": -26.68
+    },
+    {
+      "t": 2.75,
+      "dbfs": -24.17
+    },
+    {
+      "t": 3.25,
+      "dbfs": -24.18
+    },
+    {
+      "t": 3.75,
+      "dbfs": -26.13
+    },
+    {
+      "t": 4.25,
+      "dbfs": -86.75
+    },
+    {
+      "t": 4.75,
+      "dbfs": -86.74
+    },
+    {
+      "t": 5.25,
+      "dbfs": -86.75
+    },
+    {
+      "t": 5.75,
+      "dbfs": -86.75
+    }
+  ]
+}

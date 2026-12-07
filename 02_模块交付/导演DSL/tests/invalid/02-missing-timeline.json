@@ -1,0 +1,27 @@
+{
+  "dsl": "director-dsl",
+  "schemaVersion": "0.1",
+  "kind": "document",
+  "project": {
+    "id": "missing-timeline",
+    "title": "缺少 timeline",
+    "fps": 30,
+    "width": 320,
+    "height": 180
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "actors": [
+        {
+          "id": "a",
+          "assetId": "fx_actor_A1",
+          "assetVersion": "1.0.0",
+          "position": { "x": 72, "y": 139 },
+          "facing": "right"
+        }
+      ],
+      "props": []
+    }
+  ]
+}

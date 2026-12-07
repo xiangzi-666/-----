@@ -1,0 +1,35 @@
+{
+  "format": "director.runtime.test-task",
+  "version": 1,
+  "label": "partial_range",
+  "note": "临时测试指令（非正式 DSL）：只渲染时间轴 100..129 这一段，验证帧编号与绝对时间基准",
+  "scene": "res://fixtures/stage_demo.tscn",
+  "render": {
+    "width": 320,
+    "height": 180,
+    "fps": 30,
+    "frame_start": 100,
+    "frame_end": 129,
+    "prefix": "part_"
+  },
+  "ops": [
+    {
+      "op": "animate_object",
+      "node": "Actor",
+      "property": "position",
+      "from": [-2.6, 0.75, 0.4],
+      "to": [1.2, 0.75, 0.4],
+      "start_frame": 0,
+      "end_frame": 149,
+      "easing": "linear"
+    },
+    {
+      "op": "play_action",
+      "node": "OrbAnim",
+      "animation": "bob",
+      "start_frame": 0,
+      "speed": 1.0,
+      "loop": true
+    }
+  ]
+}

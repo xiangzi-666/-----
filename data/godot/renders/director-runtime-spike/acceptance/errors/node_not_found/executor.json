@@ -1,0 +1,59 @@
+{
+  "command": "run",
+  "task": "E:\\AnimationLab\\director-runtime-spike\\tasks\\invalid\\node_not_found.json",
+  "label": "node_not_found",
+  "project": "E:\\AnimationLab\\director-runtime-spike",
+  "out": "E:\\AnimationLab\\renders\\director-runtime-spike\\acceptance\\errors\\node_not_found",
+  "ok": false,
+  "exit_code": 4,
+  "elapsed_seconds": 1.202,
+  "frames": null,
+  "resolution": null,
+  "fps": null,
+  "validation": {
+    "ok": false,
+    "problems": [
+      "Godot 退出码 4"
+    ]
+  },
+  "engine_error": null,
+  "validation_errors": [],
+  "bind_errors": [
+    {
+      "code": "NODE_NOT_FOUND",
+      "message": "场景中找不到节点: ActorX",
+      "path": "ActorX"
+    }
+  ],
+  "engine_command": [
+    "E:\\AnimationLab\\tools\\Godot\\Godot_v4.7.2-stable_win64_console.exe",
+    "--path",
+    "E:\\AnimationLab\\director-runtime-spike",
+    "--scene",
+    "res://runtime/boot.tscn",
+    "--rendering-driver",
+    "vulkan",
+    "--resolution",
+    "320x180",
+    "--position",
+    "-6000,-6000",
+    "--disable-vsync",
+    "--fixed-fps",
+    "30",
+    "--quit-after",
+    "618",
+    "--log-file",
+    "E:\\AnimationLab\\renders\\director-runtime-spike\\acceptance\\errors\\node_not_found\\godot.log",
+    "--",
+    "--task",
+    "E:\\AnimationLab\\director-runtime-spike\\tasks\\invalid\\node_not_found.json",
+    "--out",
+    "E:\\AnimationLab\\renders\\director-runtime-spike\\acceptance\\errors\\node_not_found",
+    "--mode",
+    "render",
+    "--engine-tag",
+    ""
+  ],
+  "godot_log": "E:\\AnimationLab\\renders\\director-runtime-spike\\acceptance\\errors\\node_not_found\\godot.log",
+  "runtime_log": "E:\\AnimationLab\\renders\\director-runtime-spike\\acceptance\\errors\\node_not_found\\runtime.log"
+}

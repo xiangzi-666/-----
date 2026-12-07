@@ -1,0 +1,8 @@
+{
+  "format": "director.runtime.test-task",
+  "version": 1,
+  "label": "missing_field",
+  "scene": "res://fixtures/stage_demo.tscn",
+  "render": {"width": 320, "height": 180, "frame_start": 0, "frame_end": 5},
+  "ops": []
+}

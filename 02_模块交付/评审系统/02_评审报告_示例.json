@@ -1,0 +1,180 @@
+{
+  "schema_version": "1.0.0",
+  "report_id": "3f2c9a7e-91b4-4e5d-a2c1-08d7b6e5f4a3",
+  "project_id": "proj-hero-012",
+  "artifact_id": "render-final-012-v3.mp4",
+  "artifact_type": "final_cut",
+  "gate": "gate_b_final",
+  "created_at": "2026-12-07T18:45:00+08:00",
+  "reviewer": {
+    "system": "animationlab-review",
+    "version": "0.1.0",
+    "layer1": "ffmpeg-9.1 / ffprobe-9.1 / opencv-4.11 / pyscenedetect-0.6.6",
+    "layer2_model": "Qwen3-VL-8B-Instruct Q4_K_M",
+    "layer3_model": "qwen-vl-max"
+  },
+  "inputs": {
+    "media": [
+      {
+        "path": "E:\\AnimationLab\\renders\\proj-hero-012\\render-final-012-v3.mp4",
+        "sha256": "9e2f1c4d7a5b8c0e3f6d1a2b4c5e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d",
+        "role": "video"
+      }
+    ],
+    "script_ref": "E:\\AnimationLab\\projects\\proj-hero-012\\script-v3.json",
+    "shot_manifest_ref": "E:\\AnimationLab\\projects\\proj-hero-012\\shot-manifest-v3.json",
+    "frame_policy": { "mode": "keyframe", "fps": 2.0, "max_frames": 32, "asr": true }
+  },
+  "technical": {
+    "probe": {
+      "duration_ms": 90000,
+      "width": 1920,
+      "height": 1080,
+      "sar": "1:1",
+      "dar": "16:9",
+      "fps": 24.0,
+      "frame_count": 2160,
+      "vfr": false,
+      "video_codec": "h264",
+      "video_bitrate_kbps": 12000,
+      "audio_codec": "aac",
+      "audio_channels": 2,
+      "audio_sample_rate_hz": 48000,
+      "loudness_lufs": -16.2,
+      "subtitle_streams": 0
+    },
+    "checks": [
+      {
+        "id": "ISS-001",
+        "severity": "blocker",
+        "category": "video",
+        "layer": 1,
+        "location": { "shot_id": "S04", "time_start_ms": 12000, "time_end_ms": 15200, "frame_start": 288, "frame_end": 365, "track": "video" },
+        "description": "镜头 S04 结尾出现 3.2 秒意外黑场，剧本中该处应为连续动作，无转场设计。",
+        "evidence": { "filter": "blackdetect", "params": "d=0.5:pic_th=0.90:pix_th=0.12", "black_duration_ms": 3200 },
+        "basis": "RULE-BLACK-001（非转场处黑场 >= 1.0s 判为硬性失败）",
+        "suggestion": "检查 S04 尾帧与 S05 首帧的转场节点，删除多余黑帧或补足画面，重新渲染后复核。",
+        "needs_human": false,
+        "confidence": 0.99
+      },
+      {
+        "id": "ISS-002",
+        "severity": "critical",
+        "category": "sync",
+        "layer": 1,
+        "location": { "shot_id": "S08", "time_start_ms": 39500, "time_end_ms": 43500, "track": "both" },
+        "description": "音画同步漂移 +350ms，配音口型明显滞后于画面。",
+        "evidence": { "method": "audio_onset_vs_scene_cut", "drift_ms": 350, "threshold_ms": 100 },
+        "basis": "RULE-SYNC-001（口型同步漂移 > 100ms 判为 critical）",
+        "suggestion": "以场景切点对齐配音音轨，回灌后重测同步偏移，目标 <= 60ms。",
+        "needs_human": false,
+        "confidence": 0.88
+      }
+    ]
+  },
+  "issues": [
+    {
+      "id": "ISS-001",
+      "severity": "blocker",
+      "category": "video",
+      "layer": 1,
+      "location": { "shot_id": "S04", "time_start_ms": 12000, "time_end_ms": 15200, "frame_start": 288, "frame_end": 365, "track": "video" },
+      "description": "镜头 S04 结尾出现 3.2 秒意外黑场。",
+      "evidence": { "black_duration_ms": 3200 },
+      "basis": "RULE-BLACK-001",
+      "suggestion": "删除多余黑帧或补足画面后重新渲染。",
+      "needs_human": false,
+      "confidence": 0.99
+    },
+    {
+      "id": "ISS-002",
+      "severity": "critical",
+      "category": "sync",
+      "layer": 1,
+      "location": { "shot_id": "S08", "time_start_ms": 39500, "time_end_ms": 43500, "track": "both" },
+      "description": "音画同步漂移 +350ms。",
+      "evidence": { "drift_ms": 350 },
+      "basis": "RULE-SYNC-001",
+      "suggestion": "对齐配音音轨，目标 <= 60ms。",
+      "needs_human": false,
+      "confidence": 0.88
+    },
+    {
+      "id": "ISS-003",
+      "severity": "major",
+      "category": "narrative",
+      "layer": 3,
+      "location": { "shot_id": "S07", "time_start_ms": 45000, "time_end_ms": 52000, "track": "video" },
+      "description": "角色在 S07 作出关键决定，但缺乏前置动机镜头，观众难以理解行为因果。",
+      "evidence": { "model": "qwen-vl-max", "missing_setup": "S05-S06 未交代触发事件的后果" },
+      "basis": "ANCHOR-NAR-02（因果链断裂：关键行为无铺垫）",
+      "suggestion": "在 S06 尾部补 1 个交代后果的反应镜头（约 2-3 秒），或压缩 S07 台词点明动机。",
+      "needs_human": true,
+      "confidence": 0.74
+    },
+    {
+      "id": "ISS-004",
+      "severity": "minor",
+      "category": "continuity",
+      "layer": 2,
+      "location": { "shot_id": "S03", "time_start_ms": 8000, "time_end_ms": 8200, "frame_start": 192, "frame_end": 198, "track": "video" },
+      "description": "角色发色在 S03 与 S05 之间不一致（深棕 vs 黑色），疑似角色设定漂移。",
+      "evidence": { "model": "Qwen3-VL-8B-Instruct Q4_K_M", "frames": [192, 198] },
+      "basis": "ANCHOR-CON-01（同一角色外观跨镜头不一致）",
+      "suggestion": "核对角色设定图，统一 S05 发色与 S03 一致后重渲染该镜头。",
+      "needs_human": false,
+      "confidence": 0.66
+    },
+    {
+      "id": "ISS-005",
+      "severity": "major",
+      "category": "rhythm_emotion",
+      "layer": 3,
+      "location": { "shot_id": "S10", "time_start_ms": 60000, "time_end_ms": 75000, "track": "video" },
+      "description": "高潮段 S10 连续 15 秒固定机位长镜头，情绪推进不足，节奏拖沓。",
+      "evidence": { "model": "qwen-vl-max", "shot_duration_ms": 15000 },
+      "basis": "ANCHOR-RHY-02（高潮段缺乏节奏变化）",
+      "suggestion": "将 S10 拆分为 2-3 个短镜头或加入推近镜头提升张力，总时长控制在 9-11 秒。",
+      "needs_human": true,
+      "confidence": 0.71
+    }
+  ],
+  "aesthetic_scores": {
+    "visual_narrative": { "score": 4.0, "anchor": "多数镜头承担叙事功能，个别衔接冗余" },
+    "plot_logic": { "score": 3.5, "anchor": "整体可懂，关键转折缺铺垫" },
+    "character_performance": { "score": 4.0, "anchor": "表演贴合角色，个别表情生硬" },
+    "action_plausibility": { "score": 4.0, "anchor": "动作基本合理，个别幅度夸张" },
+    "cinematography": { "score": 4.5, "anchor": "镜头语言成熟，构图有意图" },
+    "visual_continuity": { "score": 3.5, "anchor": "存在跨镜头外观不一致" },
+    "rhythm_emotion": { "score": 3.5, "anchor": "情绪推进存在拖沓段" },
+    "dubbing_sync": { "score": 3.0, "anchor": "个别口型明显不同步" },
+    "ai_originality": { "score": 4.5, "anchor": "AI 痕迹轻微，风格统一" }
+  },
+  "hard_fail": {
+    "failed": true,
+    "items": [
+      {
+        "id": "ISS-001",
+        "severity": "blocker",
+        "category": "video",
+        "layer": 1,
+        "location": { "shot_id": "S04", "time_start_ms": 12000, "time_end_ms": 15200, "track": "video" },
+        "description": "镜头 S04 结尾出现 3.2 秒意外黑场。",
+        "evidence": { "black_duration_ms": 3200 },
+        "basis": "RULE-BLACK-001",
+        "suggestion": "删除多余黑帧或补足画面后重新渲染。",
+        "needs_human": false,
+        "confidence": 0.99
+      }
+    ]
+  },
+  "verdict": {
+    "result": "fail",
+    "technical_pass": false,
+    "aesthetic_total": 3.9,
+    "aesthetic_weighted": 3.84,
+    "gate_decision": "rework",
+    "summary": "审美维度均值 3.9，但存在 1 项 blocker 硬性失败（意外黑场）与 1 项 critical（音画同步），按规则强制判定 fail，不得以审美分通过。",
+    "next_action": "修复 ISS-001 与 ISS-002 后重新渲染，进入回归测试；ISS-003/ISS-005 需人工确认修改方向。"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "format": "director.runtime.test-task",
+  "version": 1,
+  "label": "node_not_found",
+  "scene": "res://fixtures/stage_demo.tscn",
+  "render": {"width": 320, "height": 180, "fps": 30, "frame_start": 0, "frame_end": 5},
+  "ops": [{"op": "place_object", "node": "ActorX", "position": [0, 1, 0]}]
+}

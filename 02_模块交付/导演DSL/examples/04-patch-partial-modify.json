@@ -1,0 +1,121 @@
+{
+  "dsl": "director-dsl",
+  "schemaVersion": "0.1",
+  "kind": "patch",
+  "base": "examples/02-two-actors-parallel.json",
+  "replace": {
+    "scenes": [
+      {
+        "id": "city-street",
+        "name": "城市街道",
+        "width": 400,
+        "height": 180,
+        "groundY": 139,
+        "bounds": { "left": 8, "right": 392 },
+        "backdrop": "#192442",
+        "actors": [
+          {
+            "id": "guard",
+            "name": "守卫",
+            "assetId": "fx_actor_A2",
+            "assetVersion": "1.0.0",
+            "position": { "x": 100, "y": 139 },
+            "facing": "right",
+            "state": { "action": "idle" }
+          },
+          {
+            "id": "courier",
+            "name": "信使",
+            "assetId": "fx_actor_A1",
+            "assetVersion": "1.0.0",
+            "position": { "x": 300, "y": 139 },
+            "facing": "left",
+            "state": { "action": "idle" }
+          }
+        ],
+        "props": [
+          {
+            "id": "terminal",
+            "name": "终端",
+            "assetId": "fx_prop_P2",
+            "assetVersion": "1.0.0",
+            "position": { "x": 200, "y": 139 },
+            "facing": "right",
+            "state": { "signal": "off" }
+          }
+        ],
+        "obstacles": [
+          { "id": "crate", "rect": [270, 128, 292, 139], "blocking": true }
+        ]
+      }
+    ],
+    "timeline": [
+      {
+        "id": "shot-01",
+        "scene": "city-street",
+        "start": 0,
+        "end": 200,
+        "intent": "修改后的双人并行：守卫从更远位置进场，按压时长缩短",
+        "emotion": "协作",
+        "camera": [
+          {
+            "id": "cam-wide",
+            "start": 0,
+            "duration": 200,
+            "action": "fixed",
+            "position": { "x": 200, "y": 90 }
+          }
+        ],
+        "events": [
+          {
+            "id": "guard-walk",
+            "subject": "guard",
+            "start": 15,
+            "duration": 50,
+            "type": "move",
+            "to": { "x": 172, "y": 139 },
+            "facing": "right"
+          },
+          {
+            "id": "courier-walk",
+            "subject": "courier",
+            "start": 15,
+            "duration": 50,
+            "type": "move",
+            "to": { "x": 236, "y": 139 },
+            "facing": "left"
+          },
+          {
+            "id": "guard-press",
+            "subject": "guard",
+            "start": 70,
+            "duration": 30,
+            "type": "interact",
+            "target": "terminal",
+            "point": "button_L",
+            "kind": "press"
+          },
+          {
+            "id": "courier-press",
+            "subject": "courier",
+            "start": 115,
+            "duration": 40,
+            "type": "interact",
+            "target": "terminal",
+            "point": "button_R",
+            "kind": "press"
+          },
+          {
+            "id": "guard-turn",
+            "subject": "guard",
+            "start": 100,
+            "duration": 0,
+            "type": "set_state",
+            "state": { "facing": "left" },
+            "when": { "after": ["guard-press"] }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+
+> animationlab-director-agent@0.1.0 verify:codex
+> node dist/scripts/verify-codex.js
+
+PASS C1 Codex CLI 瀛樺湪銆佸彲鎵ц銆佸凡瀹屾垚璁よ瘉
+PASS C2 codex exec 鏃犱汉鍊煎畧鍘熺敓璋冪敤杩斿洖棰勬湡 token
+FAIL C3 绔埌绔婕斾换鍔★細缁撴瀯鍖栬緭鍑?+ MCP 宸ュ叿璋冪敤 + 浜х墿钀界洏: Task ended failed: Codex used 260820 tokens, over budget 180000.
+FAIL C4 璇勫鎰忚椹卞姩淇敼锛歳esume 鍚屼竴 thread 骞堕噸鏂颁骇鍑? Task is failed, cannot revise.
+
+Codex verification: 2/4 checks passed.
+Report: E:\AnimationLab\director-agent\data\reports\codex-verification-2026-12-07T11-00-59-580Z.json

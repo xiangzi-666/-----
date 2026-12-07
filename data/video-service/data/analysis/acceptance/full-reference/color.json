@@ -1,0 +1,100 @@
+{
+  "samples": 3,
+  "interval_seconds": 2.0,
+  "analysis_size": [
+    64,
+    36
+  ],
+  "dominant_colors": [
+    {
+      "hex": "#2D69E4",
+      "rgb": [
+        45,
+        105,
+        228
+      ],
+      "share": 0.3264
+    },
+    {
+      "hex": "#2EA74E",
+      "rgb": [
+        46,
+        167,
+        78
+      ],
+      "share": 0.3264
+    },
+    {
+      "hex": "#E03D3D",
+      "rgb": [
+        224,
+        61,
+        61
+      ],
+      "share": 0.3241
+    },
+    {
+      "hex": "#8AC3CB",
+      "rgb": [
+        138,
+        195,
+        203
+      ],
+      "share": 0.0139
+    },
+    {
+      "hex": "#EC8384",
+      "rgb": [
+        236,
+        131,
+        132
+      ],
+      "share": 0.0093
+    }
+  ],
+  "brightness": {
+    "mean": 0.4402,
+    "min": 0.4044,
+    "max": 0.4777,
+    "trend_per_sample": 0.0196
+  },
+  "saturation_mean": 0.7442,
+  "contrast_mean": 0.0453,
+  "color_temperature_bias": -17.33,
+  "temperature_label": "cool",
+  "series": [
+    {
+      "t": 0.0,
+      "mean_rgb": [
+        224,
+        64,
+        64
+      ],
+      "brightness": 0.4385,
+      "saturation": 0.719,
+      "contrast": 0.0442
+    },
+    {
+      "t": 2.0,
+      "mean_rgb": [
+        47,
+        107,
+        228
+      ],
+      "brightness": 0.4044,
+      "saturation": 0.7962,
+      "contrast": 0.0487
+    },
+    {
+      "t": 4.0,
+      "mean_rgb": [
+        48,
+        168,
+        79
+      ],
+      "brightness": 0.4777,
+      "saturation": 0.7174,
+      "contrast": 0.043
+    }
+  ]
+}

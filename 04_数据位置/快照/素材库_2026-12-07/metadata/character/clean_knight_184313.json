@@ -1,0 +1,170 @@
+{
+  "schema": "asset-service/1",
+  "name": "clean_knight_184313",
+  "kind": "character",
+  "generated_at": "2026-12-07T18:43:17+08:00",
+  "job_id": "d7e48b6e1115",
+  "asset_dir": "characters/clean_knight_184313",
+  "art": {
+    "origin": "upstream_pixelpipe_pipeline",
+    "template": null,
+    "canvas": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "durations_ms": [
+      100
+    ],
+    "tags": {},
+    "palette": "sweetie16",
+    "stats": {
+      "size": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "layers": [
+        "main"
+      ],
+      "durations_ms": [
+        100
+      ],
+      "tags": {},
+      "colors_used": 9,
+      "palette_size": 16,
+      "semi_alpha_px": 0,
+      "near_duplicate_colors": [],
+      "top_colors": [
+        [
+          "#1a1c2c",
+          151
+        ],
+        [
+          "#b13e53",
+          88
+        ],
+        [
+          "#f4f4f4",
+          66
+        ],
+        [
+          "#566c86",
+          47
+        ],
+        [
+          "#3b5dc9",
+          44
+        ],
+        [
+          "#94b0c2",
+          34
+        ],
+        [
+          "#29366f",
+          24
+        ],
+        [
+          "#5d275d",
+          12
+        ],
+        [
+          "#ffcd75",
+          10
+        ]
+      ]
+    },
+    "params": {
+      "source": "source_image",
+      "template": null,
+      "params": {},
+      "clean": {
+        "strip_checker": true,
+        "scale": "auto",
+        "max_colors": 16,
+        "harden_alpha": true,
+        "despeckle": 2,
+        "dedupe": 10,
+        "dehalo": false,
+        "quantize_dither": false
+      }
+    }
+  },
+  "files": [
+    {
+      "path": "characters/clean_knight_184313/clean_knight_184313.png",
+      "container_path": "/data/assets/characters/clean_knight_184313/clean_knight_184313.png",
+      "size_bytes": 581,
+      "sha256": "b19cb8999224b85b0945342989f3f33bde18233c68b276b8fd399e222e3310f4",
+      "kind": "png",
+      "format": "PNG",
+      "width": 32,
+      "height": 32,
+      "mode": "RGBA",
+      "has_transparency": true
+    },
+    {
+      "path": "characters/clean_knight_184313/clean_knight_184313@8x.png",
+      "container_path": "/data/assets/characters/clean_knight_184313/clean_knight_184313@8x.png",
+      "size_bytes": 1521,
+      "sha256": "347a23603f993594e61c5d3cf3627c54a0ccb5d3d97733a10a09ae58209b38ec",
+      "kind": "png",
+      "format": "PNG",
+      "width": 256,
+      "height": 256,
+      "mode": "RGBA",
+      "has_transparency": true
+    },
+    {
+      "path": "characters/clean_knight_184313/clean_knight_184313_before_after.png",
+      "container_path": "/data/assets/characters/clean_knight_184313/clean_knight_184313_before_after.png",
+      "size_bytes": 4927,
+      "sha256": "4d33ff79ee71416c8e1168506e77cf11c3ddca5839bf5ef2154533784d19a7cc",
+      "kind": "png",
+      "format": "PNG",
+      "width": 530,
+      "height": 284,
+      "mode": "RGB",
+      "has_transparency": false
+    },
+    {
+      "path": "characters/clean_knight_184313/clean_knight_184313_sheet.json",
+      "container_path": "/data/assets/characters/clean_knight_184313/clean_knight_184313_sheet.json",
+      "size_bytes": 516,
+      "sha256": "2799cedcd365fbb728c7184db1da85dcc096bd95688a4f844d8daa992b65e125",
+      "kind": "json"
+    },
+    {
+      "path": "characters/clean_knight_184313/clean_knight_184313_sheet.png",
+      "container_path": "/data/assets/characters/clean_knight_184313/clean_knight_184313_sheet.png",
+      "size_bytes": 584,
+      "sha256": "b0874c20e8b4fbce4ae9549bad0bfb41b3e9631b29ab38b5ddc6e1b10d588f7c",
+      "kind": "png",
+      "format": "PNG",
+      "width": 34,
+      "height": 34,
+      "mode": "RGBA",
+      "has_transparency": true
+    }
+  ],
+  "godot": {
+    "texture_filter": "nearest",
+    "master_scale": "1x PNG 是资产本体；@Nx 只用于预览",
+    "spritesheet_png": "characters/clean_knight_184313/clean_knight_184313_sheet.png",
+    "spritesheet_json": "characters/clean_knight_184313/clean_knight_184313_sheet.json",
+    "json_format": "Aseprite-compatible (frames[].frame/duration, meta.frameTags)",
+    "suggested_fps": 10.0
+  },
+  "generator": {
+    "service": "asset-service",
+    "version": "1.0.0",
+    "engine": {
+      "version": "1.0.0",
+      "root": "/opt/pixel-art-studio",
+      "license": "MIT",
+      "engine_module": "pixelstudio.py",
+      "lpc_adapter": true,
+      "import_error": null
+    }
+  }
+}

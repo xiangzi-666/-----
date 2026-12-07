@@ -1,0 +1,54 @@
+{
+  "id": "task-mxd5lw8t-35b415",
+  "productionId": "codex-verification",
+  "title": "Codex 验证：雨夜信标",
+  "brief": "雨夜，一座无名小站。信使要穿过空站台，点亮尽头的信标。全片约 12 秒，无对白，无旁白解释。用人物与信标的距离、站台负空间表达\"迟疑\"；至少三次改变空间关系；结尾用一次接触完成状态改变。可用资产以 asset_search 为准，不要引用不存在的资产。",
+  "script": null,
+  "mode": "codex",
+  "state": "failed",
+  "phase": "finalize",
+  "createdAt": "2026-12-07T10:55:07.133Z",
+  "updatedAt": "2026-12-07T10:55:07.300Z",
+  "startedAt": "2026-12-07T10:55:07.151Z",
+  "finishedAt": "2026-12-07T10:55:07.300Z",
+  "budget": {
+    "maxWallClockMs": 900000,
+    "maxTokens": 180000,
+    "maxToolCalls": 25,
+    "maxCostUsd": null
+  },
+  "usage": {
+    "wallClockMs": 0,
+    "inputTokens": 0,
+    "outputTokens": 0,
+    "totalTokens": 0,
+    "toolCalls": 0,
+    "costUsd": null
+  },
+  "review": {
+    "required": true,
+    "round": 0,
+    "maxRounds": 2,
+    "decision": null,
+    "notes": null,
+    "reviewer": null,
+    "decidedAt": null,
+    "history": []
+  },
+  "attempts": 1,
+  "maxAttempts": 1,
+  "threadId": null,
+  "workspace": "E:\\AnimationLab\\director-agent\\workspace\\codex-verification\\runs\\task-mxd5lw8t-35b415",
+  "resultPath": null,
+  "failure": {
+    "code": "codex_failed",
+    "message": "Codex exited with code 1.",
+    "retryable": true,
+    "detail": "Error: --trust cannot be combined with --ignore-user-config: saved project trust decisions must be checked\n"
+  },
+  "idempotencyKey": null,
+  "tags": [
+    "verification",
+    "codex"
+  ]
+}

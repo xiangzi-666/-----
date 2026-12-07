@@ -1,0 +1,48 @@
+{
+  "dsl": "director-dsl",
+  "schemaVersion": "0.1",
+  "kind": "document",
+  "project": {
+    "id": "bad-set-state-duration",
+    "title": "瞬时事件时长非零",
+    "fps": 30,
+    "width": 320,
+    "height": 180
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "actors": [
+        {
+          "id": "a",
+          "assetId": "fx_actor_A1",
+          "assetVersion": "1.0.0",
+          "position": { "x": 72, "y": 139 },
+          "facing": "right"
+        }
+      ],
+      "props": []
+    }
+  ],
+  "timeline": [
+    {
+      "id": "sh1",
+      "scene": "s1",
+      "start": 0,
+      "end": 100,
+      "camera": [
+        { "id": "c1", "start": 0, "duration": 100, "action": "fixed", "position": { "x": 160, "y": 90 } }
+      ],
+      "events": [
+        {
+          "id": "e1",
+          "subject": "a",
+          "start": 10,
+          "duration": 5,
+          "type": "set_state",
+          "state": { "action": "idle" }
+        }
+      ]
+    }
+  ]
+}

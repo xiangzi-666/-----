@@ -1,0 +1,60 @@
+{
+  "scenes": [
+    {
+      "index": 0,
+      "start": 0.0,
+      "end": 29.0,
+      "duration": 29.0
+    }
+  ],
+  "cuts": [],
+  "fps_used_for_detection": 30.0,
+  "duration": 29.0,
+  "scene_count": 1,
+  "cut_count": 0,
+  "cut_rate_per_minute": 0.0,
+  "duration_stats": {
+    "count": 1,
+    "min": 29.0,
+    "max": 29.0,
+    "mean": 29.0,
+    "median": 29.0,
+    "stdev": 0.0
+  },
+  "duration_histogram": [
+    {
+      "bucket": "0-1s",
+      "count": 0
+    },
+    {
+      "bucket": "1-2s",
+      "count": 0
+    },
+    {
+      "bucket": "2-4s",
+      "count": 0
+    },
+    {
+      "bucket": "4-8s",
+      "count": 0
+    },
+    {
+      "bucket": "8-16s",
+      "count": 0
+    },
+    {
+      "bucket": "16s+",
+      "count": 1
+    }
+  ],
+  "avg_shot_seconds": 29.0,
+  "detector": {
+    "name": "ContentDetector",
+    "threshold": 27.0,
+    "min_scene_len_frames": 12,
+    "downscale": 2,
+    "frame_skip": 0
+  },
+  "input": "videos/acceptance/final-compose.mp4",
+  "output_dir": "analysis/acceptance/restart-test"
+}

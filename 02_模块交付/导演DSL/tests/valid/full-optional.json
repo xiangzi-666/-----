@@ -1,0 +1,124 @@
+{
+  "dsl": "director-dsl",
+  "schemaVersion": "0.1",
+  "kind": "document",
+  "project": {
+    "id": "full-optional",
+    "title": "全可选字段示例",
+    "fps": 30,
+    "width": 320,
+    "height": 180,
+    "script": {
+      "title": "全可选字段",
+      "summary": "覆盖 backdrop、obstacles、when、media 等可选结构。",
+      "beats": ["起", "承", "合"]
+    }
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "name": "测试场景",
+      "groundY": 139,
+      "bounds": { "left": 8, "right": 312 },
+      "backdrop": "#131b38",
+      "actors": [
+        {
+          "id": "a",
+          "assetId": "fx_actor_A2",
+          "assetVersion": "1.0.0",
+          "position": { "x": 60, "y": 139 },
+          "facing": "right",
+          "state": { "action": "idle" }
+        }
+      ],
+      "props": [
+        {
+          "id": "pr",
+          "assetId": "fx_prop_P2",
+          "assetVersion": "1.0.0",
+          "position": { "x": 200, "y": 139 },
+          "facing": "right",
+          "state": { "signal": "off" }
+        }
+      ],
+      "obstacles": [
+        { "id": "crate", "rect": [250, 128, 272, 139], "blocking": true }
+      ]
+    }
+  ],
+  "timeline": [
+    {
+      "id": "sh1",
+      "scene": "s1",
+      "start": 0,
+      "end": 200,
+      "intent": "覆盖可选结构",
+      "emotion": "平静",
+      "camera": [
+        {
+          "id": "cam1",
+          "start": 0,
+          "duration": 100,
+          "action": "pan",
+          "from": { "x": 160, "y": 90 },
+          "to": { "x": 200, "y": 90 }
+        },
+        {
+          "id": "cam2",
+          "start": 100,
+          "duration": 100,
+          "action": "follow",
+          "target": "a",
+          "offset": { "x": 60, "y": 0 },
+          "clamp": { "x": [100, 300] }
+        }
+      ],
+      "events": [
+        {
+          "id": "walk",
+          "subject": "a",
+          "start": 10,
+          "duration": 40,
+          "type": "move",
+          "to": { "x": 172, "y": 139 },
+          "facing": "right"
+        },
+        {
+          "id": "press",
+          "subject": "a",
+          "start": 60,
+          "duration": 40,
+          "type": "interact",
+          "target": "pr",
+          "point": "button_L",
+          "kind": "press"
+        },
+        {
+          "id": "turn",
+          "subject": "a",
+          "start": 100,
+          "duration": 0,
+          "type": "set_state",
+          "state": { "facing": "left" },
+          "when": { "after": ["press"], "state": { "subject": "pr", "field": "signal", "equals": "off" } }
+        }
+      ],
+      "media": {
+        "audio": [
+          {
+            "id": "nar",
+            "start": 0,
+            "duration": 60,
+            "type": "narration",
+            "src": "audio/nar.ogg",
+            "text": "旁白",
+            "volume": 0.8
+          }
+        ],
+        "subtitle": [
+          { "id": "sub", "start": 0, "duration": 60, "text": "字幕。" }
+        ]
+      }
+    }
+  ]
+}

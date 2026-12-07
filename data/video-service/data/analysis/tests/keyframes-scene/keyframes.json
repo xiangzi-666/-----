@@ -1,0 +1,52 @@
+{
+  "input": "temp/_test_assets/reference-3cuts.mp4",
+  "mode": "scene",
+  "output_dir": "analysis/tests/keyframes-scene",
+  "requested": 3,
+  "truncated_to_max_frames": false,
+  "max_frames": 5,
+  "frames": [
+    {
+      "index": 0,
+      "timestamp": 1.0,
+      "timecode": "00:00:01.000",
+      "path": "analysis/tests/keyframes-scene/keyframes/kf_000_00-00-01.000.png",
+      "label": "S00 00:00:00.000"
+    },
+    {
+      "index": 1,
+      "timestamp": 3.0,
+      "timecode": "00:00:03.000",
+      "path": "analysis/tests/keyframes-scene/keyframes/kf_001_00-00-03.000.png",
+      "label": "S01 00:00:02.000"
+    },
+    {
+      "index": 2,
+      "timestamp": 5.0,
+      "timecode": "00:00:05.000",
+      "path": "analysis/tests/keyframes-scene/keyframes/kf_002_00-00-05.000.png",
+      "label": "S02 00:00:04.000"
+    }
+  ],
+  "contact_sheet": null,
+  "scenes": [
+    {
+      "index": 0,
+      "start": 0.0,
+      "end": 2.0,
+      "duration": 2.0
+    },
+    {
+      "index": 1,
+      "start": 2.0,
+      "end": 4.0,
+      "duration": 2.0
+    },
+    {
+      "index": 2,
+      "start": 4.0,
+      "end": 6.0,
+      "duration": 2.0
+    }
+  ]
+}
