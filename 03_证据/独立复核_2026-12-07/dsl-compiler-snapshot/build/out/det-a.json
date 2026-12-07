@@ -1,0 +1,518 @@
+{
+  "ir": "production-ir/1",
+  "ir_version": 1,
+  "project": {
+    "id": "pilot-platform-press",
+    "title": "黄昏检修平台 · 走向按钮并按压",
+    "fps": 30,
+    "canvas": {
+      "width": 320,
+      "height": 180
+    },
+    "frame_count": 300,
+    "duration_ms": 10000
+  },
+  "provenance": {
+    "source_kind": "dsl-0.1",
+    "source": {
+      "path": "E:\\抖音流水线\\03_证据\\独立复核_2026-12-07\\dsl-compiler-snapshot\\examples\\300f-press\\dsl.json",
+      "sha256": "5c670c7788ff11843367fc6ab759d293e0bf5542efef645c8e71fce109718d2a"
+    },
+    "compiler": {
+      "name": "dsl-compiler",
+      "version": "1.0.0"
+    },
+    "warnings": [
+      {
+        "code": "PROSE_RESOLVED",
+        "message": "道具状态 signal='off' → states[].id='idle'（封闭别名表，非自然语言推断）",
+        "path": "dsl:scenes[0].props[0].state.signal"
+      },
+      {
+        "code": "PROSE_RESOLVED",
+        "message": "道具状态 signal='on' → states[].id='pressed'（封闭别名表，非自然语言推断）",
+        "path": "dsl:timeline[0].events[2]"
+      }
+    ]
+  },
+  "assets": [
+    {
+      "ref": "character/pilot_scout@1",
+      "kind": "character",
+      "version": 1,
+      "descriptor": {
+        "path": "E:\\AnimationLab\\assets\\descriptors\\character\\pilot_scout@1.json",
+        "sha256": "f61cc894f4a7536857d79cf352fd355b6298d0422db90645dc5243f14ce399b2"
+      }
+    },
+    {
+      "ref": "prop/button_l@1",
+      "kind": "prop",
+      "version": 1,
+      "descriptor": {
+        "path": "E:\\AnimationLab\\assets\\descriptors\\prop\\button_l@1.json",
+        "sha256": "14a0c9010fd2fba57de146944741f3e15c4aae807bf337a7298253002ce1404a"
+      }
+    },
+    {
+      "ref": "scene/platform_dusk@1",
+      "kind": "scene",
+      "version": 1,
+      "descriptor": {
+        "path": "E:\\AnimationLab\\assets\\descriptors\\scene\\platform_dusk@1.json",
+        "sha256": "151bdf4a98584cb71b03581618a6421007aea873fab65ea14ede5c59cd5caa3f"
+      }
+    }
+  ],
+  "scenes": [
+    {
+      "id": "platform_dusk",
+      "stage": {
+        "width": 320,
+        "height": 180
+      },
+      "ground_y": 139,
+      "walk_bounds": {
+        "left": 8,
+        "right": 306
+      },
+      "obstacles": [
+        {
+          "id": "crate",
+          "rect": [
+            56,
+            121,
+            82,
+            139
+          ],
+          "blocking": true
+        },
+        {
+          "id": "panel_box",
+          "rect": [
+            24,
+            109,
+            44,
+            139
+          ],
+          "blocking": true
+        },
+        {
+          "id": "lamp_post",
+          "rect": [
+            239,
+            46,
+            255,
+            139
+          ],
+          "blocking": true
+        }
+      ],
+      "backdrop": {
+        "color": "#151433"
+      },
+      "actors": [
+        {
+          "id": "scout",
+          "asset_ref": "character/pilot_scout@1",
+          "position": {
+            "x": 90,
+            "y": 139
+          },
+          "facing": "right",
+          "initial_action": "idle",
+          "z_index": 0,
+          "foot_anchor": {
+            "x": 16,
+            "y": 31
+          }
+        }
+      ],
+      "props": [
+        {
+          "id": "button",
+          "asset_ref": "prop/button_l@1",
+          "position": {
+            "x": 126,
+            "y": 139
+          },
+          "facing": "right",
+          "initial_state": "idle",
+          "z_index": 0
+        }
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "id": "S01",
+      "scene_id": "platform_dusk",
+      "start_frame": 0,
+      "end_frame": 300,
+      "intent": "走向按钮、停下、伸手、按下按钮、道具改变状态、角色回位并恢复 idle",
+      "camera": {
+        "cues": [
+          {
+            "id": "cam-open",
+            "start_frame": 0,
+            "duration_frames": 45,
+            "mode": "fixed",
+            "position": {
+              "x": 160,
+              "y": 90
+            },
+            "zoom": 1
+          },
+          {
+            "id": "cam-pan",
+            "start_frame": 45,
+            "duration_frames": 60,
+            "mode": "pan",
+            "from": {
+              "x": 160,
+              "y": 90
+            },
+            "to": {
+              "x": 176,
+              "y": 90
+            },
+            "zoom": 1
+          },
+          {
+            "id": "cam-hold",
+            "start_frame": 105,
+            "duration_frames": 19,
+            "mode": "fixed",
+            "position": {
+              "x": 176,
+              "y": 90
+            },
+            "zoom": 1
+          },
+          {
+            "id": "cam-close",
+            "start_frame": 124,
+            "duration_frames": 26,
+            "mode": "close_up",
+            "position": {
+              "x": 126,
+              "y": 118
+            },
+            "zoom": 2
+          },
+          {
+            "id": "cam-follow",
+            "start_frame": 150,
+            "duration_frames": 60,
+            "mode": "follow",
+            "target": "scout",
+            "offset": {
+              "x": 60,
+              "y": 0
+            },
+            "clamp": {
+              "x": [
+                100,
+                306
+              ]
+            },
+            "zoom": 1
+          },
+          {
+            "id": "cam-out",
+            "start_frame": 210,
+            "duration_frames": 90,
+            "mode": "pan",
+            "from": {
+              "x": 176,
+              "y": 90
+            },
+            "to": {
+              "x": 160,
+              "y": 90
+            },
+            "zoom": 1
+          }
+        ]
+      },
+      "events": [
+        {
+          "id": "walk-in",
+          "kind": "move",
+          "subject": "scout",
+          "start_frame": 45,
+          "duration_frames": 60,
+          "end_frame": 105,
+          "source_ref": "dsl:timeline[0].events[0]",
+          "from": {
+            "x": 90,
+            "y": 139
+          },
+          "to": {
+            "x": 115,
+            "y": 139
+          },
+          "facing": "right"
+        },
+        {
+          "id": "press-button",
+          "kind": "interact",
+          "subject": "scout",
+          "start_frame": 124,
+          "duration_frames": 26,
+          "end_frame": 150,
+          "source_ref": "dsl:timeline[0].events[1]",
+          "interact": {
+            "prop": "button",
+            "point": "press",
+            "action_id": "press_stand",
+            "contact_frame": 132,
+            "stand_x": 115,
+            "point_world": {
+              "x": 126,
+              "y": 124
+            }
+          }
+        },
+        {
+          "id": "button-pressed",
+          "kind": "set_state",
+          "subject": "button",
+          "start_frame": 132,
+          "duration_frames": 0,
+          "end_frame": 132,
+          "source_ref": "dsl:timeline[0].events[2]",
+          "state": {
+            "fields": [
+              {
+                "field": "signal",
+                "value": "pressed"
+              }
+            ]
+          }
+        },
+        {
+          "id": "walk-out",
+          "kind": "move",
+          "subject": "scout",
+          "start_frame": 150,
+          "duration_frames": 60,
+          "end_frame": 210,
+          "source_ref": "dsl:timeline[0].events[3]",
+          "from": {
+            "x": 115,
+            "y": 139
+          },
+          "to": {
+            "x": 90,
+            "y": 139
+          },
+          "facing": "left"
+        },
+        {
+          "id": "settle",
+          "kind": "set_state",
+          "subject": "scout",
+          "start_frame": 210,
+          "duration_frames": 0,
+          "end_frame": 210,
+          "source_ref": "dsl:timeline[0].events[4]",
+          "state": {
+            "fields": [
+              {
+                "field": "action",
+                "value": "idle"
+              }
+            ]
+          }
+        }
+      ],
+      "tracks": [
+        {
+          "subject": "scout",
+          "kind": "actor",
+          "channels": [
+            {
+              "channel": "motion.x",
+              "keys": [
+                {
+                  "frame": 0,
+                  "value": 90,
+                  "interp": "hold"
+                },
+                {
+                  "frame": 45,
+                  "value": 90,
+                  "interp": "linear"
+                },
+                {
+                  "frame": 105,
+                  "value": 115,
+                  "interp": "hold"
+                },
+                {
+                  "frame": 150,
+                  "value": 115,
+                  "interp": "linear"
+                },
+                {
+                  "frame": 210,
+                  "value": 90,
+                  "interp": "hold"
+                }
+              ]
+            },
+            {
+              "channel": "motion.y",
+              "keys": [
+                {
+                  "frame": 0,
+                  "value": 139,
+                  "interp": "hold"
+                }
+              ]
+            },
+            {
+              "channel": "action",
+              "keys": [
+                {
+                  "frame": 0,
+                  "value": "idle",
+                  "interp": "step"
+                },
+                {
+                  "frame": 45,
+                  "value": "walk",
+                  "interp": "step"
+                },
+                {
+                  "frame": 105,
+                  "value": "idle",
+                  "interp": "step"
+                },
+                {
+                  "frame": 124,
+                  "value": "press_stand",
+                  "interp": "step"
+                },
+                {
+                  "frame": 150,
+                  "value": "walk",
+                  "interp": "step"
+                },
+                {
+                  "frame": 210,
+                  "value": "idle",
+                  "interp": "step"
+                }
+              ]
+            },
+            {
+              "channel": "facing",
+              "keys": [
+                {
+                  "frame": 0,
+                  "value": "right",
+                  "interp": "step"
+                },
+                {
+                  "frame": 150,
+                  "value": "left",
+                  "interp": "step"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "button",
+          "kind": "prop",
+          "channels": [
+            {
+              "channel": "state.signal",
+              "keys": [
+                {
+                  "frame": 0,
+                  "value": "idle",
+                  "interp": "step"
+                },
+                {
+                  "frame": 132,
+                  "value": "pressed",
+                  "interp": "step"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "timeline": {
+    "shot_order": [
+      "S01"
+    ],
+    "total_frames": 300
+  },
+  "sync": [
+    {
+      "id": "sync-contact-press-button",
+      "frame": 132,
+      "kind": "contact",
+      "subjects": [
+        "scout",
+        "button"
+      ],
+      "note": "contact_frame = interact.start(124) + press_stand.contact_frame(8) = 132；stand_x = point_world(126) - contact_point.x(11) = 115"
+    },
+    {
+      "id": "sync-state-button-pressed",
+      "frame": 132,
+      "kind": "state",
+      "subjects": [
+        "button"
+      ],
+      "note": "set_state signal='pressed' @S01"
+    },
+    {
+      "id": "sync-state-settle",
+      "frame": 210,
+      "kind": "state",
+      "subjects": [
+        "scout"
+      ],
+      "note": "set_state action='idle' @S01"
+    }
+  ],
+  "render": {
+    "renderer": "godot-2d",
+    "engine": {
+      "name": "godot",
+      "version": "4.7.2",
+      "binary": "E:\\AnimationLab\\tools\\Godot\\Godot_v4.7.2-stable_win64_console.exe",
+      "project_path": "E:\\AnimationLab\\projects\\godot-asset-lab"
+    },
+    "spec": {
+      "width": 320,
+      "height": 180,
+      "fps": 30,
+      "frame_range": {
+        "start": 0,
+        "end": 300
+      },
+      "pixel_format": "RGBA8",
+      "texture_filter": "nearest",
+      "scale_mode": "integer"
+    },
+    "output": {
+      "root": "E:\\AnimationLab\\renders\\pilot-platform-press\\frames",
+      "format": "png",
+      "pattern": "frame%08d.png"
+    },
+    "determinism": {
+      "double_run": true,
+      "compare": "sha256"
+    },
+    "quality_profile": "quality-profile-pixel-animation-v1"
+  }
+}

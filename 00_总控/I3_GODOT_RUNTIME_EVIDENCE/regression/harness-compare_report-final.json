@@ -1,0 +1,78 @@
+{
+  "schema": "render-compare-report/1",
+  "generated_at": "2026-12-07T14:30:00.2418930Z",
+  "harness": {
+    "name": "godot-2d-render-harness",
+    "version": "1.0.0"
+  },
+  "run_a": {
+    "manifest": "E:\\AnimationLab\\renders\\render-harness\\i3-regression-final-20261207-222954\\run-a\\render_manifest.json",
+    "run_id": "i3-regression-final-20261207-222954",
+    "label": "run-a",
+    "mode_used": "windowed",
+    "duration_seconds": 2.351,
+    "frames_sha256": "c191387f0313a8d221eb170cbab833b8512f4c447f9d53069196b2d550ca2d0b"
+  },
+  "run_b": {
+    "manifest": "E:\\AnimationLab\\renders\\render-harness\\i3-regression-final-20261207-222954\\run-b\\render_manifest.json",
+    "run_id": "i3-regression-final-20261207-222954",
+    "label": "run-b",
+    "mode_used": "windowed",
+    "duration_seconds": 2.259,
+    "frames_sha256": "c191387f0313a8d221eb170cbab833b8512f4c447f9d53069196b2d550ca2d0b"
+  },
+  "baseline": {
+    "width": 320,
+    "height": 180,
+    "fps": 30,
+    "frame_count": 300
+  },
+  "project": {
+    "path": "E:\\AnimationLab\\projects\\godot-asset-lab",
+    "project_godot_sha256": "e36a3cbfb4faaf393bb76d05f5a4ef17c3dfcf020d573c126dc43704f881e6a9",
+    "shot_config_sha256": "cf9f5b25bd2ab50dae5dad9c1df3eed28b72e4799144fc2339a2ff4ffc728a12",
+    "protected_files_intact_a": true,
+    "protected_files_intact_b": true
+  },
+  "comparability": {
+    "comparable": true,
+    "mismatches": []
+  },
+  "integrity": {
+    "rehash_enabled": true,
+    "run_a": {
+      "verified": 300,
+      "total": 300,
+      "clean": true,
+      "aggregate_ok": true,
+      "issues": []
+    },
+    "run_b": {
+      "verified": 300,
+      "total": 300,
+      "clean": true,
+      "aggregate_ok": true,
+      "issues": []
+    }
+  },
+  "comparison": {
+    "expected_frames": 300,
+    "frame_count_a": 300,
+    "frame_count_b": 300,
+    "compared_frames": 300,
+    "identical_frames": 300,
+    "different_frames": 0,
+    "first_difference_index": null,
+    "missing_in_a": [],
+    "missing_in_b": [],
+    "differences": [],
+    "structural_ok": true,
+    "integrity_clean": true,
+    "effective_hashes_from_disk": true
+  },
+  "verdict": {
+    "status": "identical",
+    "exit_code": 0,
+    "message": "300/300 frames byte-identical across both runs."
+  }
+}

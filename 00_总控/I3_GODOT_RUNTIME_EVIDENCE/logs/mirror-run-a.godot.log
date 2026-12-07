@@ -1,0 +1,6 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 591.74 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4060 Laptop GPU
+
+Movie Maker mode enabled, recording movie in 320×180 @ 30 FPS...
+IR_RUNTIME_READY project=pilot-scout-mirror-90f frames=90 shots=1 scenes=1 actors=1 props=1
+IR_RUNTIME_SUMMARY {"ir_total_frames":90,"project_id":"pilot-scout-mirror-90f","runtime":"ir-runtime/1","summary":{"actions_seen":{"idle":true,"walk":true},"bound_violations":[],"camera_clamped_frames":[],"contacts":[],"descriptor_sha_mismatch":[],"foot_violations":[],"frames_applied":90,"max_foot_error":0.0,"states_seen":{"button=idle":true}}}

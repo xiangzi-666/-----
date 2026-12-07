@@ -1,0 +1,129 @@
+{
+  "ir_id": "pilot-scout-alt-240f",
+  "title": "第二位置 · 更早接触 · 240 帧变体",
+  "frame_count": 240,
+  "shot_id": "shot-01",
+  "intent": "同一执行器、不同按钮位置（x=170）与不同事件时机（第100帧接触），相机顺序也不同",
+  "scene": {
+    "id": "platform-dusk",
+    "ref": "scene/platform_dusk@1",
+    "descriptor": "E:\\AnimationLab\\assets\\descriptors\\scene\\platform_dusk@1.json",
+    "clip": {
+      "sheet_png": "res://assets/delivered/scene/platform_dusk/v1/platform_dusk_sheet.png",
+      "sheet_json": "res://assets/delivered/scene/platform_dusk/v1/platform_dusk_sheet.json"
+    }
+  },
+  "actors": [
+    {
+      "id": "scout",
+      "ref": "character/pilot_scout@1",
+      "descriptor": "E:\\AnimationLab\\assets\\descriptors\\character\\pilot_scout@1.json",
+      "start": { "x": 120, "y": 139 },
+      "facing": "right",
+      "z_index": 1,
+      "timeline": [
+        { "frame": 0, "action": "idle" },
+        { "frame": 32, "action": "walk" },
+        { "frame": 92, "action": "press_stand" },
+        { "frame": 128, "action": "idle" }
+      ],
+      "moves": [
+        {
+          "id": "walk-in",
+          "start": 32,
+          "end": 92,
+          "from": { "x": 120, "y": 139 },
+          "to": { "x": 159, "y": 139 },
+          "facing": "right"
+        }
+      ],
+      "interacts": [
+        {
+          "id": "press-button",
+          "start": 92,
+          "duration": 36,
+          "prop": "button",
+          "point": "press",
+          "action": "press_stand",
+          "contact_frame": 100,
+          "stand_x": 159,
+          "point_world": { "x": 170, "y": 124 }
+        }
+      ],
+      "state_writes": [
+        { "id": "settle-idle", "frame": 128, "fields": { "action": "idle" } }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "id": "button",
+      "ref": "prop/button_l@1",
+      "descriptor": "E:\\AnimationLab\\assets\\descriptors\\prop\\button_l@1.json",
+      "position": { "x": 170, "y": 139 },
+      "facing": "right",
+      "initial_state": "idle",
+      "z_index": 0,
+      "clip": {
+        "sheet_png": "res://assets/delivered/prop/button_l/v1/button_l_sheet.png",
+        "sheet_json": "res://assets/delivered/prop/button_l/v1/button_l_sheet.json"
+      },
+      "state_writes": [
+        { "id": "button-pressed", "frame": 100, "fields": { "state": "pressed" } }
+      ]
+    }
+  ],
+  "camera": [
+    {
+      "id": "cam-pan-b",
+      "start": 0,
+      "duration": 32,
+      "mode": "pan",
+      "from": { "x": 140, "y": 110 },
+      "to": { "x": 170, "y": 110 },
+      "zoom": 2
+    },
+    {
+      "id": "cam-follow-b",
+      "start": 32,
+      "duration": 60,
+      "mode": "follow",
+      "target": "scout",
+      "offset": { "x": 0, "y": -29 },
+      "clamp": { "x": [80, 240], "y": [45, 135] },
+      "zoom": 2
+    },
+    {
+      "id": "cam-close-b",
+      "start": 92,
+      "duration": 36,
+      "mode": "close_up",
+      "position": { "x": 170, "y": 124 },
+      "zoom": 2
+    },
+    {
+      "id": "cam-fixed-b",
+      "start": 128,
+      "duration": 112,
+      "mode": "fixed",
+      "position": { "x": 160, "y": 90 },
+      "zoom": 1
+    }
+  ],
+  "sync": [
+    {
+      "id": "sync-contact-100",
+      "frame": 100,
+      "kind": "contact",
+      "subjects": ["scout", "button"],
+      "note": "contact_frame = 92 + 8 = 100"
+    },
+    {
+      "id": "sync-state-100",
+      "frame": 100,
+      "kind": "state",
+      "subjects": ["button"],
+      "note": "与接触同帧"
+    }
+  ]
+}

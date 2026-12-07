@@ -1,0 +1,12 @@
+{
+  "schema": "ir-runtime-compare/1",
+  "ir_path": "E:\\AnimationLab\\ir\\pilot-scout-main.json",
+  "ir_sha256": "96b54d5a9c4901a3386c676aeb56b7261b17d31ed6dab09b2fbdf2e3b647400b",
+  "total_frames": 300,
+  "comparability_errors": [],
+  "integrity_errors": [],
+  "frame_diffs": [],
+  "verdict": "identical",
+  "method": "sha256",
+  "identical_frames": 300
+}

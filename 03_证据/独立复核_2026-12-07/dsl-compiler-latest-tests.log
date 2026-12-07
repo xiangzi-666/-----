@@ -1,0 +1,35 @@
+==============================================================================
+I2 dsl-compiler 测试  (30 项)
+==============================================================================
+PASS determinism-in-process       
+PASS determinism-two-processes    
+PASS determinism-index-key-order  
+PASS cli-compile-then-validate    
+PASS cli-reject-exit-1            
+PASS asset-missing                资产在索引里不存在 → 拒编  <- ASSET_MISSING
+PASS asset-no-descriptor          存量无 descriptor 资产（16 个之一）不得作为正式输入  <- ASSET_DESCRIPTOR_MISSING
+PASS version-semver               assetVersion 写成语义化版本 → 拒编  <- ASSET_VERSION_INVALID
+PASS version-unavailable          资产存在但没有该版本 → 拒编  <- ASSET_VERSION_UNAVAILABLE
+PASS action-missing               角色初始动作不在 descriptor.actions → 拒编  <- ACTION_MISSING
+PASS action-missing-pose          交互 pose 不在 descriptor.actions → 拒编  <- ACTION_MISSING
+PASS interaction-unsupported      道具不支持该交互类型（button_l 只声明 press） → 拒编  <- INTERACTION_UNSUPPORTED
+PASS actor-interaction-incapable  角色动作 idle 存在但没有 hand:idle 接触点 → 角色侧交互能力拒编  <- ACTOR_INTERACTION_INCAPABLE
+PASS timeline-oob-raw             事件区间直接写出镜头（由复用的原 validator 拦截）  <- DSL_INVALID
+PASS timeline-oob-push            when.after 把事件推到镜头外 → 编译器自己的越界检查  <- TIMELINE_OUT_OF_BOUNDS
+PASS when-cycle                   when.after 循环依赖 → 拒编  <- WHEN_CYCLE
+PASS contact-unreachable          解算站位落在可行走区间外 → 接触点不可达  <- CONTACT_UNREACHABLE
+PASS contact-stand-mismatch       角色不在解算站位上 → 接触点不可达  <- CONTACT_STAND_MISMATCH
+PASS contact-outside-event        接触帧落在事件区间外（duration 只到 contact_frame）  <- CONTACT_OUTSIDE_EVENT
+PASS path-blocked                 直线 move 的扫掠包围盒穿过 crate → 拒编  <- PATH_BLOCKED
+PASS state-field-unsupported      道具逐镜改 color（未在描述符声明） → 拒编  <- STATE_FIELD_UNSUPPORTED
+PASS state-unmapped               道具状态值既不是 states[].id 也不在封闭别名表 → 拒编  <- STATE_UNMAPPED
+PASS scene-unbound                DSL 场景没有绑定场景资产 → 拒编  <- SCENE_ASSET_UNBOUND
+PASS adjacent-move                两段 move 首尾相接：motion.x 同一 key 无法同时 hold+linear  <- ADJACENT_MOVE_UNSUPPORTED
+PASS facing-conflict              交互点要求角色站左朝右，角色却朝左 → 拒编  <- CONTACT_FACING_CONFLICT
+PASS when-push-ok                 when.after 把道具状态推到按压结束帧 150，编译成功并留 WHEN_RESOLVED 警告
+PASS plan-codex-no-binding        真实 Codex 散文方案 + 空 binding → 缺 binding 的散文拒编  <- PROSE_UNBOUND
+PASS plan-binding-unknown-key     binding 的 character_map 键不在 plan 里 → 拒编  <- BINDING_UNKNOWN_KEY
+PASS plan-transition-unsupported  binding 声明非硬切转场 → IR 无法表达 → 拒编  <- TRANSITION_UNSUPPORTED
+PASS plan-ok                      DirectorPlan + 显式 binding → 有效 IR（2 镜头 165 帧）
+------------------------------------------------------------------------------
+PASS 30 / FAIL 0   report=build\test-report.json

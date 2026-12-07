@@ -1,0 +1,36 @@
+{
+  "ir": "E:\\AnimationLab\\ir\\pilot-scout-main.json",
+  "ir_sha256": "96b54d5a9c4901a3386c676aeb56b7261b17d31ed6dab09b2fbdf2e3b647400b",
+  "project_id": "pilot-scout-main-300f",
+  "render_task_id": "pilot-scout-main-300f-shot-01-96b54d5a9c49",
+  "run_root": "E:\\抖音流水线\\03_证据\\独立复核_2026-12-07\\godot-manual-ir-rerun",
+  "total_frames": 300,
+  "resolution": [
+    320,
+    180
+  ],
+  "fps": 30,
+  "runs": [
+    {
+      "run_id": "run-a",
+      "frames_dir": "E:\\抖音流水线\\03_证据\\独立复核_2026-12-07\\godot-manual-ir-rerun\\run-a\\frames",
+      "manifest": "E:\\抖音流水线\\03_证据\\独立复核_2026-12-07\\godot-manual-ir-rerun\\run-a\\render-manifest.json",
+      "root_sha256": "dcb332336f4a2e089669fe98e9bf1277492d75b1fedd774e7bac2686cf276845",
+      "verify": "E:\\抖音流水线\\03_证据\\独立复核_2026-12-07\\godot-manual-ir-rerun\\run-a\\verify.json",
+      "exit_code": 0,
+      "duration_ms": 2289
+    },
+    {
+      "run_id": "run-b",
+      "frames_dir": "E:\\抖音流水线\\03_证据\\独立复核_2026-12-07\\godot-manual-ir-rerun\\run-b\\frames",
+      "manifest": "E:\\抖音流水线\\03_证据\\独立复核_2026-12-07\\godot-manual-ir-rerun\\run-b\\render-manifest.json",
+      "root_sha256": "dcb332336f4a2e089669fe98e9bf1277492d75b1fedd774e7bac2686cf276845",
+      "verify": "E:\\抖音流水线\\03_证据\\独立复核_2026-12-07\\godot-manual-ir-rerun\\run-b\\verify.json",
+      "exit_code": 0,
+      "duration_ms": 2335
+    }
+  ],
+  "compare_report": "E:\\抖音流水线\\03_证据\\独立复核_2026-12-07\\godot-manual-ir-rerun\\compare_report.json",
+  "determinism_verdict": "identical",
+  "identical_frames": 300
+}

@@ -1,0 +1,73 @@
+{
+  "title": "绑定样例：平台按压",
+  "logline": "黄昏检修平台上，检修员走到按钮前按下它，按钮由暗转亮，随后回位。",
+  "visualThesis": "用一次从全景到接触特写再到全景的收放，把注意力集中到唯一的接触瞬间。",
+  "narrativeBeats": [
+    {
+      "id": "B1",
+      "purpose": "建立目标",
+      "tension": 3,
+      "description": "检修员从板条箱右侧起步，按钮在更右侧。"
+    },
+    {
+      "id": "B2",
+      "purpose": "完成接触",
+      "tension": 7,
+      "description": "站到按钮左侧，伸手按下，按钮状态改变。"
+    },
+    {
+      "id": "B3",
+      "purpose": "收束",
+      "tension": 2,
+      "description": "回位并恢复 idle。"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "S1",
+      "name": "黄昏检修平台",
+      "dramaticPurpose": "用短距离的接近表现一次明确的决定。",
+      "staging": "320x180，30FPS，groundY=139。检修员从 x=90 出发，按钮底座固定在 x=126，两者之间无障碍。",
+      "characters": ["pilot_scout（检修员）"],
+      "props": ["button_l（左向按钮）"]
+    }
+  ],
+  "shots": [
+    {
+      "id": "S01",
+      "sceneId": "S1",
+      "shotSize": "wide",
+      "angle": "eye-level",
+      "lensMm": 28,
+      "movement": "fixed",
+      "durationSeconds": 4,
+      "description": "固定全景，检修员在左侧，按钮在右。",
+      "action": "向右走 60 帧到按钮左侧，停 10 帧，按一次按钮。",
+      "cameraMotivation": "固定机位让观众看清接近的完整距离。",
+      "transition": "硬切"
+    },
+    {
+      "id": "S02",
+      "sceneId": "S1",
+      "shotSize": "medium",
+      "angle": "eye-level",
+      "lensMm": 40,
+      "movement": "follow",
+      "durationSeconds": 1.5,
+      "description": "跟随检修员向左回位。",
+      "action": "向左走 40 帧回到 x=90，恢复 idle。",
+      "cameraMotivation": "跟随回位把动作收束到起始站位。",
+      "transition": "硬切"
+    }
+  ],
+  "soundPlan": ["v0.1 仅标注不渲染：唯一一次接触配短促机械声。"],
+  "toolUsage": [
+    {
+      "tool": "asset_search",
+      "purpose": "核实角色与按钮的交互点",
+      "result": "确认 character/pilot_scout@1 有 idle/walk/press_stand，prop/button_l@1 有 press 交互点。"
+    }
+  ],
+  "risks": ["本样例只用于验证编译器入口，不代表最终美术。"],
+  "reviewResponse": "绑定样例：所有执行语义由 binding 给出，散文不参与编译。"
+}

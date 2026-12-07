@@ -1,0 +1,14 @@
+[
+  {
+    "Name": "asset-service",
+    "State": "running|true|healthy|0|2026-12-07T10:43:44.922259992Z"
+  },
+  {
+    "Name": "video-service",
+    "State": "running|true|healthy|0|2026-12-07T09:55:47.405771654Z"
+  },
+  {
+    "Name": "n8n",
+    "State": "running|true|none|0|2026-12-04T17:16:24.620398921Z"
+  }
+]

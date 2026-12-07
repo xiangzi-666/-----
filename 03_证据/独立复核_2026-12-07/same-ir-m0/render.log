@@ -1,0 +1,10 @@
+== IR 校验 ==
+VALIDATE E:\抖音流水线\03_证据\独立复核_2026-12-07\same-ir-m0\pilot-platform-press.ir.json schema_errors=0 semantic_errors=0 extra_errors=0
+VALIDATE_RESULT PASS
+== 渲染 run-a ==
+   exit=3 timeout=False elapsed=1284ms
+Exception: E:\AnimationLab\tools\ir-runtime\Invoke-IRRender.ps1:164
+Line |
+ 164 |          throw "渲染失败: $rid (exit=$($r.ExitCode) timeout=$($r.TimedOut) …
+     |          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | 渲染失败: run-a (exit=3 timeout=False)

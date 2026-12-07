@@ -1,0 +1,706 @@
+{
+  "total": 28,
+  "passed": 28,
+  "failed": 0,
+  "python": "E:\\AnimationLab\\.venv-contracts\\Scripts\\python.exe",
+  "index": "build\\asset-index.i2.json",
+  "main_sha256": "046e6a223e3c5dd6852710a3452033854ff1e0b0e48c191862d0ff042f480db1",
+  "checks": [
+    {
+      "id": "determinism-in-process",
+      "ok": true,
+      "notes": [],
+      "sha256": "046e6a223e3c5dd6852710a3452033854ff1e0b0e48c191862d0ff042f480db1",
+      "sha256_b": "046e6a223e3c5dd6852710a3452033854ff1e0b0e48c191862d0ff042f480db1"
+    },
+    {
+      "id": "determinism-two-processes",
+      "ok": true,
+      "notes": [],
+      "sha256": "046e6a223e3c5dd6852710a3452033854ff1e0b0e48c191862d0ff042f480db1",
+      "sha256_b": "046e6a223e3c5dd6852710a3452033854ff1e0b0e48c191862d0ff042f480db1",
+      "artifact": "build\\out\\det-a.json"
+    },
+    {
+      "id": "cli-compile-then-validate",
+      "ok": true,
+      "notes": [],
+      "sha256": "046e6a223e3c5dd6852710a3452033854ff1e0b0e48c191862d0ff042f480db1",
+      "artifact": "build\\out\\pilot-press.ir.json"
+    },
+    {
+      "id": "cli-reject-exit-1",
+      "ok": true,
+      "notes": []
+    }
+  ],
+  "cases": [
+    {
+      "group": "dsl",
+      "id": "asset-missing",
+      "desc": "资产在索引里不存在 → 拒编",
+      "ok": true,
+      "notes": [],
+      "exit_ok": false,
+      "error_codes": [
+        "ASSET_MISSING"
+      ],
+      "warning_codes": [],
+      "errors": [
+        {
+          "code": "ASSET_MISSING",
+          "path": "$.scenes[0].actors[0]",
+          "message": "资产 'character/ghost_runner' 在资产索引中不存在（引用 'character/ghost_runner@1'）"
+        }
+      ],
+      "sha256": null,
+      "stats": {
+        "source_kind": "dsl-0.1",
+        "source": "E:\\抖音流水线\\03_证据\\独立复核_2026-12-07\\dsl-compiler-snapshot\\build\\cases\\asset-missing.json"
+      },
+      "case_file": "build\\cases\\asset-missing.json"
+    },
+    {
+      "group": "dsl",
+      "id": "asset-no-descriptor",
+      "desc": "存量无 descriptor 资产（16 个之一）不得作为正式输入",
+      "ok": true,
+      "notes": [],
+      "exit_ok": false,
+      "error_codes": [
+        "ASSET_DESCRIPTOR_MISSING"
+      ],
+      "warning_codes": [],
+      "errors": [
+        {
+          "code": "ASSET_DESCRIPTOR_MISSING",
+          "path": "$.scenes[0].actors[0]",
+          "message": "资产 'character/hero_knight@1' 没有 asset-descriptor/1 sidecar，因此不可被 production-ir 引用"
+        }
+      ],
+      "sha256": null,
+      "stats": {
+        "source_kind": "dsl-0.1",
+        "source": "E:\\抖音流水线\\03_证据\\独立复核_2026-12-07\\dsl-compiler-snapshot\\build\\cases\\asset-no-descriptor.json"
+      },
+      "case_file": "build\\cases\\asset-no-descriptor.json"
+    },
+    {
+      "group": "dsl",
+      "id": "version-semver",
+      "desc": "assetVersion 写成语义化版本 → 拒编",
+      "ok": true,
+      "notes": [],
+      "exit_ok": false,
+      "error_codes": [
+        "ASSET_VERSION_INVALID"
+      ],
+      "warning_codes": [],
+      "errors": [
+        {
+          "code": "ASSET_VERSION_INVALID",
+          "path": "$.scenes[0].actors[0]",
+          "message": "assetVersion '1.0.0' 是语义化版本，不允许：唯一版本标识是整数交付序号"
+        }
+      ],
+      "sha256": null,
+      "stats": {
+        "source_kind": "dsl-0.1",
+        "source": "E:\\抖音流水线\\03_证据\\独立复核_2026-12-07\\dsl-compiler-snapshot\\build\\cases\\version-semver.json"
+      },
+      "case_file": "build\\cases\\version-semver.json"
+    },
+    {
+      "group": "dsl",
+      "id": "version-unavailable",
+      "desc": "资产存在但没有该版本 → 拒编",
+      "ok": true,
+      "notes": [],
+      "exit_ok": false,
+      "error_codes": [
+        "ASSET_VERSION_UNAVAILABLE"
+      ],
+      "warning_codes": [],
+      "errors": [
+        {
+          "code": "ASSET_VERSION_UNAVAILABLE",
+          "path": "$.scenes[0].actors[0]",
+          "message": "资产 'character/pilot_scout' 存在，但没有版本 2（索引中可用版本: 1）"
+        }
+      ],
+      "sha256": null,
+      "stats": {
+        "source_kind": "dsl-0.1",
+        "source": "E:\\抖音流水线\\03_证据\\独立复核_2026-12-07\\dsl-compiler-snapshot\\build\\cases\\version-unavailable.json"
+      },
+      "case_file": "build\\cases\\version-unavailable.json"
+    },
+    {
+      "group": "dsl",
+      "id": "action-missing",
+      "desc": "角色初始动作不在 descriptor.actions → 拒编",
+      "ok": true,
+      "notes": [],
+      "exit_ok": false,
+      "error_codes": [
+        "ACTION_MISSING"
+      ],
+      "warning_codes": [
+        "PROSE_RESOLVED"
+      ],
+      "errors": [
+        {
+          "code": "ACTION_MISSING",
+          "path": "$.scenes[0].actors[0].state.action",
+          "message": "角色 'scout' 的初始动作 'run' 不在描述符 actions ['idle', 'walk', 'press_stand'] 中"
+        }
+      ],
+      "sha256": null,
+      "stats": {
+        "source_kind": "dsl-0.1",
+        "source": "E:\\抖音流水线\\03_证据\\独立复核_2026-12-07\\dsl-compiler-snapshot\\build\\cases\\action-missing.json"
+      },
+      "case_file": "build\\cases\\action-missing.json"
+    },
+    {
+      "group": "dsl",
+      "id": "action-missing-pose",
+      "desc": "交互 pose 不在 descriptor.actions → 拒编",
+      "ok": true,
+      "notes": [],
+      "exit_ok": false,
+      "error_codes": [
+        "ACTION_MISSING"
+      ],
+      "warning_codes": [
+        "PROSE_RESOLVED",
+        "PROSE_RESOLVED"
+      ],
+      "errors": [
+        {
+          "code": "ACTION_MISSING",
+          "path": "dsl:timeline[0].events[1]",
+          "message": "interact 'press-button' 的 pose='press_crouch' 不在角色 'scout' 的 actions ['idle', 'press_stand', 'walk'] 中"
+        }
+      ],
+      "sha256": null,
+      "stats": {
+        "source_kind": "dsl-0.1",
+        "source": "E:\\抖音流水线\\03_证据\\独立复核_2026-12-07\\dsl-compiler-snapshot\\build\\cases\\action-missing-pose.json"
+      },
+      "case_file": "build\\cases\\action-missing-pose.json"
+    },
+    {
+      "group": "dsl",
+      "id": "interaction-unsupported",
+      "desc": "道具不支持该交互类型（button_l 只声明 press） → 拒编",
+      "ok": true,
+      "notes": [],
+      "exit_ok": false,
+      "error_codes": [
+        "INTERACTION_UNSUPPORTED"
+      ],
+      "warning_codes": [
+        "PROSE_RESOLVED",
+        "PROSE_RESOLVED"
+      ],
+      "errors": [
+        {
+          "code": "INTERACTION_UNSUPPORTED",
+          "path": "dsl:timeline[0].events[1]",
+          "message": "道具 'prop/button_l@1' 声明支持的交互类型是 ['press']，不支持 'pull'"
+        }
+      ],
+      "sha256": null,
+      "stats": {
+        "source_kind": "dsl-0.1",
+        "source": "E:\\抖音流水线\\03_证据\\独立复核_2026-12-07\\dsl-compiler-snapshot\\build\\cases\\interaction-unsupported.json"
+      },
+      "case_file": "build\\cases\\interaction-unsupported.json"
+    },
+    {
+      "group": "dsl",
+      "id": "timeline-oob-raw",
+      "desc": "事件区间直接写出镜头（由复用的原 validator 拦截）",
+      "ok": true,
+      "notes": [],
+      "exit_ok": false,
+      "error_codes": [
+        "DSL_INVALID"
+      ],
+      "warning_codes": [],
+      "errors": [
+        {
+          "code": "DSL_INVALID",
+          "path": "E:\\抖音流水线\\03_证据\\独立复核_2026-12-07\\dsl-compiler-snapshot\\build\\cases\\timeline-oob-raw.json::$.timeline[0].events[0]",
+          "message": "cue 帧区间 [280, 340) 超出镜头区间 [0, 300)"
+        }
+      ],
+      "sha256": null,
+      "stats": {
+        "source_kind": "dsl-0.1",
+        "source": "E:\\抖音流水线\\03_证据\\独立复核_2026-12-07\\dsl-compiler-snapshot\\build\\cases\\timeline-oob-raw.json"
+      },
+      "case_file": "build\\cases\\timeline-oob-raw.json"
+    },
+    {
+      "group": "dsl",
+      "id": "timeline-oob-push",
+      "desc": "when.after 把事件推到镜头外 → 编译器自己的越界检查",
+      "ok": true,
+      "notes": [],
+      "exit_ok": false,
+      "error_codes": [
+        "TIMELINE_OUT_OF_BOUNDS"
+      ],
+      "warning_codes": [
+        "PROSE_RESOLVED",
+        "WHEN_RESOLVED"
+      ],
+      "errors": [
+        {
+          "code": "TIMELINE_OUT_OF_BOUNDS",
+          "path": "dsl:timeline[0].events[2]",
+          "message": "事件 'press-B' 的区间 [300,326) 超出镜头 'S01' 的 [0,300)"
+        }
+      ],
+      "sha256": null,
+      "stats": {
+        "source_kind": "dsl-0.1",
+        "source": "E:\\抖音流水线\\03_证据\\独立复核_2026-12-07\\dsl-compiler-snapshot\\build\\cases\\timeline-oob-push.json"
+      },
+      "case_file": "build\\cases\\timeline-oob-push.json"
+    },
+    {
+      "group": "dsl",
+      "id": "when-cycle",
+      "desc": "when.after 循环依赖 → 拒编",
+      "ok": true,
+      "notes": [],
+      "exit_ok": false,
+      "error_codes": [
+        "WHEN_CYCLE"
+      ],
+      "warning_codes": [
+        "PROSE_RESOLVED",
+        "WHEN_RESOLVED"
+      ],
+      "errors": [
+        {
+          "code": "WHEN_CYCLE",
+          "path": "dsl:timeline[0].events[1]",
+          "message": "when.after 形成循环依赖，无法确定执行顺序: b-state → c-move → b-state"
+        }
+      ],
+      "sha256": null,
+      "stats": {
+        "source_kind": "dsl-0.1",
+        "source": "E:\\抖音流水线\\03_证据\\独立复核_2026-12-07\\dsl-compiler-snapshot\\build\\cases\\when-cycle.json"
+      },
+      "case_file": "build\\cases\\when-cycle.json"
+    },
+    {
+      "group": "dsl",
+      "id": "contact-unreachable",
+      "desc": "解算站位落在可行走区间外 → 接触点不可达",
+      "ok": true,
+      "notes": [],
+      "exit_ok": false,
+      "error_codes": [
+        "CONTACT_UNREACHABLE"
+      ],
+      "warning_codes": [
+        "PROSE_RESOLVED"
+      ],
+      "errors": [
+        {
+          "code": "CONTACT_UNREACHABLE",
+          "path": "dsl:timeline[0].events[0]",
+          "message": "解算站位 x=1 超出 walk_bounds [8,306]"
+        }
+      ],
+      "sha256": null,
+      "stats": {
+        "source_kind": "dsl-0.1",
+        "source": "E:\\抖音流水线\\03_证据\\独立复核_2026-12-07\\dsl-compiler-snapshot\\build\\cases\\contact-unreachable.json"
+      },
+      "case_file": "build\\cases\\contact-unreachable.json"
+    },
+    {
+      "group": "dsl",
+      "id": "contact-stand-mismatch",
+      "desc": "角色不在解算站位上 → 接触点不可达",
+      "ok": true,
+      "notes": [],
+      "exit_ok": false,
+      "error_codes": [
+        "CONTACT_STAND_MISMATCH"
+      ],
+      "warning_codes": [
+        "PROSE_RESOLVED"
+      ],
+      "errors": [
+        {
+          "code": "CONTACT_STAND_MISMATCH",
+          "path": "dsl:timeline[0].events[0]",
+          "message": "交互开始时角色脚底 x=90，但接触点要求站在 x=115（point_world 126 - contact_point.x 11）；请把上一个 move 的 to.x 改成 115"
+        }
+      ],
+      "sha256": null,
+      "stats": {
+        "source_kind": "dsl-0.1",
+        "source": "E:\\抖音流水线\\03_证据\\独立复核_2026-12-07\\dsl-compiler-snapshot\\build\\cases\\contact-stand-mismatch.json"
+      },
+      "case_file": "build\\cases\\contact-stand-mismatch.json"
+    },
+    {
+      "group": "dsl",
+      "id": "contact-outside-event",
+      "desc": "接触帧落在事件区间外（duration 只到 contact_frame）",
+      "ok": true,
+      "notes": [],
+      "exit_ok": false,
+      "error_codes": [
+        "CONTACT_OUTSIDE_EVENT"
+      ],
+      "warning_codes": [
+        "PROSE_RESOLVED",
+        "PROSE_RESOLVED"
+      ],
+      "errors": [
+        {
+          "code": "CONTACT_OUTSIDE_EVENT",
+          "path": "dsl:timeline[0].events[1]",
+          "message": "接触帧 132（start 124 + contact_frame 8）不在事件区间 [124,132) 内，接触永远不会发生"
+        }
+      ],
+      "sha256": null,
+      "stats": {
+        "source_kind": "dsl-0.1",
+        "source": "E:\\抖音流水线\\03_证据\\独立复核_2026-12-07\\dsl-compiler-snapshot\\build\\cases\\contact-outside-event.json"
+      },
+      "case_file": "build\\cases\\contact-outside-event.json"
+    },
+    {
+      "group": "dsl",
+      "id": "path-blocked",
+      "desc": "直线 move 的扫掠包围盒穿过 crate → 拒编",
+      "ok": true,
+      "notes": [],
+      "exit_ok": false,
+      "error_codes": [
+        "PATH_BLOCKED"
+      ],
+      "warning_codes": [
+        "PROSE_RESOLVED",
+        "PROSE_RESOLVED"
+      ],
+      "errors": [
+        {
+          "code": "PATH_BLOCKED",
+          "path": "dsl:timeline[0].events[0]",
+          "message": "move 'walk-in' 的扫掠包围盒 [63,108,103,139]（角色 bounds 并集）与障碍物 'crate' [56, 121, 82, 139] 重叠；直线位移无法绕行，请拆分 move 或改走位"
+        }
+      ],
+      "sha256": null,
+      "stats": {
+        "source_kind": "dsl-0.1",
+        "source": "E:\\抖音流水线\\03_证据\\独立复核_2026-12-07\\dsl-compiler-snapshot\\build\\cases\\path-blocked.json"
+      },
+      "case_file": "build\\cases\\path-blocked.json"
+    },
+    {
+      "group": "dsl",
+      "id": "state-field-unsupported",
+      "desc": "道具逐镜改 color（未在描述符声明） → 拒编",
+      "ok": true,
+      "notes": [],
+      "exit_ok": false,
+      "error_codes": [
+        "STATE_FIELD_UNSUPPORTED"
+      ],
+      "warning_codes": [
+        "PROSE_RESOLVED"
+      ],
+      "errors": [
+        {
+          "code": "STATE_FIELD_UNSUPPORTED",
+          "path": "dsl:timeline[0].events[2]",
+          "message": "道具 state 只支持 signal；'color' 未在描述符声明（color 由 states[].tint 决定）"
+        }
+      ],
+      "sha256": null,
+      "stats": {
+        "source_kind": "dsl-0.1",
+        "source": "E:\\抖音流水线\\03_证据\\独立复核_2026-12-07\\dsl-compiler-snapshot\\build\\cases\\state-field-unsupported.json"
+      },
+      "case_file": "build\\cases\\state-field-unsupported.json"
+    },
+    {
+      "group": "dsl",
+      "id": "state-unmapped",
+      "desc": "道具状态值既不是 states[].id 也不在封闭别名表 → 拒编",
+      "ok": true,
+      "notes": [],
+      "exit_ok": false,
+      "error_codes": [
+        "STATE_UNMAPPED"
+      ],
+      "warning_codes": [
+        "PROSE_RESOLVED"
+      ],
+      "errors": [
+        {
+          "code": "STATE_UNMAPPED",
+          "path": "dsl:timeline[0].events[2]",
+          "message": "道具 'prop/button_l' 的 states 是 ['idle', 'pressed']，没有 'blink'，别名表也无法映射"
+        }
+      ],
+      "sha256": null,
+      "stats": {
+        "source_kind": "dsl-0.1",
+        "source": "E:\\抖音流水线\\03_证据\\独立复核_2026-12-07\\dsl-compiler-snapshot\\build\\cases\\state-unmapped.json"
+      },
+      "case_file": "build\\cases\\state-unmapped.json"
+    },
+    {
+      "group": "dsl",
+      "id": "scene-unbound",
+      "desc": "DSL 场景没有绑定场景资产 → 拒编",
+      "ok": true,
+      "notes": [],
+      "exit_ok": false,
+      "error_codes": [
+        "SCENE_ASSET_UNBOUND"
+      ],
+      "warning_codes": [],
+      "errors": [
+        {
+          "code": "SCENE_ASSET_UNBOUND",
+          "path": "$.scenes[0]",
+          "message": "DSL 场景 'station-night' 没有绑定场景资产：scene 对象没有资产字段，且索引里没有同名 scene/*"
+        }
+      ],
+      "sha256": null,
+      "stats": {
+        "source_kind": "dsl-0.1",
+        "source": "E:\\抖音流水线\\03_证据\\独立复核_2026-12-07\\dsl-compiler-snapshot\\build\\cases\\scene-unbound.json"
+      },
+      "case_file": "build\\cases\\scene-unbound.json"
+    },
+    {
+      "group": "dsl",
+      "id": "adjacent-move",
+      "desc": "两段 move 首尾相接：motion.x 同一 key 无法同时 hold+linear",
+      "ok": true,
+      "notes": [],
+      "exit_ok": false,
+      "error_codes": [
+        "ADJACENT_MOVE_UNSUPPORTED"
+      ],
+      "warning_codes": [
+        "PROSE_RESOLVED"
+      ],
+      "errors": [
+        {
+          "code": "ADJACENT_MOVE_UNSUPPORTED",
+          "path": "dsl:timeline[0].events[1]",
+          "message": "move 'move-b' 紧接同角色上一个 move 结束帧 60 开始：motion.x 的同一个 key 既要 hold（前一段落点）又要 linear（后一段起点），production-ir/1 无法同时满足"
+        }
+      ],
+      "sha256": null,
+      "stats": {
+        "source_kind": "dsl-0.1",
+        "source": "E:\\抖音流水线\\03_证据\\独立复核_2026-12-07\\dsl-compiler-snapshot\\build\\cases\\adjacent-move.json"
+      },
+      "case_file": "build\\cases\\adjacent-move.json"
+    },
+    {
+      "group": "dsl",
+      "id": "facing-conflict",
+      "desc": "交互点要求角色站左朝右，角色却朝左 → 拒编",
+      "ok": true,
+      "notes": [],
+      "exit_ok": false,
+      "error_codes": [
+        "CONTACT_FACING_CONFLICT"
+      ],
+      "warning_codes": [
+        "PROSE_RESOLVED"
+      ],
+      "errors": [
+        {
+          "code": "CONTACT_FACING_CONFLICT",
+          "path": "dsl:timeline[0].events[0]",
+          "message": "交互点 'press' 的朝向是 'left'（角色须站在道具左侧），角色此刻朝 'left'；手会向反方向伸展，接触点不可达"
+        }
+      ],
+      "sha256": null,
+      "stats": {
+        "source_kind": "dsl-0.1",
+        "source": "E:\\抖音流水线\\03_证据\\独立复核_2026-12-07\\dsl-compiler-snapshot\\build\\cases\\facing-conflict.json"
+      },
+      "case_file": "build\\cases\\facing-conflict.json"
+    },
+    {
+      "group": "dsl",
+      "id": "when-push-ok",
+      "desc": "when.after 把道具状态推到按压结束帧 150，编译成功并留 WHEN_RESOLVED 警告",
+      "ok": true,
+      "notes": [],
+      "exit_ok": true,
+      "error_codes": [],
+      "warning_codes": [
+        "PROSE_RESOLVED",
+        "WHEN_RESOLVED",
+        "PROSE_RESOLVED",
+        "WHEN_RESOLVED"
+      ],
+      "errors": [],
+      "sha256": "e85f5217c3c72fe6261574e5ca3073fd2caf4d7cf2fd648f559199176b2710b9",
+      "stats": {
+        "project_id": "pilot-platform-press",
+        "frame_count": 300,
+        "shot_count": 1,
+        "event_count": 5,
+        "track_count": 2,
+        "sync_count": 3,
+        "assets": [
+          "character/pilot_scout@1",
+          "prop/button_l@1",
+          "scene/platform_dusk@1"
+        ],
+        "contacts": [
+          {
+            "event": "press-button",
+            "contact_frame": 132,
+            "stand_x": 115,
+            "point_world": {
+              "x": 126,
+              "y": 124
+            }
+          }
+        ]
+      },
+      "case_file": "build\\cases\\when-push-ok.json"
+    },
+    {
+      "group": "plan",
+      "id": "plan-codex-no-binding",
+      "desc": "真实 Codex 散文方案 + 空 binding → 缺 binding 的散文拒编",
+      "ok": true,
+      "notes": [],
+      "exit_ok": false,
+      "error_codes": [
+        "PROSE_UNBOUND"
+      ],
+      "warning_codes": [],
+      "errors": [
+        {
+          "code": "PROSE_UNBOUND",
+          "path": "plan:scenes[0]",
+          "message": "场景 'S1' 没有 scene_map 绑定：staging='320×180，30 FPS。信使从 x=52 出发，信标底座固定在 x=268，角色脚底沿 groundY=139 横移。两者之间留空。最终由 resolver 解算信使在道具左侧朝右的交互站位，对应朝左的 press 点 button_L。雨夜与低对比站台线为美术标注。' 无法确定场景资产"
+        }
+      ],
+      "sha256": null,
+      "stats": {
+        "source_kind": "director-plan+binding",
+        "source": "E:\\AnimationLab\\director-agent\\workspace\\codex-verification\\runs\\task-mxd6klnk-5ae89f\\script\\director-script.json",
+        "binding": "E:\\抖音流水线\\03_证据\\独立复核_2026-12-07\\dsl-compiler-snapshot\\examples\\plan\\binding-empty.json"
+      },
+      "case_file": "examples\\plan\\binding-empty.json"
+    },
+    {
+      "group": "plan",
+      "id": "plan-binding-unknown-key",
+      "desc": "binding 的 character_map 键不在 plan 里 → 拒编",
+      "ok": true,
+      "notes": [],
+      "exit_ok": false,
+      "error_codes": [
+        "BINDING_UNKNOWN_KEY"
+      ],
+      "warning_codes": [],
+      "errors": [
+        {
+          "code": "BINDING_UNKNOWN_KEY",
+          "path": "E:\\抖音流水线\\03_证据\\独立复核_2026-12-07\\dsl-compiler-snapshot\\build\\cases\\plan-binding-unknown-key.binding.json",
+          "message": "character_map 的键 '不存在的角色' 没有出现在任何 plan.scenes[].characters[] 中"
+        }
+      ],
+      "sha256": null,
+      "stats": {
+        "source_kind": "director-plan+binding",
+        "source": "E:\\抖音流水线\\03_证据\\独立复核_2026-12-07\\dsl-compiler-snapshot\\examples\\plan\\plan.json",
+        "binding": "E:\\抖音流水线\\03_证据\\独立复核_2026-12-07\\dsl-compiler-snapshot\\build\\cases\\plan-binding-unknown-key.binding.json"
+      },
+      "case_file": "build\\cases\\plan-binding-unknown-key.binding.json"
+    },
+    {
+      "group": "plan",
+      "id": "plan-transition-unsupported",
+      "desc": "binding 声明非硬切转场 → IR 无法表达 → 拒编",
+      "ok": true,
+      "notes": [],
+      "exit_ok": false,
+      "error_codes": [
+        "TRANSITION_UNSUPPORTED"
+      ],
+      "warning_codes": [],
+      "errors": [
+        {
+          "code": "TRANSITION_UNSUPPORTED",
+          "path": "plan:shots[1]",
+          "message": "镜头 'S02' 的转场 'fade' 无法表达：production-ir/1 没有 transition 字段，只支持硬切"
+        }
+      ],
+      "sha256": null,
+      "stats": {
+        "source_kind": "director-plan+binding",
+        "source": "E:\\抖音流水线\\03_证据\\独立复核_2026-12-07\\dsl-compiler-snapshot\\examples\\plan\\plan.json",
+        "binding": "E:\\抖音流水线\\03_证据\\独立复核_2026-12-07\\dsl-compiler-snapshot\\build\\cases\\plan-transition-unsupported.binding.json"
+      },
+      "case_file": "build\\cases\\plan-transition-unsupported.binding.json"
+    },
+    {
+      "group": "plan",
+      "id": "plan-ok",
+      "desc": "DirectorPlan + 显式 binding → 有效 IR（2 镜头 165 帧）",
+      "ok": true,
+      "notes": [],
+      "exit_ok": true,
+      "error_codes": [],
+      "warning_codes": [
+        "PROSE_RESOLVED",
+        "PROSE_RESOLVED"
+      ],
+      "errors": [],
+      "sha256": "d263e8df756e164941305c0ad3a64425d3dddb8d54dc6f27bd4434d01f825fc3",
+      "stats": {
+        "project_id": "plan-d66042af24",
+        "frame_count": 165,
+        "shot_count": 2,
+        "event_count": 5,
+        "track_count": 4,
+        "sync_count": 4,
+        "assets": [
+          "character/pilot_scout@1",
+          "prop/button_l@1",
+          "scene/platform_dusk@1"
+        ],
+        "contacts": [
+          {
+            "event": "press-button",
+            "contact_frame": 78,
+            "stand_x": 115,
+            "point_world": {
+              "x": 126,
+              "y": 124
+            }
+          }
+        ]
+      },
+      "case_file": "examples\\plan\\binding.json"
+    }
+  ]
+}

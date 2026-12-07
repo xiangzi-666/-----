@@ -1,0 +1,1798 @@
+{
+  "schema": "asset-index/1",
+  "generated_at": null,
+  "generator": "contracts/tools/project_catalog.py",
+  "source": {
+    "catalog": "E:\\AnimationLab\\projects\\godot-asset-lab\\assets\\delivered\\catalog.json",
+    "sha256": "046cc01a0319ac161cdd8ac569d3e478a35f56e99c43701377c2b475ce5a21ce"
+  },
+  "descriptor_dirs": [
+    "E:\\AnimationLab\\assets\\descriptors"
+  ],
+  "catalog_scope": "production",
+  "conventions": {
+    "production_convention": "^(character|prop|scene|action|effect|expression)/[a-z0-9][a-z0-9_]{0,63}$",
+    "convention_source": "素材服务 ASSET_ID_PATTERN 与 asset-descriptor/1 assetId 正则的交集",
+    "service_pattern": "^(character|action|expression|prop|scene|effect)/[a-z0-9][a-z0-9_-]{0,63}$",
+    "schema_pattern": "^(character|prop|scene|action|effect|expression)/[A-Za-z0-9_]+$",
+    "mismatch": {
+      "schema_allows": [
+        "大写字母 A-Z",
+        "下划线 _"
+      ],
+      "schema_rejects": [
+        "连字符 -"
+      ],
+      "service_allows": [
+        "连字符 -",
+        "下划线 _"
+      ],
+      "service_rejects": [
+        "大写字母 A-Z",
+        "首字符为 _ 或 -",
+        "名称超过 64 字符"
+      ],
+      "intersection": "全小写、首字符字母或数字、仅 [a-z0-9_]、名称 1..64"
+    },
+    "policy": "只报告，不转换 ID；改名必须显式迁移并新发版本"
+  },
+  "quarantine": {
+    "enabled": true,
+    "path": "E:\\AnimationLab\\contracts\\registry\\asset-quarantine.json",
+    "sha256": "a9fa01f3198a7e87bfe31422f88abbedc894cf5e6e55d73d665e3d89103af115",
+    "policy": {
+      "logical_only": true,
+      "delete_or_move": false,
+      "catalog_rewrite": false,
+      "blocking_granularity": "asset_id（命中即排除该资产的全部版本，避免把 current 切回旧版本绕过隔离）",
+      "note": "本登记表不是删除清单。资产文件、catalog、bundle 全部原地保留；清理动作仍按 DELIVERY_2026-12-07.md §14 单独执行。"
+    },
+    "entries": 10
+  },
+  "counts": {
+    "catalog_assets": 19,
+    "usable": 3,
+    "pending_descriptor": 16,
+    "pending_descriptor_quarantined": 10,
+    "pending_descriptor_audit_only": 6,
+    "descriptor_only": 0,
+    "duplicate_descriptors": 0,
+    "rejected_descriptors": 0,
+    "production_usable": 3,
+    "quarantined": 10,
+    "excluded": 16,
+    "naming_violations": 0
+  },
+  "naming": {
+    "checked": 19,
+    "violations": [],
+    "suggested_migrations": [],
+    "policy": "只报告，不转换 ID；不修改冻结 Schema"
+  },
+  "interaction": {
+    "capable_refs": [
+      "character/pilot_scout@1",
+      "prop/button_l@1"
+    ],
+    "unknown_refs": [
+      "action/knight_walk@1",
+      "character/dlv_184057@2",
+      "character/dlv_184136@2",
+      "character/dlv_184207@2",
+      "character/dlv_184251@2",
+      "character/dlv_probe1@1",
+      "character/dlv_probe2@1",
+      "character/dlvdup_184057@1",
+      "character/dlvdup_184136@1",
+      "character/dlvdup_184207@1",
+      "character/dlvdup_184251@1",
+      "character/hero_knight@1",
+      "effect/spark_burst@1",
+      "expression/hero_smile@1",
+      "prop/potion_red@1",
+      "scene/meadow_village@1"
+    ],
+    "note": "unknown = 没有 descriptor，无法判定；不写成 false 断言"
+  },
+  "production": {
+    "view": "asset-production-view/1",
+    "refs": [
+      "character/pilot_scout@1",
+      "prop/button_l@1",
+      "scene/platform_dusk@1"
+    ],
+    "count": 3,
+    "by_kind": {
+      "character": 1,
+      "prop": 1,
+      "scene": 1
+    },
+    "view_sha256": "dc2c9ca768be3d12eaba48fb58c060ac6730308d71853608d42fc86d44ee5684",
+    "policy": {
+      "requires": [
+        "in delivered catalog",
+        "asset-descriptor/1 present",
+        "descriptor.status == approved",
+        "descriptor structurally complete",
+        "descriptor.asset_id/version/kind match catalog",
+        "asset_id follows production naming convention",
+        "not in asset-quarantine"
+      ],
+      "note": "全量目录审计看 assets/pending_descriptor；可执行引用只看 production/dsl_catalog"
+    },
+    "assets": {
+      "character/pilot_scout@1": {
+        "asset_id": "character/pilot_scout",
+        "version": 1,
+        "kind": "character",
+        "status": "approved",
+        "display_name": "pilot_scout",
+        "descriptor_path": "E:\\AnimationLab\\assets\\descriptors\\character\\pilot_scout@1.json",
+        "descriptor_sha256": "f61cc894f4a7536857d79cf352fd355b6298d0422db90645dc5243f14ce399b2",
+        "sheet_png": "res://assets/delivered/character/pilot_scout/v1/pilot_scout_idle_sheet.png",
+        "interactive_capable": true,
+        "interaction_basis": "character.actions[].contact_frame + contact_points"
+      },
+      "prop/button_l@1": {
+        "asset_id": "prop/button_l",
+        "version": 1,
+        "kind": "prop",
+        "status": "approved",
+        "display_name": "button_l",
+        "descriptor_path": "E:\\AnimationLab\\assets\\descriptors\\prop\\button_l@1.json",
+        "descriptor_sha256": "14a0c9010fd2fba57de146944741f3e15c4aae807bf337a7298253002ce1404a",
+        "sheet_png": "res://assets/delivered/prop/button_l/v1/button_l_sheet.png",
+        "interactive_capable": true,
+        "interaction_basis": "prop.interaction_points + prop.interaction_types"
+      },
+      "scene/platform_dusk@1": {
+        "asset_id": "scene/platform_dusk",
+        "version": 1,
+        "kind": "scene",
+        "status": "approved",
+        "display_name": "platform_dusk",
+        "descriptor_path": "E:\\AnimationLab\\assets\\descriptors\\scene\\platform_dusk@1.json",
+        "descriptor_sha256": "151bdf4a98584cb71b03581618a6421007aea873fab65ea14ede5c59cd5caa3f",
+        "sheet_png": "res://assets/delivered/scene/platform_dusk/v1/platform_dusk_sheet.png",
+        "interactive_capable": false,
+        "interaction_basis": "kind=scene 在 asset-descriptor/1 中没有交互点定义"
+      }
+    }
+  },
+  "audit": {
+    "catalog_assets": 19,
+    "by_kind": {
+      "action": 1,
+      "character": 12,
+      "effect": 1,
+      "expression": 1,
+      "prop": 2,
+      "scene": 2
+    },
+    "descriptor_present": 3,
+    "pending_descriptor": 16,
+    "quarantined_assets": 10,
+    "production_usable": 3,
+    "excluded": 16
+  },
+  "dsl_catalog": {
+    "scene": {
+      "scene/platform_dusk@1": "res://assets/delivered/scene/platform_dusk/v1/platform_dusk_sheet.png"
+    },
+    "actor": {
+      "character/pilot_scout@1": "res://assets/delivered/character/pilot_scout/v1/pilot_scout_idle_sheet.png"
+    },
+    "expression": {},
+    "action": {},
+    "prop": {
+      "prop/button_l@1": "res://assets/delivered/prop/button_l/v1/button_l_sheet.png"
+    },
+    "effect": {}
+  },
+  "audit_catalog": {
+    "scene": {
+      "scene/platform_dusk@1": "res://assets/delivered/scene/platform_dusk/v1/platform_dusk_sheet.png"
+    },
+    "actor": {
+      "character/pilot_scout@1": "res://assets/delivered/character/pilot_scout/v1/pilot_scout_idle_sheet.png"
+    },
+    "expression": {},
+    "action": {},
+    "prop": {
+      "prop/button_l@1": "res://assets/delivered/prop/button_l/v1/button_l_sheet.png"
+    },
+    "effect": {}
+  },
+  "assets": {
+    "action/knight_walk@1": {
+      "asset_id": "action/knight_walk",
+      "version": 1,
+      "kind": "action",
+      "ref": "action/knight_walk@1",
+      "catalog_key": "action/knight_walk",
+      "display_name": "Knight Walk",
+      "current": 1,
+      "available_versions": [
+        "1"
+      ],
+      "sheet_png": "res://assets/delivered/action/knight_walk/v1/knight_walk_172714_sheet.png",
+      "sheet_json": "res://assets/delivered/action/knight_walk/v1/knight_walk_172714_sheet.json",
+      "frames": 4,
+      "durations_ms": null,
+      "content_hash": "4055fb631e5a255462c63cb885d6db90fb2b81eac6cc5c75dfc0a19215649dc0",
+      "descriptor_path": null,
+      "descriptor_status": null,
+      "descriptor_sha256": null,
+      "descriptor_missing": true,
+      "descriptor_structure_errors": [],
+      "naming": {
+        "asset_id": "action/knight_walk",
+        "ok": true,
+        "issues": [],
+        "suggestion": null,
+        "applied": false
+      },
+      "interactive_capable": null,
+      "interaction": {
+        "capable": null,
+        "known": false,
+        "basis": "descriptor_missing",
+        "consistent": false,
+        "issues": [
+          "没有 asset-descriptor/1，无法判定交互能力（不默认 false）"
+        ],
+        "evidence": {}
+      },
+      "quarantined": false,
+      "production_eligible": false,
+      "production_block_reason": "descriptor_missing",
+      "exclusion_reasons": [
+        "descriptor_missing"
+      ],
+      "notes": [
+        "缺少 asset-descriptor/1 sidecar：不可被 DSL/IR 引用"
+      ],
+      "catalog_table_source": "audit"
+    },
+    "character/dlv_184057@2": {
+      "asset_id": "character/dlv_184057",
+      "version": 2,
+      "kind": "character",
+      "ref": "character/dlv_184057@2",
+      "catalog_key": "character/dlv_184057",
+      "display_name": "E2E Knight",
+      "current": 2,
+      "available_versions": [
+        "1",
+        "2"
+      ],
+      "sheet_png": "res://assets/delivered/character/dlv_184057/v2/dlv_184057_sheet.png",
+      "sheet_json": "res://assets/delivered/character/dlv_184057/v2/dlv_184057_sheet.json",
+      "frames": 4,
+      "durations_ms": [
+        150,
+        150,
+        150,
+        150
+      ],
+      "content_hash": "ad79077a8016d045c555b9c30598407e81067561afa34db5fa7e4d6cfdc1d4f3",
+      "descriptor_path": null,
+      "descriptor_status": null,
+      "descriptor_sha256": null,
+      "descriptor_missing": true,
+      "descriptor_structure_errors": [],
+      "naming": {
+        "asset_id": "character/dlv_184057",
+        "ok": true,
+        "issues": [],
+        "suggestion": null,
+        "applied": false
+      },
+      "interactive_capable": null,
+      "interaction": {
+        "capable": null,
+        "known": false,
+        "basis": "descriptor_missing",
+        "consistent": false,
+        "issues": [
+          "没有 asset-descriptor/1，无法判定交互能力（不默认 false）"
+        ],
+        "evidence": {}
+      },
+      "quarantined": true,
+      "production_eligible": false,
+      "production_block_reason": "test_residue",
+      "exclusion_reasons": [
+        "test_residue",
+        "descriptor_missing"
+      ],
+      "notes": [
+        "缺少 asset-descriptor/1 sidecar：不可被 DSL/IR 引用"
+      ],
+      "catalog_table_source": "audit"
+    },
+    "character/dlv_184136@2": {
+      "asset_id": "character/dlv_184136",
+      "version": 2,
+      "kind": "character",
+      "ref": "character/dlv_184136@2",
+      "catalog_key": "character/dlv_184136",
+      "display_name": "E2E Knight",
+      "current": 2,
+      "available_versions": [
+        "1",
+        "2"
+      ],
+      "sheet_png": "res://assets/delivered/character/dlv_184136/v2/dlv_184136_sheet.png",
+      "sheet_json": "res://assets/delivered/character/dlv_184136/v2/dlv_184136_sheet.json",
+      "frames": 4,
+      "durations_ms": [
+        150,
+        150,
+        150,
+        150
+      ],
+      "content_hash": "59dd6df58bf525cb09c232d7fb274350fc40abd64ae06fd96e117d2dbf2c4df6",
+      "descriptor_path": null,
+      "descriptor_status": null,
+      "descriptor_sha256": null,
+      "descriptor_missing": true,
+      "descriptor_structure_errors": [],
+      "naming": {
+        "asset_id": "character/dlv_184136",
+        "ok": true,
+        "issues": [],
+        "suggestion": null,
+        "applied": false
+      },
+      "interactive_capable": null,
+      "interaction": {
+        "capable": null,
+        "known": false,
+        "basis": "descriptor_missing",
+        "consistent": false,
+        "issues": [
+          "没有 asset-descriptor/1，无法判定交互能力（不默认 false）"
+        ],
+        "evidence": {}
+      },
+      "quarantined": true,
+      "production_eligible": false,
+      "production_block_reason": "test_residue",
+      "exclusion_reasons": [
+        "test_residue",
+        "descriptor_missing"
+      ],
+      "notes": [
+        "缺少 asset-descriptor/1 sidecar：不可被 DSL/IR 引用"
+      ],
+      "catalog_table_source": "audit"
+    },
+    "character/dlv_184207@2": {
+      "asset_id": "character/dlv_184207",
+      "version": 2,
+      "kind": "character",
+      "ref": "character/dlv_184207@2",
+      "catalog_key": "character/dlv_184207",
+      "display_name": "E2E Knight",
+      "current": 2,
+      "available_versions": [
+        "1",
+        "2"
+      ],
+      "sheet_png": "res://assets/delivered/character/dlv_184207/v2/dlv_184207_sheet.png",
+      "sheet_json": "res://assets/delivered/character/dlv_184207/v2/dlv_184207_sheet.json",
+      "frames": 4,
+      "durations_ms": [
+        150,
+        150,
+        150,
+        150
+      ],
+      "content_hash": "9e30bea972dafe6c4b0872754b6772dafac4db12fced4e106cd80589b32c794d",
+      "descriptor_path": null,
+      "descriptor_status": null,
+      "descriptor_sha256": null,
+      "descriptor_missing": true,
+      "descriptor_structure_errors": [],
+      "naming": {
+        "asset_id": "character/dlv_184207",
+        "ok": true,
+        "issues": [],
+        "suggestion": null,
+        "applied": false
+      },
+      "interactive_capable": null,
+      "interaction": {
+        "capable": null,
+        "known": false,
+        "basis": "descriptor_missing",
+        "consistent": false,
+        "issues": [
+          "没有 asset-descriptor/1，无法判定交互能力（不默认 false）"
+        ],
+        "evidence": {}
+      },
+      "quarantined": true,
+      "production_eligible": false,
+      "production_block_reason": "test_residue",
+      "exclusion_reasons": [
+        "test_residue",
+        "descriptor_missing"
+      ],
+      "notes": [
+        "缺少 asset-descriptor/1 sidecar：不可被 DSL/IR 引用"
+      ],
+      "catalog_table_source": "audit"
+    },
+    "character/dlv_184251@2": {
+      "asset_id": "character/dlv_184251",
+      "version": 2,
+      "kind": "character",
+      "ref": "character/dlv_184251@2",
+      "catalog_key": "character/dlv_184251",
+      "display_name": "E2E Knight",
+      "current": 2,
+      "available_versions": [
+        "1",
+        "2"
+      ],
+      "sheet_png": "res://assets/delivered/character/dlv_184251/v2/dlv_184251_sheet.png",
+      "sheet_json": "res://assets/delivered/character/dlv_184251/v2/dlv_184251_sheet.json",
+      "frames": 4,
+      "durations_ms": [
+        150,
+        150,
+        150,
+        150
+      ],
+      "content_hash": "2417a9b1570b89ae58aacbcb68f4f405aaa90800d49ed19a80699d982aa88cf9",
+      "descriptor_path": null,
+      "descriptor_status": null,
+      "descriptor_sha256": null,
+      "descriptor_missing": true,
+      "descriptor_structure_errors": [],
+      "naming": {
+        "asset_id": "character/dlv_184251",
+        "ok": true,
+        "issues": [],
+        "suggestion": null,
+        "applied": false
+      },
+      "interactive_capable": null,
+      "interaction": {
+        "capable": null,
+        "known": false,
+        "basis": "descriptor_missing",
+        "consistent": false,
+        "issues": [
+          "没有 asset-descriptor/1，无法判定交互能力（不默认 false）"
+        ],
+        "evidence": {}
+      },
+      "quarantined": true,
+      "production_eligible": false,
+      "production_block_reason": "test_residue",
+      "exclusion_reasons": [
+        "test_residue",
+        "descriptor_missing"
+      ],
+      "notes": [
+        "缺少 asset-descriptor/1 sidecar：不可被 DSL/IR 引用"
+      ],
+      "catalog_table_source": "audit"
+    },
+    "character/dlv_probe1@1": {
+      "asset_id": "character/dlv_probe1",
+      "version": 1,
+      "kind": "character",
+      "ref": "character/dlv_probe1@1",
+      "catalog_key": "character/dlv_probe1",
+      "display_name": "dlv_probe1",
+      "current": 1,
+      "available_versions": [
+        "1"
+      ],
+      "sheet_png": "res://assets/delivered/character/dlv_probe1/v1/dlv_probe1_sheet.png",
+      "sheet_json": "res://assets/delivered/character/dlv_probe1/v1/dlv_probe1_sheet.json",
+      "frames": 4,
+      "durations_ms": [
+        150,
+        150,
+        150,
+        150
+      ],
+      "content_hash": "3a538c60b9de98f5882c477f1e4295bf2737cb823bafa578c040d198816a8efc",
+      "descriptor_path": null,
+      "descriptor_status": null,
+      "descriptor_sha256": null,
+      "descriptor_missing": true,
+      "descriptor_structure_errors": [],
+      "naming": {
+        "asset_id": "character/dlv_probe1",
+        "ok": true,
+        "issues": [],
+        "suggestion": null,
+        "applied": false
+      },
+      "interactive_capable": null,
+      "interaction": {
+        "capable": null,
+        "known": false,
+        "basis": "descriptor_missing",
+        "consistent": false,
+        "issues": [
+          "没有 asset-descriptor/1，无法判定交互能力（不默认 false）"
+        ],
+        "evidence": {}
+      },
+      "quarantined": true,
+      "production_eligible": false,
+      "production_block_reason": "test_residue",
+      "exclusion_reasons": [
+        "test_residue",
+        "descriptor_missing"
+      ],
+      "notes": [
+        "缺少 asset-descriptor/1 sidecar：不可被 DSL/IR 引用"
+      ],
+      "catalog_table_source": "audit"
+    },
+    "character/dlv_probe2@1": {
+      "asset_id": "character/dlv_probe2",
+      "version": 1,
+      "kind": "character",
+      "ref": "character/dlv_probe2@1",
+      "catalog_key": "character/dlv_probe2",
+      "display_name": "dlv_probe2",
+      "current": 1,
+      "available_versions": [
+        "1"
+      ],
+      "sheet_png": "res://assets/delivered/character/dlv_probe2/v1/dlv_probe2_sheet.png",
+      "sheet_json": "res://assets/delivered/character/dlv_probe2/v1/dlv_probe2_sheet.json",
+      "frames": 4,
+      "durations_ms": [
+        150,
+        150,
+        150,
+        150
+      ],
+      "content_hash": "b1ee565160540238c3d6104e3a008cefafa87a917a5eef89c47283e28fafec26",
+      "descriptor_path": null,
+      "descriptor_status": null,
+      "descriptor_sha256": null,
+      "descriptor_missing": true,
+      "descriptor_structure_errors": [],
+      "naming": {
+        "asset_id": "character/dlv_probe2",
+        "ok": true,
+        "issues": [],
+        "suggestion": null,
+        "applied": false
+      },
+      "interactive_capable": null,
+      "interaction": {
+        "capable": null,
+        "known": false,
+        "basis": "descriptor_missing",
+        "consistent": false,
+        "issues": [
+          "没有 asset-descriptor/1，无法判定交互能力（不默认 false）"
+        ],
+        "evidence": {}
+      },
+      "quarantined": true,
+      "production_eligible": false,
+      "production_block_reason": "test_residue",
+      "exclusion_reasons": [
+        "test_residue",
+        "descriptor_missing"
+      ],
+      "notes": [
+        "缺少 asset-descriptor/1 sidecar：不可被 DSL/IR 引用"
+      ],
+      "catalog_table_source": "audit"
+    },
+    "character/dlvdup_184057@1": {
+      "asset_id": "character/dlvdup_184057",
+      "version": 1,
+      "kind": "character",
+      "ref": "character/dlvdup_184057@1",
+      "catalog_key": "character/dlvdup_184057",
+      "display_name": "dlvdup_184057",
+      "current": 1,
+      "available_versions": [
+        "1"
+      ],
+      "sheet_png": "res://assets/delivered/character/dlvdup_184057/v1/dlvdup_184057_sheet.png",
+      "sheet_json": "res://assets/delivered/character/dlvdup_184057/v1/dlvdup_184057_sheet.json",
+      "frames": 4,
+      "durations_ms": [
+        150,
+        150,
+        150,
+        150
+      ],
+      "content_hash": "0fb8201f57ef9941e6a79f64c27fc237a8acd8b96a8ae5d46b3cb05ef0ae96ee",
+      "descriptor_path": null,
+      "descriptor_status": null,
+      "descriptor_sha256": null,
+      "descriptor_missing": true,
+      "descriptor_structure_errors": [],
+      "naming": {
+        "asset_id": "character/dlvdup_184057",
+        "ok": true,
+        "issues": [],
+        "suggestion": null,
+        "applied": false
+      },
+      "interactive_capable": null,
+      "interaction": {
+        "capable": null,
+        "known": false,
+        "basis": "descriptor_missing",
+        "consistent": false,
+        "issues": [
+          "没有 asset-descriptor/1，无法判定交互能力（不默认 false）"
+        ],
+        "evidence": {}
+      },
+      "quarantined": true,
+      "production_eligible": false,
+      "production_block_reason": "test_residue",
+      "exclusion_reasons": [
+        "test_residue",
+        "descriptor_missing"
+      ],
+      "notes": [
+        "缺少 asset-descriptor/1 sidecar：不可被 DSL/IR 引用"
+      ],
+      "catalog_table_source": "audit"
+    },
+    "character/dlvdup_184136@1": {
+      "asset_id": "character/dlvdup_184136",
+      "version": 1,
+      "kind": "character",
+      "ref": "character/dlvdup_184136@1",
+      "catalog_key": "character/dlvdup_184136",
+      "display_name": "dlvdup_184136",
+      "current": 1,
+      "available_versions": [
+        "1"
+      ],
+      "sheet_png": "res://assets/delivered/character/dlvdup_184136/v1/dlvdup_184136_sheet.png",
+      "sheet_json": "res://assets/delivered/character/dlvdup_184136/v1/dlvdup_184136_sheet.json",
+      "frames": 4,
+      "durations_ms": [
+        150,
+        150,
+        150,
+        150
+      ],
+      "content_hash": "ae8d2249f05ab91e4504ff3277f49468dd8ffd38db3e94e7e0533f495547be65",
+      "descriptor_path": null,
+      "descriptor_status": null,
+      "descriptor_sha256": null,
+      "descriptor_missing": true,
+      "descriptor_structure_errors": [],
+      "naming": {
+        "asset_id": "character/dlvdup_184136",
+        "ok": true,
+        "issues": [],
+        "suggestion": null,
+        "applied": false
+      },
+      "interactive_capable": null,
+      "interaction": {
+        "capable": null,
+        "known": false,
+        "basis": "descriptor_missing",
+        "consistent": false,
+        "issues": [
+          "没有 asset-descriptor/1，无法判定交互能力（不默认 false）"
+        ],
+        "evidence": {}
+      },
+      "quarantined": true,
+      "production_eligible": false,
+      "production_block_reason": "test_residue",
+      "exclusion_reasons": [
+        "test_residue",
+        "descriptor_missing"
+      ],
+      "notes": [
+        "缺少 asset-descriptor/1 sidecar：不可被 DSL/IR 引用"
+      ],
+      "catalog_table_source": "audit"
+    },
+    "character/dlvdup_184207@1": {
+      "asset_id": "character/dlvdup_184207",
+      "version": 1,
+      "kind": "character",
+      "ref": "character/dlvdup_184207@1",
+      "catalog_key": "character/dlvdup_184207",
+      "display_name": "dlvdup_184207",
+      "current": 1,
+      "available_versions": [
+        "1"
+      ],
+      "sheet_png": "res://assets/delivered/character/dlvdup_184207/v1/dlvdup_184207_sheet.png",
+      "sheet_json": "res://assets/delivered/character/dlvdup_184207/v1/dlvdup_184207_sheet.json",
+      "frames": 4,
+      "durations_ms": [
+        150,
+        150,
+        150,
+        150
+      ],
+      "content_hash": "88aaf9e88d5f208b1af495751e526eaedfe081fbf3ca9fbbced998edad428007",
+      "descriptor_path": null,
+      "descriptor_status": null,
+      "descriptor_sha256": null,
+      "descriptor_missing": true,
+      "descriptor_structure_errors": [],
+      "naming": {
+        "asset_id": "character/dlvdup_184207",
+        "ok": true,
+        "issues": [],
+        "suggestion": null,
+        "applied": false
+      },
+      "interactive_capable": null,
+      "interaction": {
+        "capable": null,
+        "known": false,
+        "basis": "descriptor_missing",
+        "consistent": false,
+        "issues": [
+          "没有 asset-descriptor/1，无法判定交互能力（不默认 false）"
+        ],
+        "evidence": {}
+      },
+      "quarantined": true,
+      "production_eligible": false,
+      "production_block_reason": "test_residue",
+      "exclusion_reasons": [
+        "test_residue",
+        "descriptor_missing"
+      ],
+      "notes": [
+        "缺少 asset-descriptor/1 sidecar：不可被 DSL/IR 引用"
+      ],
+      "catalog_table_source": "audit"
+    },
+    "character/dlvdup_184251@1": {
+      "asset_id": "character/dlvdup_184251",
+      "version": 1,
+      "kind": "character",
+      "ref": "character/dlvdup_184251@1",
+      "catalog_key": "character/dlvdup_184251",
+      "display_name": "dlvdup_184251",
+      "current": 1,
+      "available_versions": [
+        "1"
+      ],
+      "sheet_png": "res://assets/delivered/character/dlvdup_184251/v1/dlvdup_184251_sheet.png",
+      "sheet_json": "res://assets/delivered/character/dlvdup_184251/v1/dlvdup_184251_sheet.json",
+      "frames": 4,
+      "durations_ms": [
+        150,
+        150,
+        150,
+        150
+      ],
+      "content_hash": "1f7ef4aa074729b1b5a8e4fea91c8f4b835365609d16a11fa3cb84dc8786f83c",
+      "descriptor_path": null,
+      "descriptor_status": null,
+      "descriptor_sha256": null,
+      "descriptor_missing": true,
+      "descriptor_structure_errors": [],
+      "naming": {
+        "asset_id": "character/dlvdup_184251",
+        "ok": true,
+        "issues": [],
+        "suggestion": null,
+        "applied": false
+      },
+      "interactive_capable": null,
+      "interaction": {
+        "capable": null,
+        "known": false,
+        "basis": "descriptor_missing",
+        "consistent": false,
+        "issues": [
+          "没有 asset-descriptor/1，无法判定交互能力（不默认 false）"
+        ],
+        "evidence": {}
+      },
+      "quarantined": true,
+      "production_eligible": false,
+      "production_block_reason": "test_residue",
+      "exclusion_reasons": [
+        "test_residue",
+        "descriptor_missing"
+      ],
+      "notes": [
+        "缺少 asset-descriptor/1 sidecar：不可被 DSL/IR 引用"
+      ],
+      "catalog_table_source": "audit"
+    },
+    "character/hero_knight@1": {
+      "asset_id": "character/hero_knight",
+      "version": 1,
+      "kind": "character",
+      "ref": "character/hero_knight@1",
+      "catalog_key": "character/hero_knight",
+      "display_name": "Hero Knight",
+      "current": 1,
+      "available_versions": [
+        "1"
+      ],
+      "sheet_png": "res://assets/delivered/character/hero_knight/v1/hero_knight_sheet.png",
+      "sheet_json": "res://assets/delivered/character/hero_knight/v1/hero_knight_sheet.json",
+      "frames": 4,
+      "durations_ms": [
+        150,
+        150,
+        150,
+        150
+      ],
+      "content_hash": "011b044ca4e3824e772fd16c5ba644f5299a36dcaad66d6f3890f2bf670af0ae",
+      "descriptor_path": null,
+      "descriptor_status": null,
+      "descriptor_sha256": null,
+      "descriptor_missing": true,
+      "descriptor_structure_errors": [],
+      "naming": {
+        "asset_id": "character/hero_knight",
+        "ok": true,
+        "issues": [],
+        "suggestion": null,
+        "applied": false
+      },
+      "interactive_capable": null,
+      "interaction": {
+        "capable": null,
+        "known": false,
+        "basis": "descriptor_missing",
+        "consistent": false,
+        "issues": [
+          "没有 asset-descriptor/1，无法判定交互能力（不默认 false）"
+        ],
+        "evidence": {}
+      },
+      "quarantined": false,
+      "production_eligible": false,
+      "production_block_reason": "descriptor_missing",
+      "exclusion_reasons": [
+        "descriptor_missing"
+      ],
+      "notes": [
+        "缺少 asset-descriptor/1 sidecar：不可被 DSL/IR 引用"
+      ],
+      "catalog_table_source": "audit"
+    },
+    "character/pilot_scout@1": {
+      "asset_id": "character/pilot_scout",
+      "version": 1,
+      "kind": "character",
+      "ref": "character/pilot_scout@1",
+      "catalog_key": "character/pilot_scout",
+      "display_name": "pilot_scout",
+      "current": 1,
+      "available_versions": [
+        "1"
+      ],
+      "sheet_png": "res://assets/delivered/character/pilot_scout/v1/pilot_scout_idle_sheet.png",
+      "sheet_json": "res://assets/delivered/character/pilot_scout/v1/pilot_scout_idle_sheet.json",
+      "frames": 4,
+      "durations_ms": [
+        267,
+        267,
+        267,
+        266
+      ],
+      "content_hash": "7769dc3c730c69cbf7f11f72e2983e1e1a9eb79b0269ec6daf3c179c946a6526",
+      "descriptor_path": "E:\\AnimationLab\\assets\\descriptors\\character\\pilot_scout@1.json",
+      "descriptor_status": "approved",
+      "descriptor_sha256": "f61cc894f4a7536857d79cf352fd355b6298d0422db90645dc5243f14ce399b2",
+      "descriptor_missing": false,
+      "descriptor_structure_errors": [],
+      "naming": {
+        "asset_id": "character/pilot_scout",
+        "ok": true,
+        "issues": [],
+        "suggestion": null,
+        "applied": false
+      },
+      "interactive_capable": true,
+      "interaction": {
+        "capable": true,
+        "known": true,
+        "basis": "character.actions[].contact_frame + contact_points",
+        "consistent": true,
+        "issues": [],
+        "evidence": {
+          "actions": [
+            {
+              "id": "press_stand",
+              "contact_frame": 8,
+              "contact_point": "hand:press_stand"
+            }
+          ]
+        }
+      },
+      "quarantined": false,
+      "production_eligible": true,
+      "production_block_reason": null,
+      "exclusion_reasons": [],
+      "notes": [],
+      "catalog_table_source": "production"
+    },
+    "effect/spark_burst@1": {
+      "asset_id": "effect/spark_burst",
+      "version": 1,
+      "kind": "effect",
+      "ref": "effect/spark_burst@1",
+      "catalog_key": "effect/spark_burst",
+      "display_name": "Spark Burst",
+      "current": 1,
+      "available_versions": [
+        "1"
+      ],
+      "sheet_png": "res://assets/delivered/effect/spark_burst/v1/spark_burst_sheet.png",
+      "sheet_json": "res://assets/delivered/effect/spark_burst/v1/spark_burst_sheet.json",
+      "frames": 4,
+      "durations_ms": null,
+      "content_hash": "ebdc90d576a5f5198b826f76417db5523d4e2d0666d369e07ed0d8d3781bdfc1",
+      "descriptor_path": null,
+      "descriptor_status": null,
+      "descriptor_sha256": null,
+      "descriptor_missing": true,
+      "descriptor_structure_errors": [],
+      "naming": {
+        "asset_id": "effect/spark_burst",
+        "ok": true,
+        "issues": [],
+        "suggestion": null,
+        "applied": false
+      },
+      "interactive_capable": null,
+      "interaction": {
+        "capable": null,
+        "known": false,
+        "basis": "descriptor_missing",
+        "consistent": false,
+        "issues": [
+          "没有 asset-descriptor/1，无法判定交互能力（不默认 false）"
+        ],
+        "evidence": {}
+      },
+      "quarantined": false,
+      "production_eligible": false,
+      "production_block_reason": "descriptor_missing",
+      "exclusion_reasons": [
+        "descriptor_missing"
+      ],
+      "notes": [
+        "缺少 asset-descriptor/1 sidecar：不可被 DSL/IR 引用"
+      ],
+      "catalog_table_source": "audit"
+    },
+    "expression/hero_smile@1": {
+      "asset_id": "expression/hero_smile",
+      "version": 1,
+      "kind": "expression",
+      "ref": "expression/hero_smile@1",
+      "catalog_key": "expression/hero_smile",
+      "display_name": "Hero Smile",
+      "current": 1,
+      "available_versions": [
+        "1"
+      ],
+      "sheet_png": "res://assets/delivered/expression/hero_smile/v1/hero_smile_sheet.png",
+      "sheet_json": "res://assets/delivered/expression/hero_smile/v1/hero_smile_sheet.json",
+      "frames": 2,
+      "durations_ms": null,
+      "content_hash": "034650e54b87726dfb5d5a3df36ae35fe5303ba6a889be39a2392e759f16a1c2",
+      "descriptor_path": null,
+      "descriptor_status": null,
+      "descriptor_sha256": null,
+      "descriptor_missing": true,
+      "descriptor_structure_errors": [],
+      "naming": {
+        "asset_id": "expression/hero_smile",
+        "ok": true,
+        "issues": [],
+        "suggestion": null,
+        "applied": false
+      },
+      "interactive_capable": null,
+      "interaction": {
+        "capable": null,
+        "known": false,
+        "basis": "descriptor_missing",
+        "consistent": false,
+        "issues": [
+          "没有 asset-descriptor/1，无法判定交互能力（不默认 false）"
+        ],
+        "evidence": {}
+      },
+      "quarantined": false,
+      "production_eligible": false,
+      "production_block_reason": "descriptor_missing",
+      "exclusion_reasons": [
+        "descriptor_missing"
+      ],
+      "notes": [
+        "缺少 asset-descriptor/1 sidecar：不可被 DSL/IR 引用"
+      ],
+      "catalog_table_source": "audit"
+    },
+    "prop/button_l@1": {
+      "asset_id": "prop/button_l",
+      "version": 1,
+      "kind": "prop",
+      "ref": "prop/button_l@1",
+      "catalog_key": "prop/button_l",
+      "display_name": "button_l",
+      "current": 1,
+      "available_versions": [
+        "1"
+      ],
+      "sheet_png": "res://assets/delivered/prop/button_l/v1/button_l_sheet.png",
+      "sheet_json": "res://assets/delivered/prop/button_l/v1/button_l_sheet.json",
+      "frames": 1,
+      "durations_ms": [
+        1000
+      ],
+      "content_hash": "ab5276cfb5f87839cedaaa6469e74800087e99a6cfe332c1fc802377dc9eeb34",
+      "descriptor_path": "E:\\AnimationLab\\assets\\descriptors\\prop\\button_l@1.json",
+      "descriptor_status": "approved",
+      "descriptor_sha256": "14a0c9010fd2fba57de146944741f3e15c4aae807bf337a7298253002ce1404a",
+      "descriptor_missing": false,
+      "descriptor_structure_errors": [],
+      "naming": {
+        "asset_id": "prop/button_l",
+        "ok": true,
+        "issues": [],
+        "suggestion": null,
+        "applied": false
+      },
+      "interactive_capable": true,
+      "interaction": {
+        "capable": true,
+        "known": true,
+        "basis": "prop.interaction_points + prop.interaction_types",
+        "consistent": true,
+        "issues": [],
+        "evidence": {
+          "points": [
+            {
+              "id": "press",
+              "kind": "press",
+              "facing": "left",
+              "state": "pressed",
+              "world_offset": [
+                0,
+                -15
+              ]
+            }
+          ],
+          "declared_types": [
+            "press"
+          ],
+          "states": [
+            "idle",
+            "pressed"
+          ]
+        }
+      },
+      "quarantined": false,
+      "production_eligible": true,
+      "production_block_reason": null,
+      "exclusion_reasons": [],
+      "notes": [],
+      "catalog_table_source": "production"
+    },
+    "prop/potion_red@1": {
+      "asset_id": "prop/potion_red",
+      "version": 1,
+      "kind": "prop",
+      "ref": "prop/potion_red@1",
+      "catalog_key": "prop/potion_red",
+      "display_name": "Red Potion",
+      "current": 1,
+      "available_versions": [
+        "1"
+      ],
+      "sheet_png": "res://assets/delivered/prop/potion_red/v1/potion_red_sheet.png",
+      "sheet_json": "res://assets/delivered/prop/potion_red/v1/potion_red_sheet.json",
+      "frames": 1,
+      "durations_ms": [
+        100
+      ],
+      "content_hash": "405b6a46a1f3b49f8323091079e3d83fd2c4a7be22ae954fd1d14473e3f55f29",
+      "descriptor_path": null,
+      "descriptor_status": null,
+      "descriptor_sha256": null,
+      "descriptor_missing": true,
+      "descriptor_structure_errors": [],
+      "naming": {
+        "asset_id": "prop/potion_red",
+        "ok": true,
+        "issues": [],
+        "suggestion": null,
+        "applied": false
+      },
+      "interactive_capable": null,
+      "interaction": {
+        "capable": null,
+        "known": false,
+        "basis": "descriptor_missing",
+        "consistent": false,
+        "issues": [
+          "没有 asset-descriptor/1，无法判定交互能力（不默认 false）"
+        ],
+        "evidence": {}
+      },
+      "quarantined": false,
+      "production_eligible": false,
+      "production_block_reason": "descriptor_missing",
+      "exclusion_reasons": [
+        "descriptor_missing"
+      ],
+      "notes": [
+        "缺少 asset-descriptor/1 sidecar：不可被 DSL/IR 引用"
+      ],
+      "catalog_table_source": "audit"
+    },
+    "scene/meadow_village@1": {
+      "asset_id": "scene/meadow_village",
+      "version": 1,
+      "kind": "scene",
+      "ref": "scene/meadow_village@1",
+      "catalog_key": "scene/meadow_village",
+      "display_name": "Meadow Village",
+      "current": 1,
+      "available_versions": [
+        "1"
+      ],
+      "sheet_png": null,
+      "sheet_json": null,
+      "frames": 1,
+      "durations_ms": [
+        100
+      ],
+      "content_hash": "da6445a5612b3096102b571eb3cee7b8d4c14968e0ba63e05876ddaf02776e3c",
+      "descriptor_path": null,
+      "descriptor_status": null,
+      "descriptor_sha256": null,
+      "descriptor_missing": true,
+      "descriptor_structure_errors": [],
+      "naming": {
+        "asset_id": "scene/meadow_village",
+        "ok": true,
+        "issues": [],
+        "suggestion": null,
+        "applied": false
+      },
+      "interactive_capable": null,
+      "interaction": {
+        "capable": null,
+        "known": false,
+        "basis": "descriptor_missing",
+        "consistent": false,
+        "issues": [
+          "没有 asset-descriptor/1，无法判定交互能力（不默认 false）"
+        ],
+        "evidence": {}
+      },
+      "quarantined": false,
+      "production_eligible": false,
+      "production_block_reason": "descriptor_missing",
+      "exclusion_reasons": [
+        "descriptor_missing"
+      ],
+      "notes": [
+        "缺少 asset-descriptor/1 sidecar：不可被 DSL/IR 引用"
+      ],
+      "catalog_table_source": "audit"
+    },
+    "scene/platform_dusk@1": {
+      "asset_id": "scene/platform_dusk",
+      "version": 1,
+      "kind": "scene",
+      "ref": "scene/platform_dusk@1",
+      "catalog_key": "scene/platform_dusk",
+      "display_name": "platform_dusk",
+      "current": 1,
+      "available_versions": [
+        "1"
+      ],
+      "sheet_png": "res://assets/delivered/scene/platform_dusk/v1/platform_dusk_sheet.png",
+      "sheet_json": "res://assets/delivered/scene/platform_dusk/v1/platform_dusk_sheet.json",
+      "frames": 1,
+      "durations_ms": [
+        1000
+      ],
+      "content_hash": "dae88277c14dfb0e9926929270f196822efc945ed8053ac80bfd608305079120",
+      "descriptor_path": "E:\\AnimationLab\\assets\\descriptors\\scene\\platform_dusk@1.json",
+      "descriptor_status": "approved",
+      "descriptor_sha256": "151bdf4a98584cb71b03581618a6421007aea873fab65ea14ede5c59cd5caa3f",
+      "descriptor_missing": false,
+      "descriptor_structure_errors": [],
+      "naming": {
+        "asset_id": "scene/platform_dusk",
+        "ok": true,
+        "issues": [],
+        "suggestion": null,
+        "applied": false
+      },
+      "interactive_capable": false,
+      "interaction": {
+        "capable": false,
+        "known": true,
+        "basis": "kind=scene 在 asset-descriptor/1 中没有交互点定义",
+        "consistent": true,
+        "issues": [],
+        "evidence": {}
+      },
+      "quarantined": false,
+      "production_eligible": true,
+      "production_block_reason": null,
+      "exclusion_reasons": [],
+      "notes": [],
+      "catalog_table_source": "production"
+    }
+  },
+  "pending_descriptor": [
+    {
+      "ref": "action/knight_walk@1",
+      "asset_id": "action/knight_walk",
+      "kind": "action",
+      "version": 1,
+      "has_sheet": true,
+      "frames": 4,
+      "durations_ms": null,
+      "reason": "descriptor_missing",
+      "quarantined": false
+    },
+    {
+      "ref": "character/dlv_184057@2",
+      "asset_id": "character/dlv_184057",
+      "kind": "character",
+      "version": 2,
+      "has_sheet": true,
+      "frames": 4,
+      "durations_ms": [
+        150,
+        150,
+        150,
+        150
+      ],
+      "reason": "descriptor_missing",
+      "quarantined": true
+    },
+    {
+      "ref": "character/dlv_184136@2",
+      "asset_id": "character/dlv_184136",
+      "kind": "character",
+      "version": 2,
+      "has_sheet": true,
+      "frames": 4,
+      "durations_ms": [
+        150,
+        150,
+        150,
+        150
+      ],
+      "reason": "descriptor_missing",
+      "quarantined": true
+    },
+    {
+      "ref": "character/dlv_184207@2",
+      "asset_id": "character/dlv_184207",
+      "kind": "character",
+      "version": 2,
+      "has_sheet": true,
+      "frames": 4,
+      "durations_ms": [
+        150,
+        150,
+        150,
+        150
+      ],
+      "reason": "descriptor_missing",
+      "quarantined": true
+    },
+    {
+      "ref": "character/dlv_184251@2",
+      "asset_id": "character/dlv_184251",
+      "kind": "character",
+      "version": 2,
+      "has_sheet": true,
+      "frames": 4,
+      "durations_ms": [
+        150,
+        150,
+        150,
+        150
+      ],
+      "reason": "descriptor_missing",
+      "quarantined": true
+    },
+    {
+      "ref": "character/dlv_probe1@1",
+      "asset_id": "character/dlv_probe1",
+      "kind": "character",
+      "version": 1,
+      "has_sheet": true,
+      "frames": 4,
+      "durations_ms": [
+        150,
+        150,
+        150,
+        150
+      ],
+      "reason": "descriptor_missing",
+      "quarantined": true
+    },
+    {
+      "ref": "character/dlv_probe2@1",
+      "asset_id": "character/dlv_probe2",
+      "kind": "character",
+      "version": 1,
+      "has_sheet": true,
+      "frames": 4,
+      "durations_ms": [
+        150,
+        150,
+        150,
+        150
+      ],
+      "reason": "descriptor_missing",
+      "quarantined": true
+    },
+    {
+      "ref": "character/dlvdup_184057@1",
+      "asset_id": "character/dlvdup_184057",
+      "kind": "character",
+      "version": 1,
+      "has_sheet": true,
+      "frames": 4,
+      "durations_ms": [
+        150,
+        150,
+        150,
+        150
+      ],
+      "reason": "descriptor_missing",
+      "quarantined": true
+    },
+    {
+      "ref": "character/dlvdup_184136@1",
+      "asset_id": "character/dlvdup_184136",
+      "kind": "character",
+      "version": 1,
+      "has_sheet": true,
+      "frames": 4,
+      "durations_ms": [
+        150,
+        150,
+        150,
+        150
+      ],
+      "reason": "descriptor_missing",
+      "quarantined": true
+    },
+    {
+      "ref": "character/dlvdup_184207@1",
+      "asset_id": "character/dlvdup_184207",
+      "kind": "character",
+      "version": 1,
+      "has_sheet": true,
+      "frames": 4,
+      "durations_ms": [
+        150,
+        150,
+        150,
+        150
+      ],
+      "reason": "descriptor_missing",
+      "quarantined": true
+    },
+    {
+      "ref": "character/dlvdup_184251@1",
+      "asset_id": "character/dlvdup_184251",
+      "kind": "character",
+      "version": 1,
+      "has_sheet": true,
+      "frames": 4,
+      "durations_ms": [
+        150,
+        150,
+        150,
+        150
+      ],
+      "reason": "descriptor_missing",
+      "quarantined": true
+    },
+    {
+      "ref": "character/hero_knight@1",
+      "asset_id": "character/hero_knight",
+      "kind": "character",
+      "version": 1,
+      "has_sheet": true,
+      "frames": 4,
+      "durations_ms": [
+        150,
+        150,
+        150,
+        150
+      ],
+      "reason": "descriptor_missing",
+      "quarantined": false
+    },
+    {
+      "ref": "effect/spark_burst@1",
+      "asset_id": "effect/spark_burst",
+      "kind": "effect",
+      "version": 1,
+      "has_sheet": true,
+      "frames": 4,
+      "durations_ms": null,
+      "reason": "descriptor_missing",
+      "quarantined": false
+    },
+    {
+      "ref": "expression/hero_smile@1",
+      "asset_id": "expression/hero_smile",
+      "kind": "expression",
+      "version": 1,
+      "has_sheet": true,
+      "frames": 2,
+      "durations_ms": null,
+      "reason": "descriptor_missing",
+      "quarantined": false
+    },
+    {
+      "ref": "prop/potion_red@1",
+      "asset_id": "prop/potion_red",
+      "kind": "prop",
+      "version": 1,
+      "has_sheet": true,
+      "frames": 1,
+      "durations_ms": [
+        100
+      ],
+      "reason": "descriptor_missing",
+      "quarantined": false
+    },
+    {
+      "ref": "scene/meadow_village@1",
+      "asset_id": "scene/meadow_village",
+      "kind": "scene",
+      "version": 1,
+      "has_sheet": false,
+      "frames": 1,
+      "durations_ms": [
+        100
+      ],
+      "reason": "descriptor_missing",
+      "quarantined": false
+    }
+  ],
+  "descriptor_only": [],
+  "duplicate_descriptors": [],
+  "rejected_descriptors": [],
+  "excluded": [
+    {
+      "ref": "action/knight_walk@1",
+      "asset_id": "action/knight_walk",
+      "kind": "action",
+      "reason": "descriptor_missing",
+      "reasons": [
+        "descriptor_missing"
+      ],
+      "detail": {
+        "descriptor_missing": true,
+        "descriptor_status": null,
+        "descriptor_structure_errors": [],
+        "naming_ok": true
+      },
+      "quarantined": false
+    },
+    {
+      "ref": "character/dlv_184057@2",
+      "asset_id": "character/dlv_184057",
+      "kind": "character",
+      "reason": "test_residue",
+      "reasons": [
+        "test_residue",
+        "descriptor_missing"
+      ],
+      "detail": {
+        "descriptor_missing": true,
+        "descriptor_status": null,
+        "descriptor_structure_errors": [],
+        "naming_ok": true
+      },
+      "quarantined": true
+    },
+    {
+      "ref": "character/dlv_184136@2",
+      "asset_id": "character/dlv_184136",
+      "kind": "character",
+      "reason": "test_residue",
+      "reasons": [
+        "test_residue",
+        "descriptor_missing"
+      ],
+      "detail": {
+        "descriptor_missing": true,
+        "descriptor_status": null,
+        "descriptor_structure_errors": [],
+        "naming_ok": true
+      },
+      "quarantined": true
+    },
+    {
+      "ref": "character/dlv_184207@2",
+      "asset_id": "character/dlv_184207",
+      "kind": "character",
+      "reason": "test_residue",
+      "reasons": [
+        "test_residue",
+        "descriptor_missing"
+      ],
+      "detail": {
+        "descriptor_missing": true,
+        "descriptor_status": null,
+        "descriptor_structure_errors": [],
+        "naming_ok": true
+      },
+      "quarantined": true
+    },
+    {
+      "ref": "character/dlv_184251@2",
+      "asset_id": "character/dlv_184251",
+      "kind": "character",
+      "reason": "test_residue",
+      "reasons": [
+        "test_residue",
+        "descriptor_missing"
+      ],
+      "detail": {
+        "descriptor_missing": true,
+        "descriptor_status": null,
+        "descriptor_structure_errors": [],
+        "naming_ok": true
+      },
+      "quarantined": true
+    },
+    {
+      "ref": "character/dlv_probe1@1",
+      "asset_id": "character/dlv_probe1",
+      "kind": "character",
+      "reason": "test_residue",
+      "reasons": [
+        "test_residue",
+        "descriptor_missing"
+      ],
+      "detail": {
+        "descriptor_missing": true,
+        "descriptor_status": null,
+        "descriptor_structure_errors": [],
+        "naming_ok": true
+      },
+      "quarantined": true
+    },
+    {
+      "ref": "character/dlv_probe2@1",
+      "asset_id": "character/dlv_probe2",
+      "kind": "character",
+      "reason": "test_residue",
+      "reasons": [
+        "test_residue",
+        "descriptor_missing"
+      ],
+      "detail": {
+        "descriptor_missing": true,
+        "descriptor_status": null,
+        "descriptor_structure_errors": [],
+        "naming_ok": true
+      },
+      "quarantined": true
+    },
+    {
+      "ref": "character/dlvdup_184057@1",
+      "asset_id": "character/dlvdup_184057",
+      "kind": "character",
+      "reason": "test_residue",
+      "reasons": [
+        "test_residue",
+        "descriptor_missing"
+      ],
+      "detail": {
+        "descriptor_missing": true,
+        "descriptor_status": null,
+        "descriptor_structure_errors": [],
+        "naming_ok": true
+      },
+      "quarantined": true
+    },
+    {
+      "ref": "character/dlvdup_184136@1",
+      "asset_id": "character/dlvdup_184136",
+      "kind": "character",
+      "reason": "test_residue",
+      "reasons": [
+        "test_residue",
+        "descriptor_missing"
+      ],
+      "detail": {
+        "descriptor_missing": true,
+        "descriptor_status": null,
+        "descriptor_structure_errors": [],
+        "naming_ok": true
+      },
+      "quarantined": true
+    },
+    {
+      "ref": "character/dlvdup_184207@1",
+      "asset_id": "character/dlvdup_184207",
+      "kind": "character",
+      "reason": "test_residue",
+      "reasons": [
+        "test_residue",
+        "descriptor_missing"
+      ],
+      "detail": {
+        "descriptor_missing": true,
+        "descriptor_status": null,
+        "descriptor_structure_errors": [],
+        "naming_ok": true
+      },
+      "quarantined": true
+    },
+    {
+      "ref": "character/dlvdup_184251@1",
+      "asset_id": "character/dlvdup_184251",
+      "kind": "character",
+      "reason": "test_residue",
+      "reasons": [
+        "test_residue",
+        "descriptor_missing"
+      ],
+      "detail": {
+        "descriptor_missing": true,
+        "descriptor_status": null,
+        "descriptor_structure_errors": [],
+        "naming_ok": true
+      },
+      "quarantined": true
+    },
+    {
+      "ref": "character/hero_knight@1",
+      "asset_id": "character/hero_knight",
+      "kind": "character",
+      "reason": "descriptor_missing",
+      "reasons": [
+        "descriptor_missing"
+      ],
+      "detail": {
+        "descriptor_missing": true,
+        "descriptor_status": null,
+        "descriptor_structure_errors": [],
+        "naming_ok": true
+      },
+      "quarantined": false
+    },
+    {
+      "ref": "effect/spark_burst@1",
+      "asset_id": "effect/spark_burst",
+      "kind": "effect",
+      "reason": "descriptor_missing",
+      "reasons": [
+        "descriptor_missing"
+      ],
+      "detail": {
+        "descriptor_missing": true,
+        "descriptor_status": null,
+        "descriptor_structure_errors": [],
+        "naming_ok": true
+      },
+      "quarantined": false
+    },
+    {
+      "ref": "expression/hero_smile@1",
+      "asset_id": "expression/hero_smile",
+      "kind": "expression",
+      "reason": "descriptor_missing",
+      "reasons": [
+        "descriptor_missing"
+      ],
+      "detail": {
+        "descriptor_missing": true,
+        "descriptor_status": null,
+        "descriptor_structure_errors": [],
+        "naming_ok": true
+      },
+      "quarantined": false
+    },
+    {
+      "ref": "prop/potion_red@1",
+      "asset_id": "prop/potion_red",
+      "kind": "prop",
+      "reason": "descriptor_missing",
+      "reasons": [
+        "descriptor_missing"
+      ],
+      "detail": {
+        "descriptor_missing": true,
+        "descriptor_status": null,
+        "descriptor_structure_errors": [],
+        "naming_ok": true
+      },
+      "quarantined": false
+    },
+    {
+      "ref": "scene/meadow_village@1",
+      "asset_id": "scene/meadow_village",
+      "kind": "scene",
+      "reason": "descriptor_missing",
+      "reasons": [
+        "descriptor_missing"
+      ],
+      "detail": {
+        "descriptor_missing": true,
+        "descriptor_status": null,
+        "descriptor_structure_errors": [],
+        "naming_ok": true
+      },
+      "quarantined": false
+    }
+  ],
+  "legacy_alias": {
+    "knight_walk": "action/knight_walk",
+    "dlv_184057": "character/dlv_184057",
+    "dlv_184136": "character/dlv_184136",
+    "dlv_184207": "character/dlv_184207",
+    "dlv_184251": "character/dlv_184251",
+    "dlv_probe1": "character/dlv_probe1",
+    "dlv_probe2": "character/dlv_probe2",
+    "dlvdup_184057": "character/dlvdup_184057",
+    "dlvdup_184136": "character/dlvdup_184136",
+    "dlvdup_184207": "character/dlvdup_184207",
+    "dlvdup_184251": "character/dlvdup_184251",
+    "hero_knight": "character/hero_knight",
+    "pilot_scout": "character/pilot_scout",
+    "spark_burst": "effect/spark_burst",
+    "hero_smile": "expression/hero_smile",
+    "button_l": "prop/button_l",
+    "potion_red": "prop/potion_red",
+    "meadow_village": "scene/meadow_village",
+    "platform_dusk": "scene/platform_dusk"
+  },
+  "notes": [
+    "dsl_catalog 是 DSL validator --catalog 可直接消费的扁平表；catalog_scope=production。",
+    "audit_catalog 含非生产资产，仅供审计，不得作为 DSL/IR 输入。",
+    "pending_descriptor 如实记录全量缺口；任务级校验请用 --require / check_asset_refs.py，不受无关 pending 阻断。",
+    "production 只含 approved + 结构完整 + 命名合规 + 未命中测试残留的资产。",
+    "naming 违规只报告、不转换；正式改名必须显式迁移并新发版本。"
+  ],
+  "scene": {
+    "scene/platform_dusk@1": "res://assets/delivered/scene/platform_dusk/v1/platform_dusk_sheet.png"
+  },
+  "actor": {
+    "character/pilot_scout@1": "res://assets/delivered/character/pilot_scout/v1/pilot_scout_idle_sheet.png"
+  },
+  "expression": {},
+  "action": {},
+  "prop": {
+    "prop/button_l@1": "res://assets/delivered/prop/button_l/v1/button_l_sheet.png"
+  },
+  "effect": {}
+}

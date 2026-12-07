@@ -1,0 +1,136 @@
+{
+  "dsl": "director-dsl",
+  "schemaVersion": "0.1",
+  "kind": "document",
+  "project": {
+    "id": "pilot-platform-press",
+    "title": "黄昏检修平台 · 走向按钮并按压",
+    "fps": 30,
+    "width": 320,
+    "height": 180,
+    "script": {
+      "title": "按亮按钮",
+      "summary": "检修员从板条箱右侧起步，走到按钮左侧停下，伸手按下按钮，按钮由 idle 变 pressed，角色回位并恢复 idle。",
+      "beats": [
+        "起步：脚底 x=90，避开 crate 与 panel_box",
+        "停步：脚底 x=115，按钮底座 x=126，接触点 (126,124)",
+        "按压：press_stand 局部 contact_frame=8，全局接触帧 132",
+        "状态：按钮 signal 132 帧变 pressed",
+        "回位：走向 x=90，210 帧恢复 idle"
+      ]
+    }
+  },
+  "scenes": [
+    {
+      "id": "platform_dusk",
+      "name": "黄昏检修平台",
+      "width": 320,
+      "height": 180,
+      "groundY": 139,
+      "bounds": {
+        "left": 8,
+        "right": 306
+      },
+      "backdrop": "#151433",
+      "actors": [
+        {
+          "id": "scout",
+          "name": "检修员",
+          "assetId": "character/pilot_scout",
+          "assetVersion": "1",
+          "position": {
+            "x": 10,
+            "y": 139
+          },
+          "facing": "right",
+          "state": {
+            "action": "idle"
+          }
+        }
+      ],
+      "props": [
+        {
+          "id": "button",
+          "name": "左向按钮",
+          "assetId": "prop/button_l",
+          "assetVersion": "1",
+          "position": {
+            "x": 12,
+            "y": 139
+          },
+          "facing": "right",
+          "state": {
+            "signal": "off"
+          }
+        }
+      ],
+      "obstacles": [
+        {
+          "id": "crate",
+          "rect": [
+            56,
+            121,
+            82,
+            139
+          ],
+          "blocking": true
+        },
+        {
+          "id": "panel_box",
+          "rect": [
+            24,
+            109,
+            44,
+            139
+          ],
+          "blocking": true
+        },
+        {
+          "id": "lamp_post",
+          "rect": [
+            239,
+            46,
+            255,
+            139
+          ],
+          "blocking": true
+        }
+      ]
+    }
+  ],
+  "timeline": [
+    {
+      "id": "S01",
+      "scene": "platform_dusk",
+      "start": 0,
+      "end": 300,
+      "intent": "走向按钮、停下、伸手、按下按钮、道具改变状态、角色回位并恢复 idle",
+      "camera": [
+        {
+          "id": "cam",
+          "start": 0,
+          "duration": 300,
+          "action": "fixed",
+          "position": {
+            "x": 160,
+            "y": 90
+          },
+          "zoom": 1
+        }
+      ],
+      "events": [
+        {
+          "id": "press",
+          "type": "interact",
+          "subject": "scout",
+          "start": 0,
+          "duration": 26,
+          "target": "button",
+          "point": "press",
+          "kind": "press",
+          "pose": "press_stand"
+        }
+      ]
+    }
+  ]
+}

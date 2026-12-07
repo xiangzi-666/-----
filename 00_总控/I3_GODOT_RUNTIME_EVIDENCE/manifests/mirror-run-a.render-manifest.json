@@ -1,0 +1,725 @@
+{
+  "manifest": "render-manifest/1",
+  "manifest_version": 1,
+  "project_id": "pilot-scout-mirror-90f",
+  "render_task_id": "pilot-scout-mirror-90f-shot-01-5b7f054f7fa0",
+  "created_at": "2026-12-07T14:25:42.040Z",
+  "ir": {
+    "path": "E:\\AnimationLab\\ir\\pilot-scout-mirror.json",
+    "sha256": "5b7f054f7fa022c00a310ced822f4ab154977545e8c1fb99072ba1bafe17bfc1"
+  },
+  "engine": {
+    "name": "godot",
+    "version": "4.7.2",
+    "binary": "E:\\AnimationLab\\tools\\Godot\\Godot_v4.7.2-stable_win64_console.exe",
+    "project_path": "E:\\AnimationLab\\projects\\godot-asset-lab",
+    "argv": [
+      "--path",
+      "E:\\AnimationLab\\projects\\godot-asset-lab",
+      "res://runtime/main_ir.tscn",
+      "--write-movie",
+      "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame.png",
+      "--fixed-fps",
+      "30",
+      "--disable-vsync",
+      "--quit-after",
+      "90",
+      "--log-file",
+      "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\godot.log",
+      "--position",
+      "6000,6000",
+      "--",
+      "--ir",
+      "E:\\AnimationLab\\ir\\pilot-scout-mirror.json",
+      "--trace",
+      "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\runtime_trace.jsonl"
+    ]
+  },
+  "resolution": {
+    "width": 320,
+    "height": 180
+  },
+  "fps": 30,
+  "total_frames": 90,
+  "frame_range": {
+    "start": 0,
+    "end": 90
+  },
+  "frames": {
+    "dir": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames",
+    "pattern": "frame%08d.png",
+    "first_index": 0,
+    "count": 90,
+    "files": [
+      {
+        "index": 0,
+        "name": "frame00000000.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000000.png",
+        "bytes": 4111,
+        "sha256": "30e52f1f975e1b22f705eb77b14af539701d250513664b531d4fd30dfa7c5479"
+      },
+      {
+        "index": 1,
+        "name": "frame00000001.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000001.png",
+        "bytes": 4111,
+        "sha256": "30e52f1f975e1b22f705eb77b14af539701d250513664b531d4fd30dfa7c5479"
+      },
+      {
+        "index": 2,
+        "name": "frame00000002.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000002.png",
+        "bytes": 4111,
+        "sha256": "30e52f1f975e1b22f705eb77b14af539701d250513664b531d4fd30dfa7c5479"
+      },
+      {
+        "index": 3,
+        "name": "frame00000003.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000003.png",
+        "bytes": 4111,
+        "sha256": "30e52f1f975e1b22f705eb77b14af539701d250513664b531d4fd30dfa7c5479"
+      },
+      {
+        "index": 4,
+        "name": "frame00000004.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000004.png",
+        "bytes": 4111,
+        "sha256": "30e52f1f975e1b22f705eb77b14af539701d250513664b531d4fd30dfa7c5479"
+      },
+      {
+        "index": 5,
+        "name": "frame00000005.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000005.png",
+        "bytes": 4111,
+        "sha256": "30e52f1f975e1b22f705eb77b14af539701d250513664b531d4fd30dfa7c5479"
+      },
+      {
+        "index": 6,
+        "name": "frame00000006.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000006.png",
+        "bytes": 4111,
+        "sha256": "30e52f1f975e1b22f705eb77b14af539701d250513664b531d4fd30dfa7c5479"
+      },
+      {
+        "index": 7,
+        "name": "frame00000007.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000007.png",
+        "bytes": 4111,
+        "sha256": "30e52f1f975e1b22f705eb77b14af539701d250513664b531d4fd30dfa7c5479"
+      },
+      {
+        "index": 8,
+        "name": "frame00000008.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000008.png",
+        "bytes": 4117,
+        "sha256": "5cd97e140bcbdee25428c33182a689c26d3cbefee9ecad157d1f2dde8b39919a"
+      },
+      {
+        "index": 9,
+        "name": "frame00000009.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000009.png",
+        "bytes": 4117,
+        "sha256": "5cd97e140bcbdee25428c33182a689c26d3cbefee9ecad157d1f2dde8b39919a"
+      },
+      {
+        "index": 10,
+        "name": "frame00000010.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000010.png",
+        "bytes": 4117,
+        "sha256": "5cd97e140bcbdee25428c33182a689c26d3cbefee9ecad157d1f2dde8b39919a"
+      },
+      {
+        "index": 11,
+        "name": "frame00000011.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000011.png",
+        "bytes": 4117,
+        "sha256": "5cd97e140bcbdee25428c33182a689c26d3cbefee9ecad157d1f2dde8b39919a"
+      },
+      {
+        "index": 12,
+        "name": "frame00000012.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000012.png",
+        "bytes": 4117,
+        "sha256": "5cd97e140bcbdee25428c33182a689c26d3cbefee9ecad157d1f2dde8b39919a"
+      },
+      {
+        "index": 13,
+        "name": "frame00000013.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000013.png",
+        "bytes": 4117,
+        "sha256": "5cd97e140bcbdee25428c33182a689c26d3cbefee9ecad157d1f2dde8b39919a"
+      },
+      {
+        "index": 14,
+        "name": "frame00000014.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000014.png",
+        "bytes": 4117,
+        "sha256": "5cd97e140bcbdee25428c33182a689c26d3cbefee9ecad157d1f2dde8b39919a"
+      },
+      {
+        "index": 15,
+        "name": "frame00000015.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000015.png",
+        "bytes": 4117,
+        "sha256": "5cd97e140bcbdee25428c33182a689c26d3cbefee9ecad157d1f2dde8b39919a"
+      },
+      {
+        "index": 16,
+        "name": "frame00000016.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000016.png",
+        "bytes": 4105,
+        "sha256": "3b5a2aa3a0ec1354a19a1731b16d6a7de712e4da89ef284971b2e67adc31181b"
+      },
+      {
+        "index": 17,
+        "name": "frame00000017.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000017.png",
+        "bytes": 4105,
+        "sha256": "3b5a2aa3a0ec1354a19a1731b16d6a7de712e4da89ef284971b2e67adc31181b"
+      },
+      {
+        "index": 18,
+        "name": "frame00000018.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000018.png",
+        "bytes": 4105,
+        "sha256": "3b5a2aa3a0ec1354a19a1731b16d6a7de712e4da89ef284971b2e67adc31181b"
+      },
+      {
+        "index": 19,
+        "name": "frame00000019.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000019.png",
+        "bytes": 4105,
+        "sha256": "3b5a2aa3a0ec1354a19a1731b16d6a7de712e4da89ef284971b2e67adc31181b"
+      },
+      {
+        "index": 20,
+        "name": "frame00000020.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000020.png",
+        "bytes": 4158,
+        "sha256": "de1e7754667ce0482e583159257ccbcc74e40c07fe1a7dc820c4416b1c445c32"
+      },
+      {
+        "index": 21,
+        "name": "frame00000021.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000021.png",
+        "bytes": 4160,
+        "sha256": "e90d108b0c54c47aabd5d1071eebf5a37df5fb54abe4b2e78a2183dbf3a8e8c7"
+      },
+      {
+        "index": 22,
+        "name": "frame00000022.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000022.png",
+        "bytes": 4160,
+        "sha256": "e90d108b0c54c47aabd5d1071eebf5a37df5fb54abe4b2e78a2183dbf3a8e8c7"
+      },
+      {
+        "index": 23,
+        "name": "frame00000023.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000023.png",
+        "bytes": 4158,
+        "sha256": "0d1649452a2e9086b8751dc308852f79f1eb3a6fa57975b3d71b84bdcceec759"
+      },
+      {
+        "index": 24,
+        "name": "frame00000024.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000024.png",
+        "bytes": 4160,
+        "sha256": "569e5ccf9e9ed1a5d50f571cd157aa076cfedc6e2dfd0fed45ad6c7db0228787"
+      },
+      {
+        "index": 25,
+        "name": "frame00000025.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000025.png",
+        "bytes": 4160,
+        "sha256": "09af56a9fae5f758b0bdaef5537aa2954b9a32000c7c5d17d81da5fd86e9b6b9"
+      },
+      {
+        "index": 26,
+        "name": "frame00000026.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000026.png",
+        "bytes": 4160,
+        "sha256": "09af56a9fae5f758b0bdaef5537aa2954b9a32000c7c5d17d81da5fd86e9b6b9"
+      },
+      {
+        "index": 27,
+        "name": "frame00000027.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000027.png",
+        "bytes": 4162,
+        "sha256": "3558761597dd02420c9f46ac588f6b5ff3c0a64eeebd75bbf7aa1f111c6ef53f"
+      },
+      {
+        "index": 28,
+        "name": "frame00000028.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000028.png",
+        "bytes": 4159,
+        "sha256": "0c82b77b252c531075ea081a5764ffed85c5fb6f48175f6aca733386406fe999"
+      },
+      {
+        "index": 29,
+        "name": "frame00000029.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000029.png",
+        "bytes": 4155,
+        "sha256": "0a83e576afd645159abefeaf8b83cf34386c37a3165a919cf0f657cc0437f303"
+      },
+      {
+        "index": 30,
+        "name": "frame00000030.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000030.png",
+        "bytes": 4155,
+        "sha256": "0a83e576afd645159abefeaf8b83cf34386c37a3165a919cf0f657cc0437f303"
+      },
+      {
+        "index": 31,
+        "name": "frame00000031.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000031.png",
+        "bytes": 4146,
+        "sha256": "948d766b14f663317f979c2c534efe04e8df0dae3e2438047250741bdfeae8ff"
+      },
+      {
+        "index": 32,
+        "name": "frame00000032.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000032.png",
+        "bytes": 4235,
+        "sha256": "f042f992edddcd348d2d00a3ae8e25ce9415aaefd6890cc0523ccbecbfc2d8f2"
+      },
+      {
+        "index": 33,
+        "name": "frame00000033.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000033.png",
+        "bytes": 4244,
+        "sha256": "136629d3b1d807ed4f580549e3fe17d8a6fd286e1d2048486fe29fd637b9fde2"
+      },
+      {
+        "index": 34,
+        "name": "frame00000034.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000034.png",
+        "bytes": 4244,
+        "sha256": "136629d3b1d807ed4f580549e3fe17d8a6fd286e1d2048486fe29fd637b9fde2"
+      },
+      {
+        "index": 35,
+        "name": "frame00000035.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000035.png",
+        "bytes": 4249,
+        "sha256": "b80c78862011895c5bbde0714fb3983c0dcef4e1b461c2dd3853810a3da69cb7"
+      },
+      {
+        "index": 36,
+        "name": "frame00000036.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000036.png",
+        "bytes": 4239,
+        "sha256": "72ece64ed17666736802aa92df8334434628e3a49ed35035dac486ea1e87ecec"
+      },
+      {
+        "index": 37,
+        "name": "frame00000037.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000037.png",
+        "bytes": 4238,
+        "sha256": "4f7cea807e75186e0c982a35e36d6ccd4eae48c44aaa4b96b50481784bed65c5"
+      },
+      {
+        "index": 38,
+        "name": "frame00000038.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000038.png",
+        "bytes": 4238,
+        "sha256": "4f7cea807e75186e0c982a35e36d6ccd4eae48c44aaa4b96b50481784bed65c5"
+      },
+      {
+        "index": 39,
+        "name": "frame00000039.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000039.png",
+        "bytes": 4242,
+        "sha256": "0f95be8cc6d94ce137611ef09b402fc20b31dc3dd5952ff2d09ed4c8f1ce01c6"
+      },
+      {
+        "index": 40,
+        "name": "frame00000040.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000040.png",
+        "bytes": 4162,
+        "sha256": "a64aad5e8b7bd33ad7105f5da5a3f2a428ff27287dcc4d4ce1e76d844a9b41dc"
+      },
+      {
+        "index": 41,
+        "name": "frame00000041.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000041.png",
+        "bytes": 4162,
+        "sha256": "19b55757f2003e694e1dd250af244b83eed13df00624d5a8c45ade519b9ae4dd"
+      },
+      {
+        "index": 42,
+        "name": "frame00000042.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000042.png",
+        "bytes": 4162,
+        "sha256": "19b55757f2003e694e1dd250af244b83eed13df00624d5a8c45ade519b9ae4dd"
+      },
+      {
+        "index": 43,
+        "name": "frame00000043.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000043.png",
+        "bytes": 4157,
+        "sha256": "14fcc58e1b792526073ef3e25e7e40ca96b9d2366895b8b67f395c1a0693718f"
+      },
+      {
+        "index": 44,
+        "name": "frame00000044.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000044.png",
+        "bytes": 4154,
+        "sha256": "194e61e85a8fd0bf033afca7123dd07b3ea885f2ad546a4faf41bd6701aa1456"
+      },
+      {
+        "index": 45,
+        "name": "frame00000045.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000045.png",
+        "bytes": 4148,
+        "sha256": "c95e0d08ab46111e88632c557cbc51a99cc3607c825aa86945769ab7ca71abf6"
+      },
+      {
+        "index": 46,
+        "name": "frame00000046.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000046.png",
+        "bytes": 4148,
+        "sha256": "c95e0d08ab46111e88632c557cbc51a99cc3607c825aa86945769ab7ca71abf6"
+      },
+      {
+        "index": 47,
+        "name": "frame00000047.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000047.png",
+        "bytes": 4151,
+        "sha256": "18b6e50f4ed013f8839a942fdaaf5d2a570557e97b15902b7e5f66d4a5fb4204"
+      },
+      {
+        "index": 48,
+        "name": "frame00000048.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000048.png",
+        "bytes": 4158,
+        "sha256": "7ba150a388978d5c3626781dea700d7c974476c035184ddc7976ac212f461cbb"
+      },
+      {
+        "index": 49,
+        "name": "frame00000049.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000049.png",
+        "bytes": 4151,
+        "sha256": "98bdc0fea052930355c0e49f5bed2c11d6b9419092cd6ea6e2f8ba969bd7a9a7"
+      },
+      {
+        "index": 50,
+        "name": "frame00000050.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000050.png",
+        "bytes": 4151,
+        "sha256": "98bdc0fea052930355c0e49f5bed2c11d6b9419092cd6ea6e2f8ba969bd7a9a7"
+      },
+      {
+        "index": 51,
+        "name": "frame00000051.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000051.png",
+        "bytes": 4156,
+        "sha256": "7929ffdbb86be53acf6301cbf17d7e8dd5c2945eda3b98baa733d5dad4695202"
+      },
+      {
+        "index": 52,
+        "name": "frame00000052.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000052.png",
+        "bytes": 4152,
+        "sha256": "7b1692725fcdee0cb851dea9ffebf6f72f4c27b8c8bb803affc86acd84e87a5a"
+      },
+      {
+        "index": 53,
+        "name": "frame00000053.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000053.png",
+        "bytes": 4156,
+        "sha256": "c9d31e8edf9d5ae2727fcb554526ae7850a2f541e0b1d25576646b3b842afac8"
+      },
+      {
+        "index": 54,
+        "name": "frame00000054.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000054.png",
+        "bytes": 4156,
+        "sha256": "c9d31e8edf9d5ae2727fcb554526ae7850a2f541e0b1d25576646b3b842afac8"
+      },
+      {
+        "index": 55,
+        "name": "frame00000055.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000055.png",
+        "bytes": 4156,
+        "sha256": "c9ce62c05db6dc4754c4b9f90c674afbd20e5197a268cdadfb0a25749e244e24"
+      },
+      {
+        "index": 56,
+        "name": "frame00000056.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000056.png",
+        "bytes": 4222,
+        "sha256": "48920d1dfc48dcbb9a20593ce0e1e7acee805a2081e43f5ab6fec56e00a04afa"
+      },
+      {
+        "index": 57,
+        "name": "frame00000057.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000057.png",
+        "bytes": 4217,
+        "sha256": "c0521f82453b0a31b36bfe5f7ada0c7b143c50ec308e2c566837b65497397f4b"
+      },
+      {
+        "index": 58,
+        "name": "frame00000058.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000058.png",
+        "bytes": 4217,
+        "sha256": "c0521f82453b0a31b36bfe5f7ada0c7b143c50ec308e2c566837b65497397f4b"
+      },
+      {
+        "index": 59,
+        "name": "frame00000059.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000059.png",
+        "bytes": 4225,
+        "sha256": "8bb30f7bf3e25d6e4f9535e8837fe3198a782ed13df065137ae431f549bb1a40"
+      },
+      {
+        "index": 60,
+        "name": "frame00000060.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000060.png",
+        "bytes": 4102,
+        "sha256": "e06457b86dd6e23eebad8fb96e1ea9ef84001498e6c4e4efbd97c8f69daf5a55"
+      },
+      {
+        "index": 61,
+        "name": "frame00000061.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000061.png",
+        "bytes": 4102,
+        "sha256": "e06457b86dd6e23eebad8fb96e1ea9ef84001498e6c4e4efbd97c8f69daf5a55"
+      },
+      {
+        "index": 62,
+        "name": "frame00000062.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000062.png",
+        "bytes": 4102,
+        "sha256": "e06457b86dd6e23eebad8fb96e1ea9ef84001498e6c4e4efbd97c8f69daf5a55"
+      },
+      {
+        "index": 63,
+        "name": "frame00000063.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000063.png",
+        "bytes": 4102,
+        "sha256": "e06457b86dd6e23eebad8fb96e1ea9ef84001498e6c4e4efbd97c8f69daf5a55"
+      },
+      {
+        "index": 64,
+        "name": "frame00000064.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000064.png",
+        "bytes": 4102,
+        "sha256": "e06457b86dd6e23eebad8fb96e1ea9ef84001498e6c4e4efbd97c8f69daf5a55"
+      },
+      {
+        "index": 65,
+        "name": "frame00000065.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000065.png",
+        "bytes": 4102,
+        "sha256": "e06457b86dd6e23eebad8fb96e1ea9ef84001498e6c4e4efbd97c8f69daf5a55"
+      },
+      {
+        "index": 66,
+        "name": "frame00000066.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000066.png",
+        "bytes": 4102,
+        "sha256": "e06457b86dd6e23eebad8fb96e1ea9ef84001498e6c4e4efbd97c8f69daf5a55"
+      },
+      {
+        "index": 67,
+        "name": "frame00000067.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000067.png",
+        "bytes": 4102,
+        "sha256": "e06457b86dd6e23eebad8fb96e1ea9ef84001498e6c4e4efbd97c8f69daf5a55"
+      },
+      {
+        "index": 68,
+        "name": "frame00000068.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000068.png",
+        "bytes": 4102,
+        "sha256": "f10688a7cab2f1ed3d882f45c0ebe15c1c9943ec2f951ab1615f588c7674f28c"
+      },
+      {
+        "index": 69,
+        "name": "frame00000069.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000069.png",
+        "bytes": 4102,
+        "sha256": "f10688a7cab2f1ed3d882f45c0ebe15c1c9943ec2f951ab1615f588c7674f28c"
+      },
+      {
+        "index": 70,
+        "name": "frame00000070.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000070.png",
+        "bytes": 4102,
+        "sha256": "f10688a7cab2f1ed3d882f45c0ebe15c1c9943ec2f951ab1615f588c7674f28c"
+      },
+      {
+        "index": 71,
+        "name": "frame00000071.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000071.png",
+        "bytes": 4102,
+        "sha256": "f10688a7cab2f1ed3d882f45c0ebe15c1c9943ec2f951ab1615f588c7674f28c"
+      },
+      {
+        "index": 72,
+        "name": "frame00000072.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000072.png",
+        "bytes": 4102,
+        "sha256": "f10688a7cab2f1ed3d882f45c0ebe15c1c9943ec2f951ab1615f588c7674f28c"
+      },
+      {
+        "index": 73,
+        "name": "frame00000073.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000073.png",
+        "bytes": 4102,
+        "sha256": "f10688a7cab2f1ed3d882f45c0ebe15c1c9943ec2f951ab1615f588c7674f28c"
+      },
+      {
+        "index": 74,
+        "name": "frame00000074.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000074.png",
+        "bytes": 4102,
+        "sha256": "f10688a7cab2f1ed3d882f45c0ebe15c1c9943ec2f951ab1615f588c7674f28c"
+      },
+      {
+        "index": 75,
+        "name": "frame00000075.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000075.png",
+        "bytes": 4102,
+        "sha256": "f10688a7cab2f1ed3d882f45c0ebe15c1c9943ec2f951ab1615f588c7674f28c"
+      },
+      {
+        "index": 76,
+        "name": "frame00000076.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000076.png",
+        "bytes": 4095,
+        "sha256": "bbb64e544e94511afc5e9142e89caf681b1e6b427e81e79108f91db83441e005"
+      },
+      {
+        "index": 77,
+        "name": "frame00000077.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000077.png",
+        "bytes": 4095,
+        "sha256": "bbb64e544e94511afc5e9142e89caf681b1e6b427e81e79108f91db83441e005"
+      },
+      {
+        "index": 78,
+        "name": "frame00000078.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000078.png",
+        "bytes": 4095,
+        "sha256": "bbb64e544e94511afc5e9142e89caf681b1e6b427e81e79108f91db83441e005"
+      },
+      {
+        "index": 79,
+        "name": "frame00000079.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000079.png",
+        "bytes": 4095,
+        "sha256": "bbb64e544e94511afc5e9142e89caf681b1e6b427e81e79108f91db83441e005"
+      },
+      {
+        "index": 80,
+        "name": "frame00000080.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000080.png",
+        "bytes": 4095,
+        "sha256": "bbb64e544e94511afc5e9142e89caf681b1e6b427e81e79108f91db83441e005"
+      },
+      {
+        "index": 81,
+        "name": "frame00000081.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000081.png",
+        "bytes": 4095,
+        "sha256": "bbb64e544e94511afc5e9142e89caf681b1e6b427e81e79108f91db83441e005"
+      },
+      {
+        "index": 82,
+        "name": "frame00000082.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000082.png",
+        "bytes": 4095,
+        "sha256": "bbb64e544e94511afc5e9142e89caf681b1e6b427e81e79108f91db83441e005"
+      },
+      {
+        "index": 83,
+        "name": "frame00000083.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000083.png",
+        "bytes": 4095,
+        "sha256": "bbb64e544e94511afc5e9142e89caf681b1e6b427e81e79108f91db83441e005"
+      },
+      {
+        "index": 84,
+        "name": "frame00000084.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000084.png",
+        "bytes": 4102,
+        "sha256": "e06457b86dd6e23eebad8fb96e1ea9ef84001498e6c4e4efbd97c8f69daf5a55"
+      },
+      {
+        "index": 85,
+        "name": "frame00000085.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000085.png",
+        "bytes": 4102,
+        "sha256": "e06457b86dd6e23eebad8fb96e1ea9ef84001498e6c4e4efbd97c8f69daf5a55"
+      },
+      {
+        "index": 86,
+        "name": "frame00000086.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000086.png",
+        "bytes": 4102,
+        "sha256": "e06457b86dd6e23eebad8fb96e1ea9ef84001498e6c4e4efbd97c8f69daf5a55"
+      },
+      {
+        "index": 87,
+        "name": "frame00000087.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000087.png",
+        "bytes": 4102,
+        "sha256": "e06457b86dd6e23eebad8fb96e1ea9ef84001498e6c4e4efbd97c8f69daf5a55"
+      },
+      {
+        "index": 88,
+        "name": "frame00000088.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000088.png",
+        "bytes": 4102,
+        "sha256": "e06457b86dd6e23eebad8fb96e1ea9ef84001498e6c4e4efbd97c8f69daf5a55"
+      },
+      {
+        "index": 89,
+        "name": "frame00000089.png",
+        "path": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames\\frame00000089.png",
+        "bytes": 4102,
+        "sha256": "e06457b86dd6e23eebad8fb96e1ea9ef84001498e6c4e4efbd97c8f69daf5a55"
+      }
+    ]
+  },
+  "frames_sha256_root": "7acb4dab01e06fd629300d8381eac5dae7e43fbcc95a9dc33c66849e2a2a62ef",
+  "determinism": {
+    "runs": [
+      {
+        "run_id": "run-a",
+        "frames_sha256_root": "7acb4dab01e06fd629300d8381eac5dae7e43fbcc95a9dc33c66849e2a2a62ef",
+        "rendered_at": "2026-12-07T14:25:36.412Z",
+        "host": "XIANGZI"
+      },
+      {
+        "run_id": "run-b",
+        "frames_sha256_root": "7acb4dab01e06fd629300d8381eac5dae7e43fbcc95a9dc33c66849e2a2a62ef",
+        "rendered_at": "2026-12-07T14:25:38.322Z",
+        "host": "XIANGZI"
+      }
+    ],
+    "identical": true,
+    "method": "sha256"
+  },
+  "status": {
+    "state": "succeeded",
+    "started_at": "2026-12-07T14:25:34.941Z",
+    "finished_at": "2026-12-07T14:25:36.412Z",
+    "duration_ms": 1467,
+    "exit_code": 0
+  },
+  "outputs": [],
+  "quality": {
+    "profile": "quality-profile-pixel-animation-v1",
+    "report_path": null,
+    "verdict": "not_run",
+    "checks_run": 0,
+    "checks_failed": 0
+  },
+  "asset_refs": [
+    "scene/platform_dusk@1",
+    "character/pilot_scout@1",
+    "prop/button_l@1"
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "ir": "E:\\AnimationLab\\ir\\pilot-scout-alt.json",
+  "frames_dir": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-alt-240f\\run-a\\frames",
+  "frame_count": 240,
+  "expected_count": 240,
+  "resolution": [
+    320,
+    180
+  ],
+  "checks": {
+    "reconstruction": {
+      "compared_frames": 240,
+      "identical_frames": 240,
+      "diff_frame_total": 0,
+      "diff_frames_sample": [],
+      "worst_frame": null,
+      "max_diff_pixels": 0,
+      "method": "交付 PNG + descriptor 锚点 + trace 整数几何 + 相机 → 逐像素重建"
+    },
+    "inventory": {
+      "frame_count": 240,
+      "bad_size_frames": [],
+      "blank_or_flat_frames": [],
+      "min_unique_colors": 46,
+      "mean_unique_colors": 57.02
+    },
+    "foot_alignment": {
+      "identity_frames": 112,
+      "ground_y": 139,
+      "samples": [
+        {
+          "frame": 128,
+          "actor": "scout",
+          "bottom_opaque_row": 139,
+          "expected_row": 139,
+          "error_px": 0
+        }
+      ],
+      "max_trace_foot_error": 0.0
+    },
+    "contact": [
+      {
+        "event": "press-button",
+        "contact_frame": 100,
+        "action": "press_stand",
+        "pose_key": 3,
+        "pose_tick": 8,
+        "point_world": [
+          170.0,
+          124.0
+        ],
+        "screen": [
+          160.0,
+          90.0
+        ],
+        "hand_colors": [
+          "#bd7423",
+          "#f2a03d",
+          "#ffc46b"
+        ],
+        "hand_pixels_found": 36,
+        "measured_hand_stage": [
+          170.25,
+          124.25
+        ],
+        "error_px": 0.354,
+        "trace_dist": 0.0
+      }
+    ],
+    "prop_state_visual": [
+      {
+        "event": "button-pressed",
+        "prop": "button",
+        "frame": 100,
+        "state_before": "idle",
+        "state_after": "pressed",
+        "tint_before": "ffffff",
+        "tint_after": "c2cbe0",
+        "dy_before": 0,
+        "dy_after": 1,
+        "changed_pixels_in_prop_box": 800,
+        "max_channel_delta": 222,
+        "box": [
+          142,
+          72,
+          178,
+          124
+        ]
+      }
+    ],
+    "no_draw_rect": {
+      "runtime_scripts_with_draw_rect": [],
+      "proof": "重建比对全部一致 ⇒ 每一帧的像素都来自交付 PNG"
+    }
+  },
+  "failures": [],
+  "verdict": "PASS"
+}

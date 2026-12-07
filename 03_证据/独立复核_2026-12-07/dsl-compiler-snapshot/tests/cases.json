@@ -1,0 +1,233 @@
+{
+  "dsl_cases": [
+    {
+      "id": "asset-missing",
+      "desc": "资产在索引里不存在 → 拒编",
+      "base": "examples/300f-press/dsl.json",
+      "ops": [["set", "scenes[0].actors[0].assetId", "character/ghost_runner"]],
+      "expect": { "ok": false, "codes": ["ASSET_MISSING"] }
+    },
+    {
+      "id": "asset-no-descriptor",
+      "desc": "存量无 descriptor 资产（16 个之一）不得作为正式输入",
+      "base": "examples/300f-press/dsl.json",
+      "ops": [["set", "scenes[0].actors[0].assetId", "character/hero_knight"]],
+      "expect": { "ok": false, "codes": ["ASSET_DESCRIPTOR_MISSING"] }
+    },
+    {
+      "id": "version-semver",
+      "desc": "assetVersion 写成语义化版本 → 拒编",
+      "base": "examples/300f-press/dsl.json",
+      "ops": [["set", "scenes[0].actors[0].assetVersion", "1.0.0"]],
+      "expect": { "ok": false, "codes": ["ASSET_VERSION_INVALID"] }
+    },
+    {
+      "id": "version-unavailable",
+      "desc": "资产存在但没有该版本 → 拒编",
+      "base": "examples/300f-press/dsl.json",
+      "ops": [["set", "scenes[0].actors[0].assetVersion", "2"]],
+      "expect": { "ok": false, "codes": ["ASSET_VERSION_UNAVAILABLE"] }
+    },
+    {
+      "id": "action-missing",
+      "desc": "角色初始动作不在 descriptor.actions → 拒编",
+      "base": "examples/300f-press/dsl.json",
+      "ops": [["set", "scenes[0].actors[0].state.action", "run"]],
+      "expect": { "ok": false, "codes": ["ACTION_MISSING"] }
+    },
+    {
+      "id": "action-missing-pose",
+      "desc": "交互 pose 不在 descriptor.actions → 拒编",
+      "base": "examples/300f-press/dsl.json",
+      "ops": [["set", "timeline[0].events[1].pose", "press_crouch"]],
+      "expect": { "ok": false, "codes": ["ACTION_MISSING"] }
+    },
+    {
+      "id": "interaction-unsupported",
+      "desc": "道具不支持该交互类型（button_l 只声明 press） → 拒编",
+      "base": "examples/300f-press/dsl.json",
+      "ops": [["set", "timeline[0].events[1].kind", "pull"]],
+      "expect": { "ok": false, "codes": ["INTERACTION_UNSUPPORTED"] }
+    },
+    {
+      "id": "timeline-oob-raw",
+      "desc": "事件区间直接写出镜头（由复用的原 validator 拦截）",
+      "base": "examples/300f-press/dsl.json",
+      "ops": [["set", "timeline[0].events[0].start", 280]],
+      "expect": { "ok": false, "codes": ["DSL_INVALID"], "message_contains": "超出镜头区间" }
+    },
+    {
+      "id": "timeline-oob-push",
+      "desc": "when.after 把事件推到镜头外 → 编译器自己的越界检查",
+      "base": "examples/300f-press/dsl.json",
+      "ops": [
+        ["append", "scenes[0].actors", {
+          "id": "scout2", "assetId": "character/pilot_scout", "assetVersion": "1",
+          "position": { "x": 200, "y": 139 }, "facing": "right", "state": { "action": "idle" }
+        }],
+        ["set", "timeline[0].events", [
+          { "id": "walk-in", "type": "move", "subject": "scout", "start": 0, "duration": 60,
+            "to": { "x": 115, "y": 139 }, "facing": "right" },
+          { "id": "press-A", "type": "interact", "subject": "scout", "start": 60, "duration": 240,
+            "target": "button", "point": "press", "kind": "press", "pose": "press_stand" },
+          { "id": "press-B", "type": "interact", "subject": "scout2", "start": 260, "duration": 26,
+            "target": "button", "point": "press", "kind": "press", "pose": "press_stand",
+            "when": { "after": ["press-A"] } }
+        ]]
+      ],
+      "expect": { "ok": false, "codes": ["TIMELINE_OUT_OF_BOUNDS"] }
+    },
+    {
+      "id": "when-cycle",
+      "desc": "when.after 循环依赖 → 拒编",
+      "base": "examples/300f-press/dsl.json",
+      "ops": [["set", "timeline[0].events", [
+        { "id": "a-move", "type": "move", "subject": "scout", "start": 50, "duration": 40,
+          "to": { "x": 115, "y": 139 } },
+        { "id": "b-state", "type": "set_state", "subject": "button", "start": 60, "duration": 0,
+          "state": { "signal": "on" }, "when": { "after": ["c-move"] } },
+        { "id": "c-move", "type": "move", "subject": "scout", "start": 120, "duration": 30,
+          "to": { "x": 100, "y": 139 }, "when": { "after": ["b-state"] } }
+      ]]],
+      "expect": { "ok": false, "codes": ["WHEN_CYCLE"] }
+    },
+    {
+      "id": "contact-unreachable",
+      "desc": "解算站位落在可行走区间外 → 接触点不可达",
+      "base": "examples/300f-press/dsl.json",
+      "ops": [
+        ["set", "scenes[0].props[0].position.x", 12],
+        ["set", "scenes[0].actors[0].position.x", 10],
+        ["set", "timeline[0].events", [
+          { "id": "press", "type": "interact", "subject": "scout", "start": 0, "duration": 26,
+            "target": "button", "point": "press", "kind": "press", "pose": "press_stand" }
+        ]],
+        ["set", "timeline[0].camera", [
+          { "id": "cam", "start": 0, "duration": 300, "action": "fixed",
+            "position": { "x": 160, "y": 90 }, "zoom": 1 }
+        ]]
+      ],
+      "expect": { "ok": false, "codes": ["CONTACT_UNREACHABLE"] }
+    },
+    {
+      "id": "contact-stand-mismatch",
+      "desc": "角色不在解算站位上 → 接触点不可达",
+      "base": "examples/300f-press/dsl.json",
+      "ops": [["set", "timeline[0].events", [
+        { "id": "press", "type": "interact", "subject": "scout", "start": 0, "duration": 26,
+          "target": "button", "point": "press", "kind": "press", "pose": "press_stand" }
+      ]]],
+      "expect": { "ok": false, "codes": ["CONTACT_STAND_MISMATCH"] }
+    },
+    {
+      "id": "contact-outside-event",
+      "desc": "接触帧落在事件区间外（duration 只到 contact_frame）",
+      "base": "examples/300f-press/dsl.json",
+      "ops": [["set", "timeline[0].events[1].duration", 8]],
+      "expect": { "ok": false, "codes": ["CONTACT_OUTSIDE_EVENT"] }
+    },
+    {
+      "id": "path-blocked",
+      "desc": "直线 move 的扫掠包围盒穿过 crate → 拒编",
+      "base": "examples/300f-press/dsl.json",
+      "ops": [["set", "timeline[0].events[0].to.x", 70]],
+      "expect": { "ok": false, "codes": ["PATH_BLOCKED"] }
+    },
+    {
+      "id": "state-field-unsupported",
+      "desc": "道具逐镜改 color（未在描述符声明） → 拒编",
+      "base": "examples/300f-press/dsl.json",
+      "ops": [["set", "timeline[0].events[2].state", { "color": "#ff0000" }]],
+      "expect": { "ok": false, "codes": ["STATE_FIELD_UNSUPPORTED"] }
+    },
+    {
+      "id": "state-unmapped",
+      "desc": "道具状态值既不是 states[].id 也不在封闭别名表 → 拒编",
+      "base": "examples/300f-press/dsl.json",
+      "ops": [["set", "timeline[0].events[2].state", { "signal": "blink" }]],
+      "expect": { "ok": false, "codes": ["STATE_UNMAPPED"] }
+    },
+    {
+      "id": "scene-unbound",
+      "desc": "DSL 场景没有绑定场景资产 → 拒编",
+      "base": "examples/300f-press/dsl.json",
+      "ops": [
+        ["set", "scenes[0].id", "station-night"],
+        ["set", "timeline[0].scene", "station-night"]
+      ],
+      "expect": { "ok": false, "codes": ["SCENE_ASSET_UNBOUND"] }
+    },
+    {
+      "id": "adjacent-move",
+      "desc": "两段 move 首尾相接：motion.x 同一 key 无法同时 hold+linear",
+      "base": "examples/300f-press/dsl.json",
+      "ops": [["set", "timeline[0].events", [
+        { "id": "move-a", "type": "move", "subject": "scout", "start": 0, "duration": 60,
+          "to": { "x": 115, "y": 139 }, "facing": "right" },
+        { "id": "move-b", "type": "move", "subject": "scout", "start": 60, "duration": 60,
+          "to": { "x": 100, "y": 139 }, "facing": "left" }
+      ]]],
+      "expect": { "ok": false, "codes": ["ADJACENT_MOVE_UNSUPPORTED"] }
+    },
+    {
+      "id": "facing-conflict",
+      "desc": "交互点要求角色站左朝右，角色却朝左 → 拒编",
+      "base": "examples/300f-press/dsl.json",
+      "ops": [
+        ["set", "scenes[0].actors[0].facing", "left"],
+        ["set", "timeline[0].events", [
+          { "id": "press", "type": "interact", "subject": "scout", "start": 0, "duration": 26,
+            "target": "button", "point": "press", "kind": "press", "pose": "press_stand" }
+        ]]
+      ],
+      "expect": { "ok": false, "codes": ["CONTACT_FACING_CONFLICT"] }
+    },
+    {
+      "id": "when-push-ok",
+      "desc": "when.after 把道具状态推到按压结束帧 150，编译成功并留 WHEN_RESOLVED 警告",
+      "base": "examples/300f-press/dsl.json",
+      "ops": [
+        ["set", "timeline[0].events[2].start", 132],
+        ["set", "timeline[0].events[2].when", { "after": ["press-button"] }]
+      ],
+      "expect": { "ok": true, "warnings": ["WHEN_RESOLVED"] }
+    }
+  ],
+  "plan_cases": [
+    {
+      "id": "plan-codex-no-binding",
+      "desc": "真实 Codex 散文方案 + 空 binding → 缺 binding 的散文拒编",
+      "plan": "E:/AnimationLab/director-agent/workspace/codex-verification/runs/task-mxd6klnk-5ae89f/script/director-script.json",
+      "binding": "examples/plan/binding-empty.json",
+      "binding_ops": [],
+      "expect": { "ok": false, "codes": ["PROSE_UNBOUND"] }
+    },
+    {
+      "id": "plan-binding-unknown-key",
+      "desc": "binding 的 character_map 键不在 plan 里 → 拒编",
+      "plan": "examples/plan/plan.json",
+      "binding": "examples/plan/binding.json",
+      "binding_ops": [["set", "character_map.不存在的角色", {
+        "instance_id": "ghost", "asset_ref": "character/pilot_scout@1",
+        "position": { "x": 100, "y": 139 }, "facing": "right", "action": "idle"
+      }]],
+      "expect": { "ok": false, "codes": ["BINDING_UNKNOWN_KEY"] }
+    },
+    {
+      "id": "plan-transition-unsupported",
+      "desc": "binding 声明非硬切转场 → IR 无法表达 → 拒编",
+      "plan": "examples/plan/plan.json",
+      "binding": "examples/plan/binding.json",
+      "binding_ops": [["set", "transition_map.S02", "fade"]],
+      "expect": { "ok": false, "codes": ["TRANSITION_UNSUPPORTED"] }
+    },
+    {
+      "id": "plan-ok",
+      "desc": "DirectorPlan + 显式 binding → 有效 IR（2 镜头 165 帧）",
+      "plan": "examples/plan/plan.json",
+      "binding": "examples/plan/binding.json",
+      "binding_ops": [],
+      "expect": { "ok": true }
+    }
+  ]
+}

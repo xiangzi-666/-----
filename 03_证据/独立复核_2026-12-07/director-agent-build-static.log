@@ -1,0 +1,23 @@
+
+> animationlab-director-agent@0.1.0 build
+> tsc -p tsconfig.json
+
+
+> animationlab-director-agent@0.1.0 check:static
+> node tools/static-check/check.mjs
+
+[PASS] K1 知识库文件齐全
+       - 发现 12 篇知识文档
+[PASS] K2 知识文档结构完整
+[PASS] K3 知识库交叉引用有效
+[PASS] K4 导演提示词契约与体积
+       - 体积 18495 字节（上限 32000）
+[PASS] K5 Schema 与 fixture 校验
+[PASS] K6 案例记录规范
+       - 检查 7 条案例
+[PASS] K7 能力包为判断卡
+[PASS] K8 受保护文件基线
+       - schema / routes / auth / DSL / catalog / bridge / n8n 未变更
+
+合计: 8 pass / 0 warn / 0 fail
+报告: reports/static-check.json

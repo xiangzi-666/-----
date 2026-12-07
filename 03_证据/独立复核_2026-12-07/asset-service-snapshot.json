@@ -1,0 +1,33 @@
+{
+  "checked_at": "2026-12-07T22:41:24.7184780+08:00",
+  "registry_count": 19,
+  "approved_count": 19,
+  "pilot_assets": [
+    {
+      "id": "character/pilot_scout",
+      "version": 1,
+      "hash": "7769dc3c730c69cbf7f11f72e2983e1e1a9eb79b0269ec6daf3c179c946a6526",
+      "status": "approved",
+      "changed_since_delivery": false
+    },
+    {
+      "id": "prop/button_l",
+      "version": 1,
+      "hash": "ab5276cfb5f87839cedaaa6469e74800087e99a6cfe332c1fc802377dc9eeb34",
+      "status": "approved",
+      "changed_since_delivery": false
+    },
+    {
+      "id": "scene/platform_dusk",
+      "version": 1,
+      "hash": "dae88277c14dfb0e9926929270f196822efc945ed8053ac80bfd608305079120",
+      "status": "approved",
+      "changed_since_delivery": false
+    }
+  ],
+  "bundle_count": 23,
+  "exchange_mounted": true,
+  "exchange_writable": true,
+  "require_approval": true,
+  "note": "19 项含测试资产，不能等同正式生产可用资产；正式 Godot 生产索引仅 3 件"
+}

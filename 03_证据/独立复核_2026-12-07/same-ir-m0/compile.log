@@ -1,0 +1,11 @@
+OK  E:\抖音流水线\03_证据\独立复核_2026-12-07\same-ir-m0\pilot-platform-press.ir.json
+    sha256      : 2c6bd9a737c2ae5697988c6ca94a5616e9c426b6857b135d6032b04d6b496a86
+    project     : pilot-platform-press
+    frames      : 300（1 镜头 / 5 事件 / 2 轨道 / 3 同步点）
+    assets      : character/pilot_scout@1, prop/button_l@1, scene/platform_dusk@1
+    contact     : press-button @132  stand_x=115  point_world=(126, 124)
+    index       : usable=3 pending_descriptor=16（未引用 pending 不阻断）
+    warnings    : 2
+      - [PROSE_RESOLVED] 道具状态 signal='off' → states[].id='idle'（封闭别名表，非自然语言推断）
+      - [PROSE_RESOLVED] 道具状态 signal='on' → states[].id='pressed'（封闭别名表，非自然语言推断）
+    contract    : production-ir/1 schema+semantic+projection = PASS

@@ -1,0 +1,30 @@
+== IR 校验 ==
+VALIDATE E:\AnimationLab\ir\pilot-scout-main.json schema_errors=0 semantic_errors=0 extra_errors=0
+VALIDATE_RESULT PASS
+== 渲染 run-a ==
+   exit=0 timeout=False elapsed=2289ms
+== 渲染 run-b ==
+   exit=0 timeout=False elapsed=2335ms
+== 帧清单 run-a ==
+   300 帧  root=dcb332336f4a2e089669fe98e9bf1277492d75b1fedd774e7bac2686cf276845
+== 帧清单 run-b ==
+   300 帧  root=dcb332336f4a2e089669fe98e9bf1277492d75b1fedd774e7bac2686cf276845
+== 像素验收 run-a ==
+VERIFY PASS
+  frames=300 resolution=[320, 180] identical=300/300
+  foot: max_trace_error=0.0 sample=[(0, 139, 0)]
+  contact f=132 err=0.354 px measured=[190.25, 124.25] point=[190.0, 124.0] hand_colors=['#bd7423', '#f2a03d', '#ffc46b']
+  state button f=132 idle->pressed changed_px=800 max_delta=225
+== 像素验收 run-b ==
+VERIFY PASS
+  frames=300 resolution=[320, 180] identical=300/300
+  foot: max_trace_error=0.0 sample=[(0, 139, 0)]
+  contact f=132 err=0.354 px measured=[190.25, 124.25] point=[190.0, 124.0] hand_colors=['#bd7423', '#f2a03d', '#ffc46b']
+  state button f=132 idle->pressed changed_px=800 max_delta=225
+== 双跑比对: identical  identical_frames=300/300 ==
+== 校验 manifest run-a ==
+MANIFEST_VALIDATE PASS schema_errors=0 semantic_errors=0
+== 校验 manifest run-b ==
+MANIFEST_VALIDATE PASS schema_errors=0 semantic_errors=0
+IR_RENDER_SUMMARY E:\抖音流水线\03_证据\独立复核_2026-12-07\godot-manual-ir-rerun\ir-render-summary-pilot-scout-main-300f.json
+IR_RENDER_OK pilot-scout-main-300f frames=300 determinism=identical

@@ -1,0 +1,36 @@
+{
+  "ir": "E:\\AnimationLab\\ir\\pilot-scout-mirror.json",
+  "ir_sha256": "5b7f054f7fa022c00a310ced822f4ab154977545e8c1fb99072ba1bafe17bfc1",
+  "project_id": "pilot-scout-mirror-90f",
+  "render_task_id": "pilot-scout-mirror-90f-shot-01-5b7f054f7fa0",
+  "run_root": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f",
+  "total_frames": 90,
+  "resolution": [
+    320,
+    180
+  ],
+  "fps": 30,
+  "runs": [
+    {
+      "run_id": "run-a",
+      "frames_dir": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\frames",
+      "manifest": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\render-manifest.json",
+      "root_sha256": "7acb4dab01e06fd629300d8381eac5dae7e43fbcc95a9dc33c66849e2a2a62ef",
+      "verify": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-a\\verify.json",
+      "exit_code": 0,
+      "duration_ms": 1467
+    },
+    {
+      "run_id": "run-b",
+      "frames_dir": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-b\\frames",
+      "manifest": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-b\\render-manifest.json",
+      "root_sha256": "7acb4dab01e06fd629300d8381eac5dae7e43fbcc95a9dc33c66849e2a2a62ef",
+      "verify": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\run-b\\verify.json",
+      "exit_code": 0,
+      "duration_ms": 1680
+    }
+  ],
+  "compare_report": "E:\\AnimationLab\\renders\\i3-ir\\pilot-scout-mirror-90f\\compare_report.json",
+  "determinism_verdict": "identical",
+  "identical_frames": 90
+}

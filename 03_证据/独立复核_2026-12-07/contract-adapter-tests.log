@@ -1,0 +1,24 @@
+[OK] contract.hashes                    四份冻结 Schema + _meta 哈希不变
+[OK] contract.g0                        G0 契约回归 18/18 + 投影 + QC 判定
+[OK] descriptor.pilot                   三件试点 descriptor schema+语义 3/3
+[OK] index.counts                       索引计数与预期一致
+[OK] index.production_refs              生产视图恰好三件试点
+[OK] index.descriptor_sha               生产资产 descriptor sha256 与磁盘一致
+[OK] index.production_file              asset-index.production.json 与主索引一致
+[OK] index.quarantine                   10 个测试残留全部隔离且 0 泄漏
+[OK] index.pending                      pending 状态如实记录（16 = 10 隔离 + 6 待补）
+[OK] index.audit_assets                 全量目录 19 条资产都还在索引里
+[OK] assets.untouched                   delivered 资产树与 catalog 字节级未变
+[OK] refs.pilot                         三件试点在生产索引里可解析
+[OK] dsl.pilot                          真实 DSL 校验器接受试点角色+道具
+[OK] interaction.matrix                 交互能力按 kind 分支判定（button=true）
+[OK] interaction.plain_prop             普通道具（schema 合法、0 交互点）判 false，与 button_l 区分
+[OK] naming.rules                       生产命名规则判定正确且生产索引 0 违规
+[OK] naming.projection_negative         投影层报告大写 ID 且不转换、不进生产
+[OK] naming.input_layer_negative        输入校验层报告大写 ID（仅候选，未应用）
+[OK] naming.no_silent_conversion        索引资产 ID 与 catalog 键逐字一致
+[OK] scope.task_vs_audit                任务级 --require 不被 16 个无关 pending 阻断
+[OK] rollback.archive                   修复前快照与回滚说明可用
+
+ACCEPTANCE: PASS (21/21)
+report -> E:\AnimationLab\tools\i1-compat\out\I1_COMPAT_ACCEPTANCE.json

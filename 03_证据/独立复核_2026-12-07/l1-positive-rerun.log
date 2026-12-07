@@ -1,0 +1,49 @@
+[1/6] health check http://127.0.0.1:8102
+[2/6] map input path E:\抖音流水线\03_证据\成片\final-compose_29s.mp4
+      service path: videos/review-staging/5ba8e0370edb_final-compose_29s.mp4 (staged)
+[3/6] metadata
+  -> /analysis/metadata job dfbd3633dbb642f99e37a2b2cb9e22a2
+    metadata: queued 0.0% queued
+    metadata: succeeded 100.0% done
+[4/6] technical QC /quality/check
+  -> /quality/check job 4c22d244b8204fdfb39727d6a8f23871
+    quality: running 1.0% starting
+    quality: running 25.0% black frame scan
+    quality: running 58.0% duplicate frame scan
+    quality: succeeded 100.0% done
+[5/6] scene detection /analysis/scenes
+  -> /analysis/scenes job 01a6c2218b214ea8b6fab9a449415bc1
+    scenes: queued 0.0% queued
+    scenes: running 27.4% detecting scenes
+    scenes: succeeded 100.0% done
+[6/6] full analysis /analysis/full
+  -> /analysis/full job f6a265dd7c5b4a338fd8f0810b5db1ae
+    full: queued 0.0% queued
+    full: running 18.0% detecting scenes
+    full: running 34.3% keyframes 2/7
+    full: running 43.7% keyframes 5/7
+    full: running 50.0% keyframes 7/7
+    full: running 94.0% audio done
+    full: succeeded 100.0% done
+[+] evidence pack /analysis/keyframes + /analysis/contact-sheet
+  -> /analysis/keyframes job 82fd195af8174667a32dcc79a3637663
+    keyframes: queued 0.0% queued
+    keyframes: running 43.4% extracted 3/16 frames
+    keyframes: running 54.7% extracted 7/16 frames
+    keyframes: running 65.9% extracted 11/16 frames
+    keyframes: running 74.4% extracted 14/16 frames
+    keyframes: running 80.0% extracted 16/16 frames
+    keyframes: succeeded 100.0% done
+  -> /analysis/contact-sheet job 5218df29f2154b48a1d071efe97cdede
+    contact-sheet: queued 0.0% queued
+    contact-sheet: running 25.0% frame 3/12
+    contact-sheet: running 51.7% frame 7/12
+    contact-sheet: running 71.7% frame 10/12
+    contact-sheet: succeeded 100.0% done
+
+verdict   : pass  (gate_decision=approve, technical_pass=True)
+artifact  : 960x540 @ 30.0fps, 870 frames, 29000 ms
+issues    : 0
+report    : E:\抖音流水线\03_证据\独立复核_2026-12-07\l1-positive-rerun\review.json
+sidecar   : E:\抖音流水线\03_证据\独立复核_2026-12-07\l1-positive-rerun\review.sidecar.json
+summary   : E:\抖音流水线\03_证据\独立复核_2026-12-07\l1-positive-rerun\review.md

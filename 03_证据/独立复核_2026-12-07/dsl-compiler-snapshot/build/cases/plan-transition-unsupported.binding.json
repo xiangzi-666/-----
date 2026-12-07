@@ -1,0 +1,133 @@
+{
+  "schema": "plan-binding/1",
+  "scene_map": {
+    "S1": {
+      "scene_ref": "scene/platform_dusk@1"
+    }
+  },
+  "character_map": {
+    "pilot_scout（检修员）": {
+      "instance_id": "scout",
+      "asset_ref": "character/pilot_scout@1",
+      "position": {
+        "x": 90,
+        "y": 139
+      },
+      "facing": "right",
+      "action": "idle"
+    }
+  },
+  "prop_map": {
+    "button_l（左向按钮）": {
+      "instance_id": "button",
+      "asset_ref": "prop/button_l@1",
+      "position": {
+        "x": 126,
+        "y": 139
+      },
+      "facing": "right",
+      "state": "idle"
+    }
+  },
+  "camera_map": {
+    "S01": [
+      {
+        "id": "cam-fixed",
+        "start": 0,
+        "duration": 120,
+        "action": "fixed",
+        "position": {
+          "x": 160,
+          "y": 90
+        },
+        "zoom": 1
+      }
+    ],
+    "S02": [
+      {
+        "id": "cam-follow",
+        "start": 0,
+        "duration": 45,
+        "action": "follow",
+        "target": "scout",
+        "offset": {
+          "x": 60,
+          "y": 0
+        },
+        "clamp": {
+          "x": [
+            100,
+            306
+          ]
+        },
+        "zoom": 1
+      }
+    ]
+  },
+  "event_map": {
+    "S01": [
+      {
+        "id": "walk-in",
+        "type": "move",
+        "subject": "scout",
+        "start_frame": 0,
+        "duration_frames": 60,
+        "to": {
+          "x": 115,
+          "y": 139
+        },
+        "facing": "right"
+      },
+      {
+        "id": "press-button",
+        "type": "interact",
+        "subject": "scout",
+        "start_frame": 70,
+        "duration_frames": 26,
+        "target": "button",
+        "point": "press",
+        "kind": "press",
+        "pose": "press_stand"
+      },
+      {
+        "id": "button-pressed",
+        "type": "set_state",
+        "subject": "button",
+        "start_frame": 78,
+        "duration_frames": 0,
+        "state": {
+          "signal": "on"
+        }
+      }
+    ],
+    "S02": [
+      {
+        "id": "walk-out",
+        "type": "move",
+        "subject": "scout",
+        "start_frame": 0,
+        "duration_frames": 40,
+        "to": {
+          "x": 90,
+          "y": 139
+        },
+        "facing": "left"
+      },
+      {
+        "id": "settle",
+        "type": "set_state",
+        "subject": "scout",
+        "start_frame": 40,
+        "duration_frames": 0,
+        "state": {
+          "action": "idle"
+        }
+      }
+    ]
+  },
+  "transition_map": {
+    "S01": "cut",
+    "S02": "fade"
+  },
+  "unbound": []
+}

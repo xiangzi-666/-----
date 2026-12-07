@@ -1,0 +1,70 @@
+{
+  "ir_id": "pilot-scout-mirror-90f",
+  "title": "左向镜像与反向行走 · 90 帧",
+  "frame_count": 90,
+  "shot_id": "shot-01",
+  "intent": "证明朝向镜像由 descriptor.facing.mirror 派生：同一套右向图集，实例 facing=left 时水平镜像并原地向左走",
+  "scene": {
+    "id": "platform-dusk",
+    "ref": "scene/platform_dusk@1",
+    "descriptor": "E:\\AnimationLab\\assets\\descriptors\\scene\\platform_dusk@1.json",
+    "clip": {
+      "sheet_png": "res://assets/delivered/scene/platform_dusk/v1/platform_dusk_sheet.png",
+      "sheet_json": "res://assets/delivered/scene/platform_dusk/v1/platform_dusk_sheet.json"
+    }
+  },
+  "actors": [
+    {
+      "id": "scout",
+      "ref": "character/pilot_scout@1",
+      "descriptor": "E:\\AnimationLab\\assets\\descriptors\\character\\pilot_scout@1.json",
+      "start": { "x": 215, "y": 139 },
+      "facing": "left",
+      "z_index": 1,
+      "timeline": [
+        { "frame": 0, "action": "idle" },
+        { "frame": 20, "action": "walk" },
+        { "frame": 60, "action": "idle" }
+      ],
+      "moves": [
+        {
+          "id": "walk-left",
+          "start": 20,
+          "end": 60,
+          "from": { "x": 215, "y": 139 },
+          "to": { "x": 185, "y": 139 },
+          "facing": "left"
+        }
+      ],
+      "state_writes": [
+        { "id": "settle-idle", "frame": 60, "fields": { "action": "idle" } }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "id": "button",
+      "ref": "prop/button_l@1",
+      "descriptor": "E:\\AnimationLab\\assets\\descriptors\\prop\\button_l@1.json",
+      "position": { "x": 160, "y": 139 },
+      "facing": "right",
+      "initial_state": "idle",
+      "z_index": 0,
+      "clip": {
+        "sheet_png": "res://assets/delivered/prop/button_l/v1/button_l_sheet.png",
+        "sheet_json": "res://assets/delivered/prop/button_l/v1/button_l_sheet.json"
+      }
+    }
+  ],
+  "camera": [
+    {
+      "id": "cam-fixed-mirror",
+      "start": 0,
+      "duration": 90,
+      "mode": "fixed",
+      "position": { "x": 160, "y": 90 },
+      "zoom": 1
+    }
+  ],
+  "sync": []
+}
