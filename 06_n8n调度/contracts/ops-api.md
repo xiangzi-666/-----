@@ -11,7 +11,7 @@
 
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
-| GET | `/health` | 无需鉴权。返回 ops 版本、时区、studio/renderer/douyin 连通性、密钥文件存在性 |
+| GET | `/health` | 无需鉴权。返回 ops 版本、时区、studio/renderer/director/douyin 连通性、密钥文件存在性；`ready` 为启动门禁口径（studio 与 renderer 同时在线） |
 | GET | `/internal/ops/overview` | 各工作流按状态的任务计数、计划列表、当前执行中的任务 |
 
 ## 2. 任务（统一任务记录）
@@ -50,3 +50,10 @@
 - 所有 URL 中含表达式的节点必须使用 `=` 前缀（如 `=http://host.docker.internal:8788/internal/ops/tasks/{{ $('创建选题任务').first().json.task.task_id }}/stages/collect`），否则 n8n 当普通字符串发送。
 - 凭据：`AI3 OPS KEY`（`httpHeaderAuth`，头名 `x-ops-key`）、`AI3 STUDIO WORKER`（头名 `x-studio-key`）。工作流 JSON 只引用凭据 id，不写入明文密钥。
 - studio 的 `/api/*` 仅允许本机宿主访问（容器访问 403），因此容器内只调用 `/internal/stages/<stage>`，studio 公开接口统一由 ops 在宿主代理。
+
+## 5. 恢复与就绪
+
+- 恢复工作流（`调度 · 恢复执行`，id `ZdGN4D3pgTJLd786`）每 1 分钟 `POST http://host.docker.internal:8788/internal/ops/resume-all`，请求体 `{limit:3}`，沿用 `AI3 OPS KEY` 凭据。
+- ops 未运行时 n8n 节点报 `ECONNREFUSED 192.168.65.254:8788`，执行记为 error 并保留在执行历史；调度触发器继续按周期运行，ops 恢复后的下一次触发自动接续，无需改工作流或重启 n8n。
+- 启动门禁用 `GET /health` 的 `ready`（studio + renderer）。`ready=true` 只说明宿主链路可执行阶段调用，不代表导演模型、TTS、抖音 CLI 等可选能力可用，这些按各自健康口径单独判定。
+- 并行工作树调试：`OPS_PROJECT_ROOT=<运行实例根>` 可让工作树里的 ops 代码读写运行实例的数据目录（默认仍是本模块所属项目根）。

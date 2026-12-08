@@ -5,8 +5,9 @@ import { randomBytes } from 'node:crypto';
 
 const here = dirname(fileURLToPath(import.meta.url));
 export const moduleRoot = resolve(here, '..');
-export const projectRoot = resolve(moduleRoot, '..');
-export const dataDir = process.env.OPS_DATA ?? join(moduleRoot, 'data');
+// 并行工作树可用 OPS_PROJECT_ROOT 指向正在运行的项目根，代码从本工作树加载、数据仍落在运行实例上。
+export const projectRoot = resolve(process.env.OPS_PROJECT_ROOT ?? resolve(moduleRoot, '..'));
+export const dataDir = process.env.OPS_DATA ?? join(projectRoot, '06_n8n调度', 'data');
 
 function readSecret(file) {
   try { return readFileSync(file, 'utf8').trim(); } catch { return ''; }

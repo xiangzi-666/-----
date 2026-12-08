@@ -1,7 +1,9 @@
-param([string]$AnimationLab = 'E:/AnimationLab')
+param(
+    [string]$AnimationLab = 'E:/AnimationLab',
+    [string]$ProjectRoot = (Split-Path -Parent $PSScriptRoot)
+)
 $ErrorActionPreference = 'Stop'
-$project = Split-Path -Parent $PSScriptRoot
-$runtime = Join-Path $project '.studio-runtime'
+$runtime = Join-Path $ProjectRoot '.studio-runtime'
 $folder = Join-Path $runtime 'thumbnails'
 $indexPath = Join-Path $AnimationLab 'dsl-compiler/build/asset-index.i2.json'
 $index = Get-Content -Raw -LiteralPath $indexPath | ConvertFrom-Json

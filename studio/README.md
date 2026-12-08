@@ -12,11 +12,12 @@
 
 ## 部署和维护
 
-1. 启动 Docker Desktop，确认已有的 n8n 容器、`n8n-net` 网络和 `video-service:1.0.0` 镜像可用。执行 `pwsh -File studio/Start-Studio.ps1`。
+1. 启动 Docker Desktop，确认已有的 n8n 容器、`n8n-net` 网络和 `video-service:1.0.0` 镜像可用。常规整栈启动从项目根执行 `pwsh -File Start-Stack.ps1`；只启制作台与渲染时执行 `pwsh -File studio/Start-Studio.ps1`。两者对已存在容器只做 `docker start`，不会重建或覆盖其他并行工作树的实例。
 2. Godot 在当前 Windows 图形会话运行。锁屏后能否启动图形渲染需要单机验收。
 3. 从项目根运行 `node studio/workflow.mjs .studio-runtime/worker.key .studio-runtime/n8n-workflow.json`。把生成的工作流导入本机 n8n，发布 `DouyinStudioV1`。生成文件包含本机执行密钥，只保存在 `.studio-runtime`。
-4. CosyVoice 使用本机现有 `python:3.11-slim-bookworm` 镜像。`pwsh -File studio/Install-Voice.ps1` 按固定版本直连下载源码、依赖和权重。它们放在 `.studio-runtime`。准备后执行 `docker compose --profile voice up -d studio-tts`，推理使用本地权重。官方示例音频作为技术验收的试听音色。
-5. 项目空闲时运行 `pwsh -File studio/Backup-Studio.ps1`。它在线备份制作台和 n8n 的 SQLite、n8n 配置和任务资产，并校验副本完整性。备份只保存在 `.studio-runtime/backups`，其中含密钥恢复材料。
+4. CosyVoice 使用本机现有 `python:3.11-slim-bookworm` 镜像。`pwsh -File studio/Install-Voice.ps1` 按固定版本直连下载源码、依赖和权重。它们放在 `.studio-runtime`。准备后执行 `docker compose --profile voice up -d studio-tts`，推理使用本地权重。TTS 只监听容器网 `studio-tts:5000`，宿主机没有映射端口；验收时从容器网络调用，见 `06_n8n调度/verify/business-probes.mjs`。
+5. 启动顺序与就绪条件、端口与数据归属、恢复工作流行为见 `06_n8n调度/docs/运行与恢复说明.md`；分层健康矩阵用 `node 06_n8n调度/verify/stack-health.mjs`。
+6. 项目空闲时运行 `pwsh -File studio/Backup-Studio.ps1`。它在线备份制作台和 n8n 的 SQLite、n8n 配置和任务资产，并校验副本完整性。备份只保存在 `.studio-runtime/backups`，其中含密钥恢复材料。
 
 「灯亮之后」样片的 DSL 可通过 `node studio/samples/platform-confirmation.mjs` 生成。加 `--request` 生成包含逐句语气和时间的制作请求。
 
