@@ -1,0 +1,274 @@
+{
+  "generatedAt": "2026-12-08T05:44:48.664Z",
+  "tester": "AI-5 独立 QA",
+  "root": "E:/抖音流水线",
+  "secretsUsedButNotLogged": {
+    "n8nKey": true,
+    "douyinToken": true
+  },
+  "services": {
+    "studio": {
+      "status": 200,
+      "summary": {
+        "type": "array",
+        "length": 5
+      }
+    },
+    "renderer": {
+      "status": 200,
+      "summary": {
+        "type": "object",
+        "keys": [
+          "ready",
+          "busy"
+        ]
+      }
+    },
+    "asset": {
+      "status": 200,
+      "summary": {
+        "type": "object",
+        "keys": [
+          "status",
+          "version",
+          "uptime_s",
+          "engine_ready",
+          "engine_error",
+          "asset_root",
+          "asset_root_writable",
+          "exchange_root",
+          "exchange_writable",
+          "detail",
+          "jobs"
+        ]
+      }
+    },
+    "video": {
+      "status": 200,
+      "summary": {
+        "type": "object",
+        "keys": [
+          "status",
+          "service",
+          "version",
+          "api_version",
+          "uptime_seconds",
+          "data_root",
+          "data_root_writable",
+          "data_root_error",
+          "disk",
+          "media",
+          "jobs",
+          "concurrency"
+        ]
+      }
+    },
+    "orchestrator": {
+      "status": 200,
+      "summary": {
+        "type": "object",
+        "keys": [
+          "ok",
+          "service",
+          "version",
+          "at",
+          "timezone",
+          "ports",
+          "studio",
+          "studio_detail",
+          "douyin",
+          "keys"
+        ]
+      }
+    },
+    "n8n": {
+      "status": 200,
+      "summary": {
+        "type": "object",
+        "keys": [
+          "status"
+        ]
+      }
+    },
+    "director": {
+      "status": 0,
+      "summary": {
+        "type": "undefined"
+      }
+    },
+    "douyin": {
+      "status": 200,
+      "summary": {
+        "type": "object",
+        "keys": [
+          "ok",
+          "service",
+          "version",
+          "at",
+          "cli",
+          "publish"
+        ]
+      }
+    }
+  },
+  "studio": {
+    "jobs": {
+      "status": 200,
+      "length": 14,
+      "first": {
+        "type": "object",
+        "keys": [
+          "id",
+          "input",
+          "status",
+          "created",
+          "stages",
+          "notes",
+          "parent",
+          "error",
+          "dispatch",
+          "execution",
+          "updated"
+        ]
+      }
+    },
+    "projects": {
+      "status": 200,
+      "length": 3,
+      "first": {
+        "type": "object",
+        "keys": [
+          "id",
+          "name",
+          "brief",
+          "archived",
+          "createdAt",
+          "updatedAt",
+          "scriptCount",
+          "planCount",
+          "jobs"
+        ]
+      }
+    },
+    "providers": {
+      "status": 200,
+      "length": 0
+    },
+    "models": {
+      "status": 200,
+      "length": 0
+    },
+    "bindings": {
+      "status": 200
+    },
+    "usage": {
+      "status": 200,
+      "aggregate": {
+        "type": "object",
+        "keys": [
+          "calls",
+          "totalTokens",
+          "durationMs",
+          "costUsd"
+        ]
+      }
+    },
+    "resources": {
+      "status": 200,
+      "length": 3,
+      "first": {
+        "type": "object",
+        "keys": [
+          "id",
+          "name",
+          "kind",
+          "production",
+          "sha256",
+          "thumbnail"
+        ]
+      }
+    },
+    "settings": {
+      "status": 200
+    }
+  },
+  "n8n": {
+    "workflows": 19,
+    "active": 14,
+    "workflowsWithAsiaShanghai": [
+      "W5 · 作品评审",
+      "W7 · 抖音发布",
+      "W4 · 动画生产",
+      "W8 · 作品数据回收",
+      "W2 · 导演创作",
+      "W0 · 选题策划",
+      "W1 · 剧本创作",
+      "调度 · 恢复执行",
+      "W6 · 导演优化（独立）"
+    ],
+    "workflowsWithoutTimezone": [
+      "AnimationLab · PNG 转 MP4 验证",
+      "DIR-02 · 外部视频逆向学习接口 v0.1",
+      "DIR-03 · 作品评审与反馈接口 v0.1",
+      "WF-01_主生产流水线",
+      "WF-03_创作能力进化流水线",
+      "DIR-CORE · 知识与决策中心接口 v0.1",
+      "DIR-04 · 导演实验与优化接口 v0.1",
+      "WF-00_作品使用线",
+      "WF-02_导演创作流水线",
+      "AnimationLab · 像素动画导演 v0.1"
+    ],
+    "scheduleTriggers": [
+      "W4 · 动画生产/每 2 分钟接生产任务",
+      "W8 · 作品数据回收/每小时回收数据",
+      "W0 · 选题策划/每 5 分钟检查计划",
+      "调度 · 恢复执行/每分钟检查恢复队列",
+      "W6 · 导演优化（独立）/每 10 分钟检查优化任务"
+    ],
+    "executions": 76,
+    "executionStatus": {
+      "success": 67,
+      "error": 7,
+      "crashed": 2
+    }
+  },
+  "douyin": {
+    "cliVersion": {
+      "status": 200
+    },
+    "capabilities": {
+      "status": 200,
+      "capabilitiesCount": 17
+    },
+    "authStatus": {
+      "status": 200,
+      "loggedIn": true,
+      "scopeVerification": "requested_only",
+      "maskedOpenId": "[MASKED]"
+    },
+    "jobs": {
+      "status": 200,
+      "length": 7
+    },
+    "tasks": {
+      "status": 200,
+      "length": 0
+    },
+    "publishRecords": {
+      "status": 200,
+      "length": 0
+    }
+  },
+  "productionChain": {
+    "jobId": "7ba9b664-b4ab-42ad-bd15-1f142afd93b8",
+    "renderVerdict": "see_compare_report",
+    "comparedFrames": 300,
+    "identicalFrames": 300,
+    "compareVerdict": "identical",
+    "compareIdenticalFrames": 300,
+    "qualityStatus": "pass",
+    "finalMp4Exists": true,
+    "note": "renderVerdict 以 compare_report.json 为准；quality.json 中 job_id 为 video-service 侧作业号，非 studio 作业号。"
+  },
+  "notes": []
+}

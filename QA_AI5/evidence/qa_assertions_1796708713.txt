@@ -1,0 +1,14 @@
+PASS	A-01 studio 聚合健康	status=200
+PASS	A-02 历史任务未丢失	jobs=14
+PASS	A-03 供应商/模型列表无密钥字段	providers=0 models=0
+PASS	A-04 导演服务离线时不生成模拟方案	status=503 available=false
+PASS	A-05 审片列表空态缺陷仍存在	studio/public/app.js:379
+PASS	A-06 状态条 null 文本缺陷仍存在	studio/public/app.js:607-609
+PASS	A-07 新任务质检通过	status=pass
+PASS	A-08 新任务双跑帧确定性	verdict=identical frames=300
+PASS	A-09 n8n 核心工作流统一 Asia/Shanghai	core=9 tz_ok=9
+PASS	A-10 遗留工作流时区未统一	legacy=4
+PASS	A-11 抖音 scope 未平台验证	scope_verification=requested_only
+PASS	A-12 QA 未产生真实发布	records=0
+
+TOTAL 12/12 (断言通过不代表验收通过；A-05/A-06/A-10/A-11 为缺陷检出断言)
