@@ -1,5 +1,0 @@
-ERROR: [FIELD_RANGE] fps 必须在 1.000..240.000 之间: 0.0
-   at: push_error (core/variant/variant_utility.cpp:1023)
-   GDScript backtrace (most recent call first):
-       [0] error (res://runtime/runtime_log.gd:42)
-       [1] _ready (res://runtime/boot.gd:81)

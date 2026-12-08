@@ -1,2 +1,0 @@
-file '/data/temp/_test_assets/reference-3cuts.mp4'
-file '/data/temp/_test_assets/reference-3cuts.mp4'

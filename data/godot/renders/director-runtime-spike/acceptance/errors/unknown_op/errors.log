@@ -1,1 +1,0 @@
-2026-12-07T11:11:03Z ERROR    未知指令 explode（可用: place_object, spawn_object, animate_object, control_camera, play_action, inspect_scene） path=$.ops[0].op

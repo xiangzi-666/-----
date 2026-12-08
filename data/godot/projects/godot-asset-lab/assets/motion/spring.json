@@ -1,9 +1,0 @@
-{
-  "holdFrames": 4,
-  "keys": [
-    {"stride": -2, "lift": 0},
-    {"stride": 0, "lift": -3},
-    {"stride": 4, "lift": -5},
-    {"stride": 1, "lift": -2}
-  ]
-}

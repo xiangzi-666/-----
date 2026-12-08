@@ -1,5 +1,0 @@
-ERROR: [VEC3] position 必须是 [x, y, z] 三个数字: [1.0, 2.0]
-   at: push_error (core/variant/variant_utility.cpp:1023)
-   GDScript backtrace (most recent call first):
-       [0] error (res://runtime/runtime_log.gd:42)
-       [1] _ready (res://runtime/boot.gd:81)

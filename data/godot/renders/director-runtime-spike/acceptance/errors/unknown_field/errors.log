@@ -1,2 +1,0 @@
-2026-12-07T11:11:04Z ERROR    未知字段 postion path=$.ops[0]
-2026-12-07T11:11:04Z ERROR    place_object 至少需要 position / rotation_deg / scale 之一 path=$.ops[0]

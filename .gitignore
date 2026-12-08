@@ -3,3 +3,7 @@
 /studio/__pycache__/
 /studio/tts/__pycache__/
 /debug.log
+/data/*
+!/data/README.md
+!/data/MANIFEST.json
+/02_模块交付/抖音CLI接入/evidence/

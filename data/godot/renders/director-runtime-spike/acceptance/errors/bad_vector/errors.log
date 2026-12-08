@@ -1,1 +1,0 @@
-2026-12-07T11:11:14Z ERROR    position 必须是 [x, y, z] 三个数字: [1.0, 2.0] path=$.ops[0].position

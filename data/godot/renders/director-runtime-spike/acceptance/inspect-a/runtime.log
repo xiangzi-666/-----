@@ -1,4 +1,0 @@
-2026-12-07T11:10:59Z INFO     runtime.start mode=inspect task=E:\AnimationLab\director-runtime-spike\tasks\demo_basic.json godot="4.7.2-stable (official)" display_driver=Windows adapter="NVIDIA GeForce RTX 4060 Laptop GPU" os=Windows
-2026-12-07T11:10:59Z INFO     plan.accepted label=demo_basic scene=res://fixtures/stage_demo.tscn width=640 height=360 fps=30.0 frames=60 ops=7
-2026-12-07T11:10:59Z INFO     inspect.snapshot file=scene_frame0.json frame=0 nodes=11
-2026-12-07T11:10:59Z INFO     inspect.done nodes=11 frame=0

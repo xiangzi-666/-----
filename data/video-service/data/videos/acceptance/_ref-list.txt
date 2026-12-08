@@ -1,3 +1,0 @@
-file '/data/videos/acceptance/_ref-0.mp4'
-file '/data/videos/acceptance/_ref-1.mp4'
-file '/data/videos/acceptance/_ref-2.mp4'

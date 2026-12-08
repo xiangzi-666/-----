@@ -1,2 +1,0 @@
-2026-12-07T11:11:02Z INFO     runtime.start mode=render task=E:\AnimationLab\director-runtime-spike\tasks\invalid\missing_field.json godot="4.7.2-stable (official)" display_driver=Windows adapter="NVIDIA GeForce RTX 4060 Laptop GPU" os=Windows
-2026-12-07T11:11:02Z ERROR    缺少必填字段 fps path=$.render.fps

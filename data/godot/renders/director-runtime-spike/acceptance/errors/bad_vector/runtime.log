@@ -1,2 +1,0 @@
-2026-12-07T11:11:14Z INFO     runtime.start mode=render task=E:\AnimationLab\director-runtime-spike\tasks\invalid\bad_vector.json godot="4.7.2-stable (official)" display_driver=Windows adapter="NVIDIA GeForce RTX 4060 Laptop GPU" os=Windows
-2026-12-07T11:11:14Z ERROR    position 必须是 [x, y, z] 三个数字: [1.0, 2.0] path=$.ops[0].position

@@ -1,2 +1,0 @@
-2026-12-07T11:11:18Z INFO     runtime.start mode=render task=E:\AnimationLab\director-runtime-spike\tasks\demo_basic.json godot="4.7.2-stable (official)" display_driver=headless adapter= os=Windows
-2026-12-07T11:11:18Z ERROR    headless 模式没有渲染设备，无法输出 PNG；渲染请使用窗口模式（不传 --headless）
