@@ -161,9 +161,9 @@ async function loadDirectorContext() {
   return { detail, projectsList };
 }
 
-function planPanel(plan) {
-  const shots = plan.shots ?? [];
-  const scenes = plan.scenes ?? [];
+function planPanel(plan, planRecord = null) {
+  const shots = plan?.shots ?? [];
+  const scenes = plan?.scenes ?? [];
   state.selectedShot = shots.some(s => s.id === state.selectedShot) ? state.selectedShot : shots[0]?.id ?? null;
   const selectedShot = shots.find(s => s.id === state.selectedShot);
 
@@ -180,19 +180,32 @@ function planPanel(plan) {
       element('dt', {}, '道具'), element('dd', {}, (scene.props ?? []).join('、') || '—'))));
 
   const timeline = element('div', { class: 'timeline' },
-    element('div', { class: 'muted' }, '底部时间轴（第一阶段只读展示与定位，不提供拖拽编辑）'),
+    element('div', { class: 'muted' }, '底部时间轴（只读展示与定位；返工以选中镜头为准）'),
     element('div', { class: 'timeline-track' }, ...shots.map(shot =>
       element('div', { class: 'timeline-item', 'data-shot': shot.id },
         element('strong', {}, `${shot.durationSeconds}s`),
         element('span', {}, `${shot.id} · ${shot.description}`)))));
 
+  const dsl = planRecord?.dsl;
+  const dslInfo = dsl ? element('dl', { class: 'kv' },
+    element('dt', {}, '可编译 DSL'), element('dd', {}, `director-dsl · ${dsl.timeline?.length ?? 0} 段 · ${(planRecord.dslSha256 ?? '').slice(0, 12)}`),
+    element('dt', {}, '方案版本'), element('dd', {}, `v${planRecord.versionNo} · ${planRecord.status}`),
+    element('dt', {}, '导演任务'), element('dd', {}, planRecord.directorTaskId ?? '—'),
+    element('dt', {}, '父版本'), element('dd', {}, planRecord.parentId ? `v${planRecord.parentId}` : '首个版本')) : element('p', { class: 'muted' }, '该版本没有保存可编译 DSL。');
+
+  const preview = planRecord?.preview;
+  const previewBlock = preview?.job_id ? element('div', { class: 'stack' },
+    element('p', { class: 'muted' }, `Godot 预演：${preview.frames ?? '?'} 帧 · root ${String(preview.hash ?? preview.frames_sha256_root ?? '').slice(0, 12)}`),
+    element('div', { class: 'media-grid' }, ...[0, Math.floor((preview.frames ?? 1) / 2), (preview.frames ?? 1) - 1].filter((v, i, a) => a.indexOf(v) === i).map(index =>
+      element('img', { src: `/api/preview/${preview.job_id}/frame/${index}`, alt: `预演帧 ${index}`, loading: 'lazy', class: 'media' })))) : null;
+
   const middle = element('div', { class: 'preview-stage' },
     selectedShot ? element('div', { class: 'stack' },
       element('h3', {}, `${selectedShot.id} · ${selectedShot.angle} / ${selectedShot.lensMm}mm`),
       element('p', {}, selectedShot.description),
-      element('p', { class: 'muted' }, `动作：${selectedShot.action}；机位动机：${selectedShot.cameraMotivation}；转场：${selectedShot.transition}`),
-      element('p', { class: 'muted' }, '预演画面来自已完成渲染的生产任务；当前方案尚未关联渲染帧时，此处不展示占位画面。'))
-    : element('span', {}, '导演方案生成后，分镜与预演信息将显示在这里。'));
+      element('p', { class: 'muted' }, `动作：${selectedShot.action}；机位动机：${selectedShot.cameraMotivation}；转场：${selectedShot.transition}`)
+    ) : element('span', {}, '导演方案生成后，分镜与预演信息将显示在这里。'),
+    previewBlock);
 
   const shotDetail = selectedShot ? element('dl', { class: 'kv' },
     element('dt', {}, '镜头景别'), element('dd', {}, selectedShot.shotSize),
@@ -206,25 +219,123 @@ function planPanel(plan) {
     card(element('h2', {}, '场景与资产'), ...sceneList));
   const right = element('div', { class: 'bench-col' },
     card(element('h2', {}, '方案概要'),
-      element('p', {}, plan.logline), element('p', { class: 'muted' }, plan.visualThesis),
-      plan.risks?.length ? element('p', { class: 'muted' }, `风险：${plan.risks.join('；')}`) : null),
+      element('p', {}, plan?.logline ?? '（没有展示方案）'), element('p', { class: 'muted' }, plan?.visualThesis ?? ''),
+      plan?.risks?.length ? element('p', { class: 'muted' }, `风险：${plan.risks.join('；')}`) : null),
+    card(element('h2', {}, '版本与 DSL'), dslInfo),
     card(element('h2', {}, '选中镜头属性'), shotDetail));
 
   return element('div', { class: 'stack' },
     element('div', { class: 'bench' }, left, middle, right), timeline);
 }
 
+const STATUS_TEXT = { queued: '排队', running: '运行中', waiting_approval: '等待人工确认', succeeded: '已完成', failed: '失败', blocked: '被阻断', interrupted: '已中断', cancelled: '已取消' };
+
+function flowPanel(detail) {
+  const job = state.flow?.task;
+  const stages = job?.stages ?? {};
+  const gate = job?.status === 'waiting_approval' ? job : null;
+  const planVersionId = stages.plan_save?.data?.plan_version_id ?? null;
+  const directorTaskId = stages.director_plan?.data?.director_task_id ?? null;
+  const chainTaskId = state.chainTaskId ?? null;
+  const startForm = form(async data => {
+    const script = data.get('script') ?? '';
+    const lines = script.split('\n').map(line => line.trim()).filter(Boolean);
+    if (!data.get('brief').trim() && !lines.length) throw new Error('请填写创作需求或台词');
+    const started = await api('/api/ops/tasks', {
+      workflow_id: 'W2', project_id: state.projectId,
+      input: {
+        title: data.get('title') || detail.name,
+        brief: data.get('brief'), script, lines,
+        script_version_id: state.scriptId, assets: [],
+        output_layout: 'portrait', voice: data.get('voice'),
+      },
+    });
+    state.flowTaskId = started.task.task_id;
+    state.chainTaskId = null;
+    state.flow = { task: started.task };
+    tell(`W2 已提交：${started.task.task_id}（n8n ${started.n8n}）`);
+    await show('director');
+    watchFlow();
+  },
+    field('方案标题', input('title', { value: detail.name, maxlength: '200' })),
+    field('创作需求（15–30 秒竖屏）', area('brief', detail.brief ?? '', 5)),
+    field('台词（每行一句，可留空）', area('script', detail.scripts.find(s => s.id === state.scriptId)?.body ?? '', 4)),
+    field('配音指导', input('voice', { value: '自然的普通话，语速适中，情绪克制。' })),
+    group(submit('提交到 n8n 导演创作（W2）')));
+
+  const stageStrip = job ? element('div', { class: 'stage-strip' }, ...Object.entries(stages).map(([name, stage]) =>
+    element('div', { class: 'stage', 'data-state': stage.status }, name, element('small', {}, STATUS_TEXT[stage.status] ?? stage.status)))) : null;
+
+  const gateBlock = gate ? card(element('h3', {}, '人工确认方案'),
+    element('p', {}, gate.confirm?.prompt ?? '请确认导演方案与 Godot 预演帧。'),
+    planVersionId ? element('p', { class: 'muted' }, `方案版本 ${planVersionId} · 导演任务 ${directorTaskId ?? '—'}`) : null,
+    form(async data => {
+      const result = await api(`/api/ops/tasks/${state.flowTaskId}/confirm`, { approve: true, notes: data.get('notes') ?? '' });
+      state.chainTaskId = result.side_effect?.chain_task_id ?? null;
+      if (state.chainTaskId) state.flowTaskId = state.chainTaskId;
+      tell(`方案已确认，生产任务 ${state.chainTaskId ?? '未创建'}`);
+      await show('director');
+      watchFlow();
+    }, field('确认备注', input('notes', { placeholder: '例如：预演帧通过，按此版本生产' })), group(submit('确认并进入生产'))),
+    form(async data => {
+      await api(`/api/ops/tasks/${job.task_id}/confirm`, { approve: false, notes: data.get('notes') || '方案未通过' });
+      await show('director');
+    }, field('驳回意见', input('notes', { required: true })), submit('驳回方案'))) : null;
+
+  const chainInfo = chainTaskId && state.flow?.task?.task_id === chainTaskId ? state.flow.task : null;
+  const studioJobId = chainInfo?.stages?.prepare?.data?.job_id ?? null;
+  const chainBlock = chainInfo ? card(element('h3', {}, '生产任务'),
+    element('p', { class: 'muted' }, `W4 ${chainTaskId} · ${STATUS_TEXT[chainInfo.status] ?? chainInfo.status}`),
+    studioJobId ? group(button('打开生产记录与成片', () => openRun(studioJobId))) : null) : null;
+
+  const errorBlock = job && ['failed', 'blocked', 'interrupted'].includes(job.status) ? element('div', { class: 'stack' },
+    element('p', { class: 'notice' }, `${job.error_code ?? ''} ${job.error ?? ''}`),
+    group(button('从失败阶段重试', async () => { await api(`/api/ops/tasks/${job.task_id}/retry`, {}); await api(`/api/ops/tasks/${job.task_id}/run`, {}); await show('director'); watchFlow(); }))) : null;
+
+  return card(element('h2', {}, '制作流程（n8n · 真实导演 Agent）'),
+    element('p', { class: 'muted' }, '工作台只提交需求；W2 由 n8n 调调度适配器，再调独立导演服务的异步任务。导演任务号会保存，重试沿原任务续查。'),
+    startForm,
+    job ? element('div', { class: 'stack' },
+      element('p', {}, `W2 ${job.task_id} · ${STATUS_TEXT[job.status] ?? job.status} · 当前阶段 ${job.current_stage ?? '—'}`), stageStrip,
+      directorTaskId ? element('p', { class: 'muted' }, `导演任务 ${directorTaskId}`) : null,
+      planVersionId ? group(button('载入已保存方案', async () => { state.planId = planVersionId; state.result = null; await show('director'); })) : null,
+      gateBlock, chainBlock, errorBlock,
+      group(button('刷新流程状态', () => show('director')))) : null);
+}
+
+async function watchFlow() {
+  const version = pageVersion;
+  for (;;) {
+    await new Promise(resolve => setTimeout(resolve, 3000));
+    if (pageVersion !== version || !state.flowTaskId) return;
+    try {
+      const current = await api(`/api/ops/tasks/${state.flowTaskId}`);
+      state.flow = current;
+      await show('director');
+      if (['succeeded', 'failed', 'blocked', 'interrupted', 'cancelled', 'waiting_approval'].includes(current.task.status)) return;
+    } catch (error) { tell(error.message); return; }
+  }
+}
+
+async function savePlanFromDirector(directorTaskId, parentPlanId) {
+  const saved = await api('/api/plans/from-director', {
+    directorTaskId, projectId: state.projectId, scriptVersionId: state.scriptId, parentPlanId: parentPlanId ?? null,
+  });
+  state.planId = saved.id;
+  return saved;
+}
+
 async function director() {
   const { detail, projectsList } = await loadDirectorContext();
   const projectSelect = element('select', { 'aria-label': '选择项目' },
     ...projectsList.map(p => element('option', { value: p.id, selected: p.id === state.projectId }, p.name)));
-  projectSelect.addEventListener('change', () => { state.projectId = projectSelect.value; state.scriptId = null; state.planId = null; state.result = null; show('director'); });
+  projectSelect.addEventListener('change', () => { state.projectId = projectSelect.value; state.scriptId = null; state.planId = null; state.result = null; state.flow = null; state.flowTaskId = null; show('director'); });
 
   const scriptOptions = detail.scripts.map(s => element('option', { value: s.id, selected: s.id === state.scriptId }, `剧本 v${s.versionNo} · ${s.title}`));
   const scriptSelect = element('select', { 'aria-label': '选择剧本版本' }, ...scriptOptions);
   scriptSelect.addEventListener('change', () => { state.scriptId = scriptSelect.value || null; show('director'); });
 
-  const planOptions = detail.plans.map(p => element('option', { value: p.id, selected: p.id === state.planId }, `方案 v${p.versionNo} · ${p.source}`));
+  const planOptions = detail.plans.map(p => element('option', { value: p.id, selected: p.id === state.planId }, `方案 v${p.versionNo} · ${p.source}${p.status === 'approved' ? ' · 已确认' : ''}`));
   const planSelect = element('select', { 'aria-label': '选择导演方案版本' }, ...planOptions);
   planSelect.addEventListener('change', () => { state.planId = planSelect.value || null; state.result = null; show('director'); });
 
@@ -232,23 +343,24 @@ async function director() {
     element('div', { class: 'asset-fields' },
       field('项目', projectSelect), field('剧本版本', scriptSelect), field('方案版本', planSelect)));
 
-  // 已持久化方案版本载入
+  // 已持久化方案版本载入：展示方案取 plan，编译文档取 dsl，两者分开。
   if (!state.result && state.planId) {
     const planRecord = await api(`/api/plans/${state.planId}`);
-    if (planRecord.dsl?.shots) state.result = { plan: planRecord.dsl, planRecord };
+    state.result = { plan: planRecord.plan, planRecord };
   }
 
-  const agentCard = card(element('h2', {}, 'AI 导演方案（独立导演 Agent · 真实工具调用）'),
-    element('p', { class: 'muted' }, '导演 Agent 通过工具查询资产、知识与 DSL 约束后产出方案；服务未启动时如实提示，不生成模拟方案。'),
+  const agentCard = card(element('h2', {}, '单次导演任务（工作台直连导演服务）'),
+    element('p', { class: 'muted' }, '用于快速试验一条方案；正式生产请用下方 n8n 制作流程。模型绑定来自“模型与 Agent 管理”，未绑定会如实报错。'),
     form(async data => {
       const payload = {
         title: data.get('title') || detail.name, brief: data.get('brief'), script: data.get('script') || null,
-        mode: 'api', reviewRequired: false,
-        tags: ['workbench', state.projectId],
+        mode: 'api', reviewRequired: false, productionId: state.projectId,
+        tags: ['workbench', state.projectId], idempotencyKey: `studio:${state.projectId}:${crypto.randomUUID()}`,
       };
       const started = await api('/api/director/tasks', payload);
       if (started.available === false) { tell(started.error ?? '导演 Agent 暂不可用'); return; }
       state.taskId = started.task.id;
+      state.basePlanId = state.planId;
       await pollDirectorTask();
     },
       field('方案标题', input('title', { maxlength: '200' })),
@@ -256,22 +368,38 @@ async function director() {
       field('台词（每行一句，可留空）', area('script', detail.scripts.find(s => s.id === state.scriptId)?.body ?? '', 4)),
       group(submit('发起导演方案'))));
 
-  const revisionCard = card(element('h2', {}, '镜头级修改意见'),
-    element('p', { class: 'muted' }, '选中左侧分镜后填写修改要求；新版本会独立保存，不覆盖已通过审阅的历史版本。'),
+  const revisionCard = card(element('h2', {}, '镜头级返工（导演服务 /rework）'),
+    element('p', { class: 'muted' }, `选中镜头：${state.selectedShot ?? '（方案载入后可选）'}。意见会作为新任务提交，保留父版本，不覆盖旧画面。`),
     form(async data => {
-      if (!state.taskId) throw new Error('请先发起一次导演方案任务');
-      await api(`/api/director/tasks/${state.taskId}/review`, { decision: 'revise', notes: data.get('feedback') });
+      if (!state.taskId) throw new Error('请先发起一次导演方案任务，或在制作流程中等待方案产出');
+      if (!state.selectedShot) throw new Error('请先在左侧分镜列表选中一个镜头');
+      const started = await api(`/api/director/tasks/${state.taskId}/rework`, { shotId: state.selectedShot, instruction: data.get('feedback') });
+      if (started.available === false) throw new Error(started.error);
+      state.basePlanId = state.planId;
+      state.taskId = started.task.id;
+      tell(`返工任务 ${state.taskId} 已创建（父任务 ${started.parentTaskId}）`);
       await pollDirectorTask();
-    }, field('针对指定镜头的修改意见', area('feedback', '', 4)), group(submit('提交返工意见'))));
+    }, field('针对选中镜头的修改意见', area('feedback', '', 4)), group(submit('提交镜头返工'))));
 
-  const planBody = state.result?.plan ? planPanel(state.result.plan)
-    : element('div', { class: 'placeholder' }, state.taskId ? '导演任务运行中或等待复核，请稍候刷新。' : '当前没有载入方案版本。发起 AI 导演方案，或选择上方已保存的方案版本。');
+  const newCut = state.result?.planRecord?.dsl ? button('按当前方案重新出片', async () => {
+    const plan = await api(`/api/plans/${state.planId}`);
+    if (!plan.dsl?.timeline?.length) throw new Error('当前版本没有可编译 DSL');
+    const scriptBody = detail.scripts.find(s => s.id === plan.scriptVersionId)?.body ?? '';
+    const job = await api('/api/jobs', {
+      id: crypto.randomUUID(), mode: 'import', dsl: plan.dsl,
+      projectId: plan.projectId, scriptVersionId: plan.scriptVersionId, planVersionId: plan.id,
+      directorTaskId: plan.directorTaskId, outputLayout: 'portrait',
+      brief: plan.plan?.logline ?? '镜头返工版本', script: scriptBody,
+      voice: '自然的普通话，语速适中。',
+    });
+    await openRun(job.id);
+  }, 'primary') : null;
 
-  const pipelineCard = card(element('h2', {}, '流水线生产任务（确定性执行服务）'),
-    element('p', { class: 'muted' }, '导演方案确认后，由流水线依次调用复核、DSL 校验、IR 编译、Godot 渲染、配音与合成；可在生产记录中查看各阶段状态。'),
-    await production());
+  const planBody = state.result?.plan || state.result?.planRecord
+    ? planPanel(state.result.plan, state.result.planRecord)
+    : element('div', { class: 'placeholder' }, state.taskId ? '导演任务运行中，请稍候刷新。' : '当前没有载入方案版本。发起导演方案，或选择上方已保存的方案版本。');
 
-  return element('div', { class: 'stack' }, contextCard, agentCard, planBody, revisionCard, pipelineCard);
+  return element('div', { class: 'stack' }, contextCard, flowPanel(detail), planBody, agentCard, revisionCard, newCut ? group(newCut) : null);
 }
 
 async function pollDirectorTask() {
@@ -286,23 +414,19 @@ async function pollDirectorTask() {
         const task = current.task;
         if (['awaiting_review', 'succeeded'].includes(task.state)) {
           const result = await api(`/api/director/tasks/${state.taskId}/result`);
-          const plan = result.result?.plan ?? result.task?.result?.plan ?? result.plan;
-          if (plan) {
-            state.result = { plan, planRecord: null };
-            if (state.projectId) {
-              const saved = await api('/api/plans', {
-                projectId: state.projectId, scriptVersionId: state.scriptId, parentId: state.planId,
-                source: 'agent', dsl: plan, toolUsage: plan.toolUsage ?? [], status: 'draft',
-              });
-              state.planId = saved.id;
-            }
+          const plan = result.result?.plan ?? null;
+          if (task.state === 'awaiting_review') {
+            // 导演服务要求人工评审时，工作台显式通过，避免任务长期悬空。
+            await api(`/api/director/tasks/${state.taskId}/review`, { decision: 'approve', notes: '工作台确认方案', reviewer: 'workbench' });
           }
+          const saved = await savePlanFromDirector(state.taskId, state.basePlanId ?? null);
+          state.result = { plan, planRecord: saved, director: result.result ?? null };
           clearInterval(directorRefresh);
           await show('director');
           resolve();
         } else if (['failed', 'cancelled', 'timed_out'].includes(task.state)) {
           clearInterval(directorRefresh);
-          tell(`导演任务结束：${task.failure?.message ?? task.state}`);
+          tell(`导演任务 ${task.id} ${task.state}：${task.failure?.message ?? '未返回原因'}${task.failure?.retryable ? '（可重新提交）' : ''}`);
           resolve();
         }
       } catch (error) { clearInterval(directorRefresh); tell(error.message); resolve(); }

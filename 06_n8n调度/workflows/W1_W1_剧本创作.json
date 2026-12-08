@@ -1,0 +1,479 @@
+{
+  "id": "Rd9rX7cqF5piEu8s",
+  "name": "W1 · 剧本创作",
+  "description": null,
+  "active": true,
+  "activeVersionId": "d216a09c-2c4f-4b94-8b6e-5349b08dbbcf",
+  "createdAt": "2026-12-08T05:29:12.159Z",
+  "updatedAt": "2026-12-08T05:29:44.128Z",
+  "isArchived": false,
+  "versionId": "d216a09c-2c4f-4b94-8b6e-5349b08dbbcf",
+  "versionCounter": 2,
+  "sourceWorkflowId": null,
+  "triggerCount": 1,
+  "nodes": [
+    {
+      "id": "00751463-53e3-4822-99ec-6ff4f947c060",
+      "name": "手动触发剧本",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ai3/w1",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "webhookId": "beb4de66-94f9-4000-a109-ba30f9aea04c"
+    },
+    {
+      "id": "72a4a7d0-8759-4944-a5ff-e926c155b435",
+      "name": "创建剧本任务",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=http://host.docker.internal:8788/internal/ops/tasks",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ workflow_id: 'W1', trigger_type: 'manual', project_id: $json.body.project_id ?? null, input: ($json.body.input ?? $json.body ?? {}) }) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "YV9NBExIGKxu43ya",
+          "name": "AI3 OPS KEY"
+        }
+      }
+    },
+    {
+      "id": "118eb22a-4f10-4d8b-8639-42cea65aca3f",
+      "name": "剧本输入",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        500,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=http://host.docker.internal:8788/internal/ops/tasks/{{ $('创建剧本任务').first().json.task.task_id }}/stages/script_input",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 900000,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({}) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "YV9NBExIGKxu43ya",
+          "name": "AI3 OPS KEY"
+        }
+      }
+    },
+    {
+      "id": "696a27b0-5ffc-4293-a2b6-485effb7f975",
+      "name": "剧本审核",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        740,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=http://host.docker.internal:8788/internal/ops/tasks/{{ $('创建剧本任务').first().json.task.task_id }}/stages/script_review",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 900000,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({}) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "YV9NBExIGKxu43ya",
+          "name": "AI3 OPS KEY"
+        }
+      }
+    },
+    {
+      "id": "64358907-eebd-41f2-ae52-2cedf9dcd0e2",
+      "name": "保存剧本版本",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        980,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=http://host.docker.internal:8788/internal/ops/tasks/{{ $('创建剧本任务').first().json.task.task_id }}/stages/script_save",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 900000,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({}) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "YV9NBExIGKxu43ya",
+          "name": "AI3 OPS KEY"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "手动触发剧本": {
+      "main": [
+        [
+          {
+            "node": "创建剧本任务",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "创建剧本任务": {
+      "main": [
+        [
+          {
+            "node": "剧本输入",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "剧本输入": {
+      "main": [
+        [
+          {
+            "node": "剧本审核",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "剧本审核": {
+      "main": [
+        [
+          {
+            "node": "保存剧本版本",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "nodeGroups": [],
+  "settings": {
+    "saveManualExecutions": true,
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "timezone": "Asia/Shanghai",
+    "executionOrder": "v1",
+    "availableInMCP": true
+  },
+  "staticData": null,
+  "pinData": null,
+  "meta": null,
+  "tags": [],
+  "shared": [
+    {
+      "role": "workflow:owner",
+      "workflowId": "Rd9rX7cqF5piEu8s",
+      "projectId": "Hw8XgrqcwO7O1Snw",
+      "project": {
+        "id": "Hw8XgrqcwO7O1Snw",
+        "name": "x z <1083935442@qq.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "customTelemetryTags": [],
+        "creatorId": "7a02d32c-884e-48ea-9c9e-51d4c6325f31",
+        "createdAt": "2026-12-04T17:16:28.821Z",
+        "updatedAt": "2026-12-04T17:23:41.493Z"
+      },
+      "createdAt": "2026-12-08T05:29:12.189Z",
+      "updatedAt": "2026-12-08T05:29:12.189Z"
+    }
+  ],
+  "activeVersion": {
+    "versionId": "d216a09c-2c4f-4b94-8b6e-5349b08dbbcf",
+    "workflowId": "Rd9rX7cqF5piEu8s",
+    "nodes": [
+      {
+        "id": "00751463-53e3-4822-99ec-6ff4f947c060",
+        "name": "手动触发剧本",
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2,
+        "position": [
+          0,
+          0
+        ],
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "ai3/w1",
+          "responseMode": "onReceived",
+          "options": {}
+        },
+        "webhookId": "beb4de66-94f9-4000-a109-ba30f9aea04c"
+      },
+      {
+        "id": "72a4a7d0-8759-4944-a5ff-e926c155b435",
+        "name": "创建剧本任务",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          240,
+          0
+        ],
+        "parameters": {
+          "method": "POST",
+          "url": "=http://host.docker.internal:8788/internal/ops/tasks",
+          "authentication": "genericCredentialType",
+          "genericAuthType": "httpHeaderAuth",
+          "options": {
+            "timeout": 30000,
+            "response": {
+              "response": {
+                "responseFormat": "json"
+              }
+            }
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ JSON.stringify({ workflow_id: 'W1', trigger_type: 'manual', project_id: $json.body.project_id ?? null, input: ($json.body.input ?? $json.body ?? {}) }) }}"
+        },
+        "credentials": {
+          "httpHeaderAuth": {
+            "id": "YV9NBExIGKxu43ya",
+            "name": "AI3 OPS KEY"
+          }
+        }
+      },
+      {
+        "id": "118eb22a-4f10-4d8b-8639-42cea65aca3f",
+        "name": "剧本输入",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          500,
+          0
+        ],
+        "parameters": {
+          "method": "POST",
+          "url": "=http://host.docker.internal:8788/internal/ops/tasks/{{ $('创建剧本任务').first().json.task.task_id }}/stages/script_input",
+          "authentication": "genericCredentialType",
+          "genericAuthType": "httpHeaderAuth",
+          "options": {
+            "timeout": 900000,
+            "response": {
+              "response": {
+                "responseFormat": "json"
+              }
+            }
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ JSON.stringify({}) }}"
+        },
+        "credentials": {
+          "httpHeaderAuth": {
+            "id": "YV9NBExIGKxu43ya",
+            "name": "AI3 OPS KEY"
+          }
+        }
+      },
+      {
+        "id": "696a27b0-5ffc-4293-a2b6-485effb7f975",
+        "name": "剧本审核",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          740,
+          0
+        ],
+        "parameters": {
+          "method": "POST",
+          "url": "=http://host.docker.internal:8788/internal/ops/tasks/{{ $('创建剧本任务').first().json.task.task_id }}/stages/script_review",
+          "authentication": "genericCredentialType",
+          "genericAuthType": "httpHeaderAuth",
+          "options": {
+            "timeout": 900000,
+            "response": {
+              "response": {
+                "responseFormat": "json"
+              }
+            }
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ JSON.stringify({}) }}"
+        },
+        "credentials": {
+          "httpHeaderAuth": {
+            "id": "YV9NBExIGKxu43ya",
+            "name": "AI3 OPS KEY"
+          }
+        }
+      },
+      {
+        "id": "64358907-eebd-41f2-ae52-2cedf9dcd0e2",
+        "name": "保存剧本版本",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          980,
+          0
+        ],
+        "parameters": {
+          "method": "POST",
+          "url": "=http://host.docker.internal:8788/internal/ops/tasks/{{ $('创建剧本任务').first().json.task.task_id }}/stages/script_save",
+          "authentication": "genericCredentialType",
+          "genericAuthType": "httpHeaderAuth",
+          "options": {
+            "timeout": 900000,
+            "response": {
+              "response": {
+                "responseFormat": "json"
+              }
+            }
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ JSON.stringify({}) }}"
+        },
+        "credentials": {
+          "httpHeaderAuth": {
+            "id": "YV9NBExIGKxu43ya",
+            "name": "AI3 OPS KEY"
+          }
+        }
+      }
+    ],
+    "connections": {
+      "手动触发剧本": {
+        "main": [
+          [
+            {
+              "node": "创建剧本任务",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "创建剧本任务": {
+        "main": [
+          [
+            {
+              "node": "剧本输入",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "剧本输入": {
+        "main": [
+          [
+            {
+              "node": "剧本审核",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "剧本审核": {
+        "main": [
+          [
+            {
+              "node": "保存剧本版本",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "nodeGroups": [],
+    "authors": "x z",
+    "name": null,
+    "description": null,
+    "autosaved": false,
+    "createdAt": "2026-12-08T05:29:44.138Z",
+    "updatedAt": "2026-12-08T05:29:44.138Z",
+    "workflowPublishHistory": [
+      {
+        "id": 52,
+        "workflowId": "Rd9rX7cqF5piEu8s",
+        "versionId": "d216a09c-2c4f-4b94-8b6e-5349b08dbbcf",
+        "event": "activated",
+        "userId": "7a02d32c-884e-48ea-9c9e-51d4c6325f31",
+        "createdAt": "2026-12-08T05:29:44.277Z"
+      },
+      {
+        "id": 53,
+        "workflowId": "Rd9rX7cqF5piEu8s",
+        "versionId": "d216a09c-2c4f-4b94-8b6e-5349b08dbbcf",
+        "event": "deactivated",
+        "userId": "7a02d32c-884e-48ea-9c9e-51d4c6325f31",
+        "createdAt": "2026-12-08T05:29:44.418Z"
+      },
+      {
+        "id": 54,
+        "workflowId": "Rd9rX7cqF5piEu8s",
+        "versionId": "d216a09c-2c4f-4b94-8b6e-5349b08dbbcf",
+        "event": "activated",
+        "userId": "7a02d32c-884e-48ea-9c9e-51d4c6325f31",
+        "createdAt": "2026-12-08T05:29:44.421Z"
+      }
+    ]
+  },
+  "parentFolder": null
+}

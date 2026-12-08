@@ -1,11 +1,20 @@
+import { readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { fail } from './db.mjs';
 
 const AGENT_BASE = process.env.DIRECTOR_AGENT_URL ?? 'http://127.0.0.1:17861';
-const AGENT_TOKEN = process.env.DIRECTOR_API_TOKEN ?? '';
+const runtime = resolve(process.env.STUDIO_RUNTIME ?? '.studio-runtime');
+
+// 导演服务令牌只从运行时文件读取，不写进源码、日志或文档。
+function token() {
+  if (process.env.DIRECTOR_API_TOKEN) return process.env.DIRECTOR_API_TOKEN.trim();
+  try { return readFileSync(join(runtime, 'director.key'), 'utf8').trim(); } catch { return ''; }
+}
 
 async function agentRequest(agentPath, options = {}) {
   const headers = { 'content-type': 'application/json', ...(options.headers ?? {}) };
-  if (AGENT_TOKEN) headers['x-director-key'] = AGENT_TOKEN;
+  const key = token();
+  if (key) headers['x-director-key'] = key;
   const response = await fetch(`${AGENT_BASE}${agentPath}`, {
     method: options.method ?? 'GET',
     headers,
@@ -14,8 +23,12 @@ async function agentRequest(agentPath, options = {}) {
   });
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) {
+    // 保留服务返回的真实状态码与错误码，前端据此展示超时 / 校验 / 冲突。
     const message = payload?.error?.message ?? `导演服务 HTTP ${response.status}`;
-    throw fail(response.status === 401 ? 401 : 502, message);
+    const code = payload?.error?.code ?? `DIRECTOR_HTTP_${response.status}`;
+    const error = fail(response.status === 401 ? 401 : response.status === 409 ? 409 : 502, message);
+    error.code = code;
+    throw error;
   }
   return payload;
 }
@@ -23,6 +36,7 @@ async function agentRequest(agentPath, options = {}) {
 /**
  * 工作台后端 → director-agent(17861) 代理。
  * 服务未启动时返回 503 可用标志，由前端展示「导演服务暂不可用」，禁止以 mock 顶替。
+ * 任务返回体保留 director 的 task 原样（state / failure / usage / planVersion），不做补造。
  */
 export async function directorApi(method, path, body) {
   try {
@@ -30,7 +44,7 @@ export async function directorApi(method, path, body) {
       const payload = await agentRequest('/v1/tasks', { method: 'POST', body });
       return { status: 202, body: { available: true, task: payload.task } };
     }
-    const taskMatch = /^\/api\/director\/tasks\/([a-z0-9-]+)(?:\/(result|events|review))?$/.exec(path);
+    const taskMatch = /^\/api\/director\/tasks\/([a-z0-9-]+)(?:\/(result|events|review|rework|cancel))?$/.exec(path);
     if (taskMatch) {
       const [, taskId, action] = taskMatch;
       if (method === 'GET' && !action) {
@@ -49,6 +63,22 @@ export async function directorApi(method, path, body) {
         const payload = await agentRequest(`/v1/tasks/${encodeURIComponent(taskId)}/review`, { method: 'POST', body });
         return { status: 200, body: { available: true, task: payload.task } };
       }
+      if (method === 'POST' && action === 'cancel') {
+        const payload = await agentRequest(`/v1/tasks/${encodeURIComponent(taskId)}/cancel`, { method: 'POST', body: {} });
+        return { status: 200, body: { available: true, task: payload.task } };
+      }
+      if (method === 'POST' && action === 'rework') {
+        // 镜头级返工：自然语言意见 + 选中镜头写进 instruction，由导演服务建新任务。
+        const instruction = String(body?.instruction ?? '').trim();
+        const shotId = String(body?.shotId ?? '').trim();
+        if (instruction.length < 4) throw fail(400, '返工意见至少 4 个字');
+        const text = shotId ? `镜头 ${shotId}：${instruction}` : instruction;
+        const payload = await agentRequest(`/v1/tasks/${encodeURIComponent(taskId)}/rework`, {
+          method: 'POST',
+          body: { instruction: text, title: body?.title ?? null },
+        });
+        return { status: 202, body: { available: true, task: payload.task, parentTaskId: taskId, shotId: shotId || null } };
+      }
     }
     return null;
   } catch (error) {
@@ -57,4 +87,14 @@ export async function directorApi(method, path, body) {
     }
     throw error;
   }
+}
+
+/** 供工作台/编排器直接读取导演服务任务（含异步状态与产物），错误原样抛出。 */
+export async function directorTask(taskId) {
+  const payload = await agentRequest(`/v1/tasks/${encodeURIComponent(taskId)}`);
+  return payload.task;
+}
+
+export async function directorResult(taskId) {
+  return agentRequest(`/v1/tasks/${encodeURIComponent(taskId)}/result`);
 }
