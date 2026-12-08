@@ -1,0 +1,98 @@
+{
+  "ir": "E:\\AnimationLab\\dsl-compiler\\build\\out\\pilot-press.ir.json",
+  "frames_dir": "E:\\抖音流水线\\02_模块交付\\运行环境_AI4\\2026-12-08_环境核查\\godot-real-render\\run-a\\frames",
+  "frame_count": 300,
+  "expected_count": 300,
+  "resolution": [
+    320,
+    180
+  ],
+  "checks": {
+    "reconstruction": {
+      "compared_frames": 300,
+      "identical_frames": 300,
+      "diff_frame_total": 0,
+      "diff_frames_sample": [],
+      "worst_frame": null,
+      "max_diff_pixels": 0,
+      "method": "交付 PNG + descriptor 锚点 + trace 整数几何 + 相机 → 逐像素重建"
+    },
+    "inventory": {
+      "frame_count": 300,
+      "bad_size_frames": [],
+      "blank_or_flat_frames": [],
+      "min_unique_colors": 48,
+      "mean_unique_colors": 63.17
+    },
+    "foot_alignment": {
+      "identity_frames": 217,
+      "ground_y": 139,
+      "samples": [
+        {
+          "frame": 0,
+          "actor": "scout",
+          "bottom_opaque_row": 139,
+          "expected_row": 139,
+          "error_px": 0
+        }
+      ],
+      "max_trace_foot_error": 0.0
+    },
+    "contact": [
+      {
+        "event": "press-button",
+        "contact_frame": 132,
+        "action": "press_stand",
+        "pose_key": 3,
+        "pose_tick": 8,
+        "point_world": [
+          126.0,
+          124.0
+        ],
+        "screen": [
+          160.0,
+          102.0
+        ],
+        "hand_colors": [
+          "#bd7423",
+          "#f2a03d",
+          "#ffc46b"
+        ],
+        "hand_pixels_found": 36,
+        "measured_hand_stage": [
+          126.25,
+          124.25
+        ],
+        "error_px": 0.354,
+        "trace_dist": 0.0
+      }
+    ],
+    "prop_state_visual": [
+      {
+        "event": "button-pressed",
+        "prop": "button",
+        "frame": 132,
+        "state_before": "idle",
+        "state_after": "pressed",
+        "tint_before": "ffffff",
+        "tint_after": "c2cbe0",
+        "dy_before": 0,
+        "dy_after": 1,
+        "changed_pixels_in_prop_box": 800,
+        "max_channel_delta": 225,
+        "box": [
+          142,
+          84,
+          178,
+          136
+        ]
+      }
+    ],
+    "no_draw_rect": {
+      "runtime_scripts_with_draw_rect": [],
+      "proof": "重建比对全部一致 ⇒ 每一帧的像素都来自交付 PNG"
+    }
+  },
+  "failures": [],
+  "verdict": "PASS"
+}

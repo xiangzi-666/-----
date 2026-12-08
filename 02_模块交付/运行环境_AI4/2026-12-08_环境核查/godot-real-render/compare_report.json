@@ -1,0 +1,18 @@
+{
+    "schema":  "ir-runtime-compare/1",
+    "ir_path":  "E:\\AnimationLab\\dsl-compiler\\build\\out\\pilot-press.ir.json",
+    "ir_sha256":  "e2cc44d92e2ac0f82ace67862412dbb0a4088b64ccd5e24c2250107f61d15c65",
+    "total_frames":  300,
+    "comparability_errors":  [
+
+                             ],
+    "integrity_errors":  [
+
+                         ],
+    "frame_diffs":  [
+
+                    ],
+    "verdict":  "identical",
+    "identical_frames":  300,
+    "method":  "sha256"
+}
