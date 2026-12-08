@@ -1,0 +1,236 @@
+{
+  "generatedAt": "2026-12-08T13:01:52+08:00",
+  "endpoint": "http://127.0.0.1:5678/api/v1",
+  "auth": "X-N8N-API-KEY（明文见 05_导演工作台V1/06_n8n工作流清单.md §0，本文件不记录密钥）",
+  "workflows": [
+    {
+      "id": "AnimPngSmoke2026",
+      "name": "AnimationLab · PNG 转 MP4 验证",
+      "active": true,
+      "nodeCount": 4,
+      "nodeTypes": [
+        "code",
+        "httpRequest",
+        "manualTrigger",
+        "webhook"
+      ],
+      "updatedAt": "2026-12-06T16:09:45.545Z",
+      "trigger": "manualTrigger"
+    },
+    {
+      "id": "xYJF00P1vBIKnQM1",
+      "name": "AnimationLab · 像素动画导演 v0.1",
+      "active": false,
+      "nodeCount": 9,
+      "nodeTypes": [
+        "code",
+        "executeWorkflow",
+        "executeWorkflowTrigger",
+        "httpRequest"
+      ],
+      "updatedAt": "2026-12-07T08:26:42.720Z",
+      "trigger": "executeWorkflowTrigger"
+    },
+    {
+      "id": "CBr7T1fnZRYhlHOY",
+      "name": "DIR-02 · 外部视频逆向学习接口 v0.1",
+      "active": false,
+      "nodeCount": 2,
+      "nodeTypes": [
+        "code",
+        "executeWorkflowTrigger"
+      ],
+      "updatedAt": "2026-12-07T08:17:03.433Z",
+      "trigger": "executeWorkflowTrigger"
+    },
+    {
+      "id": "IoF2s9OBmp8Q3EeD",
+      "name": "DIR-03 · 作品评审与反馈接口 v0.1",
+      "active": false,
+      "nodeCount": 2,
+      "nodeTypes": [
+        "code",
+        "executeWorkflowTrigger"
+      ],
+      "updatedAt": "2026-12-07T08:17:14.311Z",
+      "trigger": "executeWorkflowTrigger"
+    },
+    {
+      "id": "aX6MVFQSghJgn1ex",
+      "name": "DIR-04 · 导演实验与优化接口 v0.1",
+      "active": false,
+      "nodeCount": 2,
+      "nodeTypes": [
+        "code",
+        "executeWorkflowTrigger"
+      ],
+      "updatedAt": "2026-12-07T08:20:21.708Z",
+      "trigger": "executeWorkflowTrigger"
+    },
+    {
+      "id": "XNajE3moqjFK9H82",
+      "name": "DIR-CORE · 知识与决策中心接口 v0.1",
+      "active": false,
+      "nodeCount": 2,
+      "nodeTypes": [
+        "code",
+        "executeWorkflowTrigger"
+      ],
+      "updatedAt": "2026-12-07T08:16:54.049Z",
+      "trigger": "executeWorkflowTrigger"
+    },
+    {
+      "id": "jUUCddetwNRxj3UV",
+      "name": "WF-00_作品使用线",
+      "active": true,
+      "nodeCount": 30,
+      "nodeTypes": [
+        "code",
+        "executeWorkflow",
+        "httpRequest",
+        "if",
+        "manualTrigger",
+        "respondToWebhook",
+        "wait",
+        "webhook"
+      ],
+      "updatedAt": "2026-12-07T17:09:53.691Z",
+      "trigger": "manualTrigger"
+    },
+    {
+      "id": "LHDaBYjU53zr7ZEG",
+      "name": "WF-01_主生产流水线",
+      "active": true,
+      "nodeCount": 42,
+      "nodeTypes": [
+        "code",
+        "executeWorkflow",
+        "executeWorkflowTrigger",
+        "httpRequest",
+        "if",
+        "manualTrigger",
+        "wait",
+        "webhook"
+      ],
+      "updatedAt": "2026-12-07T17:00:44.340Z",
+      "trigger": "manualTrigger"
+    },
+    {
+      "id": "jVx7Ldi5pJ9l6DfD",
+      "name": "WF-02_导演创作流水线",
+      "active": true,
+      "nodeCount": 14,
+      "nodeTypes": [
+        "code",
+        "executeWorkflowTrigger",
+        "httpRequest",
+        "if"
+      ],
+      "updatedAt": "2026-12-07T16:01:01.735Z",
+      "trigger": "executeWorkflowTrigger"
+    },
+    {
+      "id": "OEjhrNSRlXzx51as",
+      "name": "WF-03_创作能力进化流水线",
+      "active": true,
+      "nodeCount": 15,
+      "nodeTypes": [
+        "code",
+        "executeWorkflowTrigger",
+        "if",
+        "manualTrigger",
+        "wait",
+        "webhook"
+      ],
+      "updatedAt": "2026-12-07T17:00:44.629Z",
+      "trigger": "manualTrigger"
+    },
+    {
+      "id": "DouyinStudioV1",
+      "name": "抖音制作台 · 生产 v1",
+      "active": true,
+      "nodeCount": 8,
+      "nodeTypes": [
+        "httpRequest",
+        "webhook"
+      ],
+      "updatedAt": "2026-12-07T19:15:32.882Z",
+      "trigger": "webhook"
+    }
+  ],
+  "credentials_visible": [
+    {
+      "id": "AnimPngHookKey26",
+      "name": "AnimationLab Webhook 密钥",
+      "type": "httpHeaderAuth"
+    },
+    {
+      "id": "AnimPngBridgeKey26",
+      "name": "AnimationLab Windows 密钥",
+      "type": "httpHeaderAuth"
+    }
+  ],
+  "executions": {
+    "total": 37,
+    "byStatus": {
+      "success": 31,
+      "crashed": 2,
+      "error": 4
+    },
+    "latest": [
+      {
+        "id": "37",
+        "workflowId": "OEjhrNSRlXzx51as",
+        "status": "success",
+        "startedAt": "2026-12-07T17:10:45.970Z",
+        "stoppedAt": "2026-12-07T17:10:46.114Z",
+        "mode": "integrated"
+      },
+      {
+        "id": "36",
+        "workflowId": "jVx7Ldi5pJ9l6DfD",
+        "status": "success",
+        "startedAt": "2026-12-07T17:10:22.236Z",
+        "stoppedAt": "2026-12-07T17:10:37.597Z",
+        "mode": "integrated"
+      },
+      {
+        "id": "35",
+        "workflowId": "LHDaBYjU53zr7ZEG",
+        "status": "success",
+        "startedAt": "2026-12-07T17:10:22.063Z",
+        "stoppedAt": "2026-12-07T17:10:44.991Z",
+        "mode": "integrated"
+      },
+      {
+        "id": "34",
+        "workflowId": "jUUCddetwNRxj3UV",
+        "status": "success",
+        "startedAt": "2026-12-07T17:09:54.552Z",
+        "stoppedAt": "2026-12-07T17:10:47.252Z",
+        "mode": "webhook"
+      },
+      {
+        "id": "33",
+        "workflowId": "OEjhrNSRlXzx51as",
+        "status": "success",
+        "startedAt": "2026-12-07T17:07:08.114Z",
+        "stoppedAt": "2026-12-07T17:07:08.289Z",
+        "mode": "integrated"
+      }
+    ]
+  },
+  "probes": {
+    "healthz": 200,
+    "workflows": 200,
+    "executions": 200,
+    "credentials": 200,
+    "users": 200,
+    "settings": 404
+  },
+  "notes": [
+    "只读快照：本轮仅 GET，未修改任何工作流、凭据、执行记录。",
+    "凭据仅返回元数据，接口从不返回 secret 明文。",
+    "executions 取 limit=200 内实际返回条数。"
+  ]
+}
