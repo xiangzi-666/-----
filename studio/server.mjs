@@ -10,7 +10,7 @@ import { chat, createPipeline, request } from './pipeline.mjs';
 import { stages } from './workflow.mjs';
 import { openDatabase, tableCounts, createSealer, fail, getRecord, listRecords } from './db.mjs';
 import { modelApi, resolveAgentConfig, recordUsage, freezeModelSnapshot } from './models.mjs';
-import { projectApi } from './projects.mjs';
+import { projectApi, productionPlanInput } from './projects.mjs';
 import { directorApi } from './directorClient.mjs';
 
 const runCommand = promisify(execFile);
@@ -273,7 +273,7 @@ async function createJob(id, input, parent) {
   value.budget = input.budget && typeof input.budget === 'object' ? input.budget : null;
   if (value.projectId && !getRecord(db, 'projects', value.projectId)) throw fail(400, '所选项目不存在');
   if (value.scriptVersionId && !getRecord(db, 'script_versions', value.scriptVersionId)) throw fail(400, '所选剧本版本不存在');
-  if (value.planVersionId && !getRecord(db, 'plan_versions', value.planVersionId)) throw fail(400, '所选方案版本不存在');
+  if (value.planVersionId) value.dsl = productionPlanInput(db, value.projectId, value.planVersionId, input.dsl);
 
   const config = Object.fromEntries(nodes.map(node => [node, getSetting(node)]));
   for (const node of ['director', 'reviewer']) {

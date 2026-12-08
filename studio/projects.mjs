@@ -38,6 +38,33 @@ export function diffPlans(parentDsl, dsl) {
   return { added, removed, changed, note: '第一阶段整帧重新渲染；尚未实现镜头级增量渲染。' };
 }
 
+/** 递归按键名排序后序列化，用于 DSL 规范化比较（忽略键顺序差异）。 */
+function sortKeys(value) {
+  if (Array.isArray(value)) return value.map(sortKeys);
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(Object.keys(value).sort().map(key => [key, sortKeys(value[key])]));
+  }
+  return value;
+}
+function canonicalDsl(dsl) {
+  return JSON.stringify(sortKeys(dsl));
+}
+
+/**
+ * 正式生产输入校验：方案必须存在、归属所选项目、状态为 approved，
+ * 且（若同时提交 DSL）与方案内 DSL 键排序规范化后一致；返回方案内 DSL 作为输入。
+ */
+export function productionPlanInput(db, projectId, planVersionId, inputDsl) {
+  const plan = getRecord(db, 'plan_versions', planVersionId);
+  if (!plan) throw fail(400, '所选方案版本不存在');
+  if (projectId && plan.projectId !== projectId) throw fail(400, '方案版本不属于所选项目');
+  if (plan.status !== 'approved') throw fail(409, '方案尚未确认，不能进入正式生产');
+  if (inputDsl !== undefined && canonicalDsl(inputDsl) !== canonicalDsl(plan.dsl)) {
+    throw fail(400, '提交的 DSL 与已确认方案不一致');
+  }
+  return plan.dsl;
+}
+
 export async function projectApi(method, path, body, deps) {
   const { db } = deps;
 
