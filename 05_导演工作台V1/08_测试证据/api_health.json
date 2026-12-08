@@ -1,0 +1,22 @@
+[
+  {
+    "name": "asset",
+    "ready": true
+  },
+  {
+    "name": "video",
+    "ready": true
+  },
+  {
+    "name": "render",
+    "ready": true
+  },
+  {
+    "name": "portrait",
+    "ready": true
+  },
+  {
+    "name": "tts",
+    "ready": true
+  }
+]

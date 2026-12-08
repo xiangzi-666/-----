@@ -1,0 +1,14 @@
+{
+  "healthz": {
+    "status": 200,
+    "body": "{\"status\":\"ok\"}"
+  },
+  "restWorkflows": {
+    "status": 401,
+    "body": "{\"status\":\"error\",\"message\":\"Unauthorized\"}"
+  },
+  "apiWorkflows": {
+    "status": 401,
+    "body": "{\"message\":\"Unauthorized\"}"
+  }
+}

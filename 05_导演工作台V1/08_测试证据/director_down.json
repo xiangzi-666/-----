@@ -1,0 +1,7 @@
+{
+  "status": 503,
+  "body": {
+    "available": false,
+    "error": "导演 Agent 服务未启动（17861），暂不可调用；未生成模拟方案。"
+  }
+}

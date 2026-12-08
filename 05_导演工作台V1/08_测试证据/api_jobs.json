@@ -1,0 +1,2680 @@
+[
+  {
+    "id": "75c06478-288f-4f44-ac72-0cfb6b96f801",
+    "input": {
+      "mode": "pilot",
+      "brief": "",
+      "assets": [],
+      "lines": [
+        "重启后，继续检查。"
+      ],
+      "voice": "请用清晰自然的普通话。"
+    },
+    "status": "succeeded",
+    "created": "2026-12-08T02:30:13.308Z",
+    "stages": {
+      "direct": {
+        "status": "succeeded",
+        "result": {
+          "source": "项目试镜样例"
+        },
+        "started": "2026-12-07T19:17:19.018Z",
+        "ended": "2026-12-07T19:17:19.032Z"
+      },
+      "review": {
+        "status": "succeeded",
+        "result": {
+          "source": "项目试镜样例"
+        },
+        "started": "2026-12-07T19:17:19.068Z",
+        "ended": "2026-12-07T19:17:19.073Z"
+      },
+      "compile": {
+        "status": "succeeded",
+        "result": {
+          "fps": 30,
+          "frames": 300,
+          "canvas": {
+            "width": 320,
+            "height": 180
+          },
+          "assets": [
+            "character/pilot_scout@1",
+            "prop/button_l@1",
+            "scene/platform_dusk@1"
+          ]
+        },
+        "started": "2026-12-07T19:17:19.089Z",
+        "ended": "2026-12-07T19:17:20.248Z"
+      },
+      "render": {
+        "status": "succeeded",
+        "result": {
+          "frames": 300,
+          "hash": "63d521fa0d19f71cbe7e7908536a0a10ebedd06734e5a22251cc2d8030d5a8db",
+          "directory": "renders/0dbf74cf-32b8-47ca-a838-f31d4b7cd645/attempt-1796671207774/run-a/frames"
+        },
+        "started": "2026-12-07T19:20:07.765Z",
+        "ended": "2026-12-07T19:20:22.382Z"
+      },
+      "voice": {
+        "status": "succeeded",
+        "result": {
+          "cues": [
+            {
+              "line": 0,
+              "text": "重启后，继续检查。",
+              "start": 0,
+              "end": 2.04
+            }
+          ],
+          "audio": "audio/75c06478-288f-4f44-ac72-0cfb6b96f801.wav",
+          "subtitle": "subtitles/75c06478-288f-4f44-ac72-0cfb6b96f801.srt",
+          "model": "FunAudioLLM/Fun-CosyVoice3-0.5B-2512",
+          "calls": 1
+        },
+        "started": "2026-12-08T02:30:13.405Z",
+        "ended": "2026-12-08T02:30:17.849Z"
+      },
+      "compose": {
+        "status": "succeeded",
+        "result": {
+          "output": "videos/75c06478-288f-4f44-ac72-0cfb6b96f801.mp4"
+        },
+        "started": "2026-12-08T02:30:17.861Z",
+        "ended": "2026-12-08T02:30:20.975Z"
+      },
+      "quality": {
+        "status": "succeeded",
+        "result": {
+          "report": "quality.json",
+          "verdict": "pass"
+        },
+        "started": "2026-12-08T02:30:20.986Z",
+        "ended": "2026-12-08T02:30:22.027Z"
+      }
+    },
+    "notes": [],
+    "parent": {
+      "id": "0dbf74cf-32b8-47ca-a838-f31d4b7cd645",
+      "lines": [],
+      "voice": "请以自然的普通话叙述。",
+      "regenerate": []
+    },
+    "error": "",
+    "dispatch": "1ad0fe9f-b065-4fd0-a2d3-8c50a92f51c3",
+    "execution": "51",
+    "updated": "2026-12-08T02:30:22.027Z"
+  },
+  {
+    "id": "7c0273c0-2471-4319-b9c1-eb719177ccd7",
+    "input": {
+      "mode": "import",
+      "brief": "灯亮之后",
+      "assets": [],
+      "lines": [
+        "先按一下，看看反应。",
+        "灯亮了，再等一会儿。",
+        "指示稳定，可以收工。"
+      ],
+      "starts": [
+        0.9,
+        10.65,
+        20.5
+      ],
+      "tones": [
+        "平稳地开始检查。",
+        "谨慎，逗号处短暂停顿。",
+        "确认后放松，尾音自然落下。"
+      ],
+      "outputLayout": "portrait",
+      "voice": "像耐心的检修员，用自然普通话。",
+      "assetVersions": [],
+      "dsl": {
+        "dsl": "director-dsl",
+        "schemaVersion": "0.1",
+        "kind": "document",
+        "project": {
+          "id": "platform-confirmation",
+          "title": "灯亮之后",
+          "fps": 30,
+          "width": 320,
+          "height": 180,
+          "script": {
+            "title": "灯亮之后",
+            "summary": "检修员点亮指示灯，停下来确认灯光稳定，最后安心离开。",
+            "beats": [
+              "启动",
+              "观察是否稳定",
+              "确认后离开"
+            ]
+          }
+        },
+        "scenes": [
+          {
+            "id": "platform_dusk",
+            "name": "黄昏检修平台",
+            "width": 320,
+            "height": 180,
+            "groundY": 139,
+            "bounds": {
+              "left": 8,
+              "right": 306
+            },
+            "backdrop": "#151433",
+            "actors": [
+              {
+                "id": "scout",
+                "name": "检修员",
+                "assetId": "character/pilot_scout",
+                "assetVersion": "1",
+                "position": {
+                  "x": 90,
+                  "y": 139
+                },
+                "facing": "right",
+                "state": {
+                  "action": "idle"
+                }
+              }
+            ],
+            "props": [
+              {
+                "id": "button",
+                "name": "左向按钮",
+                "assetId": "prop/button_l",
+                "assetVersion": "1",
+                "position": {
+                  "x": 126,
+                  "y": 139
+                },
+                "facing": "right",
+                "state": {
+                  "signal": "off"
+                }
+              }
+            ],
+            "obstacles": [
+              {
+                "id": "crate",
+                "rect": [
+                  56,
+                  121,
+                  82,
+                  139
+                ],
+                "blocking": true
+              },
+              {
+                "id": "panel_box",
+                "rect": [
+                  24,
+                  109,
+                  44,
+                  139
+                ],
+                "blocking": true
+              },
+              {
+                "id": "lamp_post",
+                "rect": [
+                  239,
+                  46,
+                  255,
+                  139
+                ],
+                "blocking": true
+              }
+            ]
+          }
+        ],
+        "timeline": [
+          {
+            "id": "S01",
+            "scene": "platform_dusk",
+            "start": 0,
+            "end": 300,
+            "intent": "点亮指示灯。唯一一次接触保持在第132帧。",
+            "camera": [
+              {
+                "id": "cam-setup",
+                "start": 0,
+                "duration": 124,
+                "action": "pan",
+                "from": {
+                  "x": 92,
+                  "y": 129
+                },
+                "to": {
+                  "x": 116,
+                  "y": 126
+                },
+                "zoom": 2
+              },
+              {
+                "id": "cam-contact",
+                "start": 124,
+                "duration": 26,
+                "action": "close_up",
+                "position": {
+                  "x": 126,
+                  "y": 121
+                },
+                "zoom": 2
+              },
+              {
+                "id": "cam-step-back",
+                "start": 150,
+                "duration": 150,
+                "action": "pan",
+                "from": {
+                  "x": 124,
+                  "y": 125
+                },
+                "to": {
+                  "x": 96,
+                  "y": 130
+                },
+                "zoom": 2
+              }
+            ],
+            "events": [
+              {
+                "id": "walk-in",
+                "type": "move",
+                "subject": "scout",
+                "start": 45,
+                "duration": 60,
+                "to": {
+                  "x": 115,
+                  "y": 139
+                },
+                "facing": "right"
+              },
+              {
+                "id": "press-button",
+                "type": "interact",
+                "subject": "scout",
+                "start": 124,
+                "duration": 26,
+                "target": "button",
+                "point": "press",
+                "kind": "press",
+                "pose": "press_stand"
+              },
+              {
+                "id": "button-pressed",
+                "type": "set_state",
+                "subject": "button",
+                "start": 132,
+                "duration": 0,
+                "state": {
+                  "signal": "on"
+                }
+              },
+              {
+                "id": "walk-out",
+                "type": "move",
+                "subject": "scout",
+                "start": 150,
+                "duration": 60,
+                "to": {
+                  "x": 90,
+                  "y": 139
+                },
+                "facing": "left"
+              },
+              {
+                "id": "settle",
+                "type": "set_state",
+                "subject": "scout",
+                "start": 210,
+                "duration": 0,
+                "state": {
+                  "action": "idle"
+                },
+                "when": {
+                  "after": [
+                    "walk-out"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "S02",
+            "scene": "platform_dusk",
+            "start": 300,
+            "end": 600,
+            "intent": "亮灯后先观察，不再接触按钮。",
+            "camera": [
+              {
+                "id": "cam-confirm",
+                "start": 300,
+                "duration": 145,
+                "action": "pan",
+                "from": {
+                  "x": 97,
+                  "y": 132
+                },
+                "to": {
+                  "x": 122,
+                  "y": 120
+                },
+                "zoom": 2
+              },
+              {
+                "id": "cam-confirm-return",
+                "start": 445,
+                "duration": 155,
+                "action": "pan",
+                "from": {
+                  "x": 128,
+                  "y": 113
+                },
+                "to": {
+                  "x": 108,
+                  "y": 130
+                },
+                "zoom": 2
+              }
+            ],
+            "events": [
+              {
+                "id": "observe-step",
+                "type": "move",
+                "subject": "scout",
+                "start": 350,
+                "duration": 54,
+                "to": {
+                  "x": 105,
+                  "y": 139
+                },
+                "facing": "right"
+              },
+              {
+                "id": "observe-idle",
+                "type": "set_state",
+                "subject": "scout",
+                "start": 404,
+                "duration": 0,
+                "state": {
+                  "action": "idle"
+                }
+              }
+            ]
+          },
+          {
+            "id": "S03",
+            "scene": "platform_dusk",
+            "start": 600,
+            "end": 900,
+            "intent": "确认后离开，留下仍亮着的指示灯。",
+            "camera": [
+              {
+                "id": "cam-finish",
+                "start": 600,
+                "duration": 165,
+                "action": "pan",
+                "from": {
+                  "x": 108,
+                  "y": 128
+                },
+                "to": {
+                  "x": 218,
+                  "y": 130
+                },
+                "zoom": 2
+              },
+              {
+                "id": "cam-final-light",
+                "start": 765,
+                "duration": 135,
+                "action": "pan",
+                "from": {
+                  "x": 140,
+                  "y": 128
+                },
+                "to": {
+                  "x": 125,
+                  "y": 126
+                },
+                "zoom": 2
+              }
+            ],
+            "events": [
+              {
+                "id": "leave-step",
+                "type": "move",
+                "subject": "scout",
+                "start": 651,
+                "duration": 120,
+                "to": {
+                  "x": 225,
+                  "y": 139
+                },
+                "facing": "right"
+              },
+              {
+                "id": "leave-idle",
+                "type": "set_state",
+                "subject": "scout",
+                "start": 771,
+                "duration": 0,
+                "state": {
+                  "action": "idle"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "status": "succeeded",
+    "created": "2026-12-08T02:28:09.396Z",
+    "stages": {
+      "direct": {
+        "status": "succeeded",
+        "result": {
+          "source": "导入的导演 DSL"
+        },
+        "started": "2026-12-07T19:39:42.014Z",
+        "ended": "2026-12-07T19:39:42.025Z"
+      },
+      "review": {
+        "status": "succeeded",
+        "result": {
+          "source": "仅运行编译契约校验"
+        },
+        "started": "2026-12-07T19:39:42.039Z",
+        "ended": "2026-12-07T19:39:42.047Z"
+      },
+      "compile": {
+        "status": "succeeded",
+        "result": {
+          "fps": 30,
+          "frames": 900,
+          "canvas": {
+            "width": 320,
+            "height": 180
+          },
+          "assets": [
+            "character/pilot_scout@1",
+            "prop/button_l@1",
+            "scene/platform_dusk@1"
+          ]
+        },
+        "started": "2026-12-07T19:39:42.064Z",
+        "ended": "2026-12-07T19:39:42.758Z"
+      },
+      "render": {
+        "status": "succeeded",
+        "result": {
+          "frames": 900,
+          "hash": "b36c45d4ead06184304096c7bef0c111f2153b30bc40c3c3a8f4e2514255f44f",
+          "directory": "renders/b065085a-b095-447a-ba50-8f0af955a386/attempt-1796672382776/run-a/frames"
+        },
+        "started": "2026-12-07T19:39:42.770Z",
+        "ended": "2026-12-07T19:40:19.695Z"
+      },
+      "voice": {
+        "status": "succeeded",
+        "result": {
+          "cues": [
+            {
+              "line": 0,
+              "text": "先按一下，看看反应。",
+              "start": 0.9,
+              "end": 2.98
+            },
+            {
+              "line": 1,
+              "text": "灯亮了，再等一会儿。",
+              "start": 10.65,
+              "end": 12.77
+            },
+            {
+              "line": 2,
+              "text": "指示稳定，可以收工。",
+              "start": 20.5,
+              "end": 22.02
+            }
+          ],
+          "audio": "audio/7c0273c0-2471-4319-b9c1-eb719177ccd7.wav",
+          "subtitle": "subtitles/7c0273c0-2471-4319-b9c1-eb719177ccd7.srt",
+          "model": "FunAudioLLM/Fun-CosyVoice3-0.5B-2512",
+          "calls": 3
+        },
+        "started": "2026-12-08T02:28:09.524Z",
+        "ended": "2026-12-08T02:28:16.754Z"
+      },
+      "compose": {
+        "status": "succeeded",
+        "result": {
+          "output": "videos/7c0273c0-2471-4319-b9c1-eb719177ccd7.mp4"
+        },
+        "started": "2026-12-08T02:28:16.766Z",
+        "ended": "2026-12-08T02:28:30.349Z"
+      },
+      "quality": {
+        "status": "succeeded",
+        "result": {
+          "report": "quality.json",
+          "verdict": "pass"
+        },
+        "started": "2026-12-08T02:28:30.361Z",
+        "ended": "2026-12-08T02:28:34.487Z"
+      }
+    },
+    "notes": [],
+    "parent": {
+      "id": "b065085a-b095-447a-ba50-8f0af955a386",
+      "lines": [],
+      "voice": "用平实自然的普通话，像一位耐心的检修员。",
+      "tones": [],
+      "regenerate": []
+    },
+    "error": "",
+    "dispatch": "fa92ff25-3105-47ec-bef0-d000814682dc",
+    "execution": "50",
+    "updated": "2026-12-08T02:28:34.487Z"
+  },
+  {
+    "id": "46e3c655-fcb1-4b6a-b6c3-02cbbc39746b",
+    "input": {
+      "mode": "pilot",
+      "brief": "",
+      "assets": [],
+      "lines": [
+        "指示灯亮了。",
+        "再看一眼。"
+      ],
+      "voice": "以平实的普通话说，先报告，再谨慎确认。"
+    },
+    "status": "succeeded",
+    "created": "2026-12-08T02:28:01.279Z",
+    "stages": {
+      "direct": {
+        "status": "succeeded",
+        "result": {
+          "source": "项目试镜样例"
+        },
+        "started": "2026-12-07T19:17:19.018Z",
+        "ended": "2026-12-07T19:17:19.032Z"
+      },
+      "review": {
+        "status": "succeeded",
+        "result": {
+          "source": "项目试镜样例"
+        },
+        "started": "2026-12-07T19:17:19.068Z",
+        "ended": "2026-12-07T19:17:19.073Z"
+      },
+      "compile": {
+        "status": "succeeded",
+        "result": {
+          "fps": 30,
+          "frames": 300,
+          "canvas": {
+            "width": 320,
+            "height": 180
+          },
+          "assets": [
+            "character/pilot_scout@1",
+            "prop/button_l@1",
+            "scene/platform_dusk@1"
+          ]
+        },
+        "started": "2026-12-07T19:17:19.089Z",
+        "ended": "2026-12-07T19:17:20.248Z"
+      },
+      "render": {
+        "status": "succeeded",
+        "result": {
+          "frames": 300,
+          "hash": "63d521fa0d19f71cbe7e7908536a0a10ebedd06734e5a22251cc2d8030d5a8db",
+          "directory": "renders/0dbf74cf-32b8-47ca-a838-f31d4b7cd645/attempt-1796671207774/run-a/frames"
+        },
+        "started": "2026-12-07T19:20:07.765Z",
+        "ended": "2026-12-07T19:20:22.382Z"
+      },
+      "voice": {
+        "status": "succeeded",
+        "result": {
+          "cues": [
+            {
+              "line": 0,
+              "text": "指示灯亮了。",
+              "start": 0,
+              "end": 1
+            },
+            {
+              "line": 1,
+              "text": "再看一眼。",
+              "start": 1.2,
+              "end": 2
+            }
+          ],
+          "audio": "audio/46e3c655-fcb1-4b6a-b6c3-02cbbc39746b.wav",
+          "subtitle": "subtitles/46e3c655-fcb1-4b6a-b6c3-02cbbc39746b.srt",
+          "model": "FunAudioLLM/Fun-CosyVoice3-0.5B-2512",
+          "calls": 1
+        },
+        "started": "2026-12-08T02:28:01.382Z",
+        "ended": "2026-12-08T02:28:03.325Z"
+      },
+      "compose": {
+        "status": "succeeded",
+        "result": {
+          "output": "videos/46e3c655-fcb1-4b6a-b6c3-02cbbc39746b.mp4"
+        },
+        "started": "2026-12-08T02:28:03.335Z",
+        "ended": "2026-12-08T02:28:06.450Z"
+      },
+      "quality": {
+        "status": "succeeded",
+        "result": {
+          "report": "quality.json",
+          "verdict": "pass"
+        },
+        "started": "2026-12-08T02:28:06.460Z",
+        "ended": "2026-12-08T02:28:07.498Z"
+      }
+    },
+    "notes": [],
+    "parent": {
+      "id": "b106bb05-5ae3-45e0-8aa1-9b22b7531fc9",
+      "lines": [
+        "指示灯亮了。",
+        "再确认一下。"
+      ],
+      "voice": "以平实的普通话说，先报告，再谨慎确认。",
+      "regenerate": [
+        1
+      ]
+    },
+    "error": "",
+    "dispatch": "3ac7283f-dd91-4b10-ba4a-f4fae537be0a",
+    "execution": "49",
+    "updated": "2026-12-08T02:28:07.498Z"
+  },
+  {
+    "id": "b106bb05-5ae3-45e0-8aa1-9b22b7531fc9",
+    "input": {
+      "mode": "pilot",
+      "brief": "",
+      "assets": [],
+      "lines": [
+        "指示灯亮了。",
+        "再确认一下。"
+      ],
+      "voice": "以平实的普通话说，先报告，再谨慎确认。"
+    },
+    "status": "succeeded",
+    "created": "2026-12-08T02:27:53.129Z",
+    "stages": {
+      "direct": {
+        "status": "succeeded",
+        "result": {
+          "source": "项目试镜样例"
+        },
+        "started": "2026-12-07T19:17:19.018Z",
+        "ended": "2026-12-07T19:17:19.032Z"
+      },
+      "review": {
+        "status": "succeeded",
+        "result": {
+          "source": "项目试镜样例"
+        },
+        "started": "2026-12-07T19:17:19.068Z",
+        "ended": "2026-12-07T19:17:19.073Z"
+      },
+      "compile": {
+        "status": "succeeded",
+        "result": {
+          "fps": 30,
+          "frames": 300,
+          "canvas": {
+            "width": 320,
+            "height": 180
+          },
+          "assets": [
+            "character/pilot_scout@1",
+            "prop/button_l@1",
+            "scene/platform_dusk@1"
+          ]
+        },
+        "started": "2026-12-07T19:17:19.089Z",
+        "ended": "2026-12-07T19:17:20.248Z"
+      },
+      "render": {
+        "status": "succeeded",
+        "result": {
+          "frames": 300,
+          "hash": "63d521fa0d19f71cbe7e7908536a0a10ebedd06734e5a22251cc2d8030d5a8db",
+          "directory": "renders/0dbf74cf-32b8-47ca-a838-f31d4b7cd645/attempt-1796671207774/run-a/frames"
+        },
+        "started": "2026-12-07T19:20:07.765Z",
+        "ended": "2026-12-07T19:20:22.382Z"
+      },
+      "voice": {
+        "status": "succeeded",
+        "result": {
+          "cues": [
+            {
+              "line": 0,
+              "text": "指示灯亮了。",
+              "start": 0,
+              "end": 1
+            },
+            {
+              "line": 1,
+              "text": "再确认一下。",
+              "start": 1.2,
+              "end": 2
+            }
+          ],
+          "audio": "audio/b106bb05-5ae3-45e0-8aa1-9b22b7531fc9.wav",
+          "subtitle": "subtitles/b106bb05-5ae3-45e0-8aa1-9b22b7531fc9.srt",
+          "model": "FunAudioLLM/Fun-CosyVoice3-0.5B-2512",
+          "calls": 2
+        },
+        "started": "2026-12-08T02:27:53.272Z",
+        "ended": "2026-12-08T02:27:56.947Z"
+      },
+      "compose": {
+        "status": "succeeded",
+        "result": {
+          "output": "videos/b106bb05-5ae3-45e0-8aa1-9b22b7531fc9.mp4"
+        },
+        "started": "2026-12-08T02:27:56.956Z",
+        "ended": "2026-12-08T02:28:00.064Z"
+      },
+      "quality": {
+        "status": "succeeded",
+        "result": {
+          "report": "quality.json",
+          "verdict": "pass"
+        },
+        "started": "2026-12-08T02:28:00.076Z",
+        "ended": "2026-12-08T02:28:01.118Z"
+      }
+    },
+    "notes": [],
+    "parent": {
+      "id": "0dbf74cf-32b8-47ca-a838-f31d4b7cd645",
+      "lines": [],
+      "voice": "请以自然的普通话叙述。",
+      "regenerate": []
+    },
+    "error": "",
+    "dispatch": "b3431a9d-44e0-49d3-ac5c-a4eb1577ccbc",
+    "execution": "48",
+    "updated": "2026-12-08T02:28:01.118Z"
+  },
+  {
+    "id": "c460eb87-b361-4706-9f70-33a147fab974",
+    "input": {
+      "mode": "pilot",
+      "brief": "",
+      "assets": [],
+      "lines": [],
+      "starts": [],
+      "tones": [],
+      "outputLayout": "native",
+      "voice": "请以自然的普通话叙述。",
+      "assetVersions": []
+    },
+    "status": "succeeded",
+    "created": "2026-12-07T19:55:27.752Z",
+    "stages": {
+      "direct": {
+        "status": "succeeded",
+        "result": {
+          "source": "项目试镜样例"
+        },
+        "started": "2026-12-07T19:55:27.809Z",
+        "ended": "2026-12-07T19:55:27.819Z"
+      },
+      "review": {
+        "status": "succeeded",
+        "result": {
+          "source": "仅运行编译契约校验"
+        },
+        "started": "2026-12-07T19:55:27.829Z",
+        "ended": "2026-12-07T19:55:27.832Z"
+      },
+      "compile": {
+        "status": "succeeded",
+        "result": {
+          "fps": 30,
+          "frames": 300,
+          "canvas": {
+            "width": 320,
+            "height": 180
+          },
+          "assets": [
+            "character/pilot_scout@1",
+            "prop/button_l@1",
+            "scene/platform_dusk@1"
+          ]
+        },
+        "started": "2026-12-07T19:55:27.841Z",
+        "ended": "2026-12-07T19:55:28.495Z"
+      },
+      "render": {
+        "status": "succeeded",
+        "result": {
+          "frames": 300,
+          "hash": "63d521fa0d19f71cbe7e7908536a0a10ebedd06734e5a22251cc2d8030d5a8db",
+          "directory": "renders/c460eb87-b361-4706-9f70-33a147fab974/attempt-1796673328509/run-a/frames"
+        },
+        "started": "2026-12-07T19:55:28.503Z",
+        "ended": "2026-12-07T19:55:42.630Z"
+      },
+      "voice": {
+        "status": "succeeded",
+        "result": {
+          "cues": [],
+          "source": "无台词"
+        },
+        "started": "2026-12-07T19:57:13.211Z",
+        "ended": "2026-12-07T19:57:13.216Z"
+      },
+      "compose": {
+        "status": "succeeded",
+        "result": {
+          "output": "videos/c460eb87-b361-4706-9f70-33a147fab974.mp4"
+        },
+        "started": "2026-12-07T19:57:13.225Z",
+        "ended": "2026-12-07T19:57:15.298Z"
+      },
+      "quality": {
+        "status": "succeeded",
+        "result": {
+          "report": "quality.json",
+          "verdict": "pass"
+        },
+        "started": "2026-12-07T19:57:15.308Z",
+        "ended": "2026-12-07T19:57:16.347Z"
+      }
+    },
+    "notes": [],
+    "error": "",
+    "dispatch": "38963551-19f2-4f05-b9dd-aac0cda8eb72",
+    "execution": "47",
+    "updated": "2026-12-07T19:57:16.347Z"
+  },
+  {
+    "id": "72d1f3be-2e7f-48dd-962c-4068fb22cbfc",
+    "input": {
+      "mode": "pilot",
+      "brief": "",
+      "assets": [],
+      "lines": [],
+      "starts": [],
+      "tones": [],
+      "outputLayout": "native",
+      "voice": "请以自然的普通话叙述。",
+      "assetVersions": []
+    },
+    "status": "succeeded",
+    "created": "2026-12-07T19:47:43.591Z",
+    "stages": {
+      "direct": {
+        "status": "succeeded",
+        "result": {
+          "source": "项目试镜样例"
+        },
+        "started": "2026-12-07T19:47:43.664Z",
+        "ended": "2026-12-07T19:47:43.673Z"
+      },
+      "review": {
+        "status": "succeeded",
+        "result": {
+          "source": "仅运行编译契约校验"
+        },
+        "started": "2026-12-07T19:47:43.684Z",
+        "ended": "2026-12-07T19:47:43.687Z"
+      },
+      "compile": {
+        "status": "succeeded",
+        "result": {
+          "fps": 30,
+          "frames": 300,
+          "canvas": {
+            "width": 320,
+            "height": 180
+          },
+          "assets": [
+            "character/pilot_scout@1",
+            "prop/button_l@1",
+            "scene/platform_dusk@1"
+          ]
+        },
+        "started": "2026-12-07T19:47:43.699Z",
+        "ended": "2026-12-07T19:47:44.450Z"
+      },
+      "render": {
+        "status": "succeeded",
+        "result": {
+          "frames": 300,
+          "hash": "63d521fa0d19f71cbe7e7908536a0a10ebedd06734e5a22251cc2d8030d5a8db",
+          "directory": "renders/72d1f3be-2e7f-48dd-962c-4068fb22cbfc/attempt-1796672880089/run-a/frames"
+        },
+        "started": "2026-12-07T19:48:00.083Z",
+        "ended": "2026-12-07T19:48:15.216Z"
+      },
+      "voice": {
+        "status": "succeeded",
+        "result": {
+          "cues": [],
+          "source": "无台词"
+        },
+        "started": "2026-12-07T19:48:15.225Z",
+        "ended": "2026-12-07T19:48:15.229Z"
+      },
+      "compose": {
+        "status": "succeeded",
+        "result": {
+          "output": "videos/72d1f3be-2e7f-48dd-962c-4068fb22cbfc.mp4"
+        },
+        "started": "2026-12-07T19:48:15.237Z",
+        "ended": "2026-12-07T19:48:17.298Z"
+      },
+      "quality": {
+        "status": "succeeded",
+        "result": {
+          "report": "quality.json",
+          "verdict": "pass"
+        },
+        "started": "2026-12-07T19:48:17.308Z",
+        "ended": "2026-12-07T19:48:18.354Z"
+      }
+    },
+    "notes": [],
+    "error": "",
+    "dispatch": "8931408a-454b-40c9-ad47-915312abebea",
+    "execution": "45",
+    "updated": "2026-12-07T19:48:18.354Z"
+  },
+  {
+    "id": "b065085a-b095-447a-ba50-8f0af955a386",
+    "input": {
+      "mode": "import",
+      "brief": "灯亮之后",
+      "assets": [],
+      "lines": [],
+      "starts": [],
+      "tones": [],
+      "outputLayout": "portrait",
+      "voice": "用平实自然的普通话，像一位耐心的检修员。",
+      "assetVersions": [],
+      "dsl": {
+        "dsl": "director-dsl",
+        "schemaVersion": "0.1",
+        "kind": "document",
+        "project": {
+          "id": "platform-confirmation",
+          "title": "灯亮之后",
+          "fps": 30,
+          "width": 320,
+          "height": 180,
+          "script": {
+            "title": "灯亮之后",
+            "summary": "检修员点亮指示灯，停下来确认灯光稳定，最后安心离开。",
+            "beats": [
+              "启动",
+              "观察是否稳定",
+              "确认后离开"
+            ]
+          }
+        },
+        "scenes": [
+          {
+            "id": "platform_dusk",
+            "name": "黄昏检修平台",
+            "width": 320,
+            "height": 180,
+            "groundY": 139,
+            "bounds": {
+              "left": 8,
+              "right": 306
+            },
+            "backdrop": "#151433",
+            "actors": [
+              {
+                "id": "scout",
+                "name": "检修员",
+                "assetId": "character/pilot_scout",
+                "assetVersion": "1",
+                "position": {
+                  "x": 90,
+                  "y": 139
+                },
+                "facing": "right",
+                "state": {
+                  "action": "idle"
+                }
+              }
+            ],
+            "props": [
+              {
+                "id": "button",
+                "name": "左向按钮",
+                "assetId": "prop/button_l",
+                "assetVersion": "1",
+                "position": {
+                  "x": 126,
+                  "y": 139
+                },
+                "facing": "right",
+                "state": {
+                  "signal": "off"
+                }
+              }
+            ],
+            "obstacles": [
+              {
+                "id": "crate",
+                "rect": [
+                  56,
+                  121,
+                  82,
+                  139
+                ],
+                "blocking": true
+              },
+              {
+                "id": "panel_box",
+                "rect": [
+                  24,
+                  109,
+                  44,
+                  139
+                ],
+                "blocking": true
+              },
+              {
+                "id": "lamp_post",
+                "rect": [
+                  239,
+                  46,
+                  255,
+                  139
+                ],
+                "blocking": true
+              }
+            ]
+          }
+        ],
+        "timeline": [
+          {
+            "id": "S01",
+            "scene": "platform_dusk",
+            "start": 0,
+            "end": 300,
+            "intent": "点亮指示灯。唯一一次接触保持在第132帧。",
+            "camera": [
+              {
+                "id": "cam-setup",
+                "start": 0,
+                "duration": 124,
+                "action": "pan",
+                "from": {
+                  "x": 92,
+                  "y": 129
+                },
+                "to": {
+                  "x": 116,
+                  "y": 126
+                },
+                "zoom": 2
+              },
+              {
+                "id": "cam-contact",
+                "start": 124,
+                "duration": 26,
+                "action": "close_up",
+                "position": {
+                  "x": 126,
+                  "y": 121
+                },
+                "zoom": 2
+              },
+              {
+                "id": "cam-step-back",
+                "start": 150,
+                "duration": 150,
+                "action": "pan",
+                "from": {
+                  "x": 124,
+                  "y": 125
+                },
+                "to": {
+                  "x": 96,
+                  "y": 130
+                },
+                "zoom": 2
+              }
+            ],
+            "events": [
+              {
+                "id": "walk-in",
+                "type": "move",
+                "subject": "scout",
+                "start": 45,
+                "duration": 60,
+                "to": {
+                  "x": 115,
+                  "y": 139
+                },
+                "facing": "right"
+              },
+              {
+                "id": "press-button",
+                "type": "interact",
+                "subject": "scout",
+                "start": 124,
+                "duration": 26,
+                "target": "button",
+                "point": "press",
+                "kind": "press",
+                "pose": "press_stand"
+              },
+              {
+                "id": "button-pressed",
+                "type": "set_state",
+                "subject": "button",
+                "start": 132,
+                "duration": 0,
+                "state": {
+                  "signal": "on"
+                }
+              },
+              {
+                "id": "walk-out",
+                "type": "move",
+                "subject": "scout",
+                "start": 150,
+                "duration": 60,
+                "to": {
+                  "x": 90,
+                  "y": 139
+                },
+                "facing": "left"
+              },
+              {
+                "id": "settle",
+                "type": "set_state",
+                "subject": "scout",
+                "start": 210,
+                "duration": 0,
+                "state": {
+                  "action": "idle"
+                },
+                "when": {
+                  "after": [
+                    "walk-out"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "S02",
+            "scene": "platform_dusk",
+            "start": 300,
+            "end": 600,
+            "intent": "亮灯后先观察，不再接触按钮。",
+            "camera": [
+              {
+                "id": "cam-confirm",
+                "start": 300,
+                "duration": 145,
+                "action": "pan",
+                "from": {
+                  "x": 97,
+                  "y": 132
+                },
+                "to": {
+                  "x": 122,
+                  "y": 120
+                },
+                "zoom": 2
+              },
+              {
+                "id": "cam-confirm-return",
+                "start": 445,
+                "duration": 155,
+                "action": "pan",
+                "from": {
+                  "x": 128,
+                  "y": 113
+                },
+                "to": {
+                  "x": 108,
+                  "y": 130
+                },
+                "zoom": 2
+              }
+            ],
+            "events": [
+              {
+                "id": "observe-step",
+                "type": "move",
+                "subject": "scout",
+                "start": 350,
+                "duration": 54,
+                "to": {
+                  "x": 105,
+                  "y": 139
+                },
+                "facing": "right"
+              },
+              {
+                "id": "observe-idle",
+                "type": "set_state",
+                "subject": "scout",
+                "start": 404,
+                "duration": 0,
+                "state": {
+                  "action": "idle"
+                }
+              }
+            ]
+          },
+          {
+            "id": "S03",
+            "scene": "platform_dusk",
+            "start": 600,
+            "end": 900,
+            "intent": "确认后离开，留下仍亮着的指示灯。",
+            "camera": [
+              {
+                "id": "cam-finish",
+                "start": 600,
+                "duration": 165,
+                "action": "pan",
+                "from": {
+                  "x": 108,
+                  "y": 128
+                },
+                "to": {
+                  "x": 218,
+                  "y": 130
+                },
+                "zoom": 2
+              },
+              {
+                "id": "cam-final-light",
+                "start": 765,
+                "duration": 135,
+                "action": "pan",
+                "from": {
+                  "x": 140,
+                  "y": 128
+                },
+                "to": {
+                  "x": 125,
+                  "y": 126
+                },
+                "zoom": 2
+              }
+            ],
+            "events": [
+              {
+                "id": "leave-step",
+                "type": "move",
+                "subject": "scout",
+                "start": 651,
+                "duration": 120,
+                "to": {
+                  "x": 225,
+                  "y": 139
+                },
+                "facing": "right"
+              },
+              {
+                "id": "leave-idle",
+                "type": "set_state",
+                "subject": "scout",
+                "start": 771,
+                "duration": 0,
+                "state": {
+                  "action": "idle"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "status": "succeeded",
+    "created": "2026-12-07T19:39:41.955Z",
+    "stages": {
+      "direct": {
+        "status": "succeeded",
+        "result": {
+          "source": "导入的导演 DSL"
+        },
+        "started": "2026-12-07T19:39:42.014Z",
+        "ended": "2026-12-07T19:39:42.025Z"
+      },
+      "review": {
+        "status": "succeeded",
+        "result": {
+          "source": "仅运行编译契约校验"
+        },
+        "started": "2026-12-07T19:39:42.039Z",
+        "ended": "2026-12-07T19:39:42.047Z"
+      },
+      "compile": {
+        "status": "succeeded",
+        "result": {
+          "fps": 30,
+          "frames": 900,
+          "canvas": {
+            "width": 320,
+            "height": 180
+          },
+          "assets": [
+            "character/pilot_scout@1",
+            "prop/button_l@1",
+            "scene/platform_dusk@1"
+          ]
+        },
+        "started": "2026-12-07T19:39:42.064Z",
+        "ended": "2026-12-07T19:39:42.758Z"
+      },
+      "render": {
+        "status": "succeeded",
+        "result": {
+          "frames": 900,
+          "hash": "b36c45d4ead06184304096c7bef0c111f2153b30bc40c3c3a8f4e2514255f44f",
+          "directory": "renders/b065085a-b095-447a-ba50-8f0af955a386/attempt-1796672382776/run-a/frames"
+        },
+        "started": "2026-12-07T19:39:42.770Z",
+        "ended": "2026-12-07T19:40:19.695Z"
+      },
+      "voice": {
+        "status": "succeeded",
+        "result": {
+          "cues": [],
+          "source": "无台词"
+        },
+        "started": "2026-12-07T19:40:19.710Z",
+        "ended": "2026-12-07T19:40:19.717Z"
+      },
+      "compose": {
+        "status": "succeeded",
+        "result": {
+          "output": "videos/b065085a-b095-447a-ba50-8f0af955a386.mp4"
+        },
+        "started": "2026-12-07T19:40:19.727Z",
+        "ended": "2026-12-07T19:40:25.131Z"
+      },
+      "quality": {
+        "status": "succeeded",
+        "result": {
+          "report": "quality.json",
+          "verdict": "pass"
+        },
+        "started": "2026-12-07T19:40:25.144Z",
+        "ended": "2026-12-07T19:40:29.237Z"
+      }
+    },
+    "notes": [],
+    "error": "",
+    "dispatch": "906196b2-e6e3-407f-8308-2b66281da520",
+    "execution": "43",
+    "updated": "2026-12-07T19:40:29.237Z"
+  },
+  {
+    "id": "61cbbc4a-b25e-4de4-ba3f-63441dc39c32",
+    "input": {
+      "mode": "import",
+      "brief": "灯亮之后",
+      "assets": [],
+      "lines": [],
+      "starts": [],
+      "tones": [],
+      "outputLayout": "portrait",
+      "voice": "用平实自然的普通话，像一位耐心的检修员。",
+      "assetVersions": [],
+      "dsl": {
+        "dsl": "director-dsl",
+        "schemaVersion": "0.1",
+        "kind": "document",
+        "project": {
+          "id": "platform-confirmation",
+          "title": "灯亮之后",
+          "fps": 30,
+          "width": 320,
+          "height": 180,
+          "script": {
+            "title": "灯亮之后",
+            "summary": "检修员点亮指示灯，停下来确认灯光稳定，最后安心离开。",
+            "beats": [
+              "启动",
+              "观察是否稳定",
+              "确认后离开"
+            ]
+          }
+        },
+        "scenes": [
+          {
+            "id": "platform_dusk",
+            "name": "黄昏检修平台",
+            "width": 320,
+            "height": 180,
+            "groundY": 139,
+            "bounds": {
+              "left": 8,
+              "right": 306
+            },
+            "backdrop": "#151433",
+            "actors": [
+              {
+                "id": "scout",
+                "name": "检修员",
+                "assetId": "character/pilot_scout",
+                "assetVersion": "1",
+                "position": {
+                  "x": 90,
+                  "y": 139
+                },
+                "facing": "right",
+                "state": {
+                  "action": "idle"
+                }
+              }
+            ],
+            "props": [
+              {
+                "id": "button",
+                "name": "左向按钮",
+                "assetId": "prop/button_l",
+                "assetVersion": "1",
+                "position": {
+                  "x": 126,
+                  "y": 139
+                },
+                "facing": "right",
+                "state": {
+                  "signal": "off"
+                }
+              }
+            ],
+            "obstacles": [
+              {
+                "id": "crate",
+                "rect": [
+                  56,
+                  121,
+                  82,
+                  139
+                ],
+                "blocking": true
+              },
+              {
+                "id": "panel_box",
+                "rect": [
+                  24,
+                  109,
+                  44,
+                  139
+                ],
+                "blocking": true
+              },
+              {
+                "id": "lamp_post",
+                "rect": [
+                  239,
+                  46,
+                  255,
+                  139
+                ],
+                "blocking": true
+              }
+            ]
+          }
+        ],
+        "timeline": [
+          {
+            "id": "S01",
+            "scene": "platform_dusk",
+            "start": 0,
+            "end": 300,
+            "intent": "点亮指示灯。唯一一次接触保持在第132帧。",
+            "camera": [
+              {
+                "id": "cam-setup",
+                "start": 0,
+                "duration": 124,
+                "action": "pan",
+                "from": {
+                  "x": 112,
+                  "y": 103
+                },
+                "to": {
+                  "x": 125,
+                  "y": 106
+                },
+                "zoom": 1
+              },
+              {
+                "id": "cam-contact",
+                "start": 124,
+                "duration": 26,
+                "action": "close_up",
+                "position": {
+                  "x": 126,
+                  "y": 121
+                },
+                "zoom": 2
+              },
+              {
+                "id": "cam-step-back",
+                "start": 150,
+                "duration": 150,
+                "action": "pan",
+                "from": {
+                  "x": 126,
+                  "y": 106
+                },
+                "to": {
+                  "x": 110,
+                  "y": 105
+                },
+                "zoom": 1
+              }
+            ],
+            "events": [
+              {
+                "id": "walk-in",
+                "type": "move",
+                "subject": "scout",
+                "start": 45,
+                "duration": 60,
+                "to": {
+                  "x": 115,
+                  "y": 139
+                },
+                "facing": "right"
+              },
+              {
+                "id": "press-button",
+                "type": "interact",
+                "subject": "scout",
+                "start": 124,
+                "duration": 26,
+                "target": "button",
+                "point": "press",
+                "kind": "press",
+                "pose": "press_stand"
+              },
+              {
+                "id": "button-pressed",
+                "type": "set_state",
+                "subject": "button",
+                "start": 132,
+                "duration": 0,
+                "state": {
+                  "signal": "on"
+                }
+              },
+              {
+                "id": "walk-out",
+                "type": "move",
+                "subject": "scout",
+                "start": 150,
+                "duration": 60,
+                "to": {
+                  "x": 90,
+                  "y": 139
+                },
+                "facing": "left"
+              },
+              {
+                "id": "settle",
+                "type": "set_state",
+                "subject": "scout",
+                "start": 210,
+                "duration": 0,
+                "state": {
+                  "action": "idle"
+                },
+                "when": {
+                  "after": [
+                    "walk-out"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "S02",
+            "scene": "platform_dusk",
+            "start": 300,
+            "end": 600,
+            "intent": "亮灯后先观察，不再接触按钮。",
+            "camera": [
+              {
+                "id": "cam-confirm",
+                "start": 300,
+                "duration": 300,
+                "action": "pan",
+                "from": {
+                  "x": 112,
+                  "y": 111
+                },
+                "to": {
+                  "x": 135,
+                  "y": 104
+                },
+                "zoom": 1
+              }
+            ],
+            "events": [
+              {
+                "id": "observe-step",
+                "type": "move",
+                "subject": "scout",
+                "start": 350,
+                "duration": 54,
+                "to": {
+                  "x": 105,
+                  "y": 139
+                },
+                "facing": "right"
+              },
+              {
+                "id": "observe-idle",
+                "type": "set_state",
+                "subject": "scout",
+                "start": 404,
+                "duration": 0,
+                "state": {
+                  "action": "idle"
+                }
+              }
+            ]
+          },
+          {
+            "id": "S03",
+            "scene": "platform_dusk",
+            "start": 600,
+            "end": 900,
+            "intent": "确认后离开，留下仍亮着的指示灯。",
+            "camera": [
+              {
+                "id": "cam-finish",
+                "start": 600,
+                "duration": 300,
+                "action": "pan",
+                "from": {
+                  "x": 151,
+                  "y": 102
+                },
+                "to": {
+                  "x": 122,
+                  "y": 105
+                },
+                "zoom": 1
+              }
+            ],
+            "events": [
+              {
+                "id": "leave-step",
+                "type": "move",
+                "subject": "scout",
+                "start": 651,
+                "duration": 120,
+                "to": {
+                  "x": 225,
+                  "y": 139
+                },
+                "facing": "right"
+              },
+              {
+                "id": "leave-idle",
+                "type": "set_state",
+                "subject": "scout",
+                "start": 771,
+                "duration": 0,
+                "state": {
+                  "action": "idle"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "status": "failed",
+    "created": "2026-12-07T19:37:52.631Z",
+    "stages": {
+      "direct": {
+        "status": "succeeded",
+        "result": {
+          "source": "导入的导演 DSL"
+        },
+        "started": "2026-12-07T19:33:51.382Z",
+        "ended": "2026-12-07T19:33:51.389Z"
+      },
+      "review": {
+        "status": "succeeded",
+        "result": {
+          "source": "仅运行编译契约校验"
+        },
+        "started": "2026-12-07T19:33:51.400Z",
+        "ended": "2026-12-07T19:33:51.404Z"
+      },
+      "compile": {
+        "status": "succeeded",
+        "result": {
+          "fps": 30,
+          "frames": 900,
+          "canvas": {
+            "width": 320,
+            "height": 180
+          },
+          "assets": [
+            "character/pilot_scout@1",
+            "prop/button_l@1",
+            "scene/platform_dusk@1"
+          ]
+        },
+        "started": "2026-12-07T19:33:51.414Z",
+        "ended": "2026-12-07T19:33:52.082Z"
+      },
+      "render": {
+        "status": "succeeded",
+        "result": {
+          "frames": 900,
+          "hash": "07a2b21ea6aec5b9529045d54183c33aa0af6c7cd7a0a133980db876f1456dde",
+          "directory": "renders/9201f632-f909-4e4d-a6e2-c9774f34d60a/attempt-1796672032100/run-a/frames"
+        },
+        "started": "2026-12-07T19:33:52.093Z",
+        "ended": "2026-12-07T19:34:30.201Z"
+      },
+      "voice": {
+        "status": "succeeded",
+        "result": {
+          "cues": [],
+          "source": "无台词"
+        },
+        "started": "2026-12-07T19:37:52.782Z",
+        "ended": "2026-12-07T19:37:52.789Z"
+      },
+      "compose": {
+        "status": "succeeded",
+        "result": {
+          "output": "videos/61cbbc4a-b25e-4de4-ba3f-63441dc39c32.mp4"
+        },
+        "started": "2026-12-07T19:37:52.802Z",
+        "ended": "2026-12-07T19:37:58.081Z"
+      },
+      "quality": {
+        "status": "failed",
+        "started": "2026-12-07T19:37:58.093Z",
+        "error": "成片技术质检未通过（warn），请查看 quality.json",
+        "ended": "2026-12-07T19:38:02.195Z"
+      }
+    },
+    "notes": [],
+    "parent": {
+      "id": "9201f632-f909-4e4d-a6e2-c9774f34d60a",
+      "lines": [],
+      "voice": "用平实自然的普通话，像一位耐心的检修员。",
+      "tones": [],
+      "regenerate": []
+    },
+    "error": "成片技术质检未通过（warn），请查看 quality.json",
+    "dispatch": "84535294-5eb8-4453-938a-78310a3b33e4",
+    "execution": "42",
+    "updated": "2026-12-07T19:38:02.195Z"
+  },
+  {
+    "id": "9201f632-f909-4e4d-a6e2-c9774f34d60a",
+    "input": {
+      "mode": "import",
+      "brief": "灯亮之后",
+      "assets": [],
+      "lines": [],
+      "starts": [],
+      "tones": [],
+      "outputLayout": "portrait",
+      "voice": "用平实自然的普通话，像一位耐心的检修员。",
+      "assetVersions": [],
+      "dsl": {
+        "dsl": "director-dsl",
+        "schemaVersion": "0.1",
+        "kind": "document",
+        "project": {
+          "id": "platform-confirmation",
+          "title": "灯亮之后",
+          "fps": 30,
+          "width": 320,
+          "height": 180,
+          "script": {
+            "title": "灯亮之后",
+            "summary": "检修员点亮指示灯，停下来确认灯光稳定，最后安心离开。",
+            "beats": [
+              "启动",
+              "观察是否稳定",
+              "确认后离开"
+            ]
+          }
+        },
+        "scenes": [
+          {
+            "id": "platform_dusk",
+            "name": "黄昏检修平台",
+            "width": 320,
+            "height": 180,
+            "groundY": 139,
+            "bounds": {
+              "left": 8,
+              "right": 306
+            },
+            "backdrop": "#151433",
+            "actors": [
+              {
+                "id": "scout",
+                "name": "检修员",
+                "assetId": "character/pilot_scout",
+                "assetVersion": "1",
+                "position": {
+                  "x": 90,
+                  "y": 139
+                },
+                "facing": "right",
+                "state": {
+                  "action": "idle"
+                }
+              }
+            ],
+            "props": [
+              {
+                "id": "button",
+                "name": "左向按钮",
+                "assetId": "prop/button_l",
+                "assetVersion": "1",
+                "position": {
+                  "x": 126,
+                  "y": 139
+                },
+                "facing": "right",
+                "state": {
+                  "signal": "off"
+                }
+              }
+            ],
+            "obstacles": [
+              {
+                "id": "crate",
+                "rect": [
+                  56,
+                  121,
+                  82,
+                  139
+                ],
+                "blocking": true
+              },
+              {
+                "id": "panel_box",
+                "rect": [
+                  24,
+                  109,
+                  44,
+                  139
+                ],
+                "blocking": true
+              },
+              {
+                "id": "lamp_post",
+                "rect": [
+                  239,
+                  46,
+                  255,
+                  139
+                ],
+                "blocking": true
+              }
+            ]
+          }
+        ],
+        "timeline": [
+          {
+            "id": "S01",
+            "scene": "platform_dusk",
+            "start": 0,
+            "end": 300,
+            "intent": "点亮指示灯。唯一一次接触保持在第132帧。",
+            "camera": [
+              {
+                "id": "cam-setup",
+                "start": 0,
+                "duration": 124,
+                "action": "pan",
+                "from": {
+                  "x": 112,
+                  "y": 103
+                },
+                "to": {
+                  "x": 125,
+                  "y": 106
+                },
+                "zoom": 1
+              },
+              {
+                "id": "cam-contact",
+                "start": 124,
+                "duration": 26,
+                "action": "close_up",
+                "position": {
+                  "x": 126,
+                  "y": 121
+                },
+                "zoom": 2
+              },
+              {
+                "id": "cam-step-back",
+                "start": 150,
+                "duration": 150,
+                "action": "pan",
+                "from": {
+                  "x": 126,
+                  "y": 106
+                },
+                "to": {
+                  "x": 110,
+                  "y": 105
+                },
+                "zoom": 1
+              }
+            ],
+            "events": [
+              {
+                "id": "walk-in",
+                "type": "move",
+                "subject": "scout",
+                "start": 45,
+                "duration": 60,
+                "to": {
+                  "x": 115,
+                  "y": 139
+                },
+                "facing": "right"
+              },
+              {
+                "id": "press-button",
+                "type": "interact",
+                "subject": "scout",
+                "start": 124,
+                "duration": 26,
+                "target": "button",
+                "point": "press",
+                "kind": "press",
+                "pose": "press_stand"
+              },
+              {
+                "id": "button-pressed",
+                "type": "set_state",
+                "subject": "button",
+                "start": 132,
+                "duration": 0,
+                "state": {
+                  "signal": "on"
+                }
+              },
+              {
+                "id": "walk-out",
+                "type": "move",
+                "subject": "scout",
+                "start": 150,
+                "duration": 60,
+                "to": {
+                  "x": 90,
+                  "y": 139
+                },
+                "facing": "left"
+              },
+              {
+                "id": "settle",
+                "type": "set_state",
+                "subject": "scout",
+                "start": 210,
+                "duration": 0,
+                "state": {
+                  "action": "idle"
+                },
+                "when": {
+                  "after": [
+                    "walk-out"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "S02",
+            "scene": "platform_dusk",
+            "start": 300,
+            "end": 600,
+            "intent": "亮灯后先观察，不再接触按钮。",
+            "camera": [
+              {
+                "id": "cam-confirm",
+                "start": 300,
+                "duration": 300,
+                "action": "pan",
+                "from": {
+                  "x": 112,
+                  "y": 111
+                },
+                "to": {
+                  "x": 135,
+                  "y": 104
+                },
+                "zoom": 1
+              }
+            ],
+            "events": [
+              {
+                "id": "observe-step",
+                "type": "move",
+                "subject": "scout",
+                "start": 350,
+                "duration": 54,
+                "to": {
+                  "x": 105,
+                  "y": 139
+                },
+                "facing": "right"
+              },
+              {
+                "id": "observe-idle",
+                "type": "set_state",
+                "subject": "scout",
+                "start": 404,
+                "duration": 0,
+                "state": {
+                  "action": "idle"
+                }
+              }
+            ]
+          },
+          {
+            "id": "S03",
+            "scene": "platform_dusk",
+            "start": 600,
+            "end": 900,
+            "intent": "确认后离开，留下仍亮着的指示灯。",
+            "camera": [
+              {
+                "id": "cam-finish",
+                "start": 600,
+                "duration": 300,
+                "action": "pan",
+                "from": {
+                  "x": 151,
+                  "y": 102
+                },
+                "to": {
+                  "x": 122,
+                  "y": 105
+                },
+                "zoom": 1
+              }
+            ],
+            "events": [
+              {
+                "id": "leave-step",
+                "type": "move",
+                "subject": "scout",
+                "start": 651,
+                "duration": 120,
+                "to": {
+                  "x": 225,
+                  "y": 139
+                },
+                "facing": "right"
+              },
+              {
+                "id": "leave-idle",
+                "type": "set_state",
+                "subject": "scout",
+                "start": 771,
+                "duration": 0,
+                "state": {
+                  "action": "idle"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "status": "failed",
+    "created": "2026-12-07T19:33:51.306Z",
+    "stages": {
+      "direct": {
+        "status": "succeeded",
+        "result": {
+          "source": "导入的导演 DSL"
+        },
+        "started": "2026-12-07T19:33:51.382Z",
+        "ended": "2026-12-07T19:33:51.389Z"
+      },
+      "review": {
+        "status": "succeeded",
+        "result": {
+          "source": "仅运行编译契约校验"
+        },
+        "started": "2026-12-07T19:33:51.400Z",
+        "ended": "2026-12-07T19:33:51.404Z"
+      },
+      "compile": {
+        "status": "succeeded",
+        "result": {
+          "fps": 30,
+          "frames": 900,
+          "canvas": {
+            "width": 320,
+            "height": 180
+          },
+          "assets": [
+            "character/pilot_scout@1",
+            "prop/button_l@1",
+            "scene/platform_dusk@1"
+          ]
+        },
+        "started": "2026-12-07T19:33:51.414Z",
+        "ended": "2026-12-07T19:33:52.082Z"
+      },
+      "render": {
+        "status": "succeeded",
+        "result": {
+          "frames": 900,
+          "hash": "07a2b21ea6aec5b9529045d54183c33aa0af6c7cd7a0a133980db876f1456dde",
+          "directory": "renders/9201f632-f909-4e4d-a6e2-c9774f34d60a/attempt-1796672032100/run-a/frames"
+        },
+        "started": "2026-12-07T19:33:52.093Z",
+        "ended": "2026-12-07T19:34:30.201Z"
+      },
+      "voice": {
+        "status": "succeeded",
+        "result": {
+          "cues": [],
+          "source": "无台词"
+        },
+        "started": "2026-12-07T19:34:30.216Z",
+        "ended": "2026-12-07T19:34:30.222Z"
+      },
+      "compose": {
+        "status": "succeeded",
+        "result": {
+          "output": "videos/9201f632-f909-4e4d-a6e2-c9774f34d60a.mp4"
+        },
+        "started": "2026-12-07T19:34:30.234Z",
+        "ended": "2026-12-07T19:34:34.351Z"
+      },
+      "quality": {
+        "status": "failed",
+        "started": "2026-12-07T19:34:34.364Z",
+        "error": "成片技术质检未通过（warn），请查看 quality.json",
+        "ended": "2026-12-07T19:34:36.428Z"
+      }
+    },
+    "notes": [],
+    "error": "成片技术质检未通过（warn），请查看 quality.json",
+    "dispatch": "8d219df7-42a3-4f64-a806-29ee06f43303",
+    "execution": "41",
+    "updated": "2026-12-07T19:34:36.428Z"
+  },
+  {
+    "id": "199bc290-1171-4206-b83b-3de146a02dc4",
+    "input": {
+      "mode": "import",
+      "brief": "灯亮之后",
+      "assets": [],
+      "lines": [],
+      "starts": [],
+      "tones": [],
+      "voice": "用平实自然的普通话，像一位耐心的检修员。",
+      "assetVersions": [],
+      "dsl": {
+        "dsl": "director-dsl",
+        "schemaVersion": "0.1",
+        "kind": "document",
+        "project": {
+          "id": "platform-confirmation",
+          "title": "灯亮之后",
+          "fps": 30,
+          "width": 180,
+          "height": 320,
+          "script": {
+            "title": "灯亮之后",
+            "summary": "检修员点亮指示灯，停下来确认灯光稳定，最后安心离开。",
+            "beats": [
+              "启动",
+              "观察是否稳定",
+              "确认后离开"
+            ]
+          }
+        },
+        "scenes": [
+          {
+            "id": "platform_dusk",
+            "name": "黄昏检修平台",
+            "width": 320,
+            "height": 180,
+            "groundY": 139,
+            "bounds": {
+              "left": 8,
+              "right": 306
+            },
+            "backdrop": "#151433",
+            "actors": [
+              {
+                "id": "scout",
+                "name": "检修员",
+                "assetId": "character/pilot_scout",
+                "assetVersion": "1",
+                "position": {
+                  "x": 90,
+                  "y": 139
+                },
+                "facing": "right",
+                "state": {
+                  "action": "idle"
+                }
+              }
+            ],
+            "props": [
+              {
+                "id": "button",
+                "name": "左向按钮",
+                "assetId": "prop/button_l",
+                "assetVersion": "1",
+                "position": {
+                  "x": 126,
+                  "y": 139
+                },
+                "facing": "right",
+                "state": {
+                  "signal": "off"
+                }
+              }
+            ],
+            "obstacles": [
+              {
+                "id": "crate",
+                "rect": [
+                  56,
+                  121,
+                  82,
+                  139
+                ],
+                "blocking": true
+              },
+              {
+                "id": "panel_box",
+                "rect": [
+                  24,
+                  109,
+                  44,
+                  139
+                ],
+                "blocking": true
+              },
+              {
+                "id": "lamp_post",
+                "rect": [
+                  239,
+                  46,
+                  255,
+                  139
+                ],
+                "blocking": true
+              }
+            ]
+          }
+        ],
+        "timeline": [
+          {
+            "id": "S01",
+            "scene": "platform_dusk",
+            "start": 0,
+            "end": 300,
+            "intent": "点亮指示灯。唯一一次接触保持在第132帧。",
+            "camera": [
+              {
+                "id": "cam-setup",
+                "start": 0,
+                "duration": 124,
+                "action": "pan",
+                "from": {
+                  "x": 112,
+                  "y": 103
+                },
+                "to": {
+                  "x": 125,
+                  "y": 106
+                },
+                "zoom": 1
+              },
+              {
+                "id": "cam-contact",
+                "start": 124,
+                "duration": 26,
+                "action": "close_up",
+                "position": {
+                  "x": 126,
+                  "y": 121
+                },
+                "zoom": 2
+              },
+              {
+                "id": "cam-step-back",
+                "start": 150,
+                "duration": 150,
+                "action": "pan",
+                "from": {
+                  "x": 126,
+                  "y": 106
+                },
+                "to": {
+                  "x": 110,
+                  "y": 105
+                },
+                "zoom": 1
+              }
+            ],
+            "events": [
+              {
+                "id": "walk-in",
+                "type": "move",
+                "subject": "scout",
+                "start": 45,
+                "duration": 60,
+                "to": {
+                  "x": 115,
+                  "y": 139
+                },
+                "facing": "right"
+              },
+              {
+                "id": "press-button",
+                "type": "interact",
+                "subject": "scout",
+                "start": 124,
+                "duration": 26,
+                "target": "button",
+                "point": "press",
+                "kind": "press",
+                "pose": "press_stand"
+              },
+              {
+                "id": "button-pressed",
+                "type": "set_state",
+                "subject": "button",
+                "start": 132,
+                "duration": 0,
+                "state": {
+                  "signal": "on"
+                }
+              },
+              {
+                "id": "walk-out",
+                "type": "move",
+                "subject": "scout",
+                "start": 150,
+                "duration": 60,
+                "to": {
+                  "x": 90,
+                  "y": 139
+                },
+                "facing": "left"
+              },
+              {
+                "id": "settle",
+                "type": "set_state",
+                "subject": "scout",
+                "start": 210,
+                "duration": 0,
+                "state": {
+                  "action": "idle"
+                },
+                "when": {
+                  "after": [
+                    "walk-out"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "S02",
+            "scene": "platform_dusk",
+            "start": 300,
+            "end": 600,
+            "intent": "亮灯后先观察，不再接触按钮。",
+            "camera": [
+              {
+                "id": "cam-confirm",
+                "start": 300,
+                "duration": 300,
+                "action": "pan",
+                "from": {
+                  "x": 112,
+                  "y": 111
+                },
+                "to": {
+                  "x": 135,
+                  "y": 104
+                },
+                "zoom": 1
+              }
+            ],
+            "events": [
+              {
+                "id": "observe-step",
+                "type": "move",
+                "subject": "scout",
+                "start": 350,
+                "duration": 54,
+                "to": {
+                  "x": 105,
+                  "y": 139
+                },
+                "facing": "right"
+              },
+              {
+                "id": "observe-idle",
+                "type": "set_state",
+                "subject": "scout",
+                "start": 404,
+                "duration": 0,
+                "state": {
+                  "action": "idle"
+                }
+              }
+            ]
+          },
+          {
+            "id": "S03",
+            "scene": "platform_dusk",
+            "start": 600,
+            "end": 900,
+            "intent": "确认后离开，留下仍亮着的指示灯。",
+            "camera": [
+              {
+                "id": "cam-finish",
+                "start": 600,
+                "duration": 300,
+                "action": "pan",
+                "from": {
+                  "x": 151,
+                  "y": 102
+                },
+                "to": {
+                  "x": 122,
+                  "y": 105
+                },
+                "zoom": 1
+              }
+            ],
+            "events": [
+              {
+                "id": "leave-step",
+                "type": "move",
+                "subject": "scout",
+                "start": 651,
+                "duration": 120,
+                "to": {
+                  "x": 225,
+                  "y": 139
+                },
+                "facing": "right"
+              },
+              {
+                "id": "leave-idle",
+                "type": "set_state",
+                "subject": "scout",
+                "start": 771,
+                "duration": 0,
+                "state": {
+                  "action": "idle"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "status": "failed",
+    "created": "2026-12-07T19:31:02.278Z",
+    "stages": {
+      "direct": {
+        "status": "succeeded",
+        "result": {
+          "source": "导入的导演 DSL"
+        },
+        "started": "2026-12-07T19:31:02.356Z",
+        "ended": "2026-12-07T19:31:02.363Z"
+      },
+      "review": {
+        "status": "succeeded",
+        "result": {
+          "source": "仅运行编译契约校验"
+        },
+        "started": "2026-12-07T19:31:02.374Z",
+        "ended": "2026-12-07T19:31:02.378Z"
+      },
+      "compile": {
+        "status": "failed",
+        "started": "2026-12-07T19:31:02.387Z",
+        "error": "host.docker.internal HTTP 422：REJECTED\r\n  [STAGE_MISMATCH] @ $.project project 画布 180x320，production-ir/1 固定 320x180\r\n",
+        "ended": "2026-12-07T19:31:02.556Z"
+      }
+    },
+    "notes": [],
+    "error": "host.docker.internal HTTP 422：REJECTED\r\n  [STAGE_MISMATCH] @ $.project project 画布 180x320，production-ir/1 固定 320x180\r\n",
+    "dispatch": "2be9f31e-e07c-4805-9773-7ebf0fbc8dec",
+    "execution": "40",
+    "updated": "2026-12-07T19:31:02.556Z"
+  },
+  {
+    "id": "0dbf74cf-32b8-47ca-a838-f31d4b7cd645",
+    "input": {
+      "mode": "pilot",
+      "brief": "",
+      "assets": [],
+      "lines": [],
+      "voice": "请以自然的普通话叙述。"
+    },
+    "status": "succeeded",
+    "created": "2026-12-07T19:15:56.113Z",
+    "stages": {
+      "direct": {
+        "status": "succeeded",
+        "result": {
+          "source": "项目试镜样例"
+        },
+        "started": "2026-12-07T19:17:19.018Z",
+        "ended": "2026-12-07T19:17:19.032Z"
+      },
+      "review": {
+        "status": "succeeded",
+        "result": {
+          "source": "项目试镜样例"
+        },
+        "started": "2026-12-07T19:17:19.068Z",
+        "ended": "2026-12-07T19:17:19.073Z"
+      },
+      "compile": {
+        "status": "succeeded",
+        "result": {
+          "fps": 30,
+          "frames": 300,
+          "canvas": {
+            "width": 320,
+            "height": 180
+          },
+          "assets": [
+            "character/pilot_scout@1",
+            "prop/button_l@1",
+            "scene/platform_dusk@1"
+          ]
+        },
+        "started": "2026-12-07T19:17:19.089Z",
+        "ended": "2026-12-07T19:17:20.248Z"
+      },
+      "render": {
+        "status": "succeeded",
+        "result": {
+          "frames": 300,
+          "hash": "63d521fa0d19f71cbe7e7908536a0a10ebedd06734e5a22251cc2d8030d5a8db",
+          "directory": "renders/0dbf74cf-32b8-47ca-a838-f31d4b7cd645/attempt-1796671207774/run-a/frames"
+        },
+        "started": "2026-12-07T19:20:07.765Z",
+        "ended": "2026-12-07T19:20:22.382Z"
+      },
+      "voice": {
+        "status": "succeeded",
+        "result": {
+          "cues": [],
+          "source": "无台词"
+        },
+        "started": "2026-12-07T19:20:22.393Z",
+        "ended": "2026-12-07T19:20:22.396Z"
+      },
+      "compose": {
+        "status": "succeeded",
+        "result": {
+          "output": "videos/0dbf74cf-32b8-47ca-a838-f31d4b7cd645.mp4"
+        },
+        "started": "2026-12-07T19:20:22.406Z",
+        "ended": "2026-12-07T19:20:24.506Z"
+      },
+      "quality": {
+        "status": "succeeded",
+        "result": {
+          "report": "quality.json",
+          "verdict": "pass"
+        },
+        "started": "2026-12-07T19:20:24.517Z",
+        "ended": "2026-12-07T19:20:25.579Z"
+      }
+    },
+    "notes": [],
+    "error": "",
+    "dispatch": "c3b3d6a6-f219-4984-99d4-703ca227994c",
+    "execution": "39",
+    "updated": "2026-12-07T19:20:25.579Z"
+  }
+]

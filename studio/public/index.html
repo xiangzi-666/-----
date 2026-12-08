@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>AI 动画导演工作台</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">AI 动画导演工作台</div>
+    <nav class="nav" aria-label="工作台导航">
+      <button class="nav-button" data-view="projects">项目管理</button>
+      <button class="nav-button" data-view="script">剧本工作台</button>
+      <button class="nav-button" data-view="director">导演工作台</button>
+      <button class="nav-button" data-view="resources">素材工作台</button>
+      <button class="nav-button" data-view="review">审片工作台</button>
+      <button class="nav-button" data-view="training">导演训练与优化</button>
+      <button class="nav-button" data-view="models">模型与 Agent 管理</button>
+      <button class="nav-button" data-view="runs">生产记录</button>
+      <button class="nav-button" data-view="settings">系统管理</button>
+    </nav>
+  </aside>
+  <main>
+    <div id="notice" class="notice" role="status" hidden></div>
+    <div id="page" aria-live="polite"></div>
+  </main>
+</div>
+</body>
+</html>

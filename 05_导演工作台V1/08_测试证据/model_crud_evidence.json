@@ -1,0 +1,185 @@
+[
+  {
+    "step": "POST /api/providers",
+    "status": 201,
+    "body": {
+      "id": "f2690669-8a9b-4a6e-81e1-f236486c1cd5",
+      "name": "联测占位供应商（未接入真实凭据）",
+      "kind": "language",
+      "protocol": "openai-compatible",
+      "baseUrl": "http://127.0.0.1:9",
+      "keyLast4": "cted",
+      "enabled": true,
+      "note": "第一阶段验收流程占位；无真实 API 凭据，未调用付费模型。",
+      "createdAt": "2026-12-08T03:49:32.019Z",
+      "updatedAt": "2026-12-08T03:49:32.019Z",
+      "configured": true
+    }
+  },
+  {
+    "step": "security-check",
+    "plaintextOrSealedLeaked": false
+  },
+  {
+    "step": "POST /api/models director",
+    "status": 201,
+    "body": {
+      "id": "131c63fd-b388-4445-8b7f-359af073824e",
+      "providerId": "f2690669-8a9b-4a6e-81e1-f236486c1cd5",
+      "modelName": "manual-director-placeholder",
+      "role": "director",
+      "capabilities": {
+        "text": true,
+        "image": false,
+        "multimodal": false,
+        "tools": true,
+        "structuredOutput": true
+      },
+      "params": {
+        "temperature": 0.7,
+        "topP": 1,
+        "maxTokens": 1024,
+        "timeoutMs": 5000,
+        "retries": 1
+      },
+      "enabled": true,
+      "probe": {
+        "ok": null,
+        "latencyMs": null,
+        "detail": null,
+        "testedAt": null
+      },
+      "createdAt": "2026-12-08T03:49:32.035Z",
+      "updatedAt": "2026-12-08T03:49:32.035Z"
+    }
+  },
+  {
+    "step": "POST /api/models reviewer",
+    "status": 201,
+    "body": {
+      "id": "c00d7ed8-055b-4b78-9ae8-12588d85ac0a",
+      "providerId": "f2690669-8a9b-4a6e-81e1-f236486c1cd5",
+      "modelName": "manual-reviewer-placeholder",
+      "role": "reviewer",
+      "capabilities": {
+        "text": true,
+        "image": false,
+        "multimodal": false,
+        "tools": false,
+        "structuredOutput": true
+      },
+      "params": {
+        "temperature": 0.2,
+        "topP": 1,
+        "maxTokens": 1024,
+        "timeoutMs": 5000,
+        "retries": 1
+      },
+      "enabled": true,
+      "probe": {
+        "ok": null,
+        "latencyMs": null,
+        "detail": null,
+        "testedAt": null
+      },
+      "createdAt": "2026-12-08T03:49:32.053Z",
+      "updatedAt": "2026-12-08T03:49:32.053Z"
+    }
+  },
+  {
+    "step": "PUT binding director",
+    "status": 200,
+    "body": {
+      "id": "director",
+      "modelId": "131c63fd-b388-4445-8b7f-359af073824e"
+    }
+  },
+  {
+    "step": "PUT binding reviewer",
+    "status": 200,
+    "body": {
+      "id": "reviewer",
+      "modelId": "c00d7ed8-055b-4b78-9ae8-12588d85ac0a"
+    }
+  },
+  {
+    "step": "GET /api/agent-bindings",
+    "status": 200,
+    "body": {
+      "director": {
+        "modelId": "131c63fd-b388-4445-8b7f-359af073824e",
+        "modelName": "manual-director-placeholder",
+        "providerName": "联测占位供应商（未接入真实凭据）",
+        "enabled": true
+      },
+      "reviewer": {
+        "modelId": "c00d7ed8-055b-4b78-9ae8-12588d85ac0a",
+        "modelName": "manual-reviewer-placeholder",
+        "providerName": "联测占位供应商（未接入真实凭据）",
+        "enabled": true
+      },
+      "script_writer": {
+        "modelId": null,
+        "modelName": null,
+        "providerName": null,
+        "enabled": false
+      },
+      "asset_generator": {
+        "modelId": null,
+        "modelName": null,
+        "providerName": null,
+        "enabled": false
+      },
+      "video_reviewer": {
+        "modelId": null,
+        "modelName": null,
+        "providerName": null,
+        "enabled": false
+      },
+      "optimizer": {
+        "modelId": null,
+        "modelName": null,
+        "providerName": null,
+        "enabled": false
+      },
+      "voice_tts": {
+        "modelId": null,
+        "modelName": null,
+        "providerName": null,
+        "enabled": false
+      }
+    }
+  },
+  {
+    "step": "POST /api/providers/:id/test",
+    "status": 200,
+    "body": {
+      "ok": false,
+      "latencyMs": 2,
+      "probeAt": "2026-12-08T03:49:32.101Z",
+      "models": null,
+      "modelsError": "fetch failed",
+      "chat": {
+        "ok": false,
+        "detail": "fetch failed"
+      },
+      "capabilities": {
+        "text": false,
+        "tools": false,
+        "structuredOutput": false
+      }
+    }
+  },
+  {
+    "step": "DELETE provider",
+    "status": 200,
+    "body": {
+      "ok": true
+    }
+  },
+  {
+    "step": "GET providers after cleanup",
+    "status": 200,
+    "body": []
+  }
+]

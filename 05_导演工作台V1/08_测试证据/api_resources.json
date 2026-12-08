@@ -1,0 +1,26 @@
+[
+  {
+    "id": "character/pilot_scout@1",
+    "name": "pilot_scout",
+    "kind": "character",
+    "production": true,
+    "sha256": "7769dc3c730c69cbf7f11f72e2983e1e1a9eb79b0269ec6daf3c179c946a6526",
+    "thumbnail": "/api/thumbnails/7769dc3c730c69cbf7f11f72e2983e1e1a9eb79b0269ec6daf3c179c946a6526.png"
+  },
+  {
+    "id": "prop/button_l@1",
+    "name": "button_l",
+    "kind": "prop",
+    "production": true,
+    "sha256": "ab5276cfb5f87839cedaaa6469e74800087e99a6cfe332c1fc802377dc9eeb34",
+    "thumbnail": "/api/thumbnails/ab5276cfb5f87839cedaaa6469e74800087e99a6cfe332c1fc802377dc9eeb34.png"
+  },
+  {
+    "id": "scene/platform_dusk@1",
+    "name": "platform_dusk",
+    "kind": "scene",
+    "production": true,
+    "sha256": "dae88277c14dfb0e9926929270f196822efc945ed8053ac80bfd608305079120",
+    "thumbnail": "/api/thumbnails/dae88277c14dfb0e9926929270f196822efc945ed8053ac80bfd608305079120.png"
+  }
+]

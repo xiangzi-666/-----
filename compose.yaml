@@ -1,0 +1,75 @@
+name: douyin-studio
+services:
+  studio:
+    image: docker.n8n.io/n8nio/n8n
+    pull_policy: never
+    entrypoint: ["node", "/app/server.mjs"]
+    user: "0:0"
+    restart: unless-stopped
+    ports: ["127.0.0.1:8787:8787"]
+    environment:
+      STUDIO_RUNTIME: /runtime
+      STUDIO_PROJECT: /project
+      STUDIO_N8N: http://n8n:5678/webhook/douyin-studio-v1
+      STUDIO_RENDER: http://host.docker.internal:18767
+      STUDIO_ASSET: http://asset-service:8101
+      STUDIO_VIDEO: http://studio-video:8102
+      STUDIO_PORTRAIT: http://studio-portrait:8110
+      STUDIO_TTS: http://studio-tts:5000
+    volumes:
+      - ./.studio-runtime:/runtime
+      - ./studio:/app:ro
+      - ./:/project
+    networks: [production]
+  studio-video:
+    image: video-service:1.0.0
+    pull_policy: never
+    restart: unless-stopped
+    volumes:
+      - ./.studio-runtime/video:/data
+      - ./.studio-runtime/renders:/data/renders:ro
+    networks: [production]
+  studio-portrait:
+    image: video-service:1.0.0
+    pull_policy: never
+    restart: unless-stopped
+    entrypoint: ["python", "-m", "uvicorn", "portrait:app", "--app-dir", "/studio", "--host", "0.0.0.0", "--port", "8110"]
+    volumes:
+      - ./studio/portrait.py:/studio/portrait.py:ro
+      - ./.studio-runtime/worker.key:/run/studio-worker.key:ro
+      - ./.studio-runtime/video/videos:/data/videos
+    networks: [production]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8110/health', timeout=2)"]
+      interval: 15s
+      timeout: 3s
+      retries: 4
+  studio-tts:
+    image: python:3.11-slim-bookworm
+    pull_policy: never
+    profiles: [voice]
+    restart: unless-stopped
+    gpus: all
+    working_dir: /opt/cosyvoice
+    entrypoint: ["python", "-m", "uvicorn", "server:app", "--app-dir", "/setup", "--host", "0.0.0.0", "--port", "5000"]
+    environment:
+      HF_HOME: /models/cache
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      HF_HUB_OFFLINE: "1"
+      XDG_CACHE_HOME: /models/cache
+      NUMBA_CACHE_DIR: /models/cache/numba
+      TMPDIR: /models/tmp
+      PYTHONUNBUFFERED: "1"
+      PYTHONPATH: /models/inference/lib/python3.11/site-packages:/models/python:/opt/cosyvoice:/opt/cosyvoice/third_party/Matcha-TTS
+      PYTHONDONTWRITEBYTECODE: "1"
+      LD_LIBRARY_PATH: /models/os/usr/lib/x86_64-linux-gnu:/usr/local/nvidia/lib:/usr/local/nvidia/lib64
+    volumes:
+      - ./.studio-runtime/models:/models
+      - ./.studio-runtime/cosyvoice:/opt/cosyvoice:ro
+      - ./.studio-runtime/cosyvoice-matcha:/opt/cosyvoice/third_party/Matcha-TTS:ro
+      - ./studio/tts:/setup:ro
+    networks: [production]
+networks:
+  production:
+    external: true
+    name: n8n-net

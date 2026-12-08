@@ -1,0 +1,44 @@
+{
+  "director": {
+    "modelId": null,
+    "modelName": null,
+    "providerName": null,
+    "enabled": false
+  },
+  "reviewer": {
+    "modelId": null,
+    "modelName": null,
+    "providerName": null,
+    "enabled": false
+  },
+  "script_writer": {
+    "modelId": null,
+    "modelName": null,
+    "providerName": null,
+    "enabled": false
+  },
+  "asset_generator": {
+    "modelId": null,
+    "modelName": null,
+    "providerName": null,
+    "enabled": false
+  },
+  "video_reviewer": {
+    "modelId": null,
+    "modelName": null,
+    "providerName": null,
+    "enabled": false
+  },
+  "optimizer": {
+    "modelId": null,
+    "modelName": null,
+    "providerName": null,
+    "enabled": false
+  },
+  "voice_tts": {
+    "modelId": null,
+    "modelName": null,
+    "providerName": null,
+    "enabled": false
+  }
+}

@@ -1,0 +1,252 @@
+import { mkdir, readFile, writeFile, copyFile, unlink } from 'node:fs/promises';
+import { join } from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
+
+export async function request(url, { data, headers, timeout = 30000, signal, method } = {}) {
+  const deadline = AbortSignal.timeout(timeout);
+  const response = await fetch(url, { method: method ?? (data === undefined ? 'GET' : 'POST'),
+    headers: { ...(data === undefined ? {} : { 'content-type': 'application/json' }), ...headers },
+    body: data === undefined ? undefined : JSON.stringify(data), redirect: 'error',
+    signal: signal ? AbortSignal.any([deadline, signal]) : deadline });
+  if (!response.ok) {
+    const detail = await response.json().catch(() => ({}));
+    let message = typeof detail.error === 'string' ? detail.error : detail.error?.message;
+    if (!message && typeof detail.detail === 'string') message = detail.detail;
+    for (const [name, value] of Object.entries(headers ?? {})) {
+      if (/authorization|key/i.test(name) && value && message) message = message.replaceAll(value.replace(/^Bearer /i, ''), '[密钥已隐藏]');
+    }
+    throw Object.assign(new Error(`${new URL(url).hostname} HTTP ${response.status}${message ? `：${message.slice(0, 1800)}` : ''}`), { upstreamStatus: response.status });
+  }
+  return response;
+}
+
+export async function chat(config, messages, signal) {
+  if (!config?.url || !config?.model) throw new Error('请先为这个节点设置 Base URL 和模型');
+  const url = `${config.url.replace(/\/+$/, '').replace(/\/chat\/completions$/, '')}/chat/completions`;
+  const response = await request(url, { data: { model: config.model, messages, stream: false },
+    headers: config.key ? { authorization: `Bearer ${config.key}` } : {}, timeout: 150000, signal });
+  const payload = await response.json();
+  const text = payload.choices?.[0]?.message?.content;
+  if (typeof text !== 'string' || !text.trim()) throw new Error('模型返回空内容');
+  const usage = payload.usage ?? {};
+  return { text, model: typeof payload.model === 'string' ? payload.model.slice(0, 160) : config.model,
+    tokens: Number.isFinite(usage.total_tokens) ? usage.total_tokens : null };
+}
+
+function jsonText(text) {
+  return JSON.parse(text.trim().replace(/^```(?:json)?\s*|\s*```$/g, ''));
+}
+
+function wav(buffer) {
+  if (buffer.length < 44 || buffer.toString('ascii', 0, 4) !== 'RIFF' || buffer.toString('ascii', 8, 12) !== 'WAVE') {
+    throw new Error('配音服务没有返回 WAV');
+  }
+  let format;
+  let samples;
+  for (let offset = 12; offset + 8 <= buffer.length;) {
+    const kind = buffer.toString('ascii', offset, offset + 4);
+    const size = buffer.readUInt32LE(offset + 4);
+    const start = offset + 8;
+    if (start + size > buffer.length) throw new Error('WAV 分块超出文件长度');
+    if (kind === 'fmt ' && size >= 16) format = buffer.subarray(start, start + size);
+    if (kind === 'data') samples = buffer.subarray(start, start + size);
+    offset = start + size + (size % 2);
+  }
+  if (!format || !samples?.length || samples.length % 2 || format.readUInt16LE(0) !== 1 ||
+    format.readUInt16LE(2) !== 1 || format.readUInt16LE(14) !== 16) throw new Error('配音需要单声道 PCM16 WAV');
+  return { samples, rate: format.readUInt32LE(4) };
+}
+
+function wave(samples, rate) {
+  const header = Buffer.alloc(44);
+  header.write('RIFF', 0); header.writeUInt32LE(36 + samples.length, 4); header.write('WAVEfmt ', 8);
+  header.writeUInt32LE(16, 16); header.writeUInt16LE(1, 20); header.writeUInt16LE(1, 22);
+  header.writeUInt32LE(rate, 24); header.writeUInt32LE(rate * 2, 28); header.writeUInt16LE(2, 32);
+  header.writeUInt16LE(16, 34); header.write('data', 36); header.writeUInt32LE(samples.length, 40);
+  return Buffer.concat([header, samples]);
+}
+
+function timecode(seconds) {
+  return new Date(Math.round(seconds * 1000)).toISOString().slice(11, 23).replace('.', ',');
+}
+
+export function assembleVoice(lines, takes, duration, starts = []) {
+  const rate = takes[0]?.rate ?? 24000;
+  const track = Buffer.alloc(Math.floor(duration * rate) * 2);
+  let cursor = 0;
+  const cues = lines.map((text, index) => {
+    const take = takes[index];
+    if (take.rate !== rate) throw new Error('配音采样率不一致');
+    if (starts[index] !== undefined) {
+      const target = Math.round(starts[index] * rate);
+      if (target < cursor) throw new Error(`第 ${index + 1} 句台词与上一句重叠，请调后开始时间`);
+      cursor = target;
+    }
+    const end = cursor + take.samples.length / 2;
+    if (end * 2 > track.length) throw new Error(`第 ${index + 1} 句台词超出镜头时长，请缩短台词或调整语速`);
+    take.samples.copy(track, cursor * 2);
+    const cue = { line: index, text, start: cursor / rate, end: end / rate };
+    cursor = end + Math.round(rate * 0.2);
+    return cue;
+  });
+  const srt = cues.map((cue, index) => `${index + 1}\n${timecode(cue.start)} --> ${timecode(cue.end)}\n${cue.text}\n`).join('\n');
+  return { audio: wave(track, rate), cues, srt };
+}
+
+export function createPipeline({ runtime, project, urls, key, lookup }) {
+  const pathFor = (id, name) => join(runtime, 'jobs', id, name);
+  const save = (id, name, value) => writeFile(pathFor(id, name), JSON.stringify(value, null, 2));
+  const read = async (id, name) => JSON.parse(await readFile(pathFor(id, name), 'utf8'));
+  const bridge = async (stage, id, signal) => (await request(`${urls.render}/${stage}/${id}`, {
+    method: 'POST', headers: { 'x-studio-key': key }, timeout: 660000, signal })).json();
+  const fixture = join(project, '03_证据', 'I2_I3_集成验收_2026-12-07', 'inputs', 'dsl.json');
+
+  async function video(workId, endpoint, data, signal) {
+    const receipt = `${endpoint.replaceAll('/', '-')}.receipt.json`;
+    const recorded = await read(workId, receipt).catch(error => {
+      if (error.code !== 'ENOENT') throw error;
+      return null;
+    });
+    let job = recorded ?? await (await request(`${urls.video}${endpoint}`, { data, signal })).json();
+    const id = job.job_id ?? job.id;
+    if (!id) throw new Error('视频服务未返回任务编号');
+    if (!recorded) await save(workId, receipt, { job_id: id });
+    const statusUrl = `${urls.video}/jobs/${encodeURIComponent(id)}`;
+    const deadline = Date.now() + 720000;
+    try { while (Date.now() < deadline) {
+      if (['succeeded', 'completed', 'success'].includes(job.status)) return job;
+      if (['failed', 'cancelled', 'canceled'].includes(job.status)) {
+        await unlink(pathFor(workId, receipt));
+        throw new Error(`视频服务 ${endpoint} ${job.status}：${String(job.error?.message ?? job.error ?? '').slice(0, 1000)}`);
+      }
+      await sleep(1000, undefined, { signal });
+      try { job = await (await request(statusUrl, { signal, timeout: 10000 })).json(); }
+      catch (error) {
+        if (signal?.aborted || (error.upstreamStatus && error.upstreamStatus < 500)) throw error;
+        await sleep(2000, undefined, { signal });
+      }
+    } } catch (error) {
+      if (signal?.aborted) await request(`${statusUrl}/cancel`, { method: 'POST', timeout: 5000 }).catch(() => {});
+      throw error;
+    }
+    throw new Error(`视频服务作业 ${id} 超时`);
+  }
+
+  return {
+    async direct(job, signal) {
+      if (job.input.mode === 'pilot') {
+        await copyFile(fixture, pathFor(job.id, 'dsl.json'));
+        return { source: '项目试镜样例' };
+      }
+      if (job.input.mode === 'import') {
+        await save(job.id, 'dsl.json', job.input.dsl);
+        return { source: '导入的导演 DSL' };
+      }
+      const template = JSON.parse(await readFile(fixture, 'utf8'));
+      const result = await chat(lookup(job, 'director'), [
+        { role: 'system', content: '你是二维像素动画导演。返回单个 director-dsl/0.1 JSON 对象。给定模板为真实可运行例子。保留 30fps，事件只可引用用户选择的生产素材、已有状态和动作。每个分镜包含有意义的可执行事件。不要输出 Markdown。' },
+        { role: 'user', content: JSON.stringify({ brief: job.input.brief, assets: job.input.assets, template }) },
+      ], signal);
+      const dsl = jsonText(result.text);
+      if (dsl.dsl !== 'director-dsl' || !Array.isArray(dsl.timeline) || !dsl.timeline.length) throw new Error('导演没有返回有效 DSL');
+      await save(job.id, 'dsl.json', dsl);
+      return { model: result.model, tokens: result.tokens };
+    },
+    async review(job, signal) {
+      if (job.input.mode !== 'production') return { source: '仅运行编译契约校验' };
+      const dsl = await read(job.id, 'dsl.json');
+      const evaluation = await chat(lookup(job, 'reviewer'), [
+        { role: 'system', content: '独立检查脚本叙事、镜头、资产契合度。严格输出 JSON {"pass":true,"notes":"..."} 或 {"pass":false,"notes":"..."}。' },
+        { role: 'user', content: JSON.stringify({ brief: job.input.brief, dsl }) },
+      ], signal);
+      const result = jsonText(evaluation.text);
+      await save(job.id, 'director-review.json', result);
+      if (result.pass !== true) throw new Error('导演方案需要修改，见导演复核报告');
+      return { pass: true, model: evaluation.model, tokens: evaluation.tokens };
+    },
+    async compile(job, signal) {
+      const result = await bridge('compile', job.id, signal);
+      if (job.input.assets.some(asset => !result.assets.includes(asset))) throw new Error('实际编译资产与项目选择不一致');
+      return result;
+    },
+    async render(job, signal) { return bridge('render', job.id, signal); },
+    async voice(job, signal) {
+      const lines = job.input.lines;
+      if (!lines.length) return { cues: [], source: '无台词' };
+      const plan = job.stages.compile.result;
+      const duration = plan.frames / plan.fps;
+      const audioFolder = join(runtime, 'video', 'audio');
+      const subtitleFolder = join(runtime, 'video', 'subtitles');
+      await Promise.all([mkdir(audioFolder, { recursive: true }), mkdir(subtitleFolder, { recursive: true })]);
+      const takes = [];
+      let calls = 0;
+      let model = '';
+      const config = lookup(job, 'voice');
+      const speechUrl = config.url || urls.tts;
+      if (job.input.voiceSample && new URL(speechUrl).hostname !== 'studio-tts') {
+        throw new Error('上传的参考音频仅发送到本项目的 Docker 配音服务');
+      }
+      const reference = job.input.voiceSample ? await readFile(join(runtime, 'uploads', `${job.input.voiceSample.id}.wav`)) : null;
+      for (const [index, line] of lines.entries()) {
+        const name = `voice-${index + 1}.wav`;
+        const source = job.parent && !job.parent.regenerate?.includes(index) && job.parent.lines[index] === line &&
+          job.input.voice === job.parent.voice && job.input.tones?.[index] === job.parent.tones?.[index] &&
+          job.input.voiceSample?.sha256 === job.parent.sampleHash;
+        const cached = source ? await readFile(pathFor(job.parent.id, name)).catch(error => {
+          if (error.code !== 'ENOENT') throw error;
+          throw new Error(`第 ${index + 1} 句缺少原录音，请明确选择重新生成该句`);
+        }) : null;
+        const response = cached ? null : await request(`${speechUrl}/speech`, {
+          data: { text: line, model: config.model || undefined, instruction: [job.input.voice, job.input.tones?.[index]].filter(Boolean).join(' '),
+            reference: reference?.toString('base64') },
+          headers: config.key ? { authorization: `Bearer ${config.key}` } : {},
+          timeout: 300000, signal });
+        if (response) {
+          calls++;
+          model ||= response.headers.get('x-tts-model') ?? '';
+        }
+        const buffer = cached ?? Buffer.from(await response.arrayBuffer());
+        takes.push(wav(buffer));
+        await writeFile(pathFor(job.id, name), buffer);
+      }
+      const result = assembleVoice(lines, takes, duration, job.input.starts);
+      await writeFile(join(audioFolder, `${job.id}.wav`), result.audio);
+      await writeFile(join(subtitleFolder, `${job.id}.srt`), result.srt);
+      await writeFile(pathFor(job.id, 'subtitles.srt'), result.srt);
+      return { cues: result.cues, audio: `audio/${job.id}.wav`, subtitle: `subtitles/${job.id}.srt`,
+        model: model || config.model || undefined, calls };
+    },
+    async compose(job, signal) {
+      const plan = job.stages.compile.result;
+      const render = job.stages.render.result;
+      const voice = job.stages.voice.result;
+      if (plan.frames !== render.frames) throw new Error(`渲染输出 ${render.frames} 帧，预期 ${plan.frames} 帧`);
+      const output = `videos/${job.id}.mp4`;
+      const portrait = job.input.outputLayout === 'portrait';
+      const rough = portrait || voice.subtitle ? `videos/${job.id}-native.mp4` : output;
+      const { width, height } = plan.canvas;
+      await video(job.id, '/video/encode', { frames_dir: render.directory, pattern: 'frame*.png', input_fps: plan.fps,
+        frame_count: plan.frames, output: rough, canvas: { width, height, fps: plan.fps },
+        ...(voice.audio ? { audio: { path: voice.audio } } : {}), overwrite: true }, signal);
+      const input = portrait ? (await (await request(`${urls.portrait}/portrait/${job.id}`, {
+        method: 'POST', headers: { 'x-studio-key': key }, timeout: 510000, signal })).json()).output : rough;
+      if (voice.subtitle) await video(job.id, '/subtitle/burn', { video: input, subtitle: voice.subtitle, output,
+        style: { font_name: 'Noto Sans CJK SC', font_size: portrait ? 22 : 20, margin_v: portrait ? 42 : 18 }, overwrite: true }, signal);
+      else if (input !== output) await copyFile(join(runtime, 'video', input), join(runtime, 'video', output));
+      return { output };
+    },
+    async quality(job, signal) {
+      const plan = job.stages.compile.result;
+      const voice = job.stages.voice.result;
+      const result = await video(job.id, '/quality/check', { input: job.stages.compose.result.output,
+        ...(voice.subtitle ? { subtitle: voice.subtitle } : {}), expect_fps: plan.fps, expect_duration: plan.frames / plan.fps }, signal);
+      await save(job.id, 'quality.json', result);
+      const verdict = result.result?.verdict ?? result.result?.status;
+      if (verdict !== 'pass') throw new Error(`成片技术质检未通过（${verdict ?? '报告缺少状态'}），请查看 quality.json`);
+      if (voice.audio && !result.result?.media?.audio) throw new Error('质检没有检测到要求的配音音轨');
+      const stream = result.result?.media?.video;
+      if (job.input.outputLayout === 'portrait' && stream?.width * 16 !== stream?.height * 9) throw new Error('质检没有检测到要求的 9:16 画幅');
+      return { report: 'quality.json', verdict };
+    },
+  };
+}

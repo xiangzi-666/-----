@@ -1,0 +1,9 @@
+{
+  "rows": [],
+  "aggregate": {
+    "calls": 0,
+    "totalTokens": 0,
+    "durationMs": 0,
+    "costUsd": null
+  }
+}

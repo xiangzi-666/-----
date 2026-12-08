@@ -1,0 +1,5 @@
+/.studio-runtime/
+/studio/.env
+/studio/__pycache__/
+/studio/tts/__pycache__/
+/debug.log
