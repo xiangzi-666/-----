@@ -1,0 +1,994 @@
+{
+  "id": "MPCJ7jCDWt538OXD",
+  "name": "W0 · 选题策划",
+  "description": null,
+  "active": true,
+  "activeVersionId": "e7d6fc0b-c298-4f22-9587-07ee137c2613",
+  "createdAt": "2026-12-08T05:29:11.611Z",
+  "updatedAt": "2026-12-08T05:29:43.591Z",
+  "isArchived": false,
+  "versionId": "e7d6fc0b-c298-4f22-9587-07ee137c2613",
+  "versionCounter": 2,
+  "sourceWorkflowId": null,
+  "triggerCount": 2,
+  "nodes": [
+    {
+      "id": "e682cc43-25ed-4776-a361-4a0f737187ef",
+      "name": "每 5 分钟检查计划",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        -60
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 5
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "d7187383-9d03-4da7-8153-52d1a2733eaa",
+      "name": "手动触发选题",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        260
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ai3/w0",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "webhookId": "88d72394-2d19-4c89-9347-da155bb191f3"
+    },
+    {
+      "id": "2e29b864-8c51-4967-9740-81206ee9f11a",
+      "name": "认领到期计划",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        -60
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=http://host.docker.internal:8788/internal/ops/schedules/claim",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ workflow_id: 'W0' }) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "YV9NBExIGKxu43ya",
+          "name": "AI3 OPS KEY"
+        }
+      }
+    },
+    {
+      "id": "7410a541-bf0a-41ea-a908-8f61744205ed",
+      "name": "创建选题任务",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        260
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=http://host.docker.internal:8788/internal/ops/tasks",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ workflow_id: 'W0', trigger_type: 'manual', project_id: $json.body.project_id ?? null, input: ($json.body.input ?? $json.body ?? {}) }) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "YV9NBExIGKxu43ya",
+          "name": "AI3 OPS KEY"
+        }
+      }
+    },
+    {
+      "id": "657d225d-17bb-4e1c-bf1d-3586e4d45d85",
+      "name": "有任务可执行",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        520,
+        100
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8567da39-da5f-411c-a534-b8b37be72a97",
+              "leftValue": "={{ Boolean($json.task) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "25da1353-59bb-4ea9-be39-b6ee534d597d",
+      "name": "认证检查",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        760,
+        100
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=http://host.docker.internal:8788/internal/ops/tasks/{{ $('有任务可执行').first().json.task.task_id }}/stages/auth_check",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 900000,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({}) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "YV9NBExIGKxu43ya",
+          "name": "AI3 OPS KEY"
+        }
+      }
+    },
+    {
+      "id": "7eab837e-adcf-48f8-bb31-35aecca985e4",
+      "name": "采集素材",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        980,
+        100
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=http://host.docker.internal:8788/internal/ops/tasks/{{ $('有任务可执行').first().json.task.task_id }}/stages/collect",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 900000,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({}) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "YV9NBExIGKxu43ya",
+          "name": "AI3 OPS KEY"
+        }
+      }
+    },
+    {
+      "id": "9f7fccf8-0c7f-4864-9314-f2d71026b3ca",
+      "name": "标准化素材包",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1200,
+        100
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=http://host.docker.internal:8788/internal/ops/tasks/{{ $('有任务可执行').first().json.task.task_id }}/stages/normalize",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 900000,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({}) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "YV9NBExIGKxu43ya",
+          "name": "AI3 OPS KEY"
+        }
+      }
+    },
+    {
+      "id": "d70d776e-7518-499f-9a9e-74f611ebe98d",
+      "name": "去重",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1420,
+        100
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=http://host.docker.internal:8788/internal/ops/tasks/{{ $('有任务可执行').first().json.task.task_id }}/stages/dedupe",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 900000,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({}) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "YV9NBExIGKxu43ya",
+          "name": "AI3 OPS KEY"
+        }
+      }
+    },
+    {
+      "id": "55fb79e6-3963-4587-8011-41d02ff5192b",
+      "name": "选题策划",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1640,
+        100
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=http://host.docker.internal:8788/internal/ops/tasks/{{ $('有任务可执行').first().json.task.task_id }}/stages/ideate",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 900000,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({}) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "YV9NBExIGKxu43ya",
+          "name": "AI3 OPS KEY"
+        }
+      }
+    },
+    {
+      "id": "a324074b-49c4-4054-9114-13213de5933b",
+      "name": "创建候选项目",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1860,
+        100
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=http://host.docker.internal:8788/internal/ops/tasks/{{ $('有任务可执行').first().json.task.task_id }}/stages/create_project",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 900000,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({}) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "YV9NBExIGKxu43ya",
+          "name": "AI3 OPS KEY"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "每 5 分钟检查计划": {
+      "main": [
+        [
+          {
+            "node": "认领到期计划",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "手动触发选题": {
+      "main": [
+        [
+          {
+            "node": "创建选题任务",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "认领到期计划": {
+      "main": [
+        [
+          {
+            "node": "有任务可执行",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "创建选题任务": {
+      "main": [
+        [
+          {
+            "node": "有任务可执行",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "有任务可执行": {
+      "main": [
+        [
+          {
+            "node": "认证检查",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "认证检查": {
+      "main": [
+        [
+          {
+            "node": "采集素材",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "采集素材": {
+      "main": [
+        [
+          {
+            "node": "标准化素材包",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "标准化素材包": {
+      "main": [
+        [
+          {
+            "node": "去重",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "去重": {
+      "main": [
+        [
+          {
+            "node": "选题策划",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "选题策划": {
+      "main": [
+        [
+          {
+            "node": "创建候选项目",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "nodeGroups": [],
+  "settings": {
+    "saveManualExecutions": true,
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "timezone": "Asia/Shanghai",
+    "executionOrder": "v1",
+    "availableInMCP": true
+  },
+  "staticData": {
+    "node:每 5 分钟检查计划": {
+      "recurrenceRules": [
+        null
+      ],
+      "recurrenceRuleSignatures": [
+        null
+      ]
+    }
+  },
+  "pinData": null,
+  "meta": null,
+  "tags": [],
+  "shared": [
+    {
+      "role": "workflow:owner",
+      "workflowId": "MPCJ7jCDWt538OXD",
+      "projectId": "Hw8XgrqcwO7O1Snw",
+      "project": {
+        "id": "Hw8XgrqcwO7O1Snw",
+        "name": "x z <1083935442@qq.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "customTelemetryTags": [],
+        "creatorId": "7a02d32c-884e-48ea-9c9e-51d4c6325f31",
+        "createdAt": "2026-12-04T17:16:28.821Z",
+        "updatedAt": "2026-12-04T17:23:41.493Z"
+      },
+      "createdAt": "2026-12-08T05:29:11.616Z",
+      "updatedAt": "2026-12-08T05:29:11.616Z"
+    }
+  ],
+  "activeVersion": {
+    "versionId": "e7d6fc0b-c298-4f22-9587-07ee137c2613",
+    "workflowId": "MPCJ7jCDWt538OXD",
+    "nodes": [
+      {
+        "id": "e682cc43-25ed-4776-a361-4a0f737187ef",
+        "name": "每 5 分钟检查计划",
+        "type": "n8n-nodes-base.scheduleTrigger",
+        "typeVersion": 1.2,
+        "position": [
+          0,
+          -60
+        ],
+        "parameters": {
+          "rule": {
+            "interval": [
+              {
+                "field": "minutes",
+                "minutesInterval": 5
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "d7187383-9d03-4da7-8153-52d1a2733eaa",
+        "name": "手动触发选题",
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2,
+        "position": [
+          0,
+          260
+        ],
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "ai3/w0",
+          "responseMode": "onReceived",
+          "options": {}
+        },
+        "webhookId": "88d72394-2d19-4c89-9347-da155bb191f3"
+      },
+      {
+        "id": "2e29b864-8c51-4967-9740-81206ee9f11a",
+        "name": "认领到期计划",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          260,
+          -60
+        ],
+        "parameters": {
+          "method": "POST",
+          "url": "=http://host.docker.internal:8788/internal/ops/schedules/claim",
+          "authentication": "genericCredentialType",
+          "genericAuthType": "httpHeaderAuth",
+          "options": {
+            "timeout": 30000,
+            "response": {
+              "response": {
+                "responseFormat": "json"
+              }
+            }
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ JSON.stringify({ workflow_id: 'W0' }) }}"
+        },
+        "credentials": {
+          "httpHeaderAuth": {
+            "id": "YV9NBExIGKxu43ya",
+            "name": "AI3 OPS KEY"
+          }
+        }
+      },
+      {
+        "id": "7410a541-bf0a-41ea-a908-8f61744205ed",
+        "name": "创建选题任务",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          260,
+          260
+        ],
+        "parameters": {
+          "method": "POST",
+          "url": "=http://host.docker.internal:8788/internal/ops/tasks",
+          "authentication": "genericCredentialType",
+          "genericAuthType": "httpHeaderAuth",
+          "options": {
+            "timeout": 30000,
+            "response": {
+              "response": {
+                "responseFormat": "json"
+              }
+            }
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ JSON.stringify({ workflow_id: 'W0', trigger_type: 'manual', project_id: $json.body.project_id ?? null, input: ($json.body.input ?? $json.body ?? {}) }) }}"
+        },
+        "credentials": {
+          "httpHeaderAuth": {
+            "id": "YV9NBExIGKxu43ya",
+            "name": "AI3 OPS KEY"
+          }
+        }
+      },
+      {
+        "id": "657d225d-17bb-4e1c-bf1d-3586e4d45d85",
+        "name": "有任务可执行",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          520,
+          100
+        ],
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "8567da39-da5f-411c-a534-b8b37be72a97",
+                "leftValue": "={{ Boolean($json.task) }}",
+                "rightValue": "",
+                "operator": {
+                  "type": "boolean",
+                  "operation": "true",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        }
+      },
+      {
+        "id": "25da1353-59bb-4ea9-be39-b6ee534d597d",
+        "name": "认证检查",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          760,
+          100
+        ],
+        "parameters": {
+          "method": "POST",
+          "url": "=http://host.docker.internal:8788/internal/ops/tasks/{{ $('有任务可执行').first().json.task.task_id }}/stages/auth_check",
+          "authentication": "genericCredentialType",
+          "genericAuthType": "httpHeaderAuth",
+          "options": {
+            "timeout": 900000,
+            "response": {
+              "response": {
+                "responseFormat": "json"
+              }
+            }
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ JSON.stringify({}) }}"
+        },
+        "credentials": {
+          "httpHeaderAuth": {
+            "id": "YV9NBExIGKxu43ya",
+            "name": "AI3 OPS KEY"
+          }
+        }
+      },
+      {
+        "id": "7eab837e-adcf-48f8-bb31-35aecca985e4",
+        "name": "采集素材",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          980,
+          100
+        ],
+        "parameters": {
+          "method": "POST",
+          "url": "=http://host.docker.internal:8788/internal/ops/tasks/{{ $('有任务可执行').first().json.task.task_id }}/stages/collect",
+          "authentication": "genericCredentialType",
+          "genericAuthType": "httpHeaderAuth",
+          "options": {
+            "timeout": 900000,
+            "response": {
+              "response": {
+                "responseFormat": "json"
+              }
+            }
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ JSON.stringify({}) }}"
+        },
+        "credentials": {
+          "httpHeaderAuth": {
+            "id": "YV9NBExIGKxu43ya",
+            "name": "AI3 OPS KEY"
+          }
+        }
+      },
+      {
+        "id": "9f7fccf8-0c7f-4864-9314-f2d71026b3ca",
+        "name": "标准化素材包",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          1200,
+          100
+        ],
+        "parameters": {
+          "method": "POST",
+          "url": "=http://host.docker.internal:8788/internal/ops/tasks/{{ $('有任务可执行').first().json.task.task_id }}/stages/normalize",
+          "authentication": "genericCredentialType",
+          "genericAuthType": "httpHeaderAuth",
+          "options": {
+            "timeout": 900000,
+            "response": {
+              "response": {
+                "responseFormat": "json"
+              }
+            }
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ JSON.stringify({}) }}"
+        },
+        "credentials": {
+          "httpHeaderAuth": {
+            "id": "YV9NBExIGKxu43ya",
+            "name": "AI3 OPS KEY"
+          }
+        }
+      },
+      {
+        "id": "d70d776e-7518-499f-9a9e-74f611ebe98d",
+        "name": "去重",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          1420,
+          100
+        ],
+        "parameters": {
+          "method": "POST",
+          "url": "=http://host.docker.internal:8788/internal/ops/tasks/{{ $('有任务可执行').first().json.task.task_id }}/stages/dedupe",
+          "authentication": "genericCredentialType",
+          "genericAuthType": "httpHeaderAuth",
+          "options": {
+            "timeout": 900000,
+            "response": {
+              "response": {
+                "responseFormat": "json"
+              }
+            }
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ JSON.stringify({}) }}"
+        },
+        "credentials": {
+          "httpHeaderAuth": {
+            "id": "YV9NBExIGKxu43ya",
+            "name": "AI3 OPS KEY"
+          }
+        }
+      },
+      {
+        "id": "55fb79e6-3963-4587-8011-41d02ff5192b",
+        "name": "选题策划",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          1640,
+          100
+        ],
+        "parameters": {
+          "method": "POST",
+          "url": "=http://host.docker.internal:8788/internal/ops/tasks/{{ $('有任务可执行').first().json.task.task_id }}/stages/ideate",
+          "authentication": "genericCredentialType",
+          "genericAuthType": "httpHeaderAuth",
+          "options": {
+            "timeout": 900000,
+            "response": {
+              "response": {
+                "responseFormat": "json"
+              }
+            }
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ JSON.stringify({}) }}"
+        },
+        "credentials": {
+          "httpHeaderAuth": {
+            "id": "YV9NBExIGKxu43ya",
+            "name": "AI3 OPS KEY"
+          }
+        }
+      },
+      {
+        "id": "a324074b-49c4-4054-9114-13213de5933b",
+        "name": "创建候选项目",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          1860,
+          100
+        ],
+        "parameters": {
+          "method": "POST",
+          "url": "=http://host.docker.internal:8788/internal/ops/tasks/{{ $('有任务可执行').first().json.task.task_id }}/stages/create_project",
+          "authentication": "genericCredentialType",
+          "genericAuthType": "httpHeaderAuth",
+          "options": {
+            "timeout": 900000,
+            "response": {
+              "response": {
+                "responseFormat": "json"
+              }
+            }
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ JSON.stringify({}) }}"
+        },
+        "credentials": {
+          "httpHeaderAuth": {
+            "id": "YV9NBExIGKxu43ya",
+            "name": "AI3 OPS KEY"
+          }
+        }
+      }
+    ],
+    "connections": {
+      "每 5 分钟检查计划": {
+        "main": [
+          [
+            {
+              "node": "认领到期计划",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "手动触发选题": {
+        "main": [
+          [
+            {
+              "node": "创建选题任务",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "认领到期计划": {
+        "main": [
+          [
+            {
+              "node": "有任务可执行",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "创建选题任务": {
+        "main": [
+          [
+            {
+              "node": "有任务可执行",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "有任务可执行": {
+        "main": [
+          [
+            {
+              "node": "认证检查",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          []
+        ]
+      },
+      "认证检查": {
+        "main": [
+          [
+            {
+              "node": "采集素材",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "采集素材": {
+        "main": [
+          [
+            {
+              "node": "标准化素材包",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "标准化素材包": {
+        "main": [
+          [
+            {
+              "node": "去重",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "去重": {
+        "main": [
+          [
+            {
+              "node": "选题策划",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "选题策划": {
+        "main": [
+          [
+            {
+              "node": "创建候选项目",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "nodeGroups": [],
+    "authors": "x z",
+    "name": null,
+    "description": null,
+    "autosaved": false,
+    "createdAt": "2026-12-08T05:29:43.594Z",
+    "updatedAt": "2026-12-08T05:29:43.594Z",
+    "workflowPublishHistory": [
+      {
+        "id": 48,
+        "workflowId": "MPCJ7jCDWt538OXD",
+        "versionId": "e7d6fc0b-c298-4f22-9587-07ee137c2613",
+        "event": "activated",
+        "userId": "7a02d32c-884e-48ea-9c9e-51d4c6325f31",
+        "createdAt": "2026-12-08T05:29:43.749Z"
+      },
+      {
+        "id": 49,
+        "workflowId": "MPCJ7jCDWt538OXD",
+        "versionId": "e7d6fc0b-c298-4f22-9587-07ee137c2613",
+        "event": "deactivated",
+        "userId": "7a02d32c-884e-48ea-9c9e-51d4c6325f31",
+        "createdAt": "2026-12-08T05:29:43.981Z"
+      },
+      {
+        "id": 50,
+        "workflowId": "MPCJ7jCDWt538OXD",
+        "versionId": "e7d6fc0b-c298-4f22-9587-07ee137c2613",
+        "event": "activated",
+        "userId": "7a02d32c-884e-48ea-9c9e-51d4c6325f31",
+        "createdAt": "2026-12-08T05:29:43.982Z"
+      }
+    ]
+  },
+  "parentFolder": null
+}

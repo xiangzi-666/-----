@@ -1,0 +1,359 @@
+{
+  "name": "W5 · 作品评审",
+  "nodes": [
+    {
+      "id": "c7e2321a-5398-497a-b46d-e96ba90e3c5b",
+      "name": "手动触发评审",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ai3/w5",
+        "responseMode": "onReceived",
+        "options": {}
+      }
+    },
+    {
+      "id": "4ff67846-8d5d-4d79-8a00-6baeddac082e",
+      "name": "创建评审任务",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=http://host.docker.internal:8788/internal/ops/tasks",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ workflow_id: 'W5', trigger_type: 'manual', project_id: $json.body.project_id ?? null, input: ($json.body.input ?? $json.body ?? {}) }) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "YV9NBExIGKxu43ya",
+          "name": "AI3 OPS KEY"
+        }
+      }
+    },
+    {
+      "id": "9a87abdf-063c-498e-ae45-b57058c66aa8",
+      "name": "技术质检门禁",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        500,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=http://host.docker.internal:8788/internal/ops/tasks/{{ $('创建评审任务').first().json.task.task_id }}/stages/tech_gate",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 900000,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({}) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "YV9NBExIGKxu43ya",
+          "name": "AI3 OPS KEY"
+        }
+      }
+    },
+    {
+      "id": "6635868d-2a1b-4c17-b981-9350cbee4c64",
+      "name": "AI 内容评审",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        740,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=http://host.docker.internal:8788/internal/ops/tasks/{{ $('创建评审任务').first().json.task.task_id }}/stages/ai_review",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 900000,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({}) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "YV9NBExIGKxu43ya",
+          "name": "AI3 OPS KEY"
+        }
+      }
+    },
+    {
+      "id": "b42950db-5903-4cc5-a1bd-ca6f45a2c1f0",
+      "name": "人工审片",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        980,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=http://host.docker.internal:8788/internal/ops/tasks/{{ $('创建评审任务').first().json.task.task_id }}/stages/human_gate",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 900000,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({}) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "YV9NBExIGKxu43ya",
+          "name": "AI3 OPS KEY"
+        }
+      }
+    },
+    {
+      "id": "8e038f4b-5b1b-43f7-99bb-a1d385b21a3b",
+      "name": "需要等待人工",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1220,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "551cac62-e686-4f31-b663-c56df0d898f6",
+              "leftValue": "={{ $json.gate === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "403a4886-db34-4d2b-bfd9-89c566bac952",
+      "name": "暂停等待审片",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1460,
+        -80
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "0c5ac59d-1049-4399-8e0c-0b620f255145",
+      "name": "反馈归档",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1460,
+        80
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=http://host.docker.internal:8788/internal/ops/tasks/{{ $('创建评审任务').first().json.task.task_id }}/stages/feedback_save",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 900000,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({}) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "YV9NBExIGKxu43ya",
+          "name": "AI3 OPS KEY"
+        }
+      }
+    },
+    {
+      "id": "0785ca65-d201-4bc0-87d2-863a88ff52d3",
+      "name": "返工任务",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1700,
+        80
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=http://host.docker.internal:8788/internal/ops/tasks/{{ $('创建评审任务').first().json.task.task_id }}/stages/rework",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 900000,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({}) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "YV9NBExIGKxu43ya",
+          "name": "AI3 OPS KEY"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "手动触发评审": {
+      "main": [
+        [
+          {
+            "node": "创建评审任务",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "创建评审任务": {
+      "main": [
+        [
+          {
+            "node": "技术质检门禁",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "技术质检门禁": {
+      "main": [
+        [
+          {
+            "node": "AI 内容评审",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI 内容评审": {
+      "main": [
+        [
+          {
+            "node": "人工审片",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "人工审片": {
+      "main": [
+        [
+          {
+            "node": "需要等待人工",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "反馈归档": {
+      "main": [
+        [
+          {
+            "node": "返工任务",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "需要等待人工": {
+      "main": [
+        [
+          {
+            "node": "暂停等待审片",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "反馈归档",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "saveManualExecutions": true,
+    "timezone": "Asia/Shanghai"
+  },
+  "description": "技术质检 → AI 评审（未配模型则跳过）→ 人工审片门禁 → 意见归档 → 返工"
+}

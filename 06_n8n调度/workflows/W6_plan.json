@@ -1,0 +1,329 @@
+{
+  "name": "W6 · 导演优化（独立）",
+  "nodes": [
+    {
+      "id": "e8c09b70-0853-4c58-a00b-f73f689cc346",
+      "name": "每 10 分钟检查优化任务",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        -60
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 10
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ef51b1a7-4c9e-47ac-8fa6-1482b58bdcc8",
+      "name": "手动触发优化",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        220
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ai3/w6",
+        "responseMode": "onReceived",
+        "options": {}
+      }
+    },
+    {
+      "id": "4c358d7e-66b2-47be-8444-a3ba98e4f8d0",
+      "name": "认领优化任务",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        -60
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=http://host.docker.internal:8788/internal/ops/tasks/claim",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ workflow_id: 'W6' }) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "YV9NBExIGKxu43ya",
+          "name": "AI3 OPS KEY"
+        }
+      }
+    },
+    {
+      "id": "1ed5ce5c-68c5-4732-a1c0-3fec4c021c00",
+      "name": "创建优化任务",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        220
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=http://host.docker.internal:8788/internal/ops/tasks",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ workflow_id: 'W6', trigger_type: 'manual', project_id: $json.body.project_id ?? null, input: ($json.body.input ?? $json.body ?? {}) }) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "YV9NBExIGKxu43ya",
+          "name": "AI3 OPS KEY"
+        }
+      }
+    },
+    {
+      "id": "1a1d8da6-27e0-41a6-9791-370ece39b9f4",
+      "name": "有优化任务",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        520,
+        80
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "72aaa22f-718b-42d5-bde7-3f26189fe81b",
+              "leftValue": "={{ Boolean($json.task) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "37979ab4-93a6-477b-957c-f30c1df49883",
+      "name": "收集评审与运营信号",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        760,
+        80
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=http://host.docker.internal:8788/internal/ops/tasks/{{ $('有优化任务').first().json.task.task_id }}/stages/collect_signals",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 900000,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({}) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "YV9NBExIGKxu43ya",
+          "name": "AI3 OPS KEY"
+        }
+      }
+    },
+    {
+      "id": "68169a0f-6c65-4474-a1fd-2ad43483d326",
+      "name": "整理导演策略建议",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1000,
+        80
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=http://host.docker.internal:8788/internal/ops/tasks/{{ $('有优化任务').first().json.task.task_id }}/stages/propose_updates",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 900000,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({}) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "YV9NBExIGKxu43ya",
+          "name": "AI3 OPS KEY"
+        }
+      }
+    },
+    {
+      "id": "42b3e58d-ef67-44ff-a167-fdf4b5d71ca0",
+      "name": "写入策略知识库",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1240,
+        80
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=http://host.docker.internal:8788/internal/ops/tasks/{{ $('有优化任务').first().json.task.task_id }}/stages/knowledge_save",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 900000,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({}) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "YV9NBExIGKxu43ya",
+          "name": "AI3 OPS KEY"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "每 10 分钟检查优化任务": {
+      "main": [
+        [
+          {
+            "node": "认领优化任务",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "手动触发优化": {
+      "main": [
+        [
+          {
+            "node": "创建优化任务",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "认领优化任务": {
+      "main": [
+        [
+          {
+            "node": "有优化任务",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "创建优化任务": {
+      "main": [
+        [
+          {
+            "node": "有优化任务",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "收集评审与运营信号": {
+      "main": [
+        [
+          {
+            "node": "整理导演策略建议",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "整理导演策略建议": {
+      "main": [
+        [
+          {
+            "node": "写入策略知识库",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "有优化任务": {
+      "main": [
+        [
+          {
+            "node": "收集评审与运营信号",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "saveManualExecutions": true,
+    "timezone": "Asia/Shanghai"
+  },
+  "description": "独立工作流：评审与运营反馈 → 策略建议 → 知识库；不改动日常生产工作流"
+}

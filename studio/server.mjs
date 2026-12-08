@@ -8,9 +8,9 @@ import { promisify } from 'node:util';
 import { setTimeout as delay } from 'node:timers/promises';
 import { chat, createPipeline, request } from './pipeline.mjs';
 import { stages } from './workflow.mjs';
-import { openDatabase, tableCounts, createSealer, fail, getRecord } from './db.mjs';
-import { modelApi, resolveAgentConfig, recordUsage } from './models.mjs';
-import { projectApi } from './projects.mjs';
+import { openDatabase, tableCounts, createSealer, fail, getRecord, listRecords } from './db.mjs';
+import { modelApi, resolveAgentConfig, recordUsage, freezeModelSnapshot } from './models.mjs';
+import { projectApi, productionPlanInput } from './projects.mjs';
 import { directorApi } from './directorClient.mjs';
 
 const runCommand = promisify(execFile);
@@ -99,6 +99,82 @@ const pipeline = createPipeline({ runtime, project, urls, key, lookup(job, node)
   const config = job.config[node] ?? {};
   return { ...config, key: sealer.open(config.key) };
 } });
+
+// n8n / 调度适配器入口：容器内走 host.docker.internal，宿主机直连则回退 127.0.0.1。
+const OPS_BASE = process.env.STUDIO_OPS ?? 'http://host.docker.internal:8788';
+const OPS_FALLBACK = process.env.STUDIO_OPS_FALLBACK ?? 'http://127.0.0.1:8788';
+const W2_WEBHOOK = process.env.STUDIO_N8N_W2 ?? 'http://n8n:5678/webhook/ai3/w2';
+
+async function opsToken() {
+  for (const candidate of [join(project, '06_n8n调度', 'data', 'ops.token'), join(runtime, 'ops.token')]) {
+    const value = await readFile(candidate, 'utf8').catch(() => '');
+    if (value.trim()) return value.trim();
+  }
+  throw fail(503, '调度适配器令牌不可用：请先在 06_n8n调度 启动调度适配器');
+}
+
+async function opsRequest(method, path, payload) {
+  const token = await opsToken();
+  let lastError;
+  for (const base of [OPS_BASE, OPS_FALLBACK]) {
+    try {
+      const response = await fetch(`${base}${path}`, {
+        method, headers: { 'content-type': 'application/json', 'x-ops-key': token },
+        body: payload === undefined ? undefined : JSON.stringify(payload), signal: AbortSignal.timeout(30000),
+      });
+      const text = await response.text();
+      let body = {};
+      try { body = text ? JSON.parse(text) : {}; } catch { body = { error: text.slice(0, 300) }; }
+      if (!response.ok) {
+        const error = fail(response.status, body.error ?? `调度适配器 HTTP ${response.status}`);
+        error.code = body.code ?? `OPS_HTTP_${response.status}`;
+        throw error;
+      }
+      return body;
+    } catch (error) {
+      if (error.status) throw error;
+      lastError = error;
+    }
+  }
+  throw fail(503, `调度适配器不可达：${String(lastError?.message ?? '').slice(0, 200)}`);
+}
+
+/** 把工作台的导演模型绑定转成导演服务 /v1/tasks 的 modelConfig；未绑定返回 null，由上层如实阻断。 */
+function directorModelConfig(override) {
+  const bound = resolveAgentConfig(db, sealer, 'director', override);
+  if (!bound) return null;
+  return {
+    providerId: bound.providerId ?? undefined,
+    modelId: bound.modelId ?? undefined,
+    // 导演服务在宿主机运行：容器内登记的 host.docker.internal 需要换回回环地址。
+    baseUrl: String(bound.url ?? '').replace('host.docker.internal', '127.0.0.1').replace('://localhost', '://127.0.0.1'),
+    modelName: bound.model,
+    params: bound.params ?? undefined,
+    capabilities: bound.capabilities ?? undefined,
+    apiKey: bound.key || undefined,
+  };
+}
+
+function runtimePath(value) {
+  const normalized = String(value ?? '').replaceAll('\\', '/');
+  const marker = '/.studio-runtime/';
+  const at = normalized.indexOf(marker);
+  return at >= 0 ? join(runtime, normalized.slice(at + marker.length)) : value;
+}
+
+async function previewInfo(id) {
+  const manifest = JSON.parse(await readFile(join(runtime, 'jobs', id, 'render-manifest.json'), 'utf8').catch(() => 'null'));
+  if (!manifest) return null;
+  const frames = manifest.frames ?? {};
+  return {
+    frames: Number(frames.count ?? manifest.total_frames ?? 0),
+    fps: Number(manifest.fps ?? 30),
+    duration: Number(((frames.count ?? manifest.total_frames ?? 0) / (manifest.fps ?? 30)).toFixed(3)),
+    root: manifest.frames_sha256_root ?? manifest.render?.frames_sha256_root ?? null,
+    dir: frames.dir ? runtimePath(frames.dir) : null,
+    status: manifest.status ?? null,
+  };
+}
 
 async function body(request, limit = 65536) {
   const chunks = [];
@@ -191,11 +267,13 @@ async function createJob(id, input, parent) {
   value.projectId = typeof input.projectId === 'string' && input.projectId ? input.projectId : null;
   value.scriptVersionId = typeof input.scriptVersionId === 'string' && input.scriptVersionId ? input.scriptVersionId : null;
   value.planVersionId = typeof input.planVersionId === 'string' && input.planVersionId ? input.planVersionId : null;
+  value.directorTaskId = typeof input.directorTaskId === 'string' && input.directorTaskId ? input.directorTaskId : null;
+  value.parentPlanVersionId = typeof input.parentPlanVersionId === 'string' && input.parentPlanVersionId ? input.parentPlanVersionId : null;
   value.modelOverrides = modelOverrides;
   value.budget = input.budget && typeof input.budget === 'object' ? input.budget : null;
   if (value.projectId && !getRecord(db, 'projects', value.projectId)) throw fail(400, '所选项目不存在');
   if (value.scriptVersionId && !getRecord(db, 'script_versions', value.scriptVersionId)) throw fail(400, '所选剧本版本不存在');
-  if (value.planVersionId && !getRecord(db, 'plan_versions', value.planVersionId)) throw fail(400, '所选方案版本不存在');
+  if (value.planVersionId) value.dsl = productionPlanInput(db, value.projectId, value.planVersionId, input.dsl);
 
   const config = Object.fromEntries(nodes.map(node => [node, getSetting(node)]));
   for (const node of ['director', 'reviewer']) {
@@ -205,6 +283,8 @@ async function createJob(id, input, parent) {
         url: bound.url, model: bound.model,
         key: bound.key ? sealer.seal(bound.key) : '',
         modelId: bound.modelId, providerId: bound.providerId,
+        capabilities: bound.capabilities ?? null, params: bound.params ?? null,
+        snapshot: freezeModelSnapshot(bound),
       };
     }
   }
@@ -319,6 +399,13 @@ async function handle(requestIn, response) {
     const supplied = Buffer.from(requestIn.headers['x-studio-key'] ?? '');
     const expected = Buffer.from(key);
     if (supplied.length !== expected.length || !timingSafeEqual(supplied, expected)) throw fail(401, '执行密钥无效');
+    // 调度器取导演模型绑定：只返回一次解析后的配置，密钥不出现在任务记录与日志里。
+    if (path === '/internal/agents/director-config') {
+      if (method !== 'POST') throw fail(405, '仅支持 POST');
+      const input = await body(requestIn);
+      const config = directorModelConfig(input?.modelId ?? null);
+      return reply(config ? { configured: true, ...config } : { configured: false, error: '工作台未绑定 director 模型，导演 Agent 无法调用' }, config ? 200 : 409);
+    }
     const name = path.split('/').at(-1);
     if (method !== 'POST' || !stages.includes(name)) throw fail(404, '步骤无效');
     return reply(await stage(name, await body(requestIn)));
@@ -361,6 +448,70 @@ async function handle(requestIn, response) {
     db.prepare('INSERT INTO settings VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET value=excluded.value').run(node, JSON.stringify(value));
     return reply({ ok: true });
   }
+  // ---- 导演任务：真实模型绑定下发 + 异步任务代理 ----
+  if (method === 'POST' && path === '/api/director/tasks') {
+    const modelConfig = directorModelConfig(payload?.modelOverrides?.director ?? null);
+    if (!modelConfig) throw fail(409, '工作台未绑定 director 模型：请先在模型与 Agent 管理中完成绑定与能力测试');
+    const started = await directorApi('POST', path, { ...payload, modelConfig, reviewRequired: false });
+    return reply(started.body, started.status);
+  }
+
+  // ---- 导演产物入库：展示方案与可编译 DSL 分开保存，并回填导演任务 / 方案版本关联 ----
+  if (method === 'POST' && path === '/api/plans/from-director') {
+    const directorTaskId = String(payload.directorTaskId ?? '');
+    if (!/^task-[a-z0-9-]+$/.test(directorTaskId)) throw fail(400, '导演任务编号无效');
+    const bridge = await opsRequest('GET', `/internal/ops/director/tasks/${directorTaskId}`);
+    if (!bridge.dsl) throw fail(409, `导演任务 ${directorTaskId} 尚未产出可编译 DSL（状态 ${bridge.task?.state ?? 'unknown'}）`);
+    const result = bridge.result ?? {};
+    const saved = await projectApi('POST', '/api/plans', {
+      projectId: payload.projectId, scriptVersionId: payload.scriptVersionId ?? null,
+      parentId: payload.parentPlanId ?? null, dsl: bridge.dsl, plan: result.plan ?? null,
+      source: 'agent', status: 'draft',
+      reviewNotes: (result.review?.aiReview?.notes ?? []).join('\n').slice(0, 5000) || null,
+      directorTaskId, productionId: result.productionId ?? null,
+      preview: result.preview ?? null,
+      toolUsage: result.plan?.toolUsage ?? [],
+    }, { db });
+    return reply(saved.body, saved.status);
+  }
+
+  // ---- 调度适配器 / n8n 入口：由现有工作台发起 W2，再由 n8n 执行真实阶段 ----
+  if (method === 'POST' && path === '/api/ops/tasks') {
+    const workflow = String(payload.workflow_id ?? '');
+    if (!['W2', 'W5'].includes(workflow)) throw fail(400, '工作台只允许提交 W2 导演创作与 W5 作品评审');
+    // 不显式传 idempotency_key：studio 与 n8n 用同一份 body 计算同一个键，避免重复建任务。
+    const taskRequest = { workflow_id: workflow, trigger_type: 'manual', project_id: payload.project_id ?? null, input: payload.input ?? {} };
+    const created = await opsRequest('POST', '/internal/ops/tasks', taskRequest);
+    const webhook = workflow === 'W2' ? W2_WEBHOOK : (process.env.STUDIO_N8N_W5 ?? 'http://n8n:5678/webhook/ai3/w5');
+    const trigger = await request(webhook, { data: taskRequest, timeout: 8000 }).then(() => 'triggered').catch(error => `trigger_failed: ${String(error.message).slice(0, 160)}`);
+    return reply({ task: created.task, reused: Boolean(created.reused), n8n: trigger }, 202);
+  }
+  const opsTaskMatch = /^\/api\/ops\/tasks\/([a-f0-9-]{36})(?:\/(confirm|run|retry))?$/.exec(path);
+  if (opsTaskMatch) {
+    const [, id, action] = opsTaskMatch;
+    if (method === 'GET' && !action) return reply(await opsRequest('GET', `/internal/ops/tasks/${id}`));
+    if (method === 'POST' && action === 'confirm') {
+      return reply(await opsRequest('POST', `/internal/ops/tasks/${id}/confirm`, { approve: payload.approve === true, notes: payload.notes ?? '', by: 'workbench' }));
+    }
+    if (method === 'POST' && action === 'run') return reply(await opsRequest('POST', `/internal/ops/tasks/${id}/run`, {}));
+    if (method === 'POST' && action === 'retry') return reply(await opsRequest('POST', `/internal/ops/tasks/${id}/retry`, {}));
+  }
+
+  // ---- 导演预演帧：真实 Godot 产物按任务号回看 ----
+  const previewMatch = /^\/api\/preview\/([a-f0-9-]{36})(?:\/(frame\/(\d+))?|\/manifest)?$/.exec(path);
+  if (previewMatch && ['GET', 'HEAD'].includes(method)) {
+    const [, id, framePath, frameIndex] = previewMatch;
+    if (framePath) {
+      const info = await previewInfo(id);
+      if (!info?.dir) throw fail(404, '该任务还没有预演帧');
+      const file = join(info.dir, `frame${String(Number(frameIndex)).padStart(8, '0')}.png`);
+      return stream(requestIn, response, file);
+    }
+    const info = await previewInfo(id);
+    if (!info) throw fail(404, '该任务还没有预演清单');
+    return reply(info);
+  }
+
   const modelResult = await modelApi(method, path, payload, { db, sealer, request });
   if (modelResult) return reply(modelResult.body, modelResult.status);
   const projectResult = await projectApi(method, path, payload, { db });

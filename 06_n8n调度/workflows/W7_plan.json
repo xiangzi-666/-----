@@ -1,0 +1,359 @@
+{
+  "name": "W7 · 抖音发布",
+  "nodes": [
+    {
+      "id": "49fa64d6-421a-4c61-88b2-6099970c3a65",
+      "name": "手动触发发布",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ai3/w7",
+        "responseMode": "onReceived",
+        "options": {}
+      }
+    },
+    {
+      "id": "1da87c6c-091c-4ae8-9554-930e3cb6bb35",
+      "name": "创建发布任务",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=http://host.docker.internal:8788/internal/ops/tasks",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ workflow_id: 'W7', trigger_type: 'manual', project_id: $json.body.project_id ?? null, input: ($json.body.input ?? $json.body ?? {}) }) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "YV9NBExIGKxu43ya",
+          "name": "AI3 OPS KEY"
+        }
+      }
+    },
+    {
+      "id": "87801e9d-711d-45e5-8b69-256d5b98cf11",
+      "name": "发布资料准备",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        500,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=http://host.docker.internal:8788/internal/ops/tasks/{{ $('创建发布任务').first().json.task.task_id }}/stages/prepare_publish",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 900000,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({}) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "YV9NBExIGKxu43ya",
+          "name": "AI3 OPS KEY"
+        }
+      }
+    },
+    {
+      "id": "5af2b1ee-4802-4602-bfd2-f8aeeab30a40",
+      "name": "平台预检",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        740,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=http://host.docker.internal:8788/internal/ops/tasks/{{ $('创建发布任务').first().json.task.task_id }}/stages/platform_preflight",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 900000,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({}) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "YV9NBExIGKxu43ya",
+          "name": "AI3 OPS KEY"
+        }
+      }
+    },
+    {
+      "id": "af05216a-7222-4777-ae5c-dc0068b2d449",
+      "name": "人工发布确认",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        980,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=http://host.docker.internal:8788/internal/ops/tasks/{{ $('创建发布任务').first().json.task.task_id }}/stages/human_confirm",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 900000,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({}) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "YV9NBExIGKxu43ya",
+          "name": "AI3 OPS KEY"
+        }
+      }
+    },
+    {
+      "id": "29c89e45-bbb2-4f1f-abb3-0c0feaafc765",
+      "name": "等待人工确认",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1220,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "6d2d93c9-8c20-443d-9b8c-7cc1d6d392d2",
+              "leftValue": "={{ $json.gate === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "c450e8b0-db35-4d92-aa92-6fa692d2b597",
+      "name": "暂停等待确认",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1460,
+        -80
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "887aa245-3734-477e-9522-b55451706b6a",
+      "name": "CLI 投稿",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1460,
+        80
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=http://host.docker.internal:8788/internal/ops/tasks/{{ $('创建发布任务').first().json.task.task_id }}/stages/publish_cli",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 900000,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({}) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "YV9NBExIGKxu43ya",
+          "name": "AI3 OPS KEY"
+        }
+      }
+    },
+    {
+      "id": "84d5c273-024b-47b0-81c6-12289d0efd64",
+      "name": "发布记录",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1700,
+        80
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=http://host.docker.internal:8788/internal/ops/tasks/{{ $('创建发布任务').first().json.task.task_id }}/stages/publish_record",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 900000,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({}) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "YV9NBExIGKxu43ya",
+          "name": "AI3 OPS KEY"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "手动触发发布": {
+      "main": [
+        [
+          {
+            "node": "创建发布任务",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "创建发布任务": {
+      "main": [
+        [
+          {
+            "node": "发布资料准备",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "发布资料准备": {
+      "main": [
+        [
+          {
+            "node": "平台预检",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "平台预检": {
+      "main": [
+        [
+          {
+            "node": "人工发布确认",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "人工发布确认": {
+      "main": [
+        [
+          {
+            "node": "等待人工确认",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CLI 投稿": {
+      "main": [
+        [
+          {
+            "node": "发布记录",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "等待人工确认": {
+      "main": [
+        [
+          {
+            "node": "暂停等待确认",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "CLI 投稿",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "saveManualExecutions": true,
+    "timezone": "Asia/Shanghai"
+  },
+  "description": "资料准备 → 平台预检 → 人工确认门禁 → CLI 投稿（501 阻断并记录）"
+}

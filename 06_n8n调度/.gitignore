@@ -1,0 +1,4 @@
+data/
+evidence/*
+node_modules/
+*.log

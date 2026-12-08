@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { randomUUID, createHash } from 'node:crypto';
 import { getRecord, listRecords, putRecord, fail } from './db.mjs';
 
 const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/;
@@ -36,6 +36,33 @@ export function diffPlans(parentDsl, dsl) {
   const changed = [...currentMap.keys()].filter(id => parentMap.has(id)
     && JSON.stringify(parentMap.get(id)) !== JSON.stringify(currentMap.get(id)));
   return { added, removed, changed, note: '第一阶段整帧重新渲染；尚未实现镜头级增量渲染。' };
+}
+
+/** 递归按键名排序后序列化，用于 DSL 规范化比较（忽略键顺序差异）。 */
+function sortKeys(value) {
+  if (Array.isArray(value)) return value.map(sortKeys);
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(Object.keys(value).sort().map(key => [key, sortKeys(value[key])]));
+  }
+  return value;
+}
+function canonicalDsl(dsl) {
+  return JSON.stringify(sortKeys(dsl));
+}
+
+/**
+ * 正式生产输入校验：方案必须存在、归属所选项目、状态为 approved，
+ * 且（若同时提交 DSL）与方案内 DSL 键排序规范化后一致；返回方案内 DSL 作为输入。
+ */
+export function productionPlanInput(db, projectId, planVersionId, inputDsl) {
+  const plan = getRecord(db, 'plan_versions', planVersionId);
+  if (!plan) throw fail(400, '所选方案版本不存在');
+  if (projectId && plan.projectId !== projectId) throw fail(400, '方案版本不属于所选项目');
+  if (plan.status !== 'approved') throw fail(409, '方案尚未确认，不能进入正式生产');
+  if (inputDsl !== undefined && canonicalDsl(inputDsl) !== canonicalDsl(plan.dsl)) {
+    throw fail(400, '提交的 DSL 与已确认方案不一致');
+  }
+  return plan.dsl;
 }
 
 export async function projectApi(method, path, body, deps) {
@@ -114,17 +141,25 @@ export async function projectApi(method, path, body, deps) {
       throw fail(400, '父方案版本无效');
     }
     if (!body.dsl || typeof body.dsl !== 'object') throw fail(400, '方案缺少 DSL 文档');
+    if (body.plan !== undefined && (typeof body.plan !== 'object' || body.plan === null)) throw fail(400, '导演展示方案必须是 JSON 对象');
     const parent = parentId ? getRecord(db, 'plan_versions', parentId) : null;
     const diff = parent ? diffPlans(parent.dsl, body.dsl) : null;
     const record = {
       id: randomUUID(), projectId, scriptVersionId: scriptVersionId || null,
       versionNo: nextVersion(db, 'plan_versions', projectId),
+      // 两个字段刻意分开：dsl 是可编译文档，plan 是导演给用户看的展示方案。
+      // 旧实现把展示方案当成 DSL 保存，导致 W4 编译失败；此处不再复用同一字段。
       dsl: body.dsl,
+      plan: body.plan ?? null,
+      dslSha256: createHash('sha256').update(JSON.stringify(body.dsl)).digest('hex'),
       source: ['agent', 'import', 'manual'].includes(body.source) ? body.source : 'manual',
       parentId, diff,
       status: PLAN_STATUS.includes(body.status) ? body.status : 'draft',
       reviewNotes: body.reviewNotes ?? null,
       jobId: body.jobId ?? null,
+      directorTaskId: typeof body.directorTaskId === 'string' ? body.directorTaskId : null,
+      productionId: typeof body.productionId === 'string' ? body.productionId : null,
+      preview: body.preview && typeof body.preview === 'object' ? body.preview : null,
       toolUsage: Array.isArray(body.toolUsage) ? body.toolUsage.slice(0, 200) : [],
       createdAt: now(), updatedAt: now(),
     };
@@ -150,6 +185,8 @@ export async function projectApi(method, path, body, deps) {
       }
       if (body.reviewNotes !== undefined) next.reviewNotes = String(body.reviewNotes).slice(0, 5000);
       if (body.jobId !== undefined) next.jobId = body.jobId;
+      // 预演发生在方案保存之后：godot_preview 完成后把真实帧信息回填到同一方案版本。
+      if (body.preview !== undefined) next.preview = body.preview && typeof body.preview === 'object' ? body.preview : null;
       next.updatedAt = now();
       putRecord(db, 'plan_versions', id, next);
       return { status: 200, body: next };
