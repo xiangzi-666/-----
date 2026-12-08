@@ -1,0 +1,115 @@
+{
+  "task": {
+    "id": "task-mxeg7fwf-7f3261",
+    "productionId": "qa-independent-20261208",
+    "title": "黄昏信号 · 独立验收 v1",
+    "brief": "黄昏检修平台（scene/platform_dusk）：检修员 pilot_scout 从画面左侧走上平台，走到控制柱前，按下按钮 button_l，信号灯由暗转亮；他退后一步观察确认，再转身离开。3 个镜头：走近 5 秒、按压与亮灯 8 秒、退后离开 5 秒，总长 18 秒，无对白。第三个镜头保持全景，让观众看到信号亮起。",
+    "script": "检修员按下按钮，信号亮了。他退后一步，确认灯稳定。然后转身离开。",
+    "mode": "api",
+    "modelConfig": null,
+    "modelSnapshot": {
+      "agentKey": "director",
+      "providerId": null,
+      "modelId": null,
+      "baseUrl": "http://127.0.0.1:18080/v1",
+      "modelName": "qwen3-4b-instruct",
+      "params": {
+        "temperature": 0.25,
+        "topP": 0.9,
+        "maxTokens": 4096,
+        "timeoutMs": 300000,
+        "retries": 1
+      },
+      "capabilities": null,
+      "frozenAt": "2026-12-08T08:39:34.719Z",
+      "hash": "549ddcf2254eb1fa8a1a3e62f26c95e3"
+    },
+    "state": "succeeded",
+    "phase": "finalize",
+    "planState": "previewed",
+    "planVersion": 1,
+    "parentTaskId": null,
+    "instruction": null,
+    "createdAt": "2026-12-08T08:39:34.719Z",
+    "updatedAt": "2026-12-08T08:42:13.784Z",
+    "startedAt": "2026-12-08T08:39:34.74Z",
+    "finishedAt": "2026-12-08T08:42:13.713Z",
+    "budget": {
+      "maxWallClockMs": 1800000,
+      "maxTokens": 1000000,
+      "maxToolCalls": 40,
+      "maxModelCalls": 24,
+      "maxCostUsd": null
+    },
+    "usage": {
+      "wallClockMs": 150908,
+      "inputTokens": 111627,
+      "outputTokens": 3909,
+      "totalTokens": 115536,
+      "toolCalls": 13,
+      "modelCalls": 9,
+      "costUsd": null
+    },
+    "review": {
+      "required": false,
+      "round": 0,
+      "maxRounds": 2,
+      "decision": null,
+      "notes": null,
+      "reviewer": null,
+      "decidedAt": null,
+      "history": [],
+      "aiReview": {
+        "status": "passed",
+        "model": "qwen3-4b-instruct",
+        "modelId": null,
+        "providerId": null,
+        "score": 95,
+        "pass": true,
+        "summary": "方案叙事清晰、镜头语法严谨，完全符合资产与引擎约束，可进入真实预演。",
+        "notes": [
+          "镜头节奏精准匹配创作要求，三阶段叙事结构完整",
+          "所有动作与状态变化均有明确视觉锚点，无模糊表达",
+          "资产引用与坐标范围完全在引擎支持范围内",
+          "时长与帧数计算准确，符合30fps下18秒总时长要求",
+          "无阻断性技术风险，按压接触帧由系统解算但已明确标注"
+        ],
+        "shotNotes": [
+          {
+            "shotId": "shot-01",
+            "issue": "无",
+            "suggestion": "保持eye-level视角与平台边缘参照，强化空间纵深感"
+          },
+          {
+            "shotId": "shot-02",
+            "issue": "无",
+            "suggestion": "确保按钮按压接触帧（contactFrame=8）在预演中被正确渲染，建议在build_dsl阶段加入接触帧验证逻辑"
+          },
+          {
+            "shotId": "shot-03",
+            "issue": "无",
+            "suggestion": "全景恢复时需确保信号灯持续亮起，避免在退场过程中熄灭"
+          }
+        ],
+        "usage": {
+          "inputTokens": 2626,
+          "outputTokens": 231,
+          "modelCalls": 1
+        },
+        "error": null,
+        "at": "2026-12-08T08:42:05.707Z"
+      }
+    },
+    "attempts": 1,
+    "maxAttempts": 1,
+    "threadId": "qwen3-4b-instruct#549ddcf2",
+    "workspace": "E:\\AnimationLab\\director-agent\\workspace\\qa-independent-20261208\\runs\\task-mxeg7fwf-7f3261",
+    "resultPath": "E:\\AnimationLab\\director-agent\\data\\tasks\\task-mxeg7fwf-7f3261\\result.json",
+    "failure": null,
+    "idempotencyKey": null,
+    "tags": [
+      "qa-independent",
+      "project:4c73b9da-fd4f-4262-9aab-e2bab301395e"
+    ]
+  }
+}

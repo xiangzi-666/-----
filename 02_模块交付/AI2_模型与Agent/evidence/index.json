@@ -1,0 +1,62 @@
+[
+  {
+    "version": 1,
+    "taskId": "task-mxeaqwkc-95a075",
+    "parentTaskId": null,
+    "instruction": null,
+    "planState": "validated",
+    "hash": "f6da8635fdd3fe978f812cf16c843cce4cd839a44cb045b58b1eb73835c33543",
+    "createdAt": "2026-12-08T06:13:15.929Z",
+    "file": "v1.json"
+  },
+  {
+    "version": 2,
+    "taskId": "task-mxeb2ih8-d437ff",
+    "parentTaskId": null,
+    "instruction": null,
+    "planState": "preview_failed",
+    "hash": "f3a619d5c90ae1dd840a1c018a0ff381073b08b1dec466e486399d125489fa8e",
+    "createdAt": "2026-12-08T06:20:14.678Z",
+    "file": "v2.json"
+  },
+  {
+    "version": 3,
+    "taskId": "task-mxebar9l-babc80",
+    "parentTaskId": "task-mxeb2ih8-d437ff",
+    "instruction": "第二个镜头慢一点，角色按下按钮之后停顿一秒，再切换镜头。",
+    "planState": "previewed",
+    "hash": "0bc8feddda038da16a31e26d19c759a89312a361d60b80e57d8b40426374680d",
+    "createdAt": "2026-12-08T06:30:02.378Z",
+    "file": "v3.json"
+  },
+  {
+    "version": 4,
+    "taskId": "task-mxec9c0a-667f54",
+    "parentTaskId": "task-mxebar9l-babc80",
+    "instruction": "第二个镜头慢一点，角色按下按钮之后停顿一秒，再切换镜头。",
+    "planState": "previewed",
+    "hash": "6f7c8212da340027d08b6a914ab86e419fb862381fcf0365ec49a019d2a19ec7",
+    "createdAt": "2026-12-08T06:54:39.281Z",
+    "file": "v4.json"
+  },
+  {
+    "version": 5,
+    "taskId": "task-mxecis19-a8c97a",
+    "parentTaskId": "task-mxebar9l-babc80",
+    "instruction": "第二个镜头慢一点，角色按下按钮之后停顿一秒，再切换镜头。",
+    "planState": "previewed",
+    "hash": "0d0e013a2bb895288ba5fee41b3d7a034d0d449dcc383be6880d1d519bb60f43",
+    "createdAt": "2026-12-08T07:02:20.063Z",
+    "file": "v5.json"
+  },
+  {
+    "version": 6,
+    "taskId": "task-mxecsjmb-b8a41f",
+    "parentTaskId": "task-mxebar9l-babc80",
+    "instruction": "第二个镜头慢一点，角色按下按钮之后停顿一秒，再切换镜头。",
+    "planState": "previewed",
+    "hash": "e2c61353e62686f8d69f6f7d1aedef1aa848f3665379141005e270075f963729",
+    "createdAt": "2026-12-08T07:09:59.456Z",
+    "file": "v6.json"
+  }
+]

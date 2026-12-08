@@ -1,0 +1,500 @@
+{
+  "available": true,
+  "events": [
+    {
+      "seq": 1,
+      "ts": "2026-12-08T09:15:23.436Z",
+      "taskId": "task-mxehhhuo-1e9161",
+      "type": "task.created",
+      "phase": "prepare",
+      "message": "任务已创建",
+      "data": {
+        "mode": "api",
+        "productionId": "qa-independent-20261208"
+      }
+    },
+    {
+      "seq": 2,
+      "ts": "2026-12-08T09:17:59.224Z",
+      "taskId": "task-mxehhhuo-1e9161",
+      "type": "task.started",
+      "phase": "prepare",
+      "message": "任务开始执行",
+      "data": {
+        "attempt": 1,
+        "mode": "api"
+      }
+    },
+    {
+      "seq": 3,
+      "ts": "2026-12-08T09:17:59.225Z",
+      "taskId": "task-mxehhhuo-1e9161",
+      "type": "task.budget",
+      "phase": "prepare",
+      "message": "本次执行的预算与超时配置",
+      "data": {
+        "executor": "api",
+        "maxWallClockMs": 1800000,
+        "maxTokens": 1000000,
+        "maxToolCalls": 40,
+        "maxCostUsd": null
+      }
+    },
+    {
+      "seq": 4,
+      "ts": "2026-12-08T09:17:59.326Z",
+      "taskId": "task-mxehhhuo-1e9161",
+      "type": "model.frozen",
+      "phase": "prepare",
+      "message": "模型配置已冻结：qwen3-4b-instruct",
+      "data": {
+        "modelName": "qwen3-4b-instruct",
+        "modelId": null,
+        "hash": "549ddcf2254eb1fa8a1a3e62f26c95e3"
+      }
+    },
+    {
+      "seq": 5,
+      "ts": "2026-12-08T09:17:59.342Z",
+      "taskId": "task-mxehhhuo-1e9161",
+      "type": "plan.lineage",
+      "phase": "prepare",
+      "message": "返工基于任务 task-mxeg7fwf-7f3261（版本 v1）",
+      "data": {
+        "parentTaskId": "task-mxeg7fwf-7f3261",
+        "parentVersion": 1
+      }
+    },
+    {
+      "seq": 6,
+      "ts": "2026-12-08T09:18:19.931Z",
+      "taskId": "task-mxehhhuo-1e9161",
+      "type": "model.call",
+      "phase": "prepare",
+      "message": "模型调用 #1：7 个工具请求",
+      "data": {
+        "callIndex": 1,
+        "inputTokens": 11026,
+        "outputTokens": 232,
+        "toolCalls": 7,
+        "model": "qwen3-4b-instruct",
+        "snapshotHash": "549ddcf2254eb1fa8a1a3e62f26c95e3"
+      }
+    },
+    {
+      "seq": 7,
+      "ts": "2026-12-08T09:18:19.937Z",
+      "taskId": "task-mxehhhuo-1e9161",
+      "type": "tool.called",
+      "phase": "prepare",
+      "message": "工具 production_read ok",
+      "data": {
+        "tool": "production_read",
+        "status": "ok",
+        "durationMs": 2,
+        "error": null
+      }
+    },
+    {
+      "seq": 8,
+      "ts": "2026-12-08T09:18:19.967Z",
+      "taskId": "task-mxehhhuo-1e9161",
+      "type": "tool.called",
+      "phase": "prepare",
+      "message": "工具 knowledge_search ok",
+      "data": {
+        "tool": "knowledge_search",
+        "status": "ok",
+        "durationMs": 18,
+        "error": null
+      }
+    },
+    {
+      "seq": 9,
+      "ts": "2026-12-08T09:18:19.981Z",
+      "taskId": "task-mxehhhuo-1e9161",
+      "type": "tool.called",
+      "phase": "prepare",
+      "message": "工具 asset_query ok",
+      "data": {
+        "tool": "asset_query",
+        "status": "ok",
+        "durationMs": 5,
+        "error": null
+      }
+    },
+    {
+      "seq": 10,
+      "ts": "2026-12-08T09:18:19.993Z",
+      "taskId": "task-mxehhhuo-1e9161",
+      "type": "tool.called",
+      "phase": "prepare",
+      "message": "工具 asset_query ok",
+      "data": {
+        "tool": "asset_query",
+        "status": "ok",
+        "durationMs": 2,
+        "error": null
+      }
+    },
+    {
+      "seq": 11,
+      "ts": "2026-12-08T09:18:20.007Z",
+      "taskId": "task-mxehhhuo-1e9161",
+      "type": "tool.called",
+      "phase": "prepare",
+      "message": "工具 asset_query ok",
+      "data": {
+        "tool": "asset_query",
+        "status": "ok",
+        "durationMs": 1,
+        "error": null
+      }
+    },
+    {
+      "seq": 12,
+      "ts": "2026-12-08T09:18:20.022Z",
+      "taskId": "task-mxehhhuo-1e9161",
+      "type": "tool.called",
+      "phase": "prepare",
+      "message": "工具 engine_constraints ok",
+      "data": {
+        "tool": "engine_constraints",
+        "status": "ok",
+        "durationMs": 1,
+        "error": null
+      }
+    },
+    {
+      "seq": 13,
+      "ts": "2026-12-08T09:18:20.038Z",
+      "taskId": "task-mxehhhuo-1e9161",
+      "type": "tool.called",
+      "phase": "prepare",
+      "message": "工具 dsl_contract ok",
+      "data": {
+        "tool": "dsl_contract",
+        "status": "ok",
+        "durationMs": 1,
+        "error": null
+      }
+    },
+    {
+      "seq": 14,
+      "ts": "2026-12-08T09:19:14.345Z",
+      "taskId": "task-mxehhhuo-1e9161",
+      "type": "model.call",
+      "phase": "prepare",
+      "message": "模型调用 #2：1 个工具请求",
+      "data": {
+        "callIndex": 2,
+        "inputTokens": 14220,
+        "outputTokens": 1157,
+        "toolCalls": 1,
+        "model": "qwen3-4b-instruct",
+        "snapshotHash": "549ddcf2254eb1fa8a1a3e62f26c95e3"
+      }
+    },
+    {
+      "seq": 15,
+      "ts": "2026-12-08T09:19:14.364Z",
+      "taskId": "task-mxehhhuo-1e9161",
+      "type": "tool.called",
+      "phase": "prepare",
+      "message": "工具 write_artifact ok",
+      "data": {
+        "tool": "write_artifact",
+        "status": "ok",
+        "durationMs": 17,
+        "error": null
+      }
+    },
+    {
+      "seq": 16,
+      "ts": "2026-12-08T09:19:22.409Z",
+      "taskId": "task-mxehhhuo-1e9161",
+      "type": "model.call",
+      "phase": "prepare",
+      "message": "模型调用 #3：1 个工具请求",
+      "data": {
+        "callIndex": 3,
+        "inputTokens": 15414,
+        "outputTokens": 167,
+        "toolCalls": 1,
+        "model": "qwen3-4b-instruct",
+        "snapshotHash": "549ddcf2254eb1fa8a1a3e62f26c95e3"
+      }
+    },
+    {
+      "seq": 17,
+      "ts": "2026-12-08T09:19:22.434Z",
+      "taskId": "task-mxehhhuo-1e9161",
+      "type": "tool.called",
+      "phase": "prepare",
+      "message": "工具 build_dsl ok",
+      "data": {
+        "tool": "build_dsl",
+        "status": "ok",
+        "durationMs": 22,
+        "error": null
+      }
+    },
+    {
+      "seq": 18,
+      "ts": "2026-12-08T09:19:24.22Z",
+      "taskId": "task-mxehhhuo-1e9161",
+      "type": "model.call",
+      "phase": "prepare",
+      "message": "模型调用 #4：1 个工具请求",
+      "data": {
+        "callIndex": 4,
+        "inputTokens": 15853,
+        "outputTokens": 23,
+        "toolCalls": 1,
+        "model": "qwen3-4b-instruct",
+        "snapshotHash": "549ddcf2254eb1fa8a1a3e62f26c95e3"
+      }
+    },
+    {
+      "seq": 19,
+      "ts": "2026-12-08T09:19:24.494Z",
+      "taskId": "task-mxehhhuo-1e9161",
+      "type": "tool.called",
+      "phase": "prepare",
+      "message": "工具 dsl_validate ok",
+      "data": {
+        "tool": "dsl_validate",
+        "status": "ok",
+        "durationMs": 272,
+        "error": null
+      }
+    },
+    {
+      "seq": 20,
+      "ts": "2026-12-08T09:19:25.944Z",
+      "taskId": "task-mxehhhuo-1e9161",
+      "type": "model.call",
+      "phase": "prepare",
+      "message": "模型调用 #5：1 个工具请求",
+      "data": {
+        "callIndex": 5,
+        "inputTokens": 15992,
+        "outputTokens": 24,
+        "toolCalls": 1,
+        "model": "qwen3-4b-instruct",
+        "snapshotHash": "549ddcf2254eb1fa8a1a3e62f26c95e3"
+      }
+    },
+    {
+      "seq": 21,
+      "ts": "2026-12-08T09:19:27.741Z",
+      "taskId": "task-mxehhhuo-1e9161",
+      "type": "tool.called",
+      "phase": "prepare",
+      "message": "工具 compile_ir ok",
+      "data": {
+        "tool": "compile_ir",
+        "status": "ok",
+        "durationMs": 1794,
+        "error": null
+      }
+    },
+    {
+      "seq": 22,
+      "ts": "2026-12-08T09:19:31.557Z",
+      "taskId": "task-mxehhhuo-1e9161",
+      "type": "model.call",
+      "phase": "prepare",
+      "message": "模型调用 #6：1 个工具请求",
+      "data": {
+        "callIndex": 6,
+        "inputTokens": 16650,
+        "outputTokens": 52,
+        "toolCalls": 1,
+        "model": "qwen3-4b-instruct",
+        "snapshotHash": "549ddcf2254eb1fa8a1a3e62f26c95e3"
+      }
+    },
+    {
+      "seq": 23,
+      "ts": "2026-12-08T09:20:36.236Z",
+      "taskId": "task-mxehhhuo-1e9161",
+      "type": "tool.called",
+      "phase": "prepare",
+      "message": "工具 godot_preview ok",
+      "data": {
+        "tool": "godot_preview",
+        "status": "ok",
+        "durationMs": 64676,
+        "error": null
+      }
+    },
+    {
+      "seq": 24,
+      "ts": "2026-12-08T09:20:40.188Z",
+      "taskId": "task-mxehhhuo-1e9161",
+      "type": "model.call",
+      "phase": "prepare",
+      "message": "模型调用 #7：1 个工具请求",
+      "data": {
+        "callIndex": 7,
+        "inputTokens": 17379,
+        "outputTokens": 51,
+        "toolCalls": 1,
+        "model": "qwen3-4b-instruct",
+        "snapshotHash": "549ddcf2254eb1fa8a1a3e62f26c95e3"
+      }
+    },
+    {
+      "seq": 25,
+      "ts": "2026-12-08T09:20:40.198Z",
+      "taskId": "task-mxehhhuo-1e9161",
+      "type": "tool.called",
+      "phase": "prepare",
+      "message": "工具 read_preview ok",
+      "data": {
+        "tool": "read_preview",
+        "status": "ok",
+        "durationMs": 7,
+        "error": null
+      }
+    },
+    {
+      "seq": 26,
+      "ts": "2026-12-08T09:23:22.729Z",
+      "taskId": "task-mxehhhuo-1e9161",
+      "type": "model.call",
+      "phase": "prepare",
+      "message": "模型调用 #8：文本输出",
+      "data": {
+        "callIndex": 8,
+        "inputTokens": 18233,
+        "outputTokens": 3592,
+        "toolCalls": 0,
+        "model": "qwen3-4b-instruct",
+        "snapshotHash": "549ddcf2254eb1fa8a1a3e62f26c95e3"
+      }
+    },
+    {
+      "seq": 27,
+      "ts": "2026-12-08T09:23:22.731Z",
+      "taskId": "task-mxehhhuo-1e9161",
+      "type": "plan.repair",
+      "phase": "prepare",
+      "message": "方案契约校验失败，发起第 1 次修复",
+      "data": {
+        "errors": [
+          "JSON 解析失败：Expected ',' or '}' after property value in JSON at position 4227 (line 100 column 33)"
+        ]
+      }
+    },
+    {
+      "seq": 28,
+      "ts": "2026-12-08T09:26:37.248Z",
+      "taskId": "task-mxehhhuo-1e9161",
+      "type": "model.call",
+      "phase": "prepare",
+      "message": "模型调用 #9：文本输出",
+      "data": {
+        "callIndex": 9,
+        "inputTokens": 21955,
+        "outputTokens": 3592,
+        "toolCalls": 0,
+        "model": "qwen3-4b-instruct",
+        "snapshotHash": "549ddcf2254eb1fa8a1a3e62f26c95e3"
+      }
+    },
+    {
+      "seq": 29,
+      "ts": "2026-12-08T09:26:37.249Z",
+      "taskId": "task-mxehhhuo-1e9161",
+      "type": "plan.repair",
+      "phase": "prepare",
+      "message": "方案契约校验失败，发起第 2 次修复",
+      "data": {
+        "errors": [
+          "JSON 解析失败：Expected ',' or '}' after property value in JSON at position 4227 (line 100 column 33)"
+        ]
+      }
+    },
+    {
+      "seq": 30,
+      "ts": "2026-12-08T09:29:48.842Z",
+      "taskId": "task-mxehhhuo-1e9161",
+      "type": "model.call",
+      "phase": "prepare",
+      "message": "模型调用 #10：文本输出",
+      "data": {
+        "callIndex": 10,
+        "inputTokens": 25677,
+        "outputTokens": 3592,
+        "toolCalls": 0,
+        "model": "qwen3-4b-instruct",
+        "snapshotHash": "549ddcf2254eb1fa8a1a3e62f26c95e3"
+      }
+    },
+    {
+      "seq": 31,
+      "ts": "2026-12-08T09:29:48.843Z",
+      "taskId": "task-mxehhhuo-1e9161",
+      "type": "plan.repair",
+      "phase": "prepare",
+      "message": "方案契约校验失败，发起第 3 次修复",
+      "data": {
+        "errors": [
+          "JSON 解析失败：Expected ',' or '}' after property value in JSON at position 4227 (line 100 column 33)"
+        ]
+      }
+    },
+    {
+      "seq": 32,
+      "ts": "2026-12-08T09:33:01.303Z",
+      "taskId": "task-mxehhhuo-1e9161",
+      "type": "model.call",
+      "phase": "prepare",
+      "message": "模型调用 #11：文本输出",
+      "data": {
+        "callIndex": 11,
+        "inputTokens": 29399,
+        "outputTokens": 3369,
+        "toolCalls": 0,
+        "model": "qwen3-4b-instruct",
+        "snapshotHash": "549ddcf2254eb1fa8a1a3e62f26c95e3"
+      }
+    },
+    {
+      "seq": 33,
+      "ts": "2026-12-08T09:33:01.306Z",
+      "taskId": "task-mxehhhuo-1e9161",
+      "type": "execution.classified",
+      "phase": "prepare",
+      "message": "执行类别：real",
+      "data": {
+        "executionClass": "real",
+        "preview": "disabled",
+        "modelCalled": false,
+        "reasons": [
+          "执行器为 api，且 simulated=false。",
+          "Godot 桥未启用：预演请求只会返回 simulated。"
+        ]
+      }
+    },
+    {
+      "seq": 34,
+      "ts": "2026-12-08T09:33:01.31Z",
+      "taskId": "task-mxehhhuo-1e9161",
+      "type": "task.failed",
+      "phase": "finalize",
+      "message": "导演方案校验未通过：JSON 解析失败：Expected ',' or '}' after property value in JSON at position 4227 (line 100 column 33)",
+      "data": {
+        "code": "internal_error",
+        "retryable": true,
+        "failedPhase": "prepare",
+        "executor": "api",
+        "attempt": 1,
+        "detail": "JSON 解析失败：Expected ',' or '}' after property value in JSON at position 4227 (line 100 column 33)"
+      }
+    }
+  ],
+  "count": 34
+}

@@ -1,0 +1,44 @@
+{
+  "director": {
+    "modelId": "220ec212-0e2b-42e7-977e-ebdb1331570c",
+    "modelName": "qwen3-4b-instruct",
+    "providerName": "本地 llama.cpp",
+    "enabled": true
+  },
+  "reviewer": {
+    "modelId": null,
+    "modelName": null,
+    "providerName": null,
+    "enabled": false
+  },
+  "script_writer": {
+    "modelId": null,
+    "modelName": null,
+    "providerName": null,
+    "enabled": false
+  },
+  "asset_generator": {
+    "modelId": null,
+    "modelName": null,
+    "providerName": null,
+    "enabled": false
+  },
+  "video_reviewer": {
+    "modelId": null,
+    "modelName": null,
+    "providerName": null,
+    "enabled": false
+  },
+  "optimizer": {
+    "modelId": null,
+    "modelName": null,
+    "providerName": null,
+    "enabled": false
+  },
+  "voice_tts": {
+    "modelId": null,
+    "modelName": null,
+    "providerName": null,
+    "enabled": false
+  }
+}

@@ -7,3 +7,14 @@
 !/data/README.md
 !/data/MANIFEST.json
 /02_模块交付/抖音CLI接入/evidence/
+/02_模块交付/抖音CLI接入/runtime/bin/
+
+# 远程桌面与个人环境文件（与项目无关）
+/远程断开-交还控制台.bat
+/配置原生远程桌面.ps1
+/_archive/Mac远程连接指南.md
+
+# 临时日志与本地备份
+/rd3.log
+/_archive/main-uncommitted-*.patch
+/_archive/merge-backup-*/

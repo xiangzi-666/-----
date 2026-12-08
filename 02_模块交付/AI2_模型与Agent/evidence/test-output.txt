@@ -1,0 +1,176 @@
+
+> animationlab-director-agent@0.1.0 test
+> node --test dist/test/*.test.js
+
+TAP version 13
+# Subtest: HTTP API: auth, submit, poll, result, events, idempotency
+ok 1 - HTTP API: auth, submit, poll, result, events, idempotency
+  ---
+  duration_ms: 654.3392
+  type: 'test'
+  ...
+# Subtest: HTTP API: review approve completes a draft
+ok 2 - HTTP API: review approve completes a draft
+  ---
+  duration_ms: 390.9735
+  type: 'test'
+  ...
+# Subtest: golden fixture satisfies the frozen DirectorPlan schema
+ok 3 - golden fixture satisfies the frozen DirectorPlan schema
+  ---
+  duration_ms: 3.3736
+  type: 'test'
+  ...
+# Subtest: golden fixture satisfies the project conventions
+ok 4 - golden fixture satisfies the project conventions
+  ---
+  duration_ms: 1.1424
+  type: 'test'
+  ...
+# Subtest: schema rejects a missing reviewResponse
+ok 5 - schema rejects a missing reviewResponse
+  ---
+  duration_ms: 0.6954
+  type: 'test'
+  ...
+# Subtest: schema enforces numeric ranges
+ok 6 - schema enforces numeric ranges
+  ---
+  duration_ms: 0.6393
+  type: 'test'
+  ...
+# Subtest: convention checker catches vocabulary and reference violations
+ok 7 - convention checker catches vocabulary and reference violations
+  ---
+  duration_ms: 0.7119
+  type: 'test'
+  ...
+# Subtest: wall-clock timeout aborts a running mock task
+ok 8 - wall-clock timeout aborts a running mock task
+  ---
+  duration_ms: 351.8885
+  type: 'test'
+  ...
+# Subtest: cancel a running task reaches cancelled quickly
+ok 9 - cancel a running task reaches cancelled quickly
+  ---
+  duration_ms: 184.6235
+  type: 'test'
+  ...
+# Subtest: cancel a queued task does not start it
+ok 10 - cancel a queued task does not start it
+  ---
+  duration_ms: 218.0457
+  type: 'test'
+  ...
+# Subtest: tool-call budget blocks the third call and fails the task
+ok 11 - tool-call budget blocks the third call and fails the task
+  ---
+  duration_ms: 227.9049
+  type: 'test'
+  ...
+# Subtest: service restart marks an interrupted running task as failed, never success
+ok 12 - service restart marks an interrupted running task as failed, never success
+  ---
+  duration_ms: 354.2102
+  type: 'test'
+  ...
+# Subtest: idempotency key returns the same task
+ok 13 - idempotency key returns the same task
+  ---
+  duration_ms: 203.1581
+  type: 'test'
+  ...
+# Subtest: queue limit rejects extra queued work
+ok 14 - queue limit rejects extra queued work
+  ---
+  duration_ms: 108.5029
+  type: 'test'
+  ...
+# Subtest: mock lifecycle: draft -> revise -> approve with artifacts and tool audit
+ok 15 - mock lifecycle: draft -> revise -> approve with artifacts and tool audit
+  ---
+  duration_ms: 891.4626
+  type: 'test'
+  ...
+# Subtest: reject ends the task as failed with review_rejected
+ok 16 - reject ends the task as failed with review_rejected
+  ---
+  duration_ms: 343.3609
+  type: 'test'
+  ...
+# Subtest: MCP stdio server exposes tools and writes only inside the run workspace
+ok 17 - MCP stdio server exposes tools and writes only inside the run workspace
+  ---
+  duration_ms: 297.1452
+  type: 'test'
+  ...
+# Subtest: director prompt keeps the reasoning contract
+ok 18 - director prompt keeps the reasoning contract
+  ---
+  duration_ms: 33.1399
+  type: 'test'
+  ...
+# Subtest: knowledge digest covers every document without inlining them
+ok 19 - knowledge digest covers every document without inlining them
+  ---
+  duration_ms: 9.8084
+  type: 'test'
+  ...
+# Subtest: revision prompt asks for the four-part response
+ok 20 - revision prompt asks for the four-part response
+  ---
+  duration_ms: 0.7578
+  type: 'test'
+  ...
+# Subtest: classifyExecution separates real / simulated / test runs
+ok 21 - classifyExecution separates real / simulated / test runs
+  ---
+  duration_ms: 2.3818
+  type: 'test'
+  ...
+# Subtest: a mock run writes provenance.json and classifies itself
+ok 22 - a mock run writes provenance.json and classifies itself
+  ---
+  duration_ms: 498.172
+  type: 'test'
+  ...
+# Subtest: knowledge and asset search return grounded results
+ok 23 - knowledge and asset search return grounded results
+  ---
+  duration_ms: 107.8123
+  type: 'test'
+  ...
+# Subtest: write_artifact enforces path whitelist and traversal protection
+ok 24 - write_artifact enforces path whitelist and traversal protection
+  ---
+  duration_ms: 91.4914
+  type: 'test'
+  ...
+# Subtest: tool budget denies calls beyond the limit
+ok 25 - tool budget denies calls beyond the limit
+  ---
+  duration_ms: 79.7628
+  type: 'test'
+  ...
+# Subtest: unknown tool is denied, not executed
+ok 26 - unknown tool is denied, not executed
+  ---
+  duration_ms: 46.9827
+  type: 'test'
+  ...
+# Subtest: dsl_validate uses the existing read-only validator
+ok 27 - dsl_validate uses the existing read-only validator
+  ---
+  duration_ms: 403.767
+  type: 'test'
+  ...
+1..27
+# tests 27
+# suites 0
+# pass 27
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1877.0163

@@ -1,0 +1,36 @@
+== shared repo worktrees ==
+"E:/\346\212\226\351\237\263\346\265\201\346\260\264\347\272\277"                            8957de0 [main]
+"E:/\346\212\226\351\237\263\346\265\201\346\260\264\347\272\277/.worktrees/ai1-frontend"    6e0e429 [ai1/frontend-design]
+"E:/\346\212\226\351\237\263\346\265\201\346\260\264\347\272\277/.worktrees/ai2-model-agent" 4d005ca [ai2/model-agent]
+"E:/\346\212\226\351\237\263\346\265\201\346\260\264\347\272\277/.worktrees/ai4-runtime"     e18a5e0 [ai4/runtime-env]
+"E:/\346\212\226\351\237\263\346\265\201\346\260\264\347\272\277/.worktrees/ai5-qa"          32e4cc6 [ai5/qa-evidence]
+"E:/\346\212\226\351\237\263\346\265\201\346\260\264\347\272\277/.worktrees/ai6-douyin-cli"  f0c4af7 [ai6/douyin-cli]
+
+== ai2 branch log ==
+4d005ca docs(ai2): 归档 Git 状态证据
+b272c96 docs(ai2): 补充 Git 管理说明与状态更新
+c41ee50 feat(ai2): 模型探测快照与导演Agent真实E2E交付
+8957de0 docs(n8n): 更正运行态核对结论并新增快照证据
+
+== tag ==
+ai2-e2e-20261208
+
+== ai2 code commit stat ==
+ .../evidence/v6.json"                              |  456 +++
+ studio/models.mjs                                  |  189 +-
+ studio/server.mjs                                  |    4 +-
+ 35 files changed, 6402 insertions(+), 7 deletions(-)
+
+== director-agent log ==
+5cbdaee feat(ai2): 导演Agent真实E2E基线
+
+== director-agent tag ==
+ai2-e2e-20261208
+
+== director-agent status ==
+(clean)
+
+== ignored sensitive paths ==
+.gitignore:5:config/local-keys.json	config/local-keys.json
+.gitignore:9:config/director.config.json	config/director.config.json
+.gitignore:3:data/	data/tasks
