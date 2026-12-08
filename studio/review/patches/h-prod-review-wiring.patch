@@ -1,0 +1,105 @@
+diff --git a/studio/pipeline.mjs b/studio/pipeline.mjs
+index 83f0098..d4b0094 100644
+--- a/studio/pipeline.mjs
++++ b/studio/pipeline.mjs
+@@ -1,6 +1,7 @@
+ import { mkdir, readFile, writeFile, copyFile, unlink } from 'node:fs/promises';
+ import { join } from 'node:path';
+ import { setTimeout as sleep } from 'node:timers/promises';
++import { buildReviewRequest, reviewProduction } from './review/index.mjs';
+ 
+ export async function request(url, { data, headers, timeout = 30000, signal, method } = {}) {
+   const deadline = AbortSignal.timeout(timeout);
+@@ -236,17 +237,33 @@ export function createPipeline({ runtime, project, urls, key, lookup }) {
+       return { output };
+     },
+     async quality(job, signal) {
+-      const plan = job.stages.compile.result;
+-      const voice = job.stages.voice.result;
+-      const result = await video(job.id, '/quality/check', { input: job.stages.compose.result.output,
+-        ...(voice.subtitle ? { subtitle: voice.subtitle } : {}), expect_fps: plan.fps, expect_duration: plan.frames / plan.fps }, signal);
+-      await save(job.id, 'quality.json', result);
+-      const verdict = result.result?.verdict ?? result.result?.status;
+-      if (verdict !== 'pass') throw new Error(`成片技术质检未通过（${verdict ?? '报告缺少状态'}），请查看 quality.json`);
+-      if (voice.audio && !result.result?.media?.audio) throw new Error('质检没有检测到要求的配音音轨');
+-      const stream = result.result?.media?.video;
+-      if (job.input.outputLayout === 'portrait' && stream?.width * 16 !== stream?.height * 9) throw new Error('质检没有检测到要求的 9:16 画幅');
+-      return { report: 'quality.json', verdict };
++      // 生产终审：L1 技术门 + 字幕/锚点对齐 + 语义评审（无可用的多模态模型时记录受阻，不伪造通过）
++      const request = buildReviewRequest(job, {
++        runtimeDir: runtime,
++        outDir: join(runtime, 'jobs', job.id, 'review'),
++        mirrorDir: join(runtime, 'jobs', job.id),
++        model: lookup(job, 'reviewer'),
++      });
++      const review = await reviewProduction(request, { signal });
++      const report = review.report;
++      if (report.hard_fail.failed) {
++        const list = report.hard_fail.items
++          .map(item => `${item.basis}@${item.location?.time_start_ms ?? item.location?.frame_start ?? '-'}`)
++          .join('；');
++        throw new Error(`成片终审命中硬失败（${list}）。报告已保留：quality-review.json / review-evidence.json`);
++      }
++      return {
++        report: 'quality-review.json',
++        evidence: 'review-evidence.json',
++        l1: 'review-l1.json',
++        verdict: report.verdict.result,
++        technicalPass: report.verdict.technical_pass,
++        finalStatus: report.verdict.final_state,
++        gateDecision: report.verdict.gate_decision,
++        blocking: report.hard_fail.items.map(item => item.basis),
++        semantic: report.layers.semantic.status,
++        aestheticWeighted: report.aesthetic_weighted,
++      };
+     },
+   };
+ }
+diff --git a/studio/public/app.js b/studio/public/app.js
+index 68522b7..0916201 100644
+--- a/studio/public/app.js
++++ b/studio/public/app.js
+@@ -729,6 +729,10 @@ async function runs() {
+         stage?.result?.tokens != null ? element('small', {}, `${stage.result.tokens} tokens`) : null,
+         stage?.result?.calls != null ? element('small', {}, `${stage.result.calls} 句重新生成`) : null);
+     })), stopped ? element('strong', {}, `${failedStep ? steps[failedStep] + '阶段' : '任务'}${statusLabel[current.status]}`) : null,
++    current.review ? element('p', { class: 'notice' },
++      `成片终审：${current.review.technical_pass ? '技术检查通过' : '技术检查未通过'} · `
++      + `${current.review.status === 'fail' ? '命中硬失败，阻止通过' : '待人工终审'}`
++      + `${current.review.semantic ? `（语义评审：${current.review.semantic}）` : ''}`) : null,
+     current.error ? element('p', { class: 'notice' }, current.error) : null,
+     nextAction ? element('small', { class: 'muted' }, nextAction) : null].filter(Boolean));
+   }
+diff --git a/studio/server.mjs b/studio/server.mjs
+index 6168f8f..e63d068 100644
+--- a/studio/server.mjs
++++ b/studio/server.mjs
+@@ -349,6 +349,19 @@ async function stage(name, input) {
+       });
+     }
+     if (name === stages.at(-1)) current.status = 'succeeded';
++    if (name === 'quality') {
++      const verdict = result ?? {};
++      current.review = {
++        status: verdict.finalStatus ?? (verdict.technicalPass ? 'pending_human_final' : 'fail'),
++        technical_pass: verdict.technicalPass === true,
++        verdict: verdict.verdict ?? null,
++        gate_decision: verdict.gateDecision ?? null,
++        semantic: verdict.semantic ?? null,
++        blocking: verdict.blocking ?? [],
++        report: verdict.report ?? null,
++        evidence: verdict.evidence ?? null,
++      };
++    }
+     store(current);
+     return { ok: true };
+   } catch (error) {
+@@ -553,7 +566,7 @@ async function handle(requestIn, response) {
+     }
+     if (['GET', 'HEAD'].includes(method) && action === 'files') {
+       if (file === 'final.mp4') return stream(requestIn, response, join(runtime, 'video', 'videos', `${id}.mp4`));
+-      if (file && /^(?:dsl\.json|ir\.json|director-review\.json|compile-report\.json|compile\.log|validate\.log|assets\.json|render\.log|render-manifest\.json|render-verify\.json|quality\.json|subtitles\.srt|voice-\d+\.wav)$/.test(file)) {
++      if (file && /^(?:dsl\.json|ir\.json|director-review\.json|compile-report\.json|compile\.log|validate\.log|assets\.json|render\.log|render-manifest\.json|render-verify\.json|quality\.json|quality-review\.json|quality-review\.md|review-evidence\.json|review-l1\.json|review-l1\.sidecar\.json|review-human\.json|subtitles\.srt|voice-\d+\.wav)$/.test(file)) {
+         return stream(requestIn, response, join(runtime, 'jobs', id, file));
+       }
+       return reply((await readdir(join(runtime, 'jobs', id))).filter(name => /\.(json|log|srt|wav)$/.test(name) && name !== 'asset-index.json' && !name.endsWith('.receipt.json')));
