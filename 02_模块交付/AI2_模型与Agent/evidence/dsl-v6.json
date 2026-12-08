@@ -1,0 +1,223 @@
+{
+  "dsl": "director-dsl",
+  "schemaVersion": "0.1",
+  "kind": "document",
+  "project": {
+    "id": "ai2-e2e-20261208",
+    "title": "黄昏检修平台的信号 v6",
+    "fps": 30,
+    "width": 320,
+    "height": 180,
+    "script": {
+      "title": "黄昏检修平台的信号 v6",
+      "summary": "检修员走上黄昏平台，按下按钮点亮信号，停顿后离开。",
+      "beats": [
+        "1. 移动 / 取景 3s",
+        "2. 移动 / 取景 9s",
+        "3. 按压按钮 3s"
+      ]
+    }
+  },
+  "scenes": [
+    {
+      "id": "platform_dusk",
+      "name": "platform_dusk",
+      "width": 320,
+      "height": 180,
+      "groundY": 139,
+      "bounds": {
+        "left": 8,
+        "right": 306
+      },
+      "backdrop": "#151433",
+      "actors": [
+        {
+          "id": "scout",
+          "name": "检修员",
+          "assetId": "character/pilot_scout",
+          "assetVersion": "1",
+          "position": {
+            "x": 95,
+            "y": 139
+          },
+          "facing": "right",
+          "state": {
+            "action": "idle"
+          }
+        }
+      ],
+      "props": [
+        {
+          "id": "button",
+          "name": "按钮",
+          "assetId": "prop/button_l",
+          "assetVersion": "1",
+          "position": {
+            "x": 168,
+            "y": 139
+          },
+          "facing": "right",
+          "state": {
+            "signal": "off"
+          }
+        }
+      ],
+      "obstacles": [
+        {
+          "id": "crate",
+          "rect": [
+            56,
+            121,
+            82,
+            139
+          ],
+          "blocking": true
+        },
+        {
+          "id": "panel_box",
+          "rect": [
+            24,
+            109,
+            44,
+            139
+          ],
+          "blocking": true
+        },
+        {
+          "id": "lamp_post",
+          "rect": [
+            239,
+            46,
+            255,
+            139
+          ],
+          "blocking": true
+        }
+      ]
+    }
+  ],
+  "timeline": [
+    {
+      "id": "shot-01",
+      "scene": "platform_dusk",
+      "start": 0,
+      "end": 90,
+      "intent": "shot-01 · 3.0s",
+      "emotion": "克制",
+      "camera": [
+        {
+          "id": "cam-shot-01",
+          "start": 0,
+          "duration": 90,
+          "action": "fixed",
+          "position": {
+            "x": 160,
+            "y": 90
+          }
+        }
+      ],
+      "events": [
+        {
+          "id": "shot-01-hold",
+          "subject": "scout",
+          "start": 5,
+          "duration": 65,
+          "type": "move",
+          "to": {
+            "x": 98,
+            "y": 139
+          },
+          "facing": "right"
+        }
+      ]
+    },
+    {
+      "id": "shot-02",
+      "scene": "platform_dusk",
+      "start": 90,
+      "end": 360,
+      "intent": "shot-02 · 9.0s · 按压后停顿 30 帧",
+      "emotion": "克制",
+      "camera": [
+        {
+          "id": "cam-shot-02",
+          "start": 90,
+          "duration": 270,
+          "action": "fixed",
+          "position": {
+            "x": 160,
+            "y": 90
+          }
+        }
+      ],
+      "events": [
+        {
+          "id": "shot-02-move",
+          "subject": "scout",
+          "start": 95,
+          "duration": 245,
+          "type": "move",
+          "to": {
+            "x": 168,
+            "y": 139
+          },
+          "facing": "right"
+        }
+      ]
+    },
+    {
+      "id": "shot-03",
+      "scene": "platform_dusk",
+      "start": 360,
+      "end": 450,
+      "intent": "shot-03 · 3.0s · 按压后停顿 30 帧",
+      "emotion": "克制",
+      "camera": [
+        {
+          "id": "cam-shot-03",
+          "start": 360,
+          "duration": 90,
+          "action": "fixed",
+          "position": {
+            "x": 160,
+            "y": 90
+          }
+        }
+      ],
+      "events": [
+        {
+          "id": "shot-03-move",
+          "subject": "scout",
+          "start": 365,
+          "duration": 10,
+          "type": "move",
+          "to": {
+            "x": 157,
+            "y": 139
+          },
+          "facing": "right"
+        },
+        {
+          "id": "shot-03-press",
+          "subject": "scout",
+          "start": 375,
+          "duration": 45,
+          "type": "interact",
+          "target": "button",
+          "point": "press",
+          "kind": "press"
+        },
+        {
+          "id": "shot-03-signal",
+          "subject": "button",
+          "start": 383,
+          "duration": 0,
+          "type": "set_state",
+          "state": {
+            "signal": "on"
+          }
+        }
+      ]
+    }
+  ]
+}

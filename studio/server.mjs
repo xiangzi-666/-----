@@ -9,7 +9,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { chat, createPipeline, request } from './pipeline.mjs';
 import { stages } from './workflow.mjs';
 import { openDatabase, tableCounts, createSealer, fail, getRecord } from './db.mjs';
-import { modelApi, resolveAgentConfig, recordUsage } from './models.mjs';
+import { modelApi, resolveAgentConfig, recordUsage, freezeModelSnapshot } from './models.mjs';
 import { projectApi } from './projects.mjs';
 import { directorApi } from './directorClient.mjs';
 
@@ -205,6 +205,8 @@ async function createJob(id, input, parent) {
         url: bound.url, model: bound.model,
         key: bound.key ? sealer.seal(bound.key) : '',
         modelId: bound.modelId, providerId: bound.providerId,
+        capabilities: bound.capabilities ?? null, params: bound.params ?? null,
+        snapshot: freezeModelSnapshot(bound),
       };
     }
   }

@@ -1,0 +1,270 @@
+diff --git a/studio/models.mjs b/studio/models.mjs
+index ae3075b..814c3c6 100644
+--- a/studio/models.mjs
++++ b/studio/models.mjs
+@@ -1,4 +1,4 @@
+-import { randomUUID } from 'node:crypto';
++import { randomUUID, createHash } from 'node:crypto';
+ import { request } from './pipeline.mjs';
+ import {
+   getRecord, listRecords, putRecord, deleteRecord, fail,
+@@ -69,6 +69,21 @@ export function resolveAgentConfig(db, sealer, agentKey, overrideModelId) {
+   };
+ }
+ 
++/** 任务开始时冻结的模型配置快照（不含密钥），用于事后复现与审计。 */
++export function freezeModelSnapshot(config) {
++  const payload = {
++    modelId: config.modelId ?? null,
++    providerId: config.providerId ?? null,
++    baseUrl: config.url ?? null,
++    modelName: config.model ?? null,
++    params: config.params ?? null,
++    capabilities: config.capabilities ?? null,
++    probe: config.probe ?? null,
++    frozenAt: now(),
++  };
++  return { ...payload, hash: createHash('sha256').update(JSON.stringify(payload)).digest('hex').slice(0, 32) };
++}
++
+ export function recordUsage(db, entry) {
+   const record = {
+     id: randomUUID(),
+@@ -78,6 +93,8 @@ export function recordUsage(db, entry) {
+     modelId: entry.modelId ?? null,
+     providerId: entry.providerId ?? null,
+     calls: Number(entry.calls ?? 1),
++    modelCalls: Number(entry.modelCalls ?? entry.calls ?? 1),
++    toolCalls: Number(entry.toolCalls ?? 0),
+     inputTokens: Number(entry.inputTokens ?? 0),
+     outputTokens: Number(entry.outputTokens ?? 0),
+     totalTokens: Number(entry.totalTokens ?? 0),
+@@ -100,6 +117,142 @@ async function fetchModels(provider, key) {
+   return raw.map(item => (typeof item === 'string' ? item : item.id ?? item.name ?? '')).filter(Boolean);
+ }
+ 
++/**
++ * 真实能力探测：不看配置勾选，逐个能力发真实请求并记录证据。
++ * 结果写入 model.probe，绑定 director 时只认 probe.capabilities.tools。
++ */
++async function probeModel(model, provider, key) {
++  const base = provider.baseUrl.replace(/\/+$/, '');
++  const headers = { 'content-type': 'application/json', ...(key ? { authorization: `Bearer ${key}` } : {}) };
++  const evidence = [];
++  const capabilities = {
++    text: false, tools: false, toolResult: false, structuredOutput: false,
++    imageInput: false, multimodal: false, streaming: false,
++  };
++  const started = Date.now();
++  const timeout = Math.max(30000, Number(model.params?.timeoutMs ?? 60000));
++
++  async function post(payload, extra = {}) {
++    const response = await request(`${base}/chat/completions`, {
++      method: 'POST', headers, data: payload, timeout, ...extra,
++    });
++    return response;
++  }
++
++  // 1. 普通文本
++  try {
++    const response = await post({
++      model: model.modelName, messages: [{ role: 'user', content: '只回复两个字：可用' }],
++      max_tokens: 16, temperature: 0,
++    });
++    const payload = await response.json();
++    const text = payload.choices?.[0]?.message?.content ?? '';
++    capabilities.text = text.trim().length > 0;
++    evidence.push({ capability: 'text', ok: capabilities.text, detail: text.slice(0, 40) });
++  } catch (error) {
++    evidence.push({ capability: 'text', ok: false, detail: String(error.message ?? error).slice(0, 200) });
++    return { ok: false, capabilities, evidence, latencyMs: Date.now() - started, detail: '文本能力探测失败，后续能力未测试' };
++  }
++
++  // 2. 工具调用（真实返回 tool_calls 才算）
++  let toolCall = null;
++  try {
++    const response = await post({
++      model: model.modelName,
++      messages: [
++        { role: 'system', content: '你是工具型助手。需要外部信息时必须调用工具。' },
++        { role: 'user', content: '调用 get_server_time 工具获取当前服务器时间串。' },
++      ],
++      tools: [{
++        type: 'function',
++        function: {
++          name: 'get_server_time',
++          description: 'Return the server time string',
++          parameters: { type: 'object', properties: {}, additionalProperties: false },
++        },
++      }],
++      tool_choice: 'auto', temperature: 0, max_tokens: 256,
++    });
++    const payload = await response.json();
++    const message = payload.choices?.[0]?.message ?? {};
++    toolCall = Array.isArray(message.tool_calls) ? message.tool_calls[0] : null;
++    capabilities.tools = Boolean(toolCall?.function?.name);
++    evidence.push({
++      capability: 'tools', ok: capabilities.tools,
++      detail: toolCall ? `tool_calls: ${toolCall.function.name}(${String(toolCall.function.arguments ?? '').slice(0, 80)})` : `未返回 tool_calls（finish=${payload.choices?.[0]?.finish_reason ?? '?'}）`,
++    });
++  } catch (error) {
++    evidence.push({ capability: 'tools', ok: false, detail: String(error.message ?? error).slice(0, 200) });
++  }
++
++  // 3. 工具结果回填
++  if (toolCall) {
++    try {
++      const response = await post({
++        model: model.modelName,
++        messages: [
++          { role: 'system', content: '你是工具型助手。' },
++          { role: 'user', content: '调用 get_server_time 工具获取当前服务器时间串。' },
++          { role: 'assistant', content: null, tool_calls: [toolCall] },
++          { role: 'tool', tool_call_id: toolCall.id ?? 'call-1', content: '{"time":"2026-12-08T12:00:00+08:00"}' },
++        ],
++        max_tokens: 128, temperature: 0,
++      });
++      const payload = await response.json();
++      const text = payload.choices?.[0]?.message?.content ?? '';
++      capabilities.toolResult = /2026-12-08/.test(text) || text.trim().length > 0;
++      evidence.push({ capability: 'toolResult', ok: capabilities.toolResult, detail: text.slice(0, 80) });
++    } catch (error) {
++      evidence.push({ capability: 'toolResult', ok: false, detail: String(error.message ?? error).slice(0, 200) });
++    }
++  } else {
++    evidence.push({ capability: 'toolResult', ok: false, detail: '未取得工具调用，无法验证结果回填' });
++  }
++
++  // 4. 结构化输出
++  try {
++    const response = await post({
++      model: model.modelName,
++      messages: [
++        { role: 'system', content: '只输出 JSON，不要 Markdown：{"ok":true,"n":3}' },
++        { role: 'user', content: '按系统要求输出。' },
++      ],
++      max_tokens: 80, temperature: 0,
++    });
++    const payload = await response.json();
++    const text = payload.choices?.[0]?.message?.content ?? '';
++    const match = text.match(/\{[\s\S]*\}/);
++    const parsed = match ? JSON.parse(match[0]) : null;
++    capabilities.structuredOutput = parsed?.ok === true;
++    evidence.push({ capability: 'structuredOutput', ok: capabilities.structuredOutput, detail: text.slice(0, 80) });
++  } catch (error) {
++    evidence.push({ capability: 'structuredOutput', ok: false, detail: String(error.message ?? error).slice(0, 200) });
++  }
++
++  // 5. 流式输出
++  try {
++    const response = await request(`${base}/chat/completions`, {
++      method: 'POST', headers,
++      data: { model: model.modelName, messages: [{ role: 'user', content: '数到三。' }], max_tokens: 24, temperature: 0, stream: true },
++      timeout,
++    });
++    const text = await response.text();
++    const chunks = text.split(/\n\n/).filter(line => line.startsWith('data:') && !line.includes('[DONE]'));
++    capabilities.streaming = chunks.length >= 2;
++    evidence.push({ capability: 'streaming', ok: capabilities.streaming, detail: `${chunks.length} 个 SSE 数据块` });
++  } catch (error) {
++    evidence.push({ capability: 'streaming', ok: false, detail: String(error.message ?? error).slice(0, 200) });
++  }
++
++  return {
++    ok: capabilities.text && capabilities.tools,
++    capabilities,
++    evidence,
++    latencyMs: Date.now() - started,
++    detail: capabilities.tools ? '文本与工具调用均已实测' : '工具调用未通过实测，不能绑定导演 Agent',
++  };
++}
++
+ export async function modelApi(method, path, body, deps) {
+   const { db, sealer } = deps;
+ 
+@@ -217,7 +370,7 @@ export async function modelApi(method, path, body, deps) {
+     const modelName = String(body.modelName ?? '').trim();
+     if (!modelName) throw fail(400, '请填写模型名称（支持手工录入）');
+     const capabilities = {
+-      text: true, image: false, multimodal: false, tools: role === 'director', structuredOutput: true,
++      text: true, image: false, multimodal: false, tools: false, toolResult: false, structuredOutput: false, streaming: false,
+       ...(body.capabilities ?? {}),
+     };
+     const params = {
+@@ -234,11 +387,26 @@ export async function modelApi(method, path, body, deps) {
+     return { status: 201, body: record };
+   }
+ 
+-  const modelMatch = /^\/api\/models\/([a-f0-9-]{36})$/.exec(path);
++  const modelMatch = /^\/api\/models\/([a-f0-9-]{36})(?:\/(test))?$/.exec(path);
+   if (modelMatch) {
+-    const [, id] = modelMatch;
++    const [, id, action] = modelMatch;
+     const model = getRecord(db, 'models', id);
+     if (!model) throw fail(404, '模型不存在');
++    if (action === 'test' && method === 'POST') {
++      const resolved = resolveModel(db, sealer, id);
++      if (!resolved) throw fail(409, '模型或供应商已停用，无法测试');
++      const result = await probeModel(resolved.model, resolved.provider, resolved.key);
++      const next = {
++        ...model,
++        probe: {
++          ok: result.ok, latencyMs: result.latencyMs, detail: result.detail,
++          capabilities: result.capabilities, evidence: result.evidence, testedAt: now(),
++        },
++        updatedAt: now(),
++      };
++      putRecord(db, 'models', id, next);
++      return { status: 200, body: { model: next, probe: next.probe } };
++    }
+     if (method === 'PUT') {
+       const next = { ...model };
+       if (body.modelName !== undefined) next.modelName = String(body.modelName).trim();
+@@ -281,6 +449,12 @@ export async function modelApi(method, path, body, deps) {
+       if (resolved.model.role !== agentKey && !(agentKey === 'voice_tts' && resolved.model.role === 'voice_tts')) {
+         throw fail(409, '模型角色与该 Agent 不匹配');
+       }
++      if (agentKey === 'director') {
++        const caps = resolved.model.probe?.capabilities;
++        if (!caps?.tools || !caps?.toolResult) {
++          throw fail(409, '导演 Agent 需要已实测的工具调用与工具回填能力：请先在该模型上运行「能力测试」');
++        }
++      }
+     }
+     putRecord(db, 'agent_bindings', agentKey, { id: agentKey, modelId, updatedAt: now() });
+     return { status: 200, body: { id: agentKey, modelId } };
+@@ -294,9 +468,10 @@ export async function modelApi(method, path, body, deps) {
+     if (url.searchParams.get('jobId')) rows = rows.filter(r => r.jobId === url.searchParams.get('jobId'));
+     if (url.searchParams.get('agentKey')) rows = rows.filter(r => r.agentKey === url.searchParams.get('agentKey'));
+     const aggregate = rows.reduce((acc, r) => ({
+-      calls: acc.calls + r.calls, totalTokens: acc.totalTokens + r.totalTokens,
++      calls: acc.calls + r.calls, modelCalls: acc.modelCalls + (r.modelCalls ?? 0), toolCalls: acc.toolCalls + (r.toolCalls ?? 0),
++      totalTokens: acc.totalTokens + r.totalTokens,
+       durationMs: acc.durationMs + r.durationMs, costUsd: r.costUsd == null ? null : (acc.costUsd ?? 0) + r.costUsd,
+-    }), { calls: 0, totalTokens: 0, durationMs: 0, costUsd: null });
++    }), { calls: 0, modelCalls: 0, toolCalls: 0, totalTokens: 0, durationMs: 0, costUsd: null });
+     return { status: 200, body: { rows: rows.reverse(), aggregate } };
+   }
+ 
+diff --git a/studio/server.mjs b/studio/server.mjs
+index 1809234..cae8c2a 100644
+--- a/studio/server.mjs
++++ b/studio/server.mjs
+@@ -9,7 +9,7 @@ import { setTimeout as delay } from 'node:timers/promises';
+ import { chat, createPipeline, request } from './pipeline.mjs';
+ import { stages } from './workflow.mjs';
+ import { openDatabase, tableCounts, createSealer, fail, getRecord } from './db.mjs';
+-import { modelApi, resolveAgentConfig, recordUsage } from './models.mjs';
++import { modelApi, resolveAgentConfig, recordUsage, freezeModelSnapshot } from './models.mjs';
+ import { projectApi } from './projects.mjs';
+ import { directorApi } from './directorClient.mjs';
+ 
+@@ -205,6 +205,8 @@ async function createJob(id, input, parent) {
+         url: bound.url, model: bound.model,
+         key: bound.key ? sealer.seal(bound.key) : '',
+         modelId: bound.modelId, providerId: bound.providerId,
++        capabilities: bound.capabilities ?? null, params: bound.params ?? null,
++        snapshot: freezeModelSnapshot(bound),
+       };
+     }
+   }

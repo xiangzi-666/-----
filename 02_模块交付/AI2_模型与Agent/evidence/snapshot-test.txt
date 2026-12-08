@@ -1,0 +1,16 @@
+{
+  "sameHash": true,
+  "hash": "4290833ad6419815933237b2eba084a7",
+  "hasKey": false,
+  "fields": [
+    "modelId",
+    "providerId",
+    "baseUrl",
+    "modelName",
+    "params",
+    "capabilities",
+    "probe",
+    "frozenAt",
+    "hash"
+  ]
+}

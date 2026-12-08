@@ -1,0 +1,67 @@
+{
+  "id": "220ec212-0e2b-42e7-977e-ebdb1331570c",
+  "providerId": "f58ca4cd-adae-4830-a9ac-55d9ab510415",
+  "modelName": "qwen3-4b-instruct",
+  "role": "director",
+  "capabilities": {
+    "text": true,
+    "image": false,
+    "multimodal": false,
+    "tools": false,
+    "toolResult": false,
+    "structuredOutput": false,
+    "streaming": false
+  },
+  "params": {
+    "temperature": 0.25,
+    "topP": 0.9,
+    "maxTokens": 4096,
+    "timeoutMs": 300000,
+    "retries": 1
+  },
+  "enabled": true,
+  "probe": {
+    "ok": true,
+    "latencyMs": 1878,
+    "detail": "文本与工具调用均已实测",
+    "capabilities": {
+      "text": true,
+      "tools": true,
+      "toolResult": true,
+      "structuredOutput": true,
+      "imageInput": false,
+      "multimodal": false,
+      "streaming": true
+    },
+    "evidence": [
+      {
+        "capability": "text",
+        "ok": true,
+        "detail": "可用"
+      },
+      {
+        "capability": "tools",
+        "ok": true,
+        "detail": "tool_calls: get_server_time({})"
+      },
+      {
+        "capability": "toolResult",
+        "ok": true,
+        "detail": "当前服务器时间是：2026-12-08 12:00:00。"
+      },
+      {
+        "capability": "structuredOutput",
+        "ok": true,
+        "detail": "{\"ok\":true,\"n\":3}"
+      },
+      {
+        "capability": "streaming",
+        "ok": true,
+        "detail": "7 个 SSE 数据块"
+      }
+    ],
+    "testedAt": "2026-12-08T07:11:09.876Z"
+  },
+  "createdAt": "2026-12-08T06:33:17.756Z",
+  "updatedAt": "2026-12-08T07:11:09.876Z"
+}

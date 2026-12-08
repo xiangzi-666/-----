@@ -1,0 +1,3245 @@
+{
+  "manifest": "render-manifest/1",
+  "manifest_version": 1,
+  "project_id": "ai2-e2e-20261208",
+  "render_task_id": "ai2-e2e-20261208-shot-01-5d6df3b43152",
+  "created_at": "2026-12-08T07:05:38.692Z",
+  "ir": {
+    "path": "E:\\抖音流水线\\.studio-runtime\\jobs\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\ir.json",
+    "sha256": "5d6df3b43152d93ac82f9f9c82284416eaff7c4e96b04b184361ad635de5f938"
+  },
+  "engine": {
+    "name": "godot",
+    "version": "4.7.2",
+    "binary": "E:\\AnimationLab\\tools\\Godot\\Godot_v4.7.2-stable_win64_console.exe",
+    "project_path": "E:\\AnimationLab\\projects\\godot-asset-lab",
+    "argv": [
+      "--path",
+      "E:\\AnimationLab\\projects\\godot-asset-lab",
+      "res://runtime/main_ir.tscn",
+      "--write-movie",
+      "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame.png",
+      "--fixed-fps",
+      "30",
+      "--disable-vsync",
+      "--quit-after",
+      "450",
+      "--log-file",
+      "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\godot.log",
+      "--position",
+      "6000,6000",
+      "--",
+      "--ir",
+      "E:\\抖音流水线\\.studio-runtime\\jobs\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\ir.json",
+      "--trace",
+      "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\runtime_trace.jsonl"
+    ]
+  },
+  "resolution": {
+    "width": 320,
+    "height": 180
+  },
+  "fps": 30,
+  "total_frames": 450,
+  "frame_range": {
+    "start": 0,
+    "end": 450
+  },
+  "frames": {
+    "dir": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames",
+    "pattern": "frame%08d.png",
+    "first_index": 0,
+    "count": 450,
+    "files": [
+      {
+        "index": 0,
+        "name": "frame00000000.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000000.png",
+        "bytes": 4131,
+        "sha256": "88be119fe15d2339b6e1b055320e5b63da599a021548b5d47c6bafd9be38235d"
+      },
+      {
+        "index": 1,
+        "name": "frame00000001.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000001.png",
+        "bytes": 4131,
+        "sha256": "88be119fe15d2339b6e1b055320e5b63da599a021548b5d47c6bafd9be38235d"
+      },
+      {
+        "index": 2,
+        "name": "frame00000002.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000002.png",
+        "bytes": 4131,
+        "sha256": "88be119fe15d2339b6e1b055320e5b63da599a021548b5d47c6bafd9be38235d"
+      },
+      {
+        "index": 3,
+        "name": "frame00000003.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000003.png",
+        "bytes": 4131,
+        "sha256": "88be119fe15d2339b6e1b055320e5b63da599a021548b5d47c6bafd9be38235d"
+      },
+      {
+        "index": 4,
+        "name": "frame00000004.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000004.png",
+        "bytes": 4131,
+        "sha256": "88be119fe15d2339b6e1b055320e5b63da599a021548b5d47c6bafd9be38235d"
+      },
+      {
+        "index": 5,
+        "name": "frame00000005.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000005.png",
+        "bytes": 4170,
+        "sha256": "e0756c16783de5eecc65073483f30e3abaf579c7b36cafff51c8fd738efa09fd"
+      },
+      {
+        "index": 6,
+        "name": "frame00000006.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000006.png",
+        "bytes": 4170,
+        "sha256": "e0756c16783de5eecc65073483f30e3abaf579c7b36cafff51c8fd738efa09fd"
+      },
+      {
+        "index": 7,
+        "name": "frame00000007.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000007.png",
+        "bytes": 4170,
+        "sha256": "e0756c16783de5eecc65073483f30e3abaf579c7b36cafff51c8fd738efa09fd"
+      },
+      {
+        "index": 8,
+        "name": "frame00000008.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000008.png",
+        "bytes": 4170,
+        "sha256": "e0756c16783de5eecc65073483f30e3abaf579c7b36cafff51c8fd738efa09fd"
+      },
+      {
+        "index": 9,
+        "name": "frame00000009.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000009.png",
+        "bytes": 4156,
+        "sha256": "b1a132119975d2af1f6ff52aed26098f0895b21cdef3ca0daed4e8991c7118dd"
+      },
+      {
+        "index": 10,
+        "name": "frame00000010.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000010.png",
+        "bytes": 4156,
+        "sha256": "b1a132119975d2af1f6ff52aed26098f0895b21cdef3ca0daed4e8991c7118dd"
+      },
+      {
+        "index": 11,
+        "name": "frame00000011.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000011.png",
+        "bytes": 4156,
+        "sha256": "b1a132119975d2af1f6ff52aed26098f0895b21cdef3ca0daed4e8991c7118dd"
+      },
+      {
+        "index": 12,
+        "name": "frame00000012.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000012.png",
+        "bytes": 4156,
+        "sha256": "b1a132119975d2af1f6ff52aed26098f0895b21cdef3ca0daed4e8991c7118dd"
+      },
+      {
+        "index": 13,
+        "name": "frame00000013.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000013.png",
+        "bytes": 4157,
+        "sha256": "487473e7dd00f6f1355b7c00edbde33d276c9fe3d3e3f221bc1d1a28bded5df8"
+      },
+      {
+        "index": 14,
+        "name": "frame00000014.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000014.png",
+        "bytes": 4157,
+        "sha256": "487473e7dd00f6f1355b7c00edbde33d276c9fe3d3e3f221bc1d1a28bded5df8"
+      },
+      {
+        "index": 15,
+        "name": "frame00000015.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000015.png",
+        "bytes": 4157,
+        "sha256": "487473e7dd00f6f1355b7c00edbde33d276c9fe3d3e3f221bc1d1a28bded5df8"
+      },
+      {
+        "index": 16,
+        "name": "frame00000016.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000016.png",
+        "bytes": 4155,
+        "sha256": "a2486758fa82de355601cc99639937a379fc391c412e20a2e388709b5bfef333"
+      },
+      {
+        "index": 17,
+        "name": "frame00000017.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000017.png",
+        "bytes": 4246,
+        "sha256": "ce338d159c0d39767ec997bba861706e0ec6ceb0c82db1017d6dfcdf8ef1e2dc"
+      },
+      {
+        "index": 18,
+        "name": "frame00000018.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000018.png",
+        "bytes": 4246,
+        "sha256": "ce338d159c0d39767ec997bba861706e0ec6ceb0c82db1017d6dfcdf8ef1e2dc"
+      },
+      {
+        "index": 19,
+        "name": "frame00000019.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000019.png",
+        "bytes": 4246,
+        "sha256": "ce338d159c0d39767ec997bba861706e0ec6ceb0c82db1017d6dfcdf8ef1e2dc"
+      },
+      {
+        "index": 20,
+        "name": "frame00000020.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000020.png",
+        "bytes": 4246,
+        "sha256": "ce338d159c0d39767ec997bba861706e0ec6ceb0c82db1017d6dfcdf8ef1e2dc"
+      },
+      {
+        "index": 21,
+        "name": "frame00000021.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000021.png",
+        "bytes": 4213,
+        "sha256": "842bfdb594451987140e2f12fb0cc11032f6c6ccd7dd49fad27d077441e153f3"
+      },
+      {
+        "index": 22,
+        "name": "frame00000022.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000022.png",
+        "bytes": 4213,
+        "sha256": "842bfdb594451987140e2f12fb0cc11032f6c6ccd7dd49fad27d077441e153f3"
+      },
+      {
+        "index": 23,
+        "name": "frame00000023.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000023.png",
+        "bytes": 4213,
+        "sha256": "842bfdb594451987140e2f12fb0cc11032f6c6ccd7dd49fad27d077441e153f3"
+      },
+      {
+        "index": 24,
+        "name": "frame00000024.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000024.png",
+        "bytes": 4213,
+        "sha256": "842bfdb594451987140e2f12fb0cc11032f6c6ccd7dd49fad27d077441e153f3"
+      },
+      {
+        "index": 25,
+        "name": "frame00000025.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000025.png",
+        "bytes": 4202,
+        "sha256": "650262ef55c4d24049a4741134ee759dc0aa0763738485716ded942f6bc8d5b9"
+      },
+      {
+        "index": 26,
+        "name": "frame00000026.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000026.png",
+        "bytes": 4202,
+        "sha256": "650262ef55c4d24049a4741134ee759dc0aa0763738485716ded942f6bc8d5b9"
+      },
+      {
+        "index": 27,
+        "name": "frame00000027.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000027.png",
+        "bytes": 4202,
+        "sha256": "650262ef55c4d24049a4741134ee759dc0aa0763738485716ded942f6bc8d5b9"
+      },
+      {
+        "index": 28,
+        "name": "frame00000028.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000028.png",
+        "bytes": 4202,
+        "sha256": "650262ef55c4d24049a4741134ee759dc0aa0763738485716ded942f6bc8d5b9"
+      },
+      {
+        "index": 29,
+        "name": "frame00000029.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000029.png",
+        "bytes": 4174,
+        "sha256": "30f1f130d7dd8b93f5853ee6fd8c922d71e065aee75c5ce07401cf946210d9d8"
+      },
+      {
+        "index": 30,
+        "name": "frame00000030.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000030.png",
+        "bytes": 4174,
+        "sha256": "30f1f130d7dd8b93f5853ee6fd8c922d71e065aee75c5ce07401cf946210d9d8"
+      },
+      {
+        "index": 31,
+        "name": "frame00000031.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000031.png",
+        "bytes": 4174,
+        "sha256": "30f1f130d7dd8b93f5853ee6fd8c922d71e065aee75c5ce07401cf946210d9d8"
+      },
+      {
+        "index": 32,
+        "name": "frame00000032.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000032.png",
+        "bytes": 4174,
+        "sha256": "30f1f130d7dd8b93f5853ee6fd8c922d71e065aee75c5ce07401cf946210d9d8"
+      },
+      {
+        "index": 33,
+        "name": "frame00000033.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000033.png",
+        "bytes": 4157,
+        "sha256": "dfaec836e8e7cc4a45101b991f5af55112af3b6e5aa2c7ae6296b610bf61f7eb"
+      },
+      {
+        "index": 34,
+        "name": "frame00000034.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000034.png",
+        "bytes": 4157,
+        "sha256": "dfaec836e8e7cc4a45101b991f5af55112af3b6e5aa2c7ae6296b610bf61f7eb"
+      },
+      {
+        "index": 35,
+        "name": "frame00000035.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000035.png",
+        "bytes": 4157,
+        "sha256": "dfaec836e8e7cc4a45101b991f5af55112af3b6e5aa2c7ae6296b610bf61f7eb"
+      },
+      {
+        "index": 36,
+        "name": "frame00000036.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000036.png",
+        "bytes": 4157,
+        "sha256": "dfaec836e8e7cc4a45101b991f5af55112af3b6e5aa2c7ae6296b610bf61f7eb"
+      },
+      {
+        "index": 37,
+        "name": "frame00000037.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000037.png",
+        "bytes": 4155,
+        "sha256": "a2486758fa82de355601cc99639937a379fc391c412e20a2e388709b5bfef333"
+      },
+      {
+        "index": 38,
+        "name": "frame00000038.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000038.png",
+        "bytes": 4155,
+        "sha256": "fbacac6a36e290808806003f310a1657b88399aa73c44b9f4f4fcdee10534d03"
+      },
+      {
+        "index": 39,
+        "name": "frame00000039.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000039.png",
+        "bytes": 4155,
+        "sha256": "fbacac6a36e290808806003f310a1657b88399aa73c44b9f4f4fcdee10534d03"
+      },
+      {
+        "index": 40,
+        "name": "frame00000040.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000040.png",
+        "bytes": 4155,
+        "sha256": "fbacac6a36e290808806003f310a1657b88399aa73c44b9f4f4fcdee10534d03"
+      },
+      {
+        "index": 41,
+        "name": "frame00000041.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000041.png",
+        "bytes": 4248,
+        "sha256": "acb6d3cc55f712340ce0b2edb72541df261ed4e9f100fe2752d2acaa6f19382b"
+      },
+      {
+        "index": 42,
+        "name": "frame00000042.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000042.png",
+        "bytes": 4248,
+        "sha256": "acb6d3cc55f712340ce0b2edb72541df261ed4e9f100fe2752d2acaa6f19382b"
+      },
+      {
+        "index": 43,
+        "name": "frame00000043.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000043.png",
+        "bytes": 4248,
+        "sha256": "acb6d3cc55f712340ce0b2edb72541df261ed4e9f100fe2752d2acaa6f19382b"
+      },
+      {
+        "index": 44,
+        "name": "frame00000044.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000044.png",
+        "bytes": 4248,
+        "sha256": "acb6d3cc55f712340ce0b2edb72541df261ed4e9f100fe2752d2acaa6f19382b"
+      },
+      {
+        "index": 45,
+        "name": "frame00000045.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000045.png",
+        "bytes": 4214,
+        "sha256": "fed2e3718e85161ee658a776965c97bf9421b503893becaf4cf3f330a6412b95"
+      },
+      {
+        "index": 46,
+        "name": "frame00000046.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000046.png",
+        "bytes": 4214,
+        "sha256": "fed2e3718e85161ee658a776965c97bf9421b503893becaf4cf3f330a6412b95"
+      },
+      {
+        "index": 47,
+        "name": "frame00000047.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000047.png",
+        "bytes": 4214,
+        "sha256": "fed2e3718e85161ee658a776965c97bf9421b503893becaf4cf3f330a6412b95"
+      },
+      {
+        "index": 48,
+        "name": "frame00000048.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000048.png",
+        "bytes": 4214,
+        "sha256": "fed2e3718e85161ee658a776965c97bf9421b503893becaf4cf3f330a6412b95"
+      },
+      {
+        "index": 49,
+        "name": "frame00000049.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000049.png",
+        "bytes": 4199,
+        "sha256": "5c8e88bcc28428051ce5b2345590cfa2117da01b70cd081a0f453de99100cdbf"
+      },
+      {
+        "index": 50,
+        "name": "frame00000050.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000050.png",
+        "bytes": 4199,
+        "sha256": "5c8e88bcc28428051ce5b2345590cfa2117da01b70cd081a0f453de99100cdbf"
+      },
+      {
+        "index": 51,
+        "name": "frame00000051.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000051.png",
+        "bytes": 4199,
+        "sha256": "5c8e88bcc28428051ce5b2345590cfa2117da01b70cd081a0f453de99100cdbf"
+      },
+      {
+        "index": 52,
+        "name": "frame00000052.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000052.png",
+        "bytes": 4199,
+        "sha256": "5c8e88bcc28428051ce5b2345590cfa2117da01b70cd081a0f453de99100cdbf"
+      },
+      {
+        "index": 53,
+        "name": "frame00000053.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000053.png",
+        "bytes": 4173,
+        "sha256": "b0377adccc0797d61b3aa320992272046415106be8b87bf87f2e25ad50b136d1"
+      },
+      {
+        "index": 54,
+        "name": "frame00000054.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000054.png",
+        "bytes": 4173,
+        "sha256": "b0377adccc0797d61b3aa320992272046415106be8b87bf87f2e25ad50b136d1"
+      },
+      {
+        "index": 55,
+        "name": "frame00000055.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000055.png",
+        "bytes": 4173,
+        "sha256": "b0377adccc0797d61b3aa320992272046415106be8b87bf87f2e25ad50b136d1"
+      },
+      {
+        "index": 56,
+        "name": "frame00000056.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000056.png",
+        "bytes": 4173,
+        "sha256": "b0377adccc0797d61b3aa320992272046415106be8b87bf87f2e25ad50b136d1"
+      },
+      {
+        "index": 57,
+        "name": "frame00000057.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000057.png",
+        "bytes": 4156,
+        "sha256": "3d32a4ff3d028f387f83e5486ae528a0fcaf72702e5e234646d16a31efc8da14"
+      },
+      {
+        "index": 58,
+        "name": "frame00000058.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000058.png",
+        "bytes": 4156,
+        "sha256": "3d32a4ff3d028f387f83e5486ae528a0fcaf72702e5e234646d16a31efc8da14"
+      },
+      {
+        "index": 59,
+        "name": "frame00000059.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000059.png",
+        "bytes": 4156,
+        "sha256": "3d32a4ff3d028f387f83e5486ae528a0fcaf72702e5e234646d16a31efc8da14"
+      },
+      {
+        "index": 60,
+        "name": "frame00000060.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000060.png",
+        "bytes": 4149,
+        "sha256": "9584c67946c175572fb3128900b487fc50520598d4e50dfd90f980a1f71aa9b4"
+      },
+      {
+        "index": 61,
+        "name": "frame00000061.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000061.png",
+        "bytes": 4167,
+        "sha256": "8bfa4261b6e34ae5b73997aafcdc0af4dff837db37ed734098d1882f5c2c760f"
+      },
+      {
+        "index": 62,
+        "name": "frame00000062.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000062.png",
+        "bytes": 4167,
+        "sha256": "8bfa4261b6e34ae5b73997aafcdc0af4dff837db37ed734098d1882f5c2c760f"
+      },
+      {
+        "index": 63,
+        "name": "frame00000063.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000063.png",
+        "bytes": 4167,
+        "sha256": "8bfa4261b6e34ae5b73997aafcdc0af4dff837db37ed734098d1882f5c2c760f"
+      },
+      {
+        "index": 64,
+        "name": "frame00000064.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000064.png",
+        "bytes": 4167,
+        "sha256": "8bfa4261b6e34ae5b73997aafcdc0af4dff837db37ed734098d1882f5c2c760f"
+      },
+      {
+        "index": 65,
+        "name": "frame00000065.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000065.png",
+        "bytes": 4251,
+        "sha256": "5a15a1767e7a847434bb843066dae9ebf694df78912fd5dbe70686fbd67f7cdf"
+      },
+      {
+        "index": 66,
+        "name": "frame00000066.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000066.png",
+        "bytes": 4251,
+        "sha256": "5a15a1767e7a847434bb843066dae9ebf694df78912fd5dbe70686fbd67f7cdf"
+      },
+      {
+        "index": 67,
+        "name": "frame00000067.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000067.png",
+        "bytes": 4251,
+        "sha256": "5a15a1767e7a847434bb843066dae9ebf694df78912fd5dbe70686fbd67f7cdf"
+      },
+      {
+        "index": 68,
+        "name": "frame00000068.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000068.png",
+        "bytes": 4251,
+        "sha256": "5a15a1767e7a847434bb843066dae9ebf694df78912fd5dbe70686fbd67f7cdf"
+      },
+      {
+        "index": 69,
+        "name": "frame00000069.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000069.png",
+        "bytes": 4212,
+        "sha256": "04c23b5a736de519448050a95173ec5f4e760144dfdb7046c5cf23d3a41894d0"
+      },
+      {
+        "index": 70,
+        "name": "frame00000070.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000070.png",
+        "bytes": 4130,
+        "sha256": "575f0e9bbcbf65ea3ead4dacfafac10c40f2982d46c47a496fbaa5085659967d"
+      },
+      {
+        "index": 71,
+        "name": "frame00000071.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000071.png",
+        "bytes": 4130,
+        "sha256": "575f0e9bbcbf65ea3ead4dacfafac10c40f2982d46c47a496fbaa5085659967d"
+      },
+      {
+        "index": 72,
+        "name": "frame00000072.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000072.png",
+        "bytes": 4130,
+        "sha256": "575f0e9bbcbf65ea3ead4dacfafac10c40f2982d46c47a496fbaa5085659967d"
+      },
+      {
+        "index": 73,
+        "name": "frame00000073.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000073.png",
+        "bytes": 4130,
+        "sha256": "575f0e9bbcbf65ea3ead4dacfafac10c40f2982d46c47a496fbaa5085659967d"
+      },
+      {
+        "index": 74,
+        "name": "frame00000074.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000074.png",
+        "bytes": 4130,
+        "sha256": "575f0e9bbcbf65ea3ead4dacfafac10c40f2982d46c47a496fbaa5085659967d"
+      },
+      {
+        "index": 75,
+        "name": "frame00000075.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000075.png",
+        "bytes": 4130,
+        "sha256": "575f0e9bbcbf65ea3ead4dacfafac10c40f2982d46c47a496fbaa5085659967d"
+      },
+      {
+        "index": 76,
+        "name": "frame00000076.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000076.png",
+        "bytes": 4130,
+        "sha256": "575f0e9bbcbf65ea3ead4dacfafac10c40f2982d46c47a496fbaa5085659967d"
+      },
+      {
+        "index": 77,
+        "name": "frame00000077.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000077.png",
+        "bytes": 4130,
+        "sha256": "575f0e9bbcbf65ea3ead4dacfafac10c40f2982d46c47a496fbaa5085659967d"
+      },
+      {
+        "index": 78,
+        "name": "frame00000078.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000078.png",
+        "bytes": 4153,
+        "sha256": "0eeb6b0ec0693ad8e70d30d9b8bfa44097deb08f2a3fed972425c4ed889fb442"
+      },
+      {
+        "index": 79,
+        "name": "frame00000079.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000079.png",
+        "bytes": 4153,
+        "sha256": "0eeb6b0ec0693ad8e70d30d9b8bfa44097deb08f2a3fed972425c4ed889fb442"
+      },
+      {
+        "index": 80,
+        "name": "frame00000080.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000080.png",
+        "bytes": 4153,
+        "sha256": "0eeb6b0ec0693ad8e70d30d9b8bfa44097deb08f2a3fed972425c4ed889fb442"
+      },
+      {
+        "index": 81,
+        "name": "frame00000081.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000081.png",
+        "bytes": 4153,
+        "sha256": "0eeb6b0ec0693ad8e70d30d9b8bfa44097deb08f2a3fed972425c4ed889fb442"
+      },
+      {
+        "index": 82,
+        "name": "frame00000082.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000082.png",
+        "bytes": 4153,
+        "sha256": "0eeb6b0ec0693ad8e70d30d9b8bfa44097deb08f2a3fed972425c4ed889fb442"
+      },
+      {
+        "index": 83,
+        "name": "frame00000083.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000083.png",
+        "bytes": 4153,
+        "sha256": "0eeb6b0ec0693ad8e70d30d9b8bfa44097deb08f2a3fed972425c4ed889fb442"
+      },
+      {
+        "index": 84,
+        "name": "frame00000084.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000084.png",
+        "bytes": 4153,
+        "sha256": "0eeb6b0ec0693ad8e70d30d9b8bfa44097deb08f2a3fed972425c4ed889fb442"
+      },
+      {
+        "index": 85,
+        "name": "frame00000085.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000085.png",
+        "bytes": 4153,
+        "sha256": "0eeb6b0ec0693ad8e70d30d9b8bfa44097deb08f2a3fed972425c4ed889fb442"
+      },
+      {
+        "index": 86,
+        "name": "frame00000086.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000086.png",
+        "bytes": 4138,
+        "sha256": "b00ad94b275ff5ffa82fbb8922bc98bb82a5aa4473877ddcf1d0c945a172083c"
+      },
+      {
+        "index": 87,
+        "name": "frame00000087.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000087.png",
+        "bytes": 4138,
+        "sha256": "b00ad94b275ff5ffa82fbb8922bc98bb82a5aa4473877ddcf1d0c945a172083c"
+      },
+      {
+        "index": 88,
+        "name": "frame00000088.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000088.png",
+        "bytes": 4138,
+        "sha256": "b00ad94b275ff5ffa82fbb8922bc98bb82a5aa4473877ddcf1d0c945a172083c"
+      },
+      {
+        "index": 89,
+        "name": "frame00000089.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000089.png",
+        "bytes": 4138,
+        "sha256": "b00ad94b275ff5ffa82fbb8922bc98bb82a5aa4473877ddcf1d0c945a172083c"
+      },
+      {
+        "index": 90,
+        "name": "frame00000090.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000090.png",
+        "bytes": 4138,
+        "sha256": "b00ad94b275ff5ffa82fbb8922bc98bb82a5aa4473877ddcf1d0c945a172083c"
+      },
+      {
+        "index": 91,
+        "name": "frame00000091.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000091.png",
+        "bytes": 4138,
+        "sha256": "b00ad94b275ff5ffa82fbb8922bc98bb82a5aa4473877ddcf1d0c945a172083c"
+      },
+      {
+        "index": 92,
+        "name": "frame00000092.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000092.png",
+        "bytes": 4138,
+        "sha256": "b00ad94b275ff5ffa82fbb8922bc98bb82a5aa4473877ddcf1d0c945a172083c"
+      },
+      {
+        "index": 93,
+        "name": "frame00000093.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000093.png",
+        "bytes": 4138,
+        "sha256": "b00ad94b275ff5ffa82fbb8922bc98bb82a5aa4473877ddcf1d0c945a172083c"
+      },
+      {
+        "index": 94,
+        "name": "frame00000094.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000094.png",
+        "bytes": 4130,
+        "sha256": "575f0e9bbcbf65ea3ead4dacfafac10c40f2982d46c47a496fbaa5085659967d"
+      },
+      {
+        "index": 95,
+        "name": "frame00000095.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000095.png",
+        "bytes": 4180,
+        "sha256": "5e0e199dcdd4ca7753e17407526809460eada205c52287accdf38faba62424a1"
+      },
+      {
+        "index": 96,
+        "name": "frame00000096.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000096.png",
+        "bytes": 4180,
+        "sha256": "5e0e199dcdd4ca7753e17407526809460eada205c52287accdf38faba62424a1"
+      },
+      {
+        "index": 97,
+        "name": "frame00000097.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000097.png",
+        "bytes": 4178,
+        "sha256": "7151fa42834e2f35474c1041a2fe9cd37a268b58d331f032c51034f9448eb169"
+      },
+      {
+        "index": 98,
+        "name": "frame00000098.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000098.png",
+        "bytes": 4178,
+        "sha256": "7151fa42834e2f35474c1041a2fe9cd37a268b58d331f032c51034f9448eb169"
+      },
+      {
+        "index": 99,
+        "name": "frame00000099.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000099.png",
+        "bytes": 4155,
+        "sha256": "d733b338f26430ae3d7c2a8758a41578e1c9e976ebdc98c0519025bf66a7b310"
+      },
+      {
+        "index": 100,
+        "name": "frame00000100.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000100.png",
+        "bytes": 4155,
+        "sha256": "d733b338f26430ae3d7c2a8758a41578e1c9e976ebdc98c0519025bf66a7b310"
+      },
+      {
+        "index": 101,
+        "name": "frame00000101.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000101.png",
+        "bytes": 4160,
+        "sha256": "29041d7830d2d2539f9c6e3060bbe76d648e3b476dc95db88a57ec986eb4218a"
+      },
+      {
+        "index": 102,
+        "name": "frame00000102.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000102.png",
+        "bytes": 4160,
+        "sha256": "29041d7830d2d2539f9c6e3060bbe76d648e3b476dc95db88a57ec986eb4218a"
+      },
+      {
+        "index": 103,
+        "name": "frame00000103.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000103.png",
+        "bytes": 4160,
+        "sha256": "712a7d122a15f66bffccf37d58046f1415184d0e432a8406edeecf4d51690ee5"
+      },
+      {
+        "index": 104,
+        "name": "frame00000104.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000104.png",
+        "bytes": 4159,
+        "sha256": "52815deee97fdb5e9afb219ba57afafa54381345172bad68657785c09d98a083"
+      },
+      {
+        "index": 105,
+        "name": "frame00000105.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000105.png",
+        "bytes": 4159,
+        "sha256": "52815deee97fdb5e9afb219ba57afafa54381345172bad68657785c09d98a083"
+      },
+      {
+        "index": 106,
+        "name": "frame00000106.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000106.png",
+        "bytes": 4159,
+        "sha256": "52815deee97fdb5e9afb219ba57afafa54381345172bad68657785c09d98a083"
+      },
+      {
+        "index": 107,
+        "name": "frame00000107.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000107.png",
+        "bytes": 4239,
+        "sha256": "41e5272f656442330c598e971fd0a805f5f6438703e630a360be7a0a02974ebd"
+      },
+      {
+        "index": 108,
+        "name": "frame00000108.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000108.png",
+        "bytes": 4238,
+        "sha256": "90a72db594575a66edf0e2603ef5d17193ac88d39a527e3c2b290832476b7db3"
+      },
+      {
+        "index": 109,
+        "name": "frame00000109.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000109.png",
+        "bytes": 4238,
+        "sha256": "90a72db594575a66edf0e2603ef5d17193ac88d39a527e3c2b290832476b7db3"
+      },
+      {
+        "index": 110,
+        "name": "frame00000110.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000110.png",
+        "bytes": 4238,
+        "sha256": "90a72db594575a66edf0e2603ef5d17193ac88d39a527e3c2b290832476b7db3"
+      },
+      {
+        "index": 111,
+        "name": "frame00000111.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000111.png",
+        "bytes": 4219,
+        "sha256": "d9ce79f87d0c594970921ba9b8938b5c4a021be9c0e6d4cacabede492bb3019c"
+      },
+      {
+        "index": 112,
+        "name": "frame00000112.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000112.png",
+        "bytes": 4219,
+        "sha256": "d9ce79f87d0c594970921ba9b8938b5c4a021be9c0e6d4cacabede492bb3019c"
+      },
+      {
+        "index": 113,
+        "name": "frame00000113.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000113.png",
+        "bytes": 4219,
+        "sha256": "d9ce79f87d0c594970921ba9b8938b5c4a021be9c0e6d4cacabede492bb3019c"
+      },
+      {
+        "index": 114,
+        "name": "frame00000114.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000114.png",
+        "bytes": 4219,
+        "sha256": "d9ce79f87d0c594970921ba9b8938b5c4a021be9c0e6d4cacabede492bb3019c"
+      },
+      {
+        "index": 115,
+        "name": "frame00000115.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000115.png",
+        "bytes": 4201,
+        "sha256": "691aa414b372bda9fb15cbc9cf8aa88b72ad6f2e226af2e6655c2705e8ee09dc"
+      },
+      {
+        "index": 116,
+        "name": "frame00000116.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000116.png",
+        "bytes": 4201,
+        "sha256": "691aa414b372bda9fb15cbc9cf8aa88b72ad6f2e226af2e6655c2705e8ee09dc"
+      },
+      {
+        "index": 117,
+        "name": "frame00000117.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000117.png",
+        "bytes": 4201,
+        "sha256": "691aa414b372bda9fb15cbc9cf8aa88b72ad6f2e226af2e6655c2705e8ee09dc"
+      },
+      {
+        "index": 118,
+        "name": "frame00000118.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000118.png",
+        "bytes": 4204,
+        "sha256": "395c9f2d1913003de74359b73c325352f2c196bef3504035e79a7c5c2edb3b47"
+      },
+      {
+        "index": 119,
+        "name": "frame00000119.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000119.png",
+        "bytes": 4182,
+        "sha256": "06b3b4e3f8a532c8044b5488afd6e5f54423fa55262e396d0e488e6d033b83aa"
+      },
+      {
+        "index": 120,
+        "name": "frame00000120.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000120.png",
+        "bytes": 4182,
+        "sha256": "06b3b4e3f8a532c8044b5488afd6e5f54423fa55262e396d0e488e6d033b83aa"
+      },
+      {
+        "index": 121,
+        "name": "frame00000121.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000121.png",
+        "bytes": 4182,
+        "sha256": "06b3b4e3f8a532c8044b5488afd6e5f54423fa55262e396d0e488e6d033b83aa"
+      },
+      {
+        "index": 122,
+        "name": "frame00000122.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000122.png",
+        "bytes": 4176,
+        "sha256": "8a74ecd2927243eaf9320c84753da034867a3a42bd9bfc035464df71ed9cf4b2"
+      },
+      {
+        "index": 123,
+        "name": "frame00000123.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000123.png",
+        "bytes": 4163,
+        "sha256": "84219173d9467422445de2c7f1b930f4076eaa8ab886d26d3618fcafb73fb9a2"
+      },
+      {
+        "index": 124,
+        "name": "frame00000124.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000124.png",
+        "bytes": 4163,
+        "sha256": "84219173d9467422445de2c7f1b930f4076eaa8ab886d26d3618fcafb73fb9a2"
+      },
+      {
+        "index": 125,
+        "name": "frame00000125.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000125.png",
+        "bytes": 4161,
+        "sha256": "f1d33460350cbbc00bf75572998e871b3e47f26a8d7f72ccf4f3a374330f4931"
+      },
+      {
+        "index": 126,
+        "name": "frame00000126.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000126.png",
+        "bytes": 4161,
+        "sha256": "f1d33460350cbbc00bf75572998e871b3e47f26a8d7f72ccf4f3a374330f4931"
+      },
+      {
+        "index": 127,
+        "name": "frame00000127.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000127.png",
+        "bytes": 4167,
+        "sha256": "31e7f939560febd1cf5f2d986b16e77997c5016b72cb9da0efdb0e491aafcab6"
+      },
+      {
+        "index": 128,
+        "name": "frame00000128.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000128.png",
+        "bytes": 4167,
+        "sha256": "31e7f939560febd1cf5f2d986b16e77997c5016b72cb9da0efdb0e491aafcab6"
+      },
+      {
+        "index": 129,
+        "name": "frame00000129.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000129.png",
+        "bytes": 4152,
+        "sha256": "9eeedb572af4ed0ec854110eecba4ff8bc6f170f0a24035a8eccffd60bd7629c"
+      },
+      {
+        "index": 130,
+        "name": "frame00000130.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000130.png",
+        "bytes": 4152,
+        "sha256": "9eeedb572af4ed0ec854110eecba4ff8bc6f170f0a24035a8eccffd60bd7629c"
+      },
+      {
+        "index": 131,
+        "name": "frame00000131.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000131.png",
+        "bytes": 4240,
+        "sha256": "ffbb7d16a0f1ca8ce52957bbb88df4641bdcdf04e0c8ea6214f0735689c4219d"
+      },
+      {
+        "index": 132,
+        "name": "frame00000132.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000132.png",
+        "bytes": 4249,
+        "sha256": "f7709620e3e2fbfa3a894c053d8b9365af1c42145c0aebfe803bc3850f915083"
+      },
+      {
+        "index": 133,
+        "name": "frame00000133.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000133.png",
+        "bytes": 4249,
+        "sha256": "f7709620e3e2fbfa3a894c053d8b9365af1c42145c0aebfe803bc3850f915083"
+      },
+      {
+        "index": 134,
+        "name": "frame00000134.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000134.png",
+        "bytes": 4249,
+        "sha256": "f7709620e3e2fbfa3a894c053d8b9365af1c42145c0aebfe803bc3850f915083"
+      },
+      {
+        "index": 135,
+        "name": "frame00000135.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000135.png",
+        "bytes": 4216,
+        "sha256": "981d686657392bd7ff586de20e9c5b486655ef7f163b617844913c7f27d98530"
+      },
+      {
+        "index": 136,
+        "name": "frame00000136.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000136.png",
+        "bytes": 4215,
+        "sha256": "4f03a733c0ca7ff14fc9cc09e1fcf4a8692f2921b0bc5a20ad82710648328f40"
+      },
+      {
+        "index": 137,
+        "name": "frame00000137.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000137.png",
+        "bytes": 4215,
+        "sha256": "4f03a733c0ca7ff14fc9cc09e1fcf4a8692f2921b0bc5a20ad82710648328f40"
+      },
+      {
+        "index": 138,
+        "name": "frame00000138.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000138.png",
+        "bytes": 4215,
+        "sha256": "4f03a733c0ca7ff14fc9cc09e1fcf4a8692f2921b0bc5a20ad82710648328f40"
+      },
+      {
+        "index": 139,
+        "name": "frame00000139.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000139.png",
+        "bytes": 4189,
+        "sha256": "f2e2dc5df5d1608b5217751872c9947879a05206cf2dc6c6290c0650a59b3e54"
+      },
+      {
+        "index": 140,
+        "name": "frame00000140.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000140.png",
+        "bytes": 4189,
+        "sha256": "f2e2dc5df5d1608b5217751872c9947879a05206cf2dc6c6290c0650a59b3e54"
+      },
+      {
+        "index": 141,
+        "name": "frame00000141.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000141.png",
+        "bytes": 4189,
+        "sha256": "f2e2dc5df5d1608b5217751872c9947879a05206cf2dc6c6290c0650a59b3e54"
+      },
+      {
+        "index": 142,
+        "name": "frame00000142.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000142.png",
+        "bytes": 4189,
+        "sha256": "f2e2dc5df5d1608b5217751872c9947879a05206cf2dc6c6290c0650a59b3e54"
+      },
+      {
+        "index": 143,
+        "name": "frame00000143.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000143.png",
+        "bytes": 4172,
+        "sha256": "3ca5ac8e98457ef80b4240920bc399c93428dfc69964ef72c2d990788a9eeff4"
+      },
+      {
+        "index": 144,
+        "name": "frame00000144.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000144.png",
+        "bytes": 4172,
+        "sha256": "3ca5ac8e98457ef80b4240920bc399c93428dfc69964ef72c2d990788a9eeff4"
+      },
+      {
+        "index": 145,
+        "name": "frame00000145.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000145.png",
+        "bytes": 4172,
+        "sha256": "3ca5ac8e98457ef80b4240920bc399c93428dfc69964ef72c2d990788a9eeff4"
+      },
+      {
+        "index": 146,
+        "name": "frame00000146.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000146.png",
+        "bytes": 4178,
+        "sha256": "a75d00e0c586b4419d136d18fd45c9854a8b82f0044235c419bf3a0d87ffb917"
+      },
+      {
+        "index": 147,
+        "name": "frame00000147.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000147.png",
+        "bytes": 4165,
+        "sha256": "9bbbae517b30ae432fcad0ff952103d4862761a25b37fe869a77597683724dcc"
+      },
+      {
+        "index": 148,
+        "name": "frame00000148.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000148.png",
+        "bytes": 4165,
+        "sha256": "9bbbae517b30ae432fcad0ff952103d4862761a25b37fe869a77597683724dcc"
+      },
+      {
+        "index": 149,
+        "name": "frame00000149.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000149.png",
+        "bytes": 4165,
+        "sha256": "9bbbae517b30ae432fcad0ff952103d4862761a25b37fe869a77597683724dcc"
+      },
+      {
+        "index": 150,
+        "name": "frame00000150.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000150.png",
+        "bytes": 4169,
+        "sha256": "78bcaabf262b5aebd5bea921b8f3f066c0bdeda60106f86a81c5237f356fe09e"
+      },
+      {
+        "index": 151,
+        "name": "frame00000151.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000151.png",
+        "bytes": 4165,
+        "sha256": "27474a5412c491beedbfe13df5f4c5dbf014e7e857c175910b54a7192b34c3eb"
+      },
+      {
+        "index": 152,
+        "name": "frame00000152.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000152.png",
+        "bytes": 4165,
+        "sha256": "27474a5412c491beedbfe13df5f4c5dbf014e7e857c175910b54a7192b34c3eb"
+      },
+      {
+        "index": 153,
+        "name": "frame00000153.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000153.png",
+        "bytes": 4160,
+        "sha256": "f345932c94b332cb6865779e34da3c353aa43574368d2d65e68b837cbfccc9a3"
+      },
+      {
+        "index": 154,
+        "name": "frame00000154.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000154.png",
+        "bytes": 4160,
+        "sha256": "f345932c94b332cb6865779e34da3c353aa43574368d2d65e68b837cbfccc9a3"
+      },
+      {
+        "index": 155,
+        "name": "frame00000155.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000155.png",
+        "bytes": 4246,
+        "sha256": "a1f38f62ea5cb06f8521b7e692649eab6daf0a37dc27f7b59ec060f3d4578c2d"
+      },
+      {
+        "index": 156,
+        "name": "frame00000156.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000156.png",
+        "bytes": 4246,
+        "sha256": "a1f38f62ea5cb06f8521b7e692649eab6daf0a37dc27f7b59ec060f3d4578c2d"
+      },
+      {
+        "index": 157,
+        "name": "frame00000157.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000157.png",
+        "bytes": 4250,
+        "sha256": "83c3eb260e246a4b1c2a40ac85b445affb79c8637211c82c7b5bdc2559377ff2"
+      },
+      {
+        "index": 158,
+        "name": "frame00000158.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000158.png",
+        "bytes": 4250,
+        "sha256": "83c3eb260e246a4b1c2a40ac85b445affb79c8637211c82c7b5bdc2559377ff2"
+      },
+      {
+        "index": 159,
+        "name": "frame00000159.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000159.png",
+        "bytes": 4226,
+        "sha256": "9c55bd9163a65d8e41caf21eb3229328ae229b65f433726678ada5f54ffca910"
+      },
+      {
+        "index": 160,
+        "name": "frame00000160.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000160.png",
+        "bytes": 4225,
+        "sha256": "07ad127c4e35e211b13ab16a5ae91bee18b1e7c66a553d431970f37e5f8fd806"
+      },
+      {
+        "index": 161,
+        "name": "frame00000161.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000161.png",
+        "bytes": 4225,
+        "sha256": "07ad127c4e35e211b13ab16a5ae91bee18b1e7c66a553d431970f37e5f8fd806"
+      },
+      {
+        "index": 162,
+        "name": "frame00000162.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000162.png",
+        "bytes": 4225,
+        "sha256": "07ad127c4e35e211b13ab16a5ae91bee18b1e7c66a553d431970f37e5f8fd806"
+      },
+      {
+        "index": 163,
+        "name": "frame00000163.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000163.png",
+        "bytes": 4208,
+        "sha256": "0b0b4a44f711bc29445ce364c22b2f0e136a2e0aa8c18cc8db80d833fcc110b3"
+      },
+      {
+        "index": 164,
+        "name": "frame00000164.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000164.png",
+        "bytes": 4198,
+        "sha256": "c350f559b79b906a0c0dd14599dcb586093e3d9ee146af6458d5273aa3042a2f"
+      },
+      {
+        "index": 165,
+        "name": "frame00000165.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000165.png",
+        "bytes": 4198,
+        "sha256": "c350f559b79b906a0c0dd14599dcb586093e3d9ee146af6458d5273aa3042a2f"
+      },
+      {
+        "index": 166,
+        "name": "frame00000166.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000166.png",
+        "bytes": 4198,
+        "sha256": "c350f559b79b906a0c0dd14599dcb586093e3d9ee146af6458d5273aa3042a2f"
+      },
+      {
+        "index": 167,
+        "name": "frame00000167.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000167.png",
+        "bytes": 4184,
+        "sha256": "149ebdbb25590a6de1bc8ca583e65b2348cd3355e4343f7e29c3bb40d4119e17"
+      },
+      {
+        "index": 168,
+        "name": "frame00000168.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000168.png",
+        "bytes": 4184,
+        "sha256": "149ebdbb25590a6de1bc8ca583e65b2348cd3355e4343f7e29c3bb40d4119e17"
+      },
+      {
+        "index": 169,
+        "name": "frame00000169.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000169.png",
+        "bytes": 4184,
+        "sha256": "149ebdbb25590a6de1bc8ca583e65b2348cd3355e4343f7e29c3bb40d4119e17"
+      },
+      {
+        "index": 170,
+        "name": "frame00000170.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000170.png",
+        "bytes": 4184,
+        "sha256": "149ebdbb25590a6de1bc8ca583e65b2348cd3355e4343f7e29c3bb40d4119e17"
+      },
+      {
+        "index": 171,
+        "name": "frame00000171.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000171.png",
+        "bytes": 4168,
+        "sha256": "f3acddd0ca1842045911e7e795347e97feb8c6e86e414ef378d57bac0da18846"
+      },
+      {
+        "index": 172,
+        "name": "frame00000172.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000172.png",
+        "bytes": 4168,
+        "sha256": "f3acddd0ca1842045911e7e795347e97feb8c6e86e414ef378d57bac0da18846"
+      },
+      {
+        "index": 173,
+        "name": "frame00000173.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000173.png",
+        "bytes": 4168,
+        "sha256": "f3acddd0ca1842045911e7e795347e97feb8c6e86e414ef378d57bac0da18846"
+      },
+      {
+        "index": 174,
+        "name": "frame00000174.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000174.png",
+        "bytes": 4165,
+        "sha256": "5226b69c16a72fdb797fcab3fcae4ffdffe64a951c17670a197547c8e053a8ad"
+      },
+      {
+        "index": 175,
+        "name": "frame00000175.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000175.png",
+        "bytes": 4163,
+        "sha256": "ca2f3d7be4bee2b9329d330638cebecdbb46be02d777c4d54a565eca62d6cb61"
+      },
+      {
+        "index": 176,
+        "name": "frame00000176.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000176.png",
+        "bytes": 4163,
+        "sha256": "ca2f3d7be4bee2b9329d330638cebecdbb46be02d777c4d54a565eca62d6cb61"
+      },
+      {
+        "index": 177,
+        "name": "frame00000177.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000177.png",
+        "bytes": 4163,
+        "sha256": "ca2f3d7be4bee2b9329d330638cebecdbb46be02d777c4d54a565eca62d6cb61"
+      },
+      {
+        "index": 178,
+        "name": "frame00000178.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000178.png",
+        "bytes": 4163,
+        "sha256": "41cb959d0add640d6cfa972d111c921e253326abe9aa1218359d33ef8792ef9f"
+      },
+      {
+        "index": 179,
+        "name": "frame00000179.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000179.png",
+        "bytes": 4255,
+        "sha256": "351463b7aff4706c0447eed1cf8b3214514e64f5dd22b506907ad2d1c100e7a6"
+      },
+      {
+        "index": 180,
+        "name": "frame00000180.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000180.png",
+        "bytes": 4255,
+        "sha256": "351463b7aff4706c0447eed1cf8b3214514e64f5dd22b506907ad2d1c100e7a6"
+      },
+      {
+        "index": 181,
+        "name": "frame00000181.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000181.png",
+        "bytes": 4252,
+        "sha256": "3ec6ddddf39b2274d500b2a89f87d0da2a1277afbcc8dbb050a137d09b785215"
+      },
+      {
+        "index": 182,
+        "name": "frame00000182.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000182.png",
+        "bytes": 4252,
+        "sha256": "3ec6ddddf39b2274d500b2a89f87d0da2a1277afbcc8dbb050a137d09b785215"
+      },
+      {
+        "index": 183,
+        "name": "frame00000183.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000183.png",
+        "bytes": 4222,
+        "sha256": "458e2701c4d7f0a0d9739ea85cc450e5c0d5a53afc3622887f9a869858c7456d"
+      },
+      {
+        "index": 184,
+        "name": "frame00000184.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000184.png",
+        "bytes": 4222,
+        "sha256": "458e2701c4d7f0a0d9739ea85cc450e5c0d5a53afc3622887f9a869858c7456d"
+      },
+      {
+        "index": 185,
+        "name": "frame00000185.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000185.png",
+        "bytes": 4231,
+        "sha256": "b359709245d18724adc1a03a3a99e05d5ddf1f28c9247a7a005a863cabc76627"
+      },
+      {
+        "index": 186,
+        "name": "frame00000186.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000186.png",
+        "bytes": 4231,
+        "sha256": "b359709245d18724adc1a03a3a99e05d5ddf1f28c9247a7a005a863cabc76627"
+      },
+      {
+        "index": 187,
+        "name": "frame00000187.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000187.png",
+        "bytes": 4209,
+        "sha256": "9585688785a4a669ec496a726401195f434e7c871609861ad15e528542e6508d"
+      },
+      {
+        "index": 188,
+        "name": "frame00000188.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000188.png",
+        "bytes": 4210,
+        "sha256": "93a881f109c51ab301735511d800e68ba507da4c908c412ec9e4ff363b1ddb07"
+      },
+      {
+        "index": 189,
+        "name": "frame00000189.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000189.png",
+        "bytes": 4210,
+        "sha256": "93a881f109c51ab301735511d800e68ba507da4c908c412ec9e4ff363b1ddb07"
+      },
+      {
+        "index": 190,
+        "name": "frame00000190.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000190.png",
+        "bytes": 4210,
+        "sha256": "93a881f109c51ab301735511d800e68ba507da4c908c412ec9e4ff363b1ddb07"
+      },
+      {
+        "index": 191,
+        "name": "frame00000191.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000191.png",
+        "bytes": 4179,
+        "sha256": "fda0e1661c23677e4281c2a02f3924d8407be40abfad4d2fe3fa48416d0c8c17"
+      },
+      {
+        "index": 192,
+        "name": "frame00000192.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000192.png",
+        "bytes": 4179,
+        "sha256": "acbcdf84d2db4e5804c2d902055091ccfa207fa61d5d5a5a17ecf17b0ee89d73"
+      },
+      {
+        "index": 193,
+        "name": "frame00000193.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000193.png",
+        "bytes": 4179,
+        "sha256": "acbcdf84d2db4e5804c2d902055091ccfa207fa61d5d5a5a17ecf17b0ee89d73"
+      },
+      {
+        "index": 194,
+        "name": "frame00000194.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000194.png",
+        "bytes": 4179,
+        "sha256": "acbcdf84d2db4e5804c2d902055091ccfa207fa61d5d5a5a17ecf17b0ee89d73"
+      },
+      {
+        "index": 195,
+        "name": "frame00000195.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000195.png",
+        "bytes": 4173,
+        "sha256": "0f58bd2cb0a1e4a2e7a708c1fefeb9c6d2194f596e80e7bb5270cf0a5b91ac74"
+      },
+      {
+        "index": 196,
+        "name": "frame00000196.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000196.png",
+        "bytes": 4173,
+        "sha256": "0f58bd2cb0a1e4a2e7a708c1fefeb9c6d2194f596e80e7bb5270cf0a5b91ac74"
+      },
+      {
+        "index": 197,
+        "name": "frame00000197.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000197.png",
+        "bytes": 4173,
+        "sha256": "0f58bd2cb0a1e4a2e7a708c1fefeb9c6d2194f596e80e7bb5270cf0a5b91ac74"
+      },
+      {
+        "index": 198,
+        "name": "frame00000198.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000198.png",
+        "bytes": 4173,
+        "sha256": "0f58bd2cb0a1e4a2e7a708c1fefeb9c6d2194f596e80e7bb5270cf0a5b91ac74"
+      },
+      {
+        "index": 199,
+        "name": "frame00000199.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000199.png",
+        "bytes": 4163,
+        "sha256": "48a3d245d9acb3ed9439a0d0cbb588ddf7abba58701eebb61b3c386cd4698546"
+      },
+      {
+        "index": 200,
+        "name": "frame00000200.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000200.png",
+        "bytes": 4163,
+        "sha256": "48a3d245d9acb3ed9439a0d0cbb588ddf7abba58701eebb61b3c386cd4698546"
+      },
+      {
+        "index": 201,
+        "name": "frame00000201.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000201.png",
+        "bytes": 4163,
+        "sha256": "48a3d245d9acb3ed9439a0d0cbb588ddf7abba58701eebb61b3c386cd4698546"
+      },
+      {
+        "index": 202,
+        "name": "frame00000202.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000202.png",
+        "bytes": 4160,
+        "sha256": "9ac51c804dbdde73f666b1052190ee5d6a4978695ffbb8b0971e713b6fbf4a89"
+      },
+      {
+        "index": 203,
+        "name": "frame00000203.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000203.png",
+        "bytes": 4248,
+        "sha256": "45bdfa0c3e072bbdd225c6225a0add9ff9b8ae48970f346729b12270f3e0f043"
+      },
+      {
+        "index": 204,
+        "name": "frame00000204.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000204.png",
+        "bytes": 4248,
+        "sha256": "45bdfa0c3e072bbdd225c6225a0add9ff9b8ae48970f346729b12270f3e0f043"
+      },
+      {
+        "index": 205,
+        "name": "frame00000205.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000205.png",
+        "bytes": 4248,
+        "sha256": "45bdfa0c3e072bbdd225c6225a0add9ff9b8ae48970f346729b12270f3e0f043"
+      },
+      {
+        "index": 206,
+        "name": "frame00000206.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000206.png",
+        "bytes": 4243,
+        "sha256": "ee26b9d7e5d143244831d0dd88c444a5ad7eda36559d3bca28aab7f1037b26b7"
+      },
+      {
+        "index": 207,
+        "name": "frame00000207.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000207.png",
+        "bytes": 4224,
+        "sha256": "c23f7599c40d09501b6e793d72a2dadecb65eba78c1b913939c21f06e43875a4"
+      },
+      {
+        "index": 208,
+        "name": "frame00000208.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000208.png",
+        "bytes": 4224,
+        "sha256": "c23f7599c40d09501b6e793d72a2dadecb65eba78c1b913939c21f06e43875a4"
+      },
+      {
+        "index": 209,
+        "name": "frame00000209.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000209.png",
+        "bytes": 4225,
+        "sha256": "3c49746a9ea0347c9e669611ed6207b192d742ca755801eaf2ebc95c5c9b32ff"
+      },
+      {
+        "index": 210,
+        "name": "frame00000210.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000210.png",
+        "bytes": 4225,
+        "sha256": "3c49746a9ea0347c9e669611ed6207b192d742ca755801eaf2ebc95c5c9b32ff"
+      },
+      {
+        "index": 211,
+        "name": "frame00000211.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000211.png",
+        "bytes": 4200,
+        "sha256": "efc423e81138f8fd2ba5eab3d47b157067a078a5931b23f3656d40037262fda5"
+      },
+      {
+        "index": 212,
+        "name": "frame00000212.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000212.png",
+        "bytes": 4200,
+        "sha256": "efc423e81138f8fd2ba5eab3d47b157067a078a5931b23f3656d40037262fda5"
+      },
+      {
+        "index": 213,
+        "name": "frame00000213.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000213.png",
+        "bytes": 4201,
+        "sha256": "9703f3f8d16d5d3a13e9f40a2b4a98f586a21e6a62f7d7f71bdf4a46229cb71a"
+      },
+      {
+        "index": 214,
+        "name": "frame00000214.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000214.png",
+        "bytes": 4201,
+        "sha256": "9703f3f8d16d5d3a13e9f40a2b4a98f586a21e6a62f7d7f71bdf4a46229cb71a"
+      },
+      {
+        "index": 215,
+        "name": "frame00000215.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000215.png",
+        "bytes": 4165,
+        "sha256": "84aeea7252376abed5bc448c77562e5d7acb99ccdc6f2d26cfeba1cef5c2f821"
+      },
+      {
+        "index": 216,
+        "name": "frame00000216.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000216.png",
+        "bytes": 4174,
+        "sha256": "fc9853f7fc4aaab0e301c8006ab88c2e0b12e608b9295e822b88481ba90561de"
+      },
+      {
+        "index": 217,
+        "name": "frame00000217.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000217.png",
+        "bytes": 4174,
+        "sha256": "fc9853f7fc4aaab0e301c8006ab88c2e0b12e608b9295e822b88481ba90561de"
+      },
+      {
+        "index": 218,
+        "name": "frame00000218.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000218.png",
+        "bytes": 4174,
+        "sha256": "fc9853f7fc4aaab0e301c8006ab88c2e0b12e608b9295e822b88481ba90561de"
+      },
+      {
+        "index": 219,
+        "name": "frame00000219.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000219.png",
+        "bytes": 4156,
+        "sha256": "a402c4f46a7102a1f7529c11a0fcf2699231dd22c857702e2e244f68ee597e6b"
+      },
+      {
+        "index": 220,
+        "name": "frame00000220.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000220.png",
+        "bytes": 4160,
+        "sha256": "4b9f01c4214950ebb2c0b6249347bbf9ca7d8eb977937e7094e6067e03d20eb9"
+      },
+      {
+        "index": 221,
+        "name": "frame00000221.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000221.png",
+        "bytes": 4160,
+        "sha256": "4b9f01c4214950ebb2c0b6249347bbf9ca7d8eb977937e7094e6067e03d20eb9"
+      },
+      {
+        "index": 222,
+        "name": "frame00000222.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000222.png",
+        "bytes": 4160,
+        "sha256": "4b9f01c4214950ebb2c0b6249347bbf9ca7d8eb977937e7094e6067e03d20eb9"
+      },
+      {
+        "index": 223,
+        "name": "frame00000223.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000223.png",
+        "bytes": 4149,
+        "sha256": "e4a0cfe75a0df53ebcf8ecc304881ba635a0d2f366adeb0a95bcbf6f7d3de259"
+      },
+      {
+        "index": 224,
+        "name": "frame00000224.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000224.png",
+        "bytes": 4149,
+        "sha256": "e4a0cfe75a0df53ebcf8ecc304881ba635a0d2f366adeb0a95bcbf6f7d3de259"
+      },
+      {
+        "index": 225,
+        "name": "frame00000225.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000225.png",
+        "bytes": 4149,
+        "sha256": "e4a0cfe75a0df53ebcf8ecc304881ba635a0d2f366adeb0a95bcbf6f7d3de259"
+      },
+      {
+        "index": 226,
+        "name": "frame00000226.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000226.png",
+        "bytes": 4149,
+        "sha256": "e4a0cfe75a0df53ebcf8ecc304881ba635a0d2f366adeb0a95bcbf6f7d3de259"
+      },
+      {
+        "index": 227,
+        "name": "frame00000227.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000227.png",
+        "bytes": 4252,
+        "sha256": "ea31d6b37f1c5bafa498b05ebf3763d8521675ad0f8ae2c9788ba2a83dd64576"
+      },
+      {
+        "index": 228,
+        "name": "frame00000228.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000228.png",
+        "bytes": 4252,
+        "sha256": "ea31d6b37f1c5bafa498b05ebf3763d8521675ad0f8ae2c9788ba2a83dd64576"
+      },
+      {
+        "index": 229,
+        "name": "frame00000229.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000229.png",
+        "bytes": 4252,
+        "sha256": "ea31d6b37f1c5bafa498b05ebf3763d8521675ad0f8ae2c9788ba2a83dd64576"
+      },
+      {
+        "index": 230,
+        "name": "frame00000230.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000230.png",
+        "bytes": 4248,
+        "sha256": "35b19a922b80ff4bbb9df835eda65b8121950e8f2b1adc6e4f65a1481cadc508"
+      },
+      {
+        "index": 231,
+        "name": "frame00000231.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000231.png",
+        "bytes": 4221,
+        "sha256": "d89a24d899b515cb5e2b50f360de3dbbcf1cf12b26a40b233a613dbe543d9bb9"
+      },
+      {
+        "index": 232,
+        "name": "frame00000232.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000232.png",
+        "bytes": 4221,
+        "sha256": "d89a24d899b515cb5e2b50f360de3dbbcf1cf12b26a40b233a613dbe543d9bb9"
+      },
+      {
+        "index": 233,
+        "name": "frame00000233.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000233.png",
+        "bytes": 4221,
+        "sha256": "d89a24d899b515cb5e2b50f360de3dbbcf1cf12b26a40b233a613dbe543d9bb9"
+      },
+      {
+        "index": 234,
+        "name": "frame00000234.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000234.png",
+        "bytes": 4226,
+        "sha256": "42694c687d119c66fd391a96f2edd2ae140efbf3973659ef07c6fe9c81df94a0"
+      },
+      {
+        "index": 235,
+        "name": "frame00000235.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000235.png",
+        "bytes": 4197,
+        "sha256": "2aee8c59aa3c48c321dbea2cec80b1f3cb318945ffe0f8c48709f082a1cc1dce"
+      },
+      {
+        "index": 236,
+        "name": "frame00000236.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000236.png",
+        "bytes": 4197,
+        "sha256": "2aee8c59aa3c48c321dbea2cec80b1f3cb318945ffe0f8c48709f082a1cc1dce"
+      },
+      {
+        "index": 237,
+        "name": "frame00000237.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000237.png",
+        "bytes": 4201,
+        "sha256": "5566e9786d808ee3220ca7af9fd801e486af650b5234a4f52b7ec6ffaa41c9f8"
+      },
+      {
+        "index": 238,
+        "name": "frame00000238.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000238.png",
+        "bytes": 4201,
+        "sha256": "5566e9786d808ee3220ca7af9fd801e486af650b5234a4f52b7ec6ffaa41c9f8"
+      },
+      {
+        "index": 239,
+        "name": "frame00000239.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000239.png",
+        "bytes": 4175,
+        "sha256": "9bdbcacfcef8f93eadca937c7e31c0bf34504da3f5eef6ddb55a29fa4c26706e"
+      },
+      {
+        "index": 240,
+        "name": "frame00000240.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000240.png",
+        "bytes": 4175,
+        "sha256": "9bdbcacfcef8f93eadca937c7e31c0bf34504da3f5eef6ddb55a29fa4c26706e"
+      },
+      {
+        "index": 241,
+        "name": "frame00000241.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000241.png",
+        "bytes": 4172,
+        "sha256": "0a3a2a5eed57a36376c2a63969f12e0b88062a32fa695422b212c70fcb5377e8"
+      },
+      {
+        "index": 242,
+        "name": "frame00000242.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000242.png",
+        "bytes": 4172,
+        "sha256": "0a3a2a5eed57a36376c2a63969f12e0b88062a32fa695422b212c70fcb5377e8"
+      },
+      {
+        "index": 243,
+        "name": "frame00000243.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000243.png",
+        "bytes": 4157,
+        "sha256": "b999b17d68348d80be6849428081cb1a0d3a04433508491fa919e2cec65fe5bd"
+      },
+      {
+        "index": 244,
+        "name": "frame00000244.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000244.png",
+        "bytes": 4155,
+        "sha256": "6300b65131a5e80137c6739cb48e3a6c0fb154a25ba294c9ad44ee560c9fe8e2"
+      },
+      {
+        "index": 245,
+        "name": "frame00000245.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000245.png",
+        "bytes": 4155,
+        "sha256": "6300b65131a5e80137c6739cb48e3a6c0fb154a25ba294c9ad44ee560c9fe8e2"
+      },
+      {
+        "index": 246,
+        "name": "frame00000246.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000246.png",
+        "bytes": 4155,
+        "sha256": "6300b65131a5e80137c6739cb48e3a6c0fb154a25ba294c9ad44ee560c9fe8e2"
+      },
+      {
+        "index": 247,
+        "name": "frame00000247.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000247.png",
+        "bytes": 4143,
+        "sha256": "c12998e2200fa1e14069bb4bcba255316c9eafa41b87b77e44ecfe89abaaa4a6"
+      },
+      {
+        "index": 248,
+        "name": "frame00000248.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000248.png",
+        "bytes": 4147,
+        "sha256": "f47e6ed080a7496975bd7aea554ce969d4486971105ecf97df0a9564eaa54356"
+      },
+      {
+        "index": 249,
+        "name": "frame00000249.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000249.png",
+        "bytes": 4147,
+        "sha256": "f47e6ed080a7496975bd7aea554ce969d4486971105ecf97df0a9564eaa54356"
+      },
+      {
+        "index": 250,
+        "name": "frame00000250.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000250.png",
+        "bytes": 4147,
+        "sha256": "f47e6ed080a7496975bd7aea554ce969d4486971105ecf97df0a9564eaa54356"
+      },
+      {
+        "index": 251,
+        "name": "frame00000251.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000251.png",
+        "bytes": 4257,
+        "sha256": "959a2046151a8999bdd34ed118320042094a525cae58bb772adc28cf8f7fc2c8"
+      },
+      {
+        "index": 252,
+        "name": "frame00000252.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000252.png",
+        "bytes": 4257,
+        "sha256": "959a2046151a8999bdd34ed118320042094a525cae58bb772adc28cf8f7fc2c8"
+      },
+      {
+        "index": 253,
+        "name": "frame00000253.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000253.png",
+        "bytes": 4257,
+        "sha256": "959a2046151a8999bdd34ed118320042094a525cae58bb772adc28cf8f7fc2c8"
+      },
+      {
+        "index": 254,
+        "name": "frame00000254.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000254.png",
+        "bytes": 4257,
+        "sha256": "959a2046151a8999bdd34ed118320042094a525cae58bb772adc28cf8f7fc2c8"
+      },
+      {
+        "index": 255,
+        "name": "frame00000255.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000255.png",
+        "bytes": 4219,
+        "sha256": "078ebebebcfb7bbfe6972e14b4aa30fe3e0f6dfbcb38457660fd3b01d3afe0c4"
+      },
+      {
+        "index": 256,
+        "name": "frame00000256.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000256.png",
+        "bytes": 4219,
+        "sha256": "078ebebebcfb7bbfe6972e14b4aa30fe3e0f6dfbcb38457660fd3b01d3afe0c4"
+      },
+      {
+        "index": 257,
+        "name": "frame00000257.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000257.png",
+        "bytes": 4219,
+        "sha256": "078ebebebcfb7bbfe6972e14b4aa30fe3e0f6dfbcb38457660fd3b01d3afe0c4"
+      },
+      {
+        "index": 258,
+        "name": "frame00000258.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000258.png",
+        "bytes": 4222,
+        "sha256": "536f4e428267da48ea6be707221409b70857c74fa429dce69924bc38dfa73107"
+      },
+      {
+        "index": 259,
+        "name": "frame00000259.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000259.png",
+        "bytes": 4201,
+        "sha256": "43e5e84a4d2e38acbeec5794ca0053e987f45692674e53628095b1a786b4c66a"
+      },
+      {
+        "index": 260,
+        "name": "frame00000260.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000260.png",
+        "bytes": 4201,
+        "sha256": "43e5e84a4d2e38acbeec5794ca0053e987f45692674e53628095b1a786b4c66a"
+      },
+      {
+        "index": 261,
+        "name": "frame00000261.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000261.png",
+        "bytes": 4201,
+        "sha256": "43e5e84a4d2e38acbeec5794ca0053e987f45692674e53628095b1a786b4c66a"
+      },
+      {
+        "index": 262,
+        "name": "frame00000262.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000262.png",
+        "bytes": 4200,
+        "sha256": "5d7734c8dc315032c4e00d5772c0855da32b641ae9b093b6d26dcc2e00cad877"
+      },
+      {
+        "index": 263,
+        "name": "frame00000263.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000263.png",
+        "bytes": 4170,
+        "sha256": "7063d7888d57790302ecb01bd25e6bb596b83c2b2a6cb1fe76805b2a89e2dcf0"
+      },
+      {
+        "index": 264,
+        "name": "frame00000264.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000264.png",
+        "bytes": 4170,
+        "sha256": "7063d7888d57790302ecb01bd25e6bb596b83c2b2a6cb1fe76805b2a89e2dcf0"
+      },
+      {
+        "index": 265,
+        "name": "frame00000265.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000265.png",
+        "bytes": 4167,
+        "sha256": "bcb465c7e3a5638706720c5d19f08b6648d6d3db1650c0839ee8232b95c2c2a4"
+      },
+      {
+        "index": 266,
+        "name": "frame00000266.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000266.png",
+        "bytes": 4167,
+        "sha256": "bcb465c7e3a5638706720c5d19f08b6648d6d3db1650c0839ee8232b95c2c2a4"
+      },
+      {
+        "index": 267,
+        "name": "frame00000267.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000267.png",
+        "bytes": 4151,
+        "sha256": "aace9b37c1cf9e88e871a2d152fb5e31891ff14aeee3395978bd0bf3575e25e6"
+      },
+      {
+        "index": 268,
+        "name": "frame00000268.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000268.png",
+        "bytes": 4151,
+        "sha256": "aace9b37c1cf9e88e871a2d152fb5e31891ff14aeee3395978bd0bf3575e25e6"
+      },
+      {
+        "index": 269,
+        "name": "frame00000269.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000269.png",
+        "bytes": 4153,
+        "sha256": "ad830e650610a90e33f844b9eb5b13420bf0daf1b59e57b6120464032351abc6"
+      },
+      {
+        "index": 270,
+        "name": "frame00000270.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000270.png",
+        "bytes": 4153,
+        "sha256": "ad830e650610a90e33f844b9eb5b13420bf0daf1b59e57b6120464032351abc6"
+      },
+      {
+        "index": 271,
+        "name": "frame00000271.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000271.png",
+        "bytes": 4136,
+        "sha256": "5a56d1d6bdba87d21d7293f680bbbe85de696ffcda6dc2a4d200b20950508a3a"
+      },
+      {
+        "index": 272,
+        "name": "frame00000272.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000272.png",
+        "bytes": 4136,
+        "sha256": "c5e5de1c9b03e7fc61f0c9debee7e859ffac6df94647c51ccc1cee262de8b282"
+      },
+      {
+        "index": 273,
+        "name": "frame00000273.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000273.png",
+        "bytes": 4136,
+        "sha256": "c5e5de1c9b03e7fc61f0c9debee7e859ffac6df94647c51ccc1cee262de8b282"
+      },
+      {
+        "index": 274,
+        "name": "frame00000274.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000274.png",
+        "bytes": 4136,
+        "sha256": "c5e5de1c9b03e7fc61f0c9debee7e859ffac6df94647c51ccc1cee262de8b282"
+      },
+      {
+        "index": 275,
+        "name": "frame00000275.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000275.png",
+        "bytes": 4243,
+        "sha256": "39ab279d90939d472778fdbf2a8d89d01840c6a7c38e8316b7324b68f0698c03"
+      },
+      {
+        "index": 276,
+        "name": "frame00000276.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000276.png",
+        "bytes": 4243,
+        "sha256": "2b70255ff5060dbe6c5102e0866842c3c06e6a50c1b3b649d4c95fd505c7f581"
+      },
+      {
+        "index": 277,
+        "name": "frame00000277.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000277.png",
+        "bytes": 4243,
+        "sha256": "2b70255ff5060dbe6c5102e0866842c3c06e6a50c1b3b649d4c95fd505c7f581"
+      },
+      {
+        "index": 278,
+        "name": "frame00000278.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000278.png",
+        "bytes": 4243,
+        "sha256": "2b70255ff5060dbe6c5102e0866842c3c06e6a50c1b3b649d4c95fd505c7f581"
+      },
+      {
+        "index": 279,
+        "name": "frame00000279.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000279.png",
+        "bytes": 4209,
+        "sha256": "991c3c8f24c95da1fbfcffe3847b5129a21bc83b19c1a8091ae550e726108a08"
+      },
+      {
+        "index": 280,
+        "name": "frame00000280.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000280.png",
+        "bytes": 4209,
+        "sha256": "991c3c8f24c95da1fbfcffe3847b5129a21bc83b19c1a8091ae550e726108a08"
+      },
+      {
+        "index": 281,
+        "name": "frame00000281.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000281.png",
+        "bytes": 4209,
+        "sha256": "991c3c8f24c95da1fbfcffe3847b5129a21bc83b19c1a8091ae550e726108a08"
+      },
+      {
+        "index": 282,
+        "name": "frame00000282.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000282.png",
+        "bytes": 4209,
+        "sha256": "991c3c8f24c95da1fbfcffe3847b5129a21bc83b19c1a8091ae550e726108a08"
+      },
+      {
+        "index": 283,
+        "name": "frame00000283.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000283.png",
+        "bytes": 4198,
+        "sha256": "e063a8510dec0d07f26de9f140fa2fe664ec3dd160633614e24569789d4416e5"
+      },
+      {
+        "index": 284,
+        "name": "frame00000284.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000284.png",
+        "bytes": 4198,
+        "sha256": "e063a8510dec0d07f26de9f140fa2fe664ec3dd160633614e24569789d4416e5"
+      },
+      {
+        "index": 285,
+        "name": "frame00000285.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000285.png",
+        "bytes": 4198,
+        "sha256": "e063a8510dec0d07f26de9f140fa2fe664ec3dd160633614e24569789d4416e5"
+      },
+      {
+        "index": 286,
+        "name": "frame00000286.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000286.png",
+        "bytes": 4195,
+        "sha256": "72388a49edbb9498f487a53b4b39260c4c8606ca827dd161a00bb81e0e7bc29e"
+      },
+      {
+        "index": 287,
+        "name": "frame00000287.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000287.png",
+        "bytes": 4170,
+        "sha256": "c4bc631d0077d7597e4d2dc34cb3ec9471f272f7e1974a5a36f1ed7608ba2d86"
+      },
+      {
+        "index": 288,
+        "name": "frame00000288.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000288.png",
+        "bytes": 4170,
+        "sha256": "c4bc631d0077d7597e4d2dc34cb3ec9471f272f7e1974a5a36f1ed7608ba2d86"
+      },
+      {
+        "index": 289,
+        "name": "frame00000289.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000289.png",
+        "bytes": 4170,
+        "sha256": "c4bc631d0077d7597e4d2dc34cb3ec9471f272f7e1974a5a36f1ed7608ba2d86"
+      },
+      {
+        "index": 290,
+        "name": "frame00000290.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000290.png",
+        "bytes": 4160,
+        "sha256": "f2c771d71e240e5609da05f3d681fe12783c41162c8e930e766afaab674f4c18"
+      },
+      {
+        "index": 291,
+        "name": "frame00000291.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000291.png",
+        "bytes": 4150,
+        "sha256": "f2ed71c24a49ec13e2c8b20289be11b4749b3a036189bdfcd8d6cd9b47086d81"
+      },
+      {
+        "index": 292,
+        "name": "frame00000292.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000292.png",
+        "bytes": 4150,
+        "sha256": "f2ed71c24a49ec13e2c8b20289be11b4749b3a036189bdfcd8d6cd9b47086d81"
+      },
+      {
+        "index": 293,
+        "name": "frame00000293.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000293.png",
+        "bytes": 4146,
+        "sha256": "9d3d44dcac7a67d504888f7ad081b426edca5d786c33b294ece234b4eda1f640"
+      },
+      {
+        "index": 294,
+        "name": "frame00000294.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000294.png",
+        "bytes": 4146,
+        "sha256": "9d3d44dcac7a67d504888f7ad081b426edca5d786c33b294ece234b4eda1f640"
+      },
+      {
+        "index": 295,
+        "name": "frame00000295.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000295.png",
+        "bytes": 4140,
+        "sha256": "75a1d0956089a6734eb40386e1efc3c2ac7733b9fc405bcb3c851c47a7c9be96"
+      },
+      {
+        "index": 296,
+        "name": "frame00000296.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000296.png",
+        "bytes": 4140,
+        "sha256": "75a1d0956089a6734eb40386e1efc3c2ac7733b9fc405bcb3c851c47a7c9be96"
+      },
+      {
+        "index": 297,
+        "name": "frame00000297.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000297.png",
+        "bytes": 4118,
+        "sha256": "215726b3adc428daf530784dc0962f0870e64fd6e419dc6cca9d343c351bd7db"
+      },
+      {
+        "index": 298,
+        "name": "frame00000298.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000298.png",
+        "bytes": 4118,
+        "sha256": "215726b3adc428daf530784dc0962f0870e64fd6e419dc6cca9d343c351bd7db"
+      },
+      {
+        "index": 299,
+        "name": "frame00000299.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000299.png",
+        "bytes": 4219,
+        "sha256": "10ca90c018b1575b29ac1a6994df9a56443f6f9d1eb33f0018d0a8e3d32f6813"
+      },
+      {
+        "index": 300,
+        "name": "frame00000300.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000300.png",
+        "bytes": 4215,
+        "sha256": "b7c5b01029b705f783e6f7c3fc3261c82585b74899deb92dd23e8a165f6fb910"
+      },
+      {
+        "index": 301,
+        "name": "frame00000301.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000301.png",
+        "bytes": 4215,
+        "sha256": "b7c5b01029b705f783e6f7c3fc3261c82585b74899deb92dd23e8a165f6fb910"
+      },
+      {
+        "index": 302,
+        "name": "frame00000302.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000302.png",
+        "bytes": 4215,
+        "sha256": "b7c5b01029b705f783e6f7c3fc3261c82585b74899deb92dd23e8a165f6fb910"
+      },
+      {
+        "index": 303,
+        "name": "frame00000303.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000303.png",
+        "bytes": 4169,
+        "sha256": "7faa7e00c549a352c0f475adc2dfe7b7bfa48f4acc759169c6e19c66f99e4979"
+      },
+      {
+        "index": 304,
+        "name": "frame00000304.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000304.png",
+        "bytes": 4159,
+        "sha256": "833c6a9406e6fbc10eeaf07bc13a6b1bd8001c3091f1a95256609308f51fc34e"
+      },
+      {
+        "index": 305,
+        "name": "frame00000305.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000305.png",
+        "bytes": 4159,
+        "sha256": "833c6a9406e6fbc10eeaf07bc13a6b1bd8001c3091f1a95256609308f51fc34e"
+      },
+      {
+        "index": 306,
+        "name": "frame00000306.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000306.png",
+        "bytes": 4159,
+        "sha256": "833c6a9406e6fbc10eeaf07bc13a6b1bd8001c3091f1a95256609308f51fc34e"
+      },
+      {
+        "index": 307,
+        "name": "frame00000307.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000307.png",
+        "bytes": 4144,
+        "sha256": "00093e9b03cf56a8bc56ce7ae95a36462dc837ee11b0acada0db999de30819ca"
+      },
+      {
+        "index": 308,
+        "name": "frame00000308.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000308.png",
+        "bytes": 4144,
+        "sha256": "00093e9b03cf56a8bc56ce7ae95a36462dc837ee11b0acada0db999de30819ca"
+      },
+      {
+        "index": 309,
+        "name": "frame00000309.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000309.png",
+        "bytes": 4144,
+        "sha256": "00093e9b03cf56a8bc56ce7ae95a36462dc837ee11b0acada0db999de30819ca"
+      },
+      {
+        "index": 310,
+        "name": "frame00000310.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000310.png",
+        "bytes": 4144,
+        "sha256": "00093e9b03cf56a8bc56ce7ae95a36462dc837ee11b0acada0db999de30819ca"
+      },
+      {
+        "index": 311,
+        "name": "frame00000311.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000311.png",
+        "bytes": 4107,
+        "sha256": "8fa597ffbfbabb3f3f042d61499f363410dc7d5253b2a23ca7c452cd66c1a510"
+      },
+      {
+        "index": 312,
+        "name": "frame00000312.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000312.png",
+        "bytes": 4107,
+        "sha256": "8fa597ffbfbabb3f3f042d61499f363410dc7d5253b2a23ca7c452cd66c1a510"
+      },
+      {
+        "index": 313,
+        "name": "frame00000313.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000313.png",
+        "bytes": 4107,
+        "sha256": "8fa597ffbfbabb3f3f042d61499f363410dc7d5253b2a23ca7c452cd66c1a510"
+      },
+      {
+        "index": 314,
+        "name": "frame00000314.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000314.png",
+        "bytes": 4111,
+        "sha256": "6e1eb995ec281b0d4f798bf4bc0faefa223759cea78d4b2536e99e3b40998c05"
+      },
+      {
+        "index": 315,
+        "name": "frame00000315.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000315.png",
+        "bytes": 4087,
+        "sha256": "a4d4ffc736f29854cce8126513e5be2257928720811aa6f14a8156996bbfc516"
+      },
+      {
+        "index": 316,
+        "name": "frame00000316.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000316.png",
+        "bytes": 4087,
+        "sha256": "a4d4ffc736f29854cce8126513e5be2257928720811aa6f14a8156996bbfc516"
+      },
+      {
+        "index": 317,
+        "name": "frame00000317.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000317.png",
+        "bytes": 4087,
+        "sha256": "a4d4ffc736f29854cce8126513e5be2257928720811aa6f14a8156996bbfc516"
+      },
+      {
+        "index": 318,
+        "name": "frame00000318.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000318.png",
+        "bytes": 4084,
+        "sha256": "acbf423302670f3c99d911db713ddc2b23202a9ef6ae8f46d0df943ebfcb50b8"
+      },
+      {
+        "index": 319,
+        "name": "frame00000319.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000319.png",
+        "bytes": 4056,
+        "sha256": "4bd1d6a8a3d97276012b443a7e114489cd4d5d6b612da7823bcf452e91fb6a28"
+      },
+      {
+        "index": 320,
+        "name": "frame00000320.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000320.png",
+        "bytes": 4056,
+        "sha256": "4bd1d6a8a3d97276012b443a7e114489cd4d5d6b612da7823bcf452e91fb6a28"
+      },
+      {
+        "index": 321,
+        "name": "frame00000321.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000321.png",
+        "bytes": 4045,
+        "sha256": "f6ec4a2f1e8bc89049501ef59dd84f7c51242bcd906fba9ab6a834faaec452cd"
+      },
+      {
+        "index": 322,
+        "name": "frame00000322.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000322.png",
+        "bytes": 4045,
+        "sha256": "f6ec4a2f1e8bc89049501ef59dd84f7c51242bcd906fba9ab6a834faaec452cd"
+      },
+      {
+        "index": 323,
+        "name": "frame00000323.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000323.png",
+        "bytes": 4142,
+        "sha256": "d39ef6f40746dc050d4554008b5b74b2ed0b2ca2ba9476faa0c33bba3a8e0a49"
+      },
+      {
+        "index": 324,
+        "name": "frame00000324.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000324.png",
+        "bytes": 4142,
+        "sha256": "d39ef6f40746dc050d4554008b5b74b2ed0b2ca2ba9476faa0c33bba3a8e0a49"
+      },
+      {
+        "index": 325,
+        "name": "frame00000325.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000325.png",
+        "bytes": 4107,
+        "sha256": "f5ddb37181290d5e608d77cddfaf20bbe582d42369003ed648963d04d1905b6e"
+      },
+      {
+        "index": 326,
+        "name": "frame00000326.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000326.png",
+        "bytes": 4107,
+        "sha256": "f5ddb37181290d5e608d77cddfaf20bbe582d42369003ed648963d04d1905b6e"
+      },
+      {
+        "index": 327,
+        "name": "frame00000327.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000327.png",
+        "bytes": 4062,
+        "sha256": "f54bd1a691d431c12debd3e3da513034c121100a4c539eb4e5840f43dab54476"
+      },
+      {
+        "index": 328,
+        "name": "frame00000328.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000328.png",
+        "bytes": 4045,
+        "sha256": "fa540f597e9b40833a933221db810f867081e172940d7b2bafab891fbb484eba"
+      },
+      {
+        "index": 329,
+        "name": "frame00000329.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000329.png",
+        "bytes": 4045,
+        "sha256": "fa540f597e9b40833a933221db810f867081e172940d7b2bafab891fbb484eba"
+      },
+      {
+        "index": 330,
+        "name": "frame00000330.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000330.png",
+        "bytes": 4045,
+        "sha256": "fa540f597e9b40833a933221db810f867081e172940d7b2bafab891fbb484eba"
+      },
+      {
+        "index": 331,
+        "name": "frame00000331.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000331.png",
+        "bytes": 4038,
+        "sha256": "6625fa446039d96a210811918bd03b3697bffa532a2c7284a805cfaf290a1c08"
+      },
+      {
+        "index": 332,
+        "name": "frame00000332.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000332.png",
+        "bytes": 4010,
+        "sha256": "e26fe010fba16f554a3b0099e6805c3b008455fd724bc4f0311cd7f9ec446c81"
+      },
+      {
+        "index": 333,
+        "name": "frame00000333.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000333.png",
+        "bytes": 4010,
+        "sha256": "e26fe010fba16f554a3b0099e6805c3b008455fd724bc4f0311cd7f9ec446c81"
+      },
+      {
+        "index": 334,
+        "name": "frame00000334.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000334.png",
+        "bytes": 4010,
+        "sha256": "e26fe010fba16f554a3b0099e6805c3b008455fd724bc4f0311cd7f9ec446c81"
+      },
+      {
+        "index": 335,
+        "name": "frame00000335.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000335.png",
+        "bytes": 4003,
+        "sha256": "bc050c4f0d86ee6c05bbc250635614cdb9c64218fb5e8942efaf7a3ddbc1e17c"
+      },
+      {
+        "index": 336,
+        "name": "frame00000336.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000336.png",
+        "bytes": 4003,
+        "sha256": "bc050c4f0d86ee6c05bbc250635614cdb9c64218fb5e8942efaf7a3ddbc1e17c"
+      },
+      {
+        "index": 337,
+        "name": "frame00000337.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000337.png",
+        "bytes": 4003,
+        "sha256": "bc050c4f0d86ee6c05bbc250635614cdb9c64218fb5e8942efaf7a3ddbc1e17c"
+      },
+      {
+        "index": 338,
+        "name": "frame00000338.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000338.png",
+        "bytes": 4003,
+        "sha256": "bc050c4f0d86ee6c05bbc250635614cdb9c64218fb5e8942efaf7a3ddbc1e17c"
+      },
+      {
+        "index": 339,
+        "name": "frame00000339.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000339.png",
+        "bytes": 3923,
+        "sha256": "e605b39fc849fbbae48d01d656c6bea869a8c30353b96cbc97969fdd8a9ed161"
+      },
+      {
+        "index": 340,
+        "name": "frame00000340.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000340.png",
+        "bytes": 3901,
+        "sha256": "efbd6977f48a31c192dedcca9b5a4e1670bff7d90b458b67e162c9beeb2c6baf"
+      },
+      {
+        "index": 341,
+        "name": "frame00000341.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000341.png",
+        "bytes": 3901,
+        "sha256": "efbd6977f48a31c192dedcca9b5a4e1670bff7d90b458b67e162c9beeb2c6baf"
+      },
+      {
+        "index": 342,
+        "name": "frame00000342.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000342.png",
+        "bytes": 3901,
+        "sha256": "efbd6977f48a31c192dedcca9b5a4e1670bff7d90b458b67e162c9beeb2c6baf"
+      },
+      {
+        "index": 343,
+        "name": "frame00000343.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000343.png",
+        "bytes": 3901,
+        "sha256": "efbd6977f48a31c192dedcca9b5a4e1670bff7d90b458b67e162c9beeb2c6baf"
+      },
+      {
+        "index": 344,
+        "name": "frame00000344.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000344.png",
+        "bytes": 3901,
+        "sha256": "efbd6977f48a31c192dedcca9b5a4e1670bff7d90b458b67e162c9beeb2c6baf"
+      },
+      {
+        "index": 345,
+        "name": "frame00000345.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000345.png",
+        "bytes": 3901,
+        "sha256": "efbd6977f48a31c192dedcca9b5a4e1670bff7d90b458b67e162c9beeb2c6baf"
+      },
+      {
+        "index": 346,
+        "name": "frame00000346.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000346.png",
+        "bytes": 3901,
+        "sha256": "efbd6977f48a31c192dedcca9b5a4e1670bff7d90b458b67e162c9beeb2c6baf"
+      },
+      {
+        "index": 347,
+        "name": "frame00000347.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000347.png",
+        "bytes": 3901,
+        "sha256": "efbd6977f48a31c192dedcca9b5a4e1670bff7d90b458b67e162c9beeb2c6baf"
+      },
+      {
+        "index": 348,
+        "name": "frame00000348.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000348.png",
+        "bytes": 3897,
+        "sha256": "b7216b7f52725bf2f5139eb5a9e0b4d4f5e0009a0aacc9fe4e014526bfaaca8a"
+      },
+      {
+        "index": 349,
+        "name": "frame00000349.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000349.png",
+        "bytes": 3897,
+        "sha256": "b7216b7f52725bf2f5139eb5a9e0b4d4f5e0009a0aacc9fe4e014526bfaaca8a"
+      },
+      {
+        "index": 350,
+        "name": "frame00000350.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000350.png",
+        "bytes": 3897,
+        "sha256": "b7216b7f52725bf2f5139eb5a9e0b4d4f5e0009a0aacc9fe4e014526bfaaca8a"
+      },
+      {
+        "index": 351,
+        "name": "frame00000351.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000351.png",
+        "bytes": 3897,
+        "sha256": "b7216b7f52725bf2f5139eb5a9e0b4d4f5e0009a0aacc9fe4e014526bfaaca8a"
+      },
+      {
+        "index": 352,
+        "name": "frame00000352.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000352.png",
+        "bytes": 3897,
+        "sha256": "b7216b7f52725bf2f5139eb5a9e0b4d4f5e0009a0aacc9fe4e014526bfaaca8a"
+      },
+      {
+        "index": 353,
+        "name": "frame00000353.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000353.png",
+        "bytes": 3897,
+        "sha256": "b7216b7f52725bf2f5139eb5a9e0b4d4f5e0009a0aacc9fe4e014526bfaaca8a"
+      },
+      {
+        "index": 354,
+        "name": "frame00000354.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000354.png",
+        "bytes": 3897,
+        "sha256": "b7216b7f52725bf2f5139eb5a9e0b4d4f5e0009a0aacc9fe4e014526bfaaca8a"
+      },
+      {
+        "index": 355,
+        "name": "frame00000355.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000355.png",
+        "bytes": 3897,
+        "sha256": "b7216b7f52725bf2f5139eb5a9e0b4d4f5e0009a0aacc9fe4e014526bfaaca8a"
+      },
+      {
+        "index": 356,
+        "name": "frame00000356.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000356.png",
+        "bytes": 3891,
+        "sha256": "e90e9462eca62a83e3f762620d29d6cd85d9864f942dd0f7c1120f288bf13bf9"
+      },
+      {
+        "index": 357,
+        "name": "frame00000357.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000357.png",
+        "bytes": 3891,
+        "sha256": "e90e9462eca62a83e3f762620d29d6cd85d9864f942dd0f7c1120f288bf13bf9"
+      },
+      {
+        "index": 358,
+        "name": "frame00000358.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000358.png",
+        "bytes": 3891,
+        "sha256": "e90e9462eca62a83e3f762620d29d6cd85d9864f942dd0f7c1120f288bf13bf9"
+      },
+      {
+        "index": 359,
+        "name": "frame00000359.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000359.png",
+        "bytes": 3891,
+        "sha256": "e90e9462eca62a83e3f762620d29d6cd85d9864f942dd0f7c1120f288bf13bf9"
+      },
+      {
+        "index": 360,
+        "name": "frame00000360.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000360.png",
+        "bytes": 3891,
+        "sha256": "e90e9462eca62a83e3f762620d29d6cd85d9864f942dd0f7c1120f288bf13bf9"
+      },
+      {
+        "index": 361,
+        "name": "frame00000361.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000361.png",
+        "bytes": 3891,
+        "sha256": "e90e9462eca62a83e3f762620d29d6cd85d9864f942dd0f7c1120f288bf13bf9"
+      },
+      {
+        "index": 362,
+        "name": "frame00000362.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000362.png",
+        "bytes": 3891,
+        "sha256": "e90e9462eca62a83e3f762620d29d6cd85d9864f942dd0f7c1120f288bf13bf9"
+      },
+      {
+        "index": 363,
+        "name": "frame00000363.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000363.png",
+        "bytes": 3891,
+        "sha256": "e90e9462eca62a83e3f762620d29d6cd85d9864f942dd0f7c1120f288bf13bf9"
+      },
+      {
+        "index": 364,
+        "name": "frame00000364.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000364.png",
+        "bytes": 3901,
+        "sha256": "efbd6977f48a31c192dedcca9b5a4e1670bff7d90b458b67e162c9beeb2c6baf"
+      },
+      {
+        "index": 365,
+        "name": "frame00000365.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000365.png",
+        "bytes": 3976,
+        "sha256": "ad842ec43afbb7c6105a465b12182e50320ac7bfb0085f4b5d4f15c3e29203ff"
+      },
+      {
+        "index": 366,
+        "name": "frame00000366.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000366.png",
+        "bytes": 4003,
+        "sha256": "bc050c4f0d86ee6c05bbc250635614cdb9c64218fb5e8942efaf7a3ddbc1e17c"
+      },
+      {
+        "index": 367,
+        "name": "frame00000367.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000367.png",
+        "bytes": 4022,
+        "sha256": "7a3cb2f6eeec365938b5aaf382c20c2e629f194639386794661c29291d9c3db7"
+      },
+      {
+        "index": 368,
+        "name": "frame00000368.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000368.png",
+        "bytes": 4040,
+        "sha256": "db537bbcf9c9357a3695b9fcee03b8abd3eab7ca9d7cadfb6697fbc78ba068e1"
+      },
+      {
+        "index": 369,
+        "name": "frame00000369.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000369.png",
+        "bytes": 4045,
+        "sha256": "cbc03616c3fb89848c7ec226ea2814b021901c2136d95241053c0bfec142dcdc"
+      },
+      {
+        "index": 370,
+        "name": "frame00000370.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000370.png",
+        "bytes": 4066,
+        "sha256": "b11f0e09845226d73d82c8723ed15f50e2867b23fcadea8a2c99ed5e3d41839b"
+      },
+      {
+        "index": 371,
+        "name": "frame00000371.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000371.png",
+        "bytes": 4087,
+        "sha256": "a4d4ffc736f29854cce8126513e5be2257928720811aa6f14a8156996bbfc516"
+      },
+      {
+        "index": 372,
+        "name": "frame00000372.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000372.png",
+        "bytes": 4107,
+        "sha256": "3043f30c83681a19892f63a4e95305d02f65bcc522eeb0916a199326a5af3d9d"
+      },
+      {
+        "index": 373,
+        "name": "frame00000373.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000373.png",
+        "bytes": 4094,
+        "sha256": "fe5915056a0a3195fd912aa8930981b88edc72c44f3566a8260af1a2d5f37def"
+      },
+      {
+        "index": 374,
+        "name": "frame00000374.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000374.png",
+        "bytes": 4108,
+        "sha256": "87c8c24f57e8ce32a3e2c001612342ca81b74d29c718827726de97656f677d5c"
+      },
+      {
+        "index": 375,
+        "name": "frame00000375.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000375.png",
+        "bytes": 4108,
+        "sha256": "d38e9579f60e17d06e7f092568d91024c95a135a2c01c922f9c607ca0a5d841c"
+      },
+      {
+        "index": 376,
+        "name": "frame00000376.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000376.png",
+        "bytes": 4108,
+        "sha256": "d38e9579f60e17d06e7f092568d91024c95a135a2c01c922f9c607ca0a5d841c"
+      },
+      {
+        "index": 377,
+        "name": "frame00000377.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000377.png",
+        "bytes": 4112,
+        "sha256": "d255bfd9919466bf874794f80529a2036a9715e26a258b3ae29cb67000b167dc"
+      },
+      {
+        "index": 378,
+        "name": "frame00000378.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000378.png",
+        "bytes": 4112,
+        "sha256": "d255bfd9919466bf874794f80529a2036a9715e26a258b3ae29cb67000b167dc"
+      },
+      {
+        "index": 379,
+        "name": "frame00000379.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000379.png",
+        "bytes": 4112,
+        "sha256": "d255bfd9919466bf874794f80529a2036a9715e26a258b3ae29cb67000b167dc"
+      },
+      {
+        "index": 380,
+        "name": "frame00000380.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000380.png",
+        "bytes": 4110,
+        "sha256": "ac23b6e7acf3581662a7690f3df89e0719d25fd552acef0b3e4edf1409f3057a"
+      },
+      {
+        "index": 381,
+        "name": "frame00000381.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000381.png",
+        "bytes": 4110,
+        "sha256": "ac23b6e7acf3581662a7690f3df89e0719d25fd552acef0b3e4edf1409f3057a"
+      },
+      {
+        "index": 382,
+        "name": "frame00000382.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000382.png",
+        "bytes": 4110,
+        "sha256": "ac23b6e7acf3581662a7690f3df89e0719d25fd552acef0b3e4edf1409f3057a"
+      },
+      {
+        "index": 383,
+        "name": "frame00000383.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000383.png",
+        "bytes": 4163,
+        "sha256": "401a711f5f015cc7c344787baf9c5287503f7faa9d62f935113546b5d2f8a118"
+      },
+      {
+        "index": 384,
+        "name": "frame00000384.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000384.png",
+        "bytes": 4163,
+        "sha256": "401a711f5f015cc7c344787baf9c5287503f7faa9d62f935113546b5d2f8a118"
+      },
+      {
+        "index": 385,
+        "name": "frame00000385.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000385.png",
+        "bytes": 4143,
+        "sha256": "d83ffca4d9cb28a5738d253b2bfe2bc3f3f55ba14a97ac4bb7d9a145a7b2f222"
+      },
+      {
+        "index": 386,
+        "name": "frame00000386.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000386.png",
+        "bytes": 4143,
+        "sha256": "d83ffca4d9cb28a5738d253b2bfe2bc3f3f55ba14a97ac4bb7d9a145a7b2f222"
+      },
+      {
+        "index": 387,
+        "name": "frame00000387.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000387.png",
+        "bytes": 4143,
+        "sha256": "d83ffca4d9cb28a5738d253b2bfe2bc3f3f55ba14a97ac4bb7d9a145a7b2f222"
+      },
+      {
+        "index": 388,
+        "name": "frame00000388.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000388.png",
+        "bytes": 4143,
+        "sha256": "d83ffca4d9cb28a5738d253b2bfe2bc3f3f55ba14a97ac4bb7d9a145a7b2f222"
+      },
+      {
+        "index": 389,
+        "name": "frame00000389.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000389.png",
+        "bytes": 4143,
+        "sha256": "d83ffca4d9cb28a5738d253b2bfe2bc3f3f55ba14a97ac4bb7d9a145a7b2f222"
+      },
+      {
+        "index": 390,
+        "name": "frame00000390.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000390.png",
+        "bytes": 4143,
+        "sha256": "d83ffca4d9cb28a5738d253b2bfe2bc3f3f55ba14a97ac4bb7d9a145a7b2f222"
+      },
+      {
+        "index": 391,
+        "name": "frame00000391.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000391.png",
+        "bytes": 4143,
+        "sha256": "d83ffca4d9cb28a5738d253b2bfe2bc3f3f55ba14a97ac4bb7d9a145a7b2f222"
+      },
+      {
+        "index": 392,
+        "name": "frame00000392.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000392.png",
+        "bytes": 4143,
+        "sha256": "d83ffca4d9cb28a5738d253b2bfe2bc3f3f55ba14a97ac4bb7d9a145a7b2f222"
+      },
+      {
+        "index": 393,
+        "name": "frame00000393.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000393.png",
+        "bytes": 4168,
+        "sha256": "88120875483bd8e46ae3ea9b93726c0718977b84b2d13accfc44fa1f6c3a2372"
+      },
+      {
+        "index": 394,
+        "name": "frame00000394.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000394.png",
+        "bytes": 4168,
+        "sha256": "88120875483bd8e46ae3ea9b93726c0718977b84b2d13accfc44fa1f6c3a2372"
+      },
+      {
+        "index": 395,
+        "name": "frame00000395.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000395.png",
+        "bytes": 4168,
+        "sha256": "88120875483bd8e46ae3ea9b93726c0718977b84b2d13accfc44fa1f6c3a2372"
+      },
+      {
+        "index": 396,
+        "name": "frame00000396.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000396.png",
+        "bytes": 4168,
+        "sha256": "88120875483bd8e46ae3ea9b93726c0718977b84b2d13accfc44fa1f6c3a2372"
+      },
+      {
+        "index": 397,
+        "name": "frame00000397.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000397.png",
+        "bytes": 4146,
+        "sha256": "db6f2dbe414f8d5ed379f7bb8e80c2c8c474c347e00e757f0f645f44e38a8657"
+      },
+      {
+        "index": 398,
+        "name": "frame00000398.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000398.png",
+        "bytes": 4146,
+        "sha256": "db6f2dbe414f8d5ed379f7bb8e80c2c8c474c347e00e757f0f645f44e38a8657"
+      },
+      {
+        "index": 399,
+        "name": "frame00000399.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000399.png",
+        "bytes": 4146,
+        "sha256": "db6f2dbe414f8d5ed379f7bb8e80c2c8c474c347e00e757f0f645f44e38a8657"
+      },
+      {
+        "index": 400,
+        "name": "frame00000400.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000400.png",
+        "bytes": 4146,
+        "sha256": "db6f2dbe414f8d5ed379f7bb8e80c2c8c474c347e00e757f0f645f44e38a8657"
+      },
+      {
+        "index": 401,
+        "name": "frame00000401.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000401.png",
+        "bytes": 4146,
+        "sha256": "db6f2dbe414f8d5ed379f7bb8e80c2c8c474c347e00e757f0f645f44e38a8657"
+      },
+      {
+        "index": 402,
+        "name": "frame00000402.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000402.png",
+        "bytes": 4146,
+        "sha256": "db6f2dbe414f8d5ed379f7bb8e80c2c8c474c347e00e757f0f645f44e38a8657"
+      },
+      {
+        "index": 403,
+        "name": "frame00000403.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000403.png",
+        "bytes": 4146,
+        "sha256": "db6f2dbe414f8d5ed379f7bb8e80c2c8c474c347e00e757f0f645f44e38a8657"
+      },
+      {
+        "index": 404,
+        "name": "frame00000404.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000404.png",
+        "bytes": 4146,
+        "sha256": "db6f2dbe414f8d5ed379f7bb8e80c2c8c474c347e00e757f0f645f44e38a8657"
+      },
+      {
+        "index": 405,
+        "name": "frame00000405.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000405.png",
+        "bytes": 4146,
+        "sha256": "db6f2dbe414f8d5ed379f7bb8e80c2c8c474c347e00e757f0f645f44e38a8657"
+      },
+      {
+        "index": 406,
+        "name": "frame00000406.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000406.png",
+        "bytes": 4146,
+        "sha256": "db6f2dbe414f8d5ed379f7bb8e80c2c8c474c347e00e757f0f645f44e38a8657"
+      },
+      {
+        "index": 407,
+        "name": "frame00000407.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000407.png",
+        "bytes": 4146,
+        "sha256": "db6f2dbe414f8d5ed379f7bb8e80c2c8c474c347e00e757f0f645f44e38a8657"
+      },
+      {
+        "index": 408,
+        "name": "frame00000408.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000408.png",
+        "bytes": 4146,
+        "sha256": "db6f2dbe414f8d5ed379f7bb8e80c2c8c474c347e00e757f0f645f44e38a8657"
+      },
+      {
+        "index": 409,
+        "name": "frame00000409.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000409.png",
+        "bytes": 4146,
+        "sha256": "db6f2dbe414f8d5ed379f7bb8e80c2c8c474c347e00e757f0f645f44e38a8657"
+      },
+      {
+        "index": 410,
+        "name": "frame00000410.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000410.png",
+        "bytes": 4146,
+        "sha256": "db6f2dbe414f8d5ed379f7bb8e80c2c8c474c347e00e757f0f645f44e38a8657"
+      },
+      {
+        "index": 411,
+        "name": "frame00000411.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000411.png",
+        "bytes": 4146,
+        "sha256": "db6f2dbe414f8d5ed379f7bb8e80c2c8c474c347e00e757f0f645f44e38a8657"
+      },
+      {
+        "index": 412,
+        "name": "frame00000412.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000412.png",
+        "bytes": 4146,
+        "sha256": "db6f2dbe414f8d5ed379f7bb8e80c2c8c474c347e00e757f0f645f44e38a8657"
+      },
+      {
+        "index": 413,
+        "name": "frame00000413.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000413.png",
+        "bytes": 4146,
+        "sha256": "db6f2dbe414f8d5ed379f7bb8e80c2c8c474c347e00e757f0f645f44e38a8657"
+      },
+      {
+        "index": 414,
+        "name": "frame00000414.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000414.png",
+        "bytes": 4146,
+        "sha256": "db6f2dbe414f8d5ed379f7bb8e80c2c8c474c347e00e757f0f645f44e38a8657"
+      },
+      {
+        "index": 415,
+        "name": "frame00000415.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000415.png",
+        "bytes": 4146,
+        "sha256": "db6f2dbe414f8d5ed379f7bb8e80c2c8c474c347e00e757f0f645f44e38a8657"
+      },
+      {
+        "index": 416,
+        "name": "frame00000416.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000416.png",
+        "bytes": 4146,
+        "sha256": "db6f2dbe414f8d5ed379f7bb8e80c2c8c474c347e00e757f0f645f44e38a8657"
+      },
+      {
+        "index": 417,
+        "name": "frame00000417.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000417.png",
+        "bytes": 4146,
+        "sha256": "db6f2dbe414f8d5ed379f7bb8e80c2c8c474c347e00e757f0f645f44e38a8657"
+      },
+      {
+        "index": 418,
+        "name": "frame00000418.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000418.png",
+        "bytes": 4146,
+        "sha256": "db6f2dbe414f8d5ed379f7bb8e80c2c8c474c347e00e757f0f645f44e38a8657"
+      },
+      {
+        "index": 419,
+        "name": "frame00000419.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000419.png",
+        "bytes": 4146,
+        "sha256": "db6f2dbe414f8d5ed379f7bb8e80c2c8c474c347e00e757f0f645f44e38a8657"
+      },
+      {
+        "index": 420,
+        "name": "frame00000420.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000420.png",
+        "bytes": 4146,
+        "sha256": "db6f2dbe414f8d5ed379f7bb8e80c2c8c474c347e00e757f0f645f44e38a8657"
+      },
+      {
+        "index": 421,
+        "name": "frame00000421.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000421.png",
+        "bytes": 4146,
+        "sha256": "db6f2dbe414f8d5ed379f7bb8e80c2c8c474c347e00e757f0f645f44e38a8657"
+      },
+      {
+        "index": 422,
+        "name": "frame00000422.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000422.png",
+        "bytes": 4146,
+        "sha256": "db6f2dbe414f8d5ed379f7bb8e80c2c8c474c347e00e757f0f645f44e38a8657"
+      },
+      {
+        "index": 423,
+        "name": "frame00000423.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000423.png",
+        "bytes": 4146,
+        "sha256": "db6f2dbe414f8d5ed379f7bb8e80c2c8c474c347e00e757f0f645f44e38a8657"
+      },
+      {
+        "index": 424,
+        "name": "frame00000424.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000424.png",
+        "bytes": 4146,
+        "sha256": "db6f2dbe414f8d5ed379f7bb8e80c2c8c474c347e00e757f0f645f44e38a8657"
+      },
+      {
+        "index": 425,
+        "name": "frame00000425.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000425.png",
+        "bytes": 4146,
+        "sha256": "db6f2dbe414f8d5ed379f7bb8e80c2c8c474c347e00e757f0f645f44e38a8657"
+      },
+      {
+        "index": 426,
+        "name": "frame00000426.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000426.png",
+        "bytes": 4146,
+        "sha256": "db6f2dbe414f8d5ed379f7bb8e80c2c8c474c347e00e757f0f645f44e38a8657"
+      },
+      {
+        "index": 427,
+        "name": "frame00000427.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000427.png",
+        "bytes": 4146,
+        "sha256": "db6f2dbe414f8d5ed379f7bb8e80c2c8c474c347e00e757f0f645f44e38a8657"
+      },
+      {
+        "index": 428,
+        "name": "frame00000428.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000428.png",
+        "bytes": 4163,
+        "sha256": "4032a7abc8c92d01aefe7e6032bf1011f7c3b7aa5654ff57f1ee51e569767ebe"
+      },
+      {
+        "index": 429,
+        "name": "frame00000429.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000429.png",
+        "bytes": 4163,
+        "sha256": "4032a7abc8c92d01aefe7e6032bf1011f7c3b7aa5654ff57f1ee51e569767ebe"
+      },
+      {
+        "index": 430,
+        "name": "frame00000430.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000430.png",
+        "bytes": 4163,
+        "sha256": "4032a7abc8c92d01aefe7e6032bf1011f7c3b7aa5654ff57f1ee51e569767ebe"
+      },
+      {
+        "index": 431,
+        "name": "frame00000431.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000431.png",
+        "bytes": 4163,
+        "sha256": "4032a7abc8c92d01aefe7e6032bf1011f7c3b7aa5654ff57f1ee51e569767ebe"
+      },
+      {
+        "index": 432,
+        "name": "frame00000432.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000432.png",
+        "bytes": 4163,
+        "sha256": "4032a7abc8c92d01aefe7e6032bf1011f7c3b7aa5654ff57f1ee51e569767ebe"
+      },
+      {
+        "index": 433,
+        "name": "frame00000433.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000433.png",
+        "bytes": 4163,
+        "sha256": "4032a7abc8c92d01aefe7e6032bf1011f7c3b7aa5654ff57f1ee51e569767ebe"
+      },
+      {
+        "index": 434,
+        "name": "frame00000434.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000434.png",
+        "bytes": 4163,
+        "sha256": "4032a7abc8c92d01aefe7e6032bf1011f7c3b7aa5654ff57f1ee51e569767ebe"
+      },
+      {
+        "index": 435,
+        "name": "frame00000435.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000435.png",
+        "bytes": 4163,
+        "sha256": "4032a7abc8c92d01aefe7e6032bf1011f7c3b7aa5654ff57f1ee51e569767ebe"
+      },
+      {
+        "index": 436,
+        "name": "frame00000436.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000436.png",
+        "bytes": 4160,
+        "sha256": "d004e28573b5abc614528f0e9d3e4fb026fdb817c2ec13d16a88d454c90dcfd6"
+      },
+      {
+        "index": 437,
+        "name": "frame00000437.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000437.png",
+        "bytes": 4160,
+        "sha256": "d004e28573b5abc614528f0e9d3e4fb026fdb817c2ec13d16a88d454c90dcfd6"
+      },
+      {
+        "index": 438,
+        "name": "frame00000438.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000438.png",
+        "bytes": 4160,
+        "sha256": "d004e28573b5abc614528f0e9d3e4fb026fdb817c2ec13d16a88d454c90dcfd6"
+      },
+      {
+        "index": 439,
+        "name": "frame00000439.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000439.png",
+        "bytes": 4160,
+        "sha256": "d004e28573b5abc614528f0e9d3e4fb026fdb817c2ec13d16a88d454c90dcfd6"
+      },
+      {
+        "index": 440,
+        "name": "frame00000440.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000440.png",
+        "bytes": 4160,
+        "sha256": "d004e28573b5abc614528f0e9d3e4fb026fdb817c2ec13d16a88d454c90dcfd6"
+      },
+      {
+        "index": 441,
+        "name": "frame00000441.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000441.png",
+        "bytes": 4160,
+        "sha256": "d004e28573b5abc614528f0e9d3e4fb026fdb817c2ec13d16a88d454c90dcfd6"
+      },
+      {
+        "index": 442,
+        "name": "frame00000442.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000442.png",
+        "bytes": 4160,
+        "sha256": "d004e28573b5abc614528f0e9d3e4fb026fdb817c2ec13d16a88d454c90dcfd6"
+      },
+      {
+        "index": 443,
+        "name": "frame00000443.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000443.png",
+        "bytes": 4160,
+        "sha256": "d004e28573b5abc614528f0e9d3e4fb026fdb817c2ec13d16a88d454c90dcfd6"
+      },
+      {
+        "index": 444,
+        "name": "frame00000444.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000444.png",
+        "bytes": 4146,
+        "sha256": "db6f2dbe414f8d5ed379f7bb8e80c2c8c474c347e00e757f0f645f44e38a8657"
+      },
+      {
+        "index": 445,
+        "name": "frame00000445.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000445.png",
+        "bytes": 4146,
+        "sha256": "db6f2dbe414f8d5ed379f7bb8e80c2c8c474c347e00e757f0f645f44e38a8657"
+      },
+      {
+        "index": 446,
+        "name": "frame00000446.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000446.png",
+        "bytes": 4146,
+        "sha256": "db6f2dbe414f8d5ed379f7bb8e80c2c8c474c347e00e757f0f645f44e38a8657"
+      },
+      {
+        "index": 447,
+        "name": "frame00000447.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000447.png",
+        "bytes": 4146,
+        "sha256": "db6f2dbe414f8d5ed379f7bb8e80c2c8c474c347e00e757f0f645f44e38a8657"
+      },
+      {
+        "index": 448,
+        "name": "frame00000448.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000448.png",
+        "bytes": 4146,
+        "sha256": "db6f2dbe414f8d5ed379f7bb8e80c2c8c474c347e00e757f0f645f44e38a8657"
+      },
+      {
+        "index": 449,
+        "name": "frame00000449.png",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\e5cb2001-21f2-46d5-a765-e80b2699ef92\\attempt-1796713507832\\run-a\\frames\\frame00000449.png",
+        "bytes": 4146,
+        "sha256": "db6f2dbe414f8d5ed379f7bb8e80c2c8c474c347e00e757f0f645f44e38a8657"
+      }
+    ]
+  },
+  "frames_sha256_root": "dedfe91cedb01f3be9294ef1a2b6b59c9cdca5f0ce6381477f6c93b0d9dda0b1",
+  "determinism": {
+    "runs": [
+      {
+        "run_id": "run-a",
+        "frames_sha256_root": "dedfe91cedb01f3be9294ef1a2b6b59c9cdca5f0ce6381477f6c93b0d9dda0b1",
+        "rendered_at": "2026-12-08T07:05:12.386Z",
+        "host": "XIANGZI"
+      },
+      {
+        "run_id": "run-b",
+        "frames_sha256_root": "dedfe91cedb01f3be9294ef1a2b6b59c9cdca5f0ce6381477f6c93b0d9dda0b1",
+        "rendered_at": "2026-12-08T07:05:16.214Z",
+        "host": "XIANGZI"
+      }
+    ],
+    "identical": true,
+    "method": "sha256"
+  },
+  "status": {
+    "state": "succeeded",
+    "started_at": "2026-12-08T07:05:08.811Z",
+    "finished_at": "2026-12-08T07:05:12.386Z",
+    "duration_ms": 3570,
+    "exit_code": 0
+  },
+  "outputs": [],
+  "quality": {
+    "profile": "quality-profile-pixel-animation-v1",
+    "report_path": null,
+    "verdict": "not_run",
+    "checks_run": 0,
+    "checks_failed": 0
+  },
+  "asset_refs": [
+    "character/pilot_scout@1",
+    "prop/button_l@1",
+    "scene/platform_dusk@1"
+  ]
+}

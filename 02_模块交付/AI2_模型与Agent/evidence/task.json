@@ -1,0 +1,133 @@
+{
+  "id": "task-mxecsjmb-b8a41f",
+  "productionId": "ai2-e2e-20261208",
+  "title": "黄昏检修平台的信号 v6",
+  "brief": "黄昏检修平台（scene/platform_dusk）：检修员 pilot_scout 从画面左侧走上平台，走向按钮 button_l，按下按钮点亮信号，停顿一秒，再切到全景收尾。总长 12 秒左右，3 个镜头，无对白。第三个镜头不要用近景，保持全景让观众看到信号亮起。\n\n返工指令：第二个镜头慢一点，角色按下按钮之后停顿一秒，再切换镜头。\n\n返工指令：第二个镜头慢一点，角色按下按钮之后停顿一秒，再切换镜头。",
+  "script": null,
+  "mode": "api",
+  "modelConfig": {
+    "providerId": "local-llamacpp",
+    "modelId": "qwen3-4b-instruct",
+    "baseUrl": "http://127.0.0.1:18080/v1",
+    "modelName": "qwen3-4b-instruct",
+    "params": {
+      "temperature": 0.25,
+      "topP": 0.9,
+      "maxTokens": 4096,
+      "timeoutMs": 300000,
+      "retries": 1
+    },
+    "capabilities": {
+      "text": true,
+      "tools": true,
+      "toolResult": true,
+      "structuredOutput": true,
+      "streaming": true
+    }
+  },
+  "modelSnapshot": {
+    "agentKey": "director",
+    "providerId": "local-llamacpp",
+    "modelId": "qwen3-4b-instruct",
+    "baseUrl": "http://127.0.0.1:18080/v1",
+    "modelName": "qwen3-4b-instruct",
+    "params": {
+      "temperature": 0.25,
+      "topP": 0.9,
+      "maxTokens": 4096,
+      "timeoutMs": 300000,
+      "retries": 1
+    },
+    "capabilities": {
+      "text": true,
+      "tools": true,
+      "toolResult": true,
+      "structuredOutput": true,
+      "streaming": true
+    },
+    "frozenAt": "2026-12-08T07:04:00.851Z",
+    "hash": "347ce281a1492e358af3f9061c6e1f64"
+  },
+  "state": "succeeded",
+  "phase": "finalize",
+  "planState": "previewed",
+  "planVersion": 6,
+  "parentTaskId": "task-mxebar9l-babc80",
+  "instruction": "第二个镜头慢一点，角色按下按钮之后停顿一秒，再切换镜头。",
+  "createdAt": "2026-12-08T07:04:00.851Z",
+  "updatedAt": "2026-12-08T07:09:59.527Z",
+  "startedAt": "2026-12-08T07:04:00.867Z",
+  "finishedAt": "2026-12-08T07:09:59.427Z",
+  "budget": {
+    "maxWallClockMs": 1800000,
+    "maxTokens": 1000000,
+    "maxToolCalls": 40,
+    "maxModelCalls": 24,
+    "maxCostUsd": null
+  },
+  "usage": {
+    "wallClockMs": 347954,
+    "inputTokens": 144800,
+    "outputTokens": 7581,
+    "totalTokens": 152381,
+    "toolCalls": 13,
+    "modelCalls": 10,
+    "costUsd": 0
+  },
+  "review": {
+    "required": false,
+    "round": 0,
+    "maxRounds": 2,
+    "decision": null,
+    "notes": "角色‘reach_touch’动作未在资产中明确定义，仅作为视觉设计存在，需依赖 resolver 解算，风险等级：中\n信号亮起状态未在资产中直接定义，依赖 `propSignal=on` 触发，需确认可渲染\n第二个镜头停顿时间设定为9秒，与创作要求‘停顿一秒’严重不符，节奏失控\n镜头总时长为15秒（3+9+3），超出12秒要求，违反时间约束\n第三个镜头为全景，但未明确信号亮起的视觉呈现时机，无法验证观众是否看到亮起",
+    "reviewer": null,
+    "decidedAt": null,
+    "history": [],
+    "aiReview": {
+      "status": "needs_revision",
+      "model": "qwen3-4b-instruct",
+      "modelId": null,
+      "providerId": null,
+      "score": 65,
+      "pass": false,
+      "summary": "方案在叙事张力和镜头节奏上表现良好，但存在关键资产定义缺失，无法确保真实预演中动作与信号状态的可执行性。",
+      "notes": [
+        "角色‘reach_touch’动作未在资产中明确定义，仅作为视觉设计存在，需依赖 resolver 解算，风险等级：中",
+        "信号亮起状态未在资产中直接定义，依赖 `propSignal=on` 触发，需确认可渲染",
+        "第二个镜头停顿时间设定为9秒，与创作要求‘停顿一秒’严重不符，节奏失控",
+        "镜头总时长为15秒（3+9+3），超出12秒要求，违反时间约束",
+        "第三个镜头为全景，但未明确信号亮起的视觉呈现时机，无法验证观众是否看到亮起"
+      ],
+      "shotNotes": [
+        {
+          "shotId": "shot-02",
+          "issue": "停顿时间过长，与返工指令‘停顿一秒’严重不符，导致节奏失衡",
+          "suggestion": "将该镜头时长调整为4秒，其中包含1秒停顿，角色在按钮前静止，再切镜头，确保符合‘按下按钮后停顿一秒’的返工指令"
+        },
+        {
+          "shotId": "shot-03",
+          "issue": "信号亮起未在资产中定义，依赖非标准状态触发，无法保证预演中可渲染",
+          "suggestion": "在资产定义中明确‘button_l:signal=on’为可渲染状态，并在镜头中设置明确的视觉反馈，如光效或颜色变化"
+        }
+      ],
+      "usage": {
+        "inputTokens": 2598,
+        "outputTokens": 334,
+        "modelCalls": 1
+      },
+      "error": null,
+      "at": "2026-12-08T07:09:48.88Z"
+    }
+  },
+  "attempts": 1,
+  "maxAttempts": 1,
+  "threadId": "qwen3-4b-instruct#347ce281",
+  "workspace": "E:\\AnimationLab\\director-agent\\workspace\\ai2-e2e-20261208\\runs\\task-mxecsjmb-b8a41f",
+  "resultPath": "E:\\AnimationLab\\director-agent\\data\\tasks\\task-mxecsjmb-b8a41f\\result.json",
+  "failure": null,
+  "idempotencyKey": null,
+  "tags": [
+    "rework",
+    "parent:task-mxebar9l-babc80"
+  ]
+}
