@@ -1,0 +1,107 @@
+{
+  "id": "e902af04-7e44-40d2-98fa-50c5975fe269",
+  "input": {
+    "mode": "import",
+    "brief": "黄昏检修平台：走近 5 秒、按压亮灯 8 秒、退后离开 5 秒；18 秒竖屏。",
+    "assets": [
+      "character/pilot_scout@1",
+      "prop/button_l@1",
+      "scene/platform_dusk@1"
+    ],
+    "lines": [],
+    "starts": [],
+    "tones": [],
+    "outputLayout": "portrait",
+    "voice": "自然普通话，检修员口吻，平稳克制。",
+    "assetVersions": [
+      {
+        "id": "character/pilot_scout@1",
+        "sha256": "7769dc3c730c69cbf7f11f72e2983e1e1a9eb79b0269ec6daf3c179c946a6526"
+      },
+      {
+        "id": "prop/button_l@1",
+        "sha256": "ab5276cfb5f87839cedaaa6469e74800087e99a6cfe332c1fc802377dc9eeb34"
+      },
+      {
+        "id": "scene/platform_dusk@1",
+        "sha256": "dae88277c14dfb0e9926929270f196822efc945ed8053ac80bfd608305079120"
+      }
+    ],
+    "dsl": {
+      "dsl": "director-dsl",
+      "schemaVersion": "0.1",
+      "kind": "document",
+      "project": {
+        "id": "qa-independent-20261208",
+        "title": "黄昏信号 · 独立验收 v1",
+        "fps": 30,
+        "width": 320,
+        "height": 180,
+        "script": {
+          "title": "黄昏信号 · 独立验收 v1",
+          "summary": "检修员走上黄昏平台，按下按钮点亮信号，停顿后离开。",
+          "beats": "1. 移动 / 取景 5s 2. 按压按钮 8s 3. 移动 / 取景 5s"
+        }
+      },
+      "scenes": [
+        {
+          "id": "platform_dusk",
+          "name": "platform_dusk",
+          "width": 320,
+          "height": 180,
+          "groundY": 139,
+          "bounds": "@{left=8; right=306}",
+          "backdrop": "#151433",
+          "actors": "",
+          "props": "",
+          "obstacles": "  "
+        }
+      ],
+      "timeline": [
+        {
+          "id": "shot-01",
+          "scene": "platform_dusk",
+          "start": 0,
+          "end": 150,
+          "intent": "shot-01 · 5.0s",
+          "emotion": "克制",
+          "camera": "",
+          "events": ""
+        },
+        {
+          "id": "shot-02",
+          "scene": "platform_dusk",
+          "start": 150,
+          "end": 390,
+          "intent": "shot-02 · 8.0s · 按压后停顿 30 帧",
+          "emotion": "克制",
+          "camera": "",
+          "events": "  "
+        },
+        {
+          "id": "shot-03",
+          "scene": "platform_dusk",
+          "start": 390,
+          "end": 540,
+          "intent": "shot-03 · 5.0s",
+          "emotion": "克制",
+          "camera": "",
+          "events": ""
+        }
+      ]
+    },
+    "projectId": "4c73b9da-fd4f-4262-9aab-e2bab301395e",
+    "scriptVersionId": "76982dc0-d70c-472e-8b01-657c214bb8bf",
+    "planVersionId": "41edf344-5a26-470d-a181-0784a705ef6c",
+    "modelOverrides": {},
+    "budget": null
+  },
+  "status": "queued",
+  "created": "2026-12-08T08:44:50.965Z",
+  "stages": {},
+  "notes": [],
+  "error": "",
+  "dispatch": "49711022-41b8-4a32-a352-b8a46e15d1ba",
+  "execution": null,
+  "updated": "2026-12-08T08:44:50.974Z"
+}

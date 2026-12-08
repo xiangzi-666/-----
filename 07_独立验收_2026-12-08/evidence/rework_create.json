@@ -1,0 +1,88 @@
+{
+  "available": true,
+  "task": {
+    "id": "task-mxegvh9j-7a0c33",
+    "productionId": "qa-independent-20261208",
+    "title": "返工：黄昏信号 · 独立验收 v1",
+    "brief": "黄昏检修平台（scene/platform_dusk）：检修员 pilot_scout 从画面左侧走上平台，走到控制柱前，按下按钮 button_l，信号灯由暗转亮；他退后一步观察确认，再转身离开。3 个镜头：走近 5 秒、按压与亮灯 8 秒、退后离开 5 秒，总长 18 秒，无对白。第三个镜头保持全景，让观众看到信号亮起。\n\n返工指令：镜头 shot-02：第二个镜头太长也太远：把按压后的停顿压到 1 秒，镜头改成近景，让按钮和信号灯占据画面中心；按完立即切回全景，总片长不超过 18 秒。",
+    "script": "检修员按下按钮，信号亮了。他退后一步，确认灯稳定。然后转身离开。",
+    "mode": "api",
+    "modelConfig": {
+      "baseUrl": "http://127.0.0.1:18080/v1",
+      "modelName": "qwen3-4b-instruct",
+      "params": {
+        "temperature": 0.25,
+        "topP": 0.9,
+        "maxTokens": 4096,
+        "timeoutMs": 300000,
+        "retries": 1
+      }
+    },
+    "modelSnapshot": {
+      "agentKey": "director",
+      "providerId": null,
+      "modelId": null,
+      "baseUrl": "http://127.0.0.1:18080/v1",
+      "modelName": "qwen3-4b-instruct",
+      "params": {
+        "temperature": 0.25,
+        "topP": 0.9,
+        "maxTokens": 4096,
+        "timeoutMs": 300000,
+        "retries": 1
+      },
+      "capabilities": null,
+      "frozenAt": "2026-12-08T08:58:16.231Z",
+      "hash": "549ddcf2254eb1fa8a1a3e62f26c95e3"
+    },
+    "state": "queued",
+    "phase": "prepare",
+    "planState": "none",
+    "planVersion": null,
+    "parentTaskId": "task-mxeg7fwf-7f3261",
+    "instruction": "镜头 shot-02：第二个镜头太长也太远：把按压后的停顿压到 1 秒，镜头改成近景，让按钮和信号灯占据画面中心；按完立即切回全景，总片长不超过 18 秒。",
+    "createdAt": "2026-12-08T08:58:16.231Z",
+    "updatedAt": "2026-12-08T08:58:16.231Z",
+    "startedAt": null,
+    "finishedAt": null,
+    "budget": {
+      "maxWallClockMs": 1800000,
+      "maxTokens": 1000000,
+      "maxToolCalls": 40,
+      "maxModelCalls": 24,
+      "maxCostUsd": null
+    },
+    "usage": {
+      "wallClockMs": 0,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "totalTokens": 0,
+      "modelCalls": 0,
+      "toolCalls": 0,
+      "costUsd": null
+    },
+    "review": {
+      "required": false,
+      "round": 0,
+      "maxRounds": 2,
+      "decision": null,
+      "notes": null,
+      "reviewer": null,
+      "decidedAt": null,
+      "history": []
+    },
+    "attempts": 0,
+    "maxAttempts": 1,
+    "threadId": null,
+    "workspace": "E:\\AnimationLab\\director-agent\\workspace\\qa-independent-20261208\\runs\\task-mxegvh9j-7a0c33",
+    "resultPath": null,
+    "failure": null,
+    "idempotencyKey": null,
+    "tags": [
+      "rework",
+      "parent:task-mxeg7fwf-7f3261"
+    ]
+  },
+  "parentTaskId": "task-mxeg7fwf-7f3261",
+  "shotId": "shot-02"
+}
