@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>方向 C · 制片控制台 — AI 动画创作空间</title>
+<style>
+/* ===== Design tokens：方向 C「制片控制台」 ===== */
+:root{
+  --bar:#15181D; --bg:#F4F6F9; --surface:#FFFFFF; --surface-2:#FAFBFC;
+  --line:#E2E7EE; --line-2:#EDF1F5;
+  --text:#171A1F; --text-2:#3F4855; --dim:#68717F; --faint:#939BA8;
+  --accent:#0E9C89; --accent-d:#0A7A6B; --accent-soft:#E8F7F3;
+  --info:#3557C8; --info-soft:#ECF0FF;
+  --ok:#12805F; --warn:#B26A00; --bad:#C0392B;
+  --r:4px; --r-md:6px; --r-lg:8px;
+  --tree:264px; --insp:344px; --tl:206px;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:400 13px/1.5 "Inter","Segoe UI","PingFang SC","Microsoft YaHei UI",sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,select,textarea{font:inherit;color:var(--text);background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:7px 9px;width:100%}
+textarea{resize:none}
+.mono{font-family:"JetBrains Mono","Cascadia Mono",Consolas,monospace;font-variant-numeric:tabular-nums}
+.tnum{font-variant-numeric:tabular-nums}
+
+/* ===== 命令栏 ===== */
+.app{display:grid;grid-template-rows:52px minmax(0,1fr);height:100vh}
+.cmd{display:flex;align-items:center;gap:16px;padding:0 16px;background:var(--bar);color:#E6E9EF;z-index:30}
+.logo{display:flex;align-items:center;gap:8px;font-weight:650;font-size:13px;letter-spacing:-.01em}
+.logo i{width:16px;height:16px;border-radius:3px;background:var(--accent);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.crumb{display:flex;align-items:center;gap:7px;font-size:11.5px;color:#8C94A1}
+.crumb b{color:#C8CFDA;font-weight:500}
+.search{width:280px;margin-left:8px;position:relative}
+.search input{background:#22262D;border-color:#2E343D;color:#DDE2E9;padding:6px 10px 6px 28px;font-size:12px}
+.search input::placeholder{color:#727A88}
+.search span{position:absolute;left:9px;top:6px;color:#727A88;font-size:11px}
+.grow{flex:1}
+.env{display:flex;align-items:center;gap:10px;font-size:11px;color:#A9B1BE}
+.env .e{display:flex;align-items:center;gap:5px;border:1px solid #2B313A;border-radius:999px;padding:3px 8px;background:#1B1F26}
+.env .e.down{color:#F0A08B;border-color:#4A2A22;background:#241713}
+.avatar{width:26px;height:26px;border-radius:50%;background:#2A303A;display:grid;place-items:center;font-size:11px;color:#C9D0DB}
+
+/* ===== 通用 ===== */
+.canvas{overflow:auto;padding:18px 20px 28px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:12px 14px;display:grid;gap:4px;position:relative;overflow:hidden}
+.kpi .lb{font-size:11px;color:var(--dim);display:flex;align-items:center;gap:6px}
+.kpi .v{font-size:24px;font-weight:650;letter-spacing:-.02em;line-height:1.2}
+.kpi .v small{font-size:11px;font-weight:400;color:var(--dim);margin-left:4px}
+.kpi .sub{font-size:10.5px;color:var(--faint)}
+.kpi::after{content:"";position:absolute;right:-14px;top:-14px;width:52px;height:52px;border-radius:50%;background:var(--accent-soft)}
+.kpi.info::after{background:var(--info-soft)}
+.kpi.warn::after{background:#FDF1DE}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md)}
+.panel-h{display:flex;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid var(--line-2)}
+.panel-h h2{font-size:12px;font-weight:600;margin:0;letter-spacing:.01em}
+.panel-h .n{margin-left:auto;font-size:10.5px;color:var(--faint)}
+.panel-h .acts{display:flex;gap:6px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border:1px solid var(--line);border-radius:var(--r);background:#fff;font-size:12px;color:var(--text-2)}
+.btn:hover{border-color:#C6CFDB;background:#FBFCFF}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.btn.primary:hover{background:var(--accent-d)}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--dim)}
+.btn.sm{padding:4px 8px;font-size:11px}
+.btn.icon{width:26px;height:26px;padding:0;justify-content:center}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:11px;padding:2px 7px;border-radius:var(--r);border:1px solid var(--line);background:var(--surface-2);color:var(--text-2);white-space:nowrap}
+.chip.ok{color:var(--ok);border-color:#C9E3D8;background:#F0F9F5}
+.chip.warn{color:var(--warn);border-color:#F0DCC0;background:#FDF6EA}
+.chip.info{color:var(--info);border-color:#D3DCFA;background:#F2F5FF}
+.chip.mute{color:var(--faint)}
+.dot{width:6px;height:6px;border-radius:50%;display:inline-block;vertical-align:middle}
+.dot.ok{background:var(--ok)} .dot.warn{background:#E09B2D} .dot.bad{background:var(--bad)} .dot.run{background:var(--info)} .dot.off{background:#B7BEC9}
+.pulse{animation:p 1.4s ease-in-out infinite} @keyframes p{50%{opacity:.35}}
+.prog{height:4px;border-radius:2px;background:#EDF1F5;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--accent)}
+
+/* ===== 首页 ===== */
+.home-grid{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(320px,1fr);gap:14px;margin-top:14px;align-items:start}
+.queue .row{display:grid;grid-template-columns:26px minmax(0,1.5fr) 118px 92px 96px;gap:10px;align-items:center;padding:9px 14px;border-bottom:1px solid var(--line-2);font-size:12px}
+.queue .row:hover{background:var(--surface-2)}
+.queue .hd{font-size:10.5px;color:var(--faint);border-bottom:1px solid var(--line);background:var(--surface-2);padding-top:7px;padding-bottom:7px}
+.queue .nm{min-width:0}
+.queue .nm b{display:block;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.queue .nm span{font-size:10.5px;color:var(--dim)}
+.queue .stg{display:flex;gap:3px}
+.queue .stg i{flex:1;height:4px;border-radius:2px;background:#E9EDF3;font-style:normal}
+.queue .stg i.done{background:var(--accent)} .queue .stg i.now{background:#E2B36A} .queue .stg i.fail{background:var(--bad)}
+.qa{padding:8px 14px;border-top:1px solid var(--line-2);display:flex;gap:8px;align-items:center;font-size:11px;color:var(--dim)}
+.quick{padding:14px}
+.quick .qtitle{font-size:12px;font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.quick textarea{min-height:104px;font-size:12.5px;line-height:1.7}
+.qrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.qrow label{display:grid;gap:4px;font-size:10.5px;color:var(--dim)}
+.qrow select,.qrow input{font-size:11.5px;padding:5px 7px}
+.toggles{display:grid;gap:6px;margin-top:10px;font-size:11.5px;color:var(--text-2)}
+.tg{display:flex;align-items:center;gap:8px}
+.sw{width:30px;height:16px;border-radius:9px;background:#DDE3EA;position:relative;flex:none;cursor:pointer;transition:.15s}
+.sw i{position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:.15s;box-shadow:0 1px 2px rgba(0,0,0,.18)}
+.sw.on{background:var(--accent)} .sw.on i{left:16px}
+.mini-note{font-size:10.5px;color:var(--faint);margin-top:8px;line-height:1.6}
+.plans{margin-top:14px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(320px,1fr);gap:14px}
+.plan-row{display:grid;grid-template-columns:92px minmax(0,1fr) 96px;gap:10px;align-items:center;padding:9px 14px;border-bottom:1px solid var(--line-2);font-size:12px}
+.plan-row .t{font-family:var(--mono);font-size:11px;color:var(--text-2)}
+.plan-row .kw{font-size:12px;font-weight:550}
+.plan-row .meta{font-size:10.5px;color:var(--dim)}
+.acct{padding:14px}
+.acct .who{display:flex;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--line-2)}
+.acct .who .ava{width:34px;height:34px;border-radius:50%;background:#EEF2F7;display:grid;place-items:center;font-size:11px;color:var(--dim);border:1px solid var(--line)}
+.acct .who b{display:block;font-size:12px}
+.acct .who span{font-size:10.5px;color:var(--dim)}
+.acct .lines{margin-top:10px;display:grid;gap:7px;font-size:11.5px;color:var(--text-2)}
+.acct .lines div{display:flex;justify-content:space-between}
+.acct .lines span{color:var(--dim)}
+
+/* ===== 导演控制台 ===== */
+.work{height:calc(100vh - 52px);display:grid;grid-template-columns:var(--tree) minmax(0,1fr) var(--insp);grid-template-rows:52px minmax(0,1fr) var(--tl);background:var(--bg);overflow:hidden}
+.work.no-tree{grid-template-columns:0 minmax(0,1fr) var(--insp)}
+.work.no-insp{grid-template-columns:var(--tree) minmax(0,1fr) 0}
+.work.no-tl{grid-template-rows:52px minmax(0,1fr) 0}
+.wbar{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:0 14px;background:var(--surface);border-bottom:1px solid var(--line);overflow:hidden}
+.wbar .nm{font-size:13.5px;font-weight:650;flex:none}
+.wbar .code{font-family:var(--mono);font-size:10.5px;color:var(--faint);border-left:1px solid var(--line);padding-left:10px;flex:none}
+.stepper{display:flex;align-items:center;gap:4px;flex:none}
+.stepper .s{display:flex;align-items:center;gap:5px;font-size:10.5px;padding:3px 8px;border-radius:999px;border:1px solid var(--line);color:var(--dim);background:var(--surface-2)}
+.stepper .s.done{color:var(--ok);border-color:#CBE5DA;background:#F2FAF6}
+.stepper .s.now{color:var(--info);border-color:#D2DCFA;background:#F3F6FF}
+.stepper .arw{color:#C7CED9;font-size:10px}
+.wbar .sp{flex:1;min-width:6px}
+.wbar .acts{display:flex;gap:6px;flex:none}
+/* 左树 */
+.tree{grid-row:2;grid-column:1;background:var(--surface);border-right:1px solid var(--line);overflow:auto;min-width:0;position:relative}
+.tree .th{position:sticky;top:0;z-index:2;display:flex;gap:4px;padding:8px 10px;background:var(--surface);border-bottom:1px solid var(--line-2)}
+.seg{display:flex;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r);padding:1px}
+.seg button{font-size:10.5px;padding:3px 8px;border-radius:3px;color:var(--dim)}
+.seg button.on{background:var(--tv,#fff);color:var(--text);box-shadow:0 1px 2px rgba(20,30,50,.08)}
+.node{padding:2px 8px}
+.node .proj{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;padding:6px 4px;color:var(--text)}
+.node .sc{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--dim);padding:5px 4px 4px 12px}
+.node .sc b{font-weight:550;color:var(--text-2)}
+.shot-row{display:grid;grid-template-columns:24px 1fr auto;gap:8px;align-items:center;width:100%;text-align:left;padding:6px 8px 6px 20px;border-radius:var(--r);color:var(--text-2);font-size:11.5px}
+.shot-row:hover{background:var(--surface-2)}
+.shot-row.on{background:var(--accent-soft);color:var(--text)}
+.shot-row .no{font-family:var(--mono);font-size:10px;color:var(--faint)}
+.shot-row.on .no{color:var(--accent-d)}
+.shot-row .t{display:grid;gap:1px;min-width:0}
+.shot-row .t b{font-weight:550;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shot-row .t span{font-size:9.5px;color:var(--faint)}
+/* 中间 */
+.center{grid-row:2;grid-column:2;display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-width:0;overflow:hidden;background:var(--bg)}
+.filmstrip{display:flex;gap:6px;padding:8px 12px;background:var(--surface);border-bottom:1px solid var(--line);overflow:auto}
+.fs{width:104px;flex:none;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:#000;position:relative;padding:0}
+.fs img{width:100%;height:58px;object-fit:cover;display:block;opacity:.92}
+.fs.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.fs .cap{display:block;background:#fff;color:var(--text-2);font-size:9.5px;padding:2px 4px;text-align:left;white-space:nowrap;overflow:hidden}
+.fs.on .cap{color:var(--accent-d);font-weight:600}
+.viewer{padding:12px 16px;display:grid;place-items:center;min-height:0;min-width:0;overflow:hidden}
+.stage{position:relative;width:100%;max-width:100%;max-height:100%;aspect-ratio:16/9;background:#0C0E11;border-radius:var(--r);overflow:hidden;box-shadow:0 10px 30px rgba(20,30,50,.16)}
+.stage img{width:100%;height:100%;object-fit:cover;display:block}
+.stage .hud{position:absolute;left:10px;top:8px;display:flex;gap:6px;align-items:center;font-size:10px;color:#DFE5EC;background:rgba(10,12,16,.72);border:1px solid rgba(255,255,255,.12);padding:2px 6px;border-radius:3px}
+.stage .tcb{position:absolute;right:10px;bottom:8px;font-family:var(--mono);font-size:10px;color:#DFE5EC;background:rgba(10,12,16,.72);padding:2px 6px;border-radius:3px}
+.stage .grid9{position:absolute;inset:0;display:none;pointer-events:none;
+  background:linear-gradient(90deg,transparent 33.3%,rgba(255,255,255,.18) 33.3% 33.4%,transparent 33.4% 66.6%,rgba(255,255,255,.18) 66.6% 66.7%,transparent 66.7%),
+             linear-gradient(180deg,transparent 33.3%,rgba(255,255,255,.18) 33.3% 33.4%,transparent 33.4% 66.6%,rgba(255,255,255,.18) 66.6% 66.7%,transparent 66.7%)}
+.stage.grid-on .grid9{display:block}
+.transport{display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--surface);border-top:1px solid var(--line)}
+.tc{font-family:var(--mono);font-size:11px;color:var(--text-2)}
+.scrub{flex:1;height:18px;position:relative;cursor:pointer}
+.scrub .l{position:absolute;left:0;right:0;top:8px;height:2px;background:#E7EBF1}
+.scrub .f{position:absolute;top:8px;height:2px;background:var(--accent)}
+.scrub .k{position:absolute;top:4px;width:9px;height:9px;border-radius:50%;background:var(--accent);transform:translateX(-4.5px)}
+.checks{display:flex;gap:8px;padding:6px 14px 8px;background:var(--surface);border-top:1px solid var(--line-2);flex-wrap:wrap}
+/* 右检查器 */
+.insp{grid-row:2;grid-column:3;background:var(--surface);border-left:1px solid var(--line);display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.insp .tabs{display:flex;border-bottom:1px solid var(--line);padding:0 6px;gap:2px;overflow:auto}
+.insp .tabs button{font-size:11px;padding:8px 9px;color:var(--dim);border-bottom:2px solid transparent;white-space:nowrap}
+.insp .tabs button.on{color:var(--text);border-bottom-color:var(--accent);font-weight:600}
+.insp-b{flex:1;overflow:auto;padding:12px;display:grid;gap:10px;align-content:start}
+.fld{display:grid;gap:4px;font-size:10.5px;color:var(--dim)}
+.fld .v{font-size:11.5px;color:var(--text);background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r);padding:5px 8px}
+.fld2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.msg{font-size:11.5px;line-height:1.65;padding:8px 10px;border:1px solid var(--line-2);border-radius:var(--r);background:var(--surface-2);color:var(--text-2)}
+.msg.agent{border-left:2px solid var(--accent)}
+.msg.me{background:#F3F6FF;border-color:#E1E8FB}
+.msg b{display:block;font-size:10px;color:var(--faint);font-weight:500;margin-bottom:3px}
+.model-row{display:grid;grid-template-columns:1fr 68px;gap:6px;align-items:center}
+.badge-model{font-size:10px;color:var(--info);background:var(--info-soft);border:1px solid #D8E0FA;border-radius:3px;padding:2px 5px;justify-self:start}
+.insp-f{display:flex;gap:6px;padding:8px;border-top:1px solid var(--line-2);background:var(--surface-2)}
+.insp-f input{font-size:11.5px}
+.insp-f .btn{white-space:nowrap;flex:none}
+/* 时间轴 */
+.tl{grid-row:3;grid-column:1/-1;background:var(--surface);border-top:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.tlh{display:flex;align-items:center;gap:8px;padding:4px 12px;border-bottom:1px solid var(--line-2);font-size:10.5px;color:var(--dim)}
+.tlh .sp{flex:1}
+.tlb{flex:1;display:grid;grid-template-columns:88px minmax(0,1fr);overflow:hidden}
+.tlhds{border-right:1px solid var(--line-2);background:var(--surface-2)}
+.tlhds .r{height:20px;border-bottom:1px solid var(--line-2)}
+.tlhds .h{height:27px;display:flex;align-items:center;padding:0 8px;font-size:10px;color:var(--dim);border-bottom:1px solid var(--line-2)}
+.tlscroll{overflow:auto;position:relative}
+.tlin{position:relative}
+.ruler{height:20px;position:sticky;top:0;z-index:3;background:var(--surface-2);border-bottom:1px solid var(--line-2)}
+.ruler span{position:absolute;top:0;height:20px;line-height:20px;font-family:var(--mono);font-size:9px;color:var(--faint);padding-left:3px;border-left:1px solid var(--line-2)}
+.trk{height:27px;border-bottom:1px solid var(--line-2);position:relative}
+.clip{position:absolute;top:3px;bottom:3px;border-radius:3px;border:1px solid #D8E0EA;background:#F7F9FC;font-size:9.5px;color:var(--text-2);padding:0 5px;display:flex;align-items:center;overflow:hidden;white-space:nowrap;cursor:pointer}
+.clip.approved{border-left:3px solid var(--ok)} .clip.revising{border-left:3px solid #E09B2D} .clip.todo{border-left:3px solid #B7BEC9}
+.clip.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-d);font-weight:600}
+.wv{position:absolute;top:5px;bottom:5px;background:repeating-linear-gradient(90deg,#C6D2E0 0 1px,transparent 1px 3px);opacity:.75}
+.capc{position:absolute;top:4px;bottom:4px;border-radius:2px;background:#F2F5F9;border:1px solid var(--line);font-size:9px;color:var(--dim);padding:0 4px;display:flex;align-items:center;overflow:hidden;white-space:nowrap}
+.ph{position:absolute;top:0;bottom:0;width:1px;background:var(--accent);z-index:5;pointer-events:none}
+.ph::before{content:"";position:absolute;top:0;left:-3px;width:7px;height:5px;background:var(--accent);border-radius:1px}
+
+/* 浮层 */
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,12px);opacity:0;background:#1B2028;color:#EDF1F6;padding:8px 13px;border-radius:5px;font-size:11.5px;transition:.18s;z-index:60;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.mask{position:fixed;inset:0;background:rgba(16,20,26,.45);display:none;place-items:center;z-index:50}
+.mask.show{display:grid}
+.modal{width:520px;background:#fff;border-radius:var(--r-lg);box-shadow:0 24px 60px rgba(15,23,38,.28);overflow:hidden}
+.modal header{display:flex;align-items:center;justify-content:space-between;padding:13px 18px;border-bottom:1px solid var(--line)}
+.modal h3{font-size:13.5px;margin:0}
+.modal .bd{padding:14px 18px;display:grid;gap:8px}
+.modal .ln{display:grid;grid-template-columns:14px 86px 1fr 48px;gap:9px;align-items:center;font-size:11.5px;color:var(--text-2)}
+.modal .ln b{font-family:var(--mono);font-size:10px;font-weight:400;text-align:right}
+.modal footer{display:flex;justify-content:flex-end;gap:8px;padding:11px 18px;border-top:1px solid var(--line);background:var(--surface-2)}
+.tip{font-size:10.5px;color:var(--faint);line-height:1.65}
+.resize{position:absolute;top:0;bottom:0;right:0;width:5px;cursor:col-resize;z-index:9}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ===== 命令栏 ===== -->
+  <header class="cmd">
+    <div class="logo"><i></i>制片台</div>
+    <div class="crumb"><b>抖音流水线</b><span>/</span><span id="crumb">创作首页</span></div>
+    <div class="search"><span>⌕</span><input placeholder="搜索项目、镜头、任务编号…"></div>
+    <div class="grow"></div>
+    <div class="env">
+      <span class="e"><span class="dot ok"></span>asset</span>
+      <span class="e"><span class="dot ok"></span>video</span>
+      <span class="e"><span class="dot ok"></span>render</span>
+      <span class="e"><span class="dot ok"></span>tts</span>
+    </div>
+    <span class="avatar">A1</span>
+  </header>
+
+  <!-- ===== 视图：创作首页 ===== -->
+  <main class="canvas" id="home-view">
+    <div class="kpis">
+      <div class="kpi"><span class="lb">进行中任务</span><span class="v">3<small>个</small></span><span class="sub">导演 1 · 配音 1 · 渲染 1</span></div>
+      <div class="kpi info"><span class="lb">待审片</span><span class="v">2<small>部</small></span><span class="sub">镜 02 v4 · 成片 29.0s</span></div>
+      <div class="kpi warn"><span class="lb">待发布</span><span class="v">1<small>条</small></span><span class="sub">需人工确认后才发布</span></div>
+      <div class="kpi"><span class="lb">今日消耗</span><span class="v">42.1<small>k tokens</small></span><span class="sub">¥3.84 · 12 次调用</span></div>
+    </div>
+
+    <div class="home-grid">
+      <section class="panel queue">
+        <div class="panel-h"><h2>任务队列</h2><span class="n">按最近活动</span><div class="acts"><button class="btn sm" data-toast="原型未覆盖：任务筛选">筛选</button></div></div>
+        <div class="row hd"><span></span><span>任务</span><span>阶段</span><span>进度</span><span>操作</span></div>
+
+        <div class="row">
+          <span class="dot run pulse"></span>
+          <div class="nm"><b>灯亮之后 · 导演方案 v3</b><span class="mono">run 7f2c · director-agent · 11 次工具调用</span></div>
+          <div class="stg"><i class="done"></i><i class="done"></i><i class="now"></i><i></i><i></i></div>
+          <div><div class="prog" style="margin-bottom:3px"><i style="width:78%"></i></div><span class="mono" style="font-size:9.5px;color:#68717F">78% · 40s</span></div>
+          <div style="display:flex;gap:4px"><button class="btn sm" data-go="director">打开</button><button class="btn sm ghost" data-toast="已请求取消（示例）">取消</button></div>
+        </div>
+
+        <div class="row">
+          <span class="dot ok"></span>
+          <div class="nm"><b>灯亮之后 · 配音试镜</b><span class="mono">run 46e3 · cosyvoice · 6 句</span></div>
+          <div class="stg"><i class="done"></i><i class="now"></i><i></i><i></i><i></i></div>
+          <div><div class="prog" style="margin-bottom:3px"><i style="width:64%;background:#3557C8"></i></div><span class="mono" style="font-size:9.5px;color:#68717F">4 / 6 句</span></div>
+          <div><button class="btn sm" data-go="director">查看</button></div>
+        </div>
+
+        <div class="row">
+          <span class="dot ok"></span>
+          <div class="nm"><b>项目试镜 · Godot 预演</b><span class="mono">render-m0 · 4.7.2 · 300 帧</span></div>
+          <div class="stg"><i class="done"></i><i></i><i></i><i></i><i></i></div>
+          <div><div class="prog" style="margin-bottom:3px"><i style="width:4%"></i></div><span class="mono" style="font-size:9.5px;color:#68717F">12 / 300 帧</span></div>
+          <div><button class="btn sm ghost" data-toast="已暂停渲染队列（示例）">暂停</button></div>
+        </div>
+
+        <div class="row">
+          <span class="dot bad"></span>
+          <div class="nm"><b>灯亮之后 · 合成 v2</b><span class="mono">video-service · 失败：配音第 3 句缺失</span></div>
+          <div class="stg"><i class="done"></i><i class="done"></i><i class="fail"></i><i></i><i></i></div>
+          <div><span class="mono" style="font-size:9.5px;color:#C0392B">阻断</span></div>
+          <div><button class="btn sm" data-toast="已重试（示例，独立任务编号）">重试</button></div>
+        </div>
+
+        <div class="qa"><span class="dot ok"></span>队列空闲时最多并行 1 个 GPU 渲染任务；配音与渲染互不抢占。</div>
+      </section>
+
+      <section class="panel quick">
+        <div class="qtitle"><span class="dot ok"></span>快速创作</div>
+        <textarea id="brief">一个黄昏的废弃天台，少女侦察员走向旧控制台，按下按钮，整座城市的灯从远处一层层亮起。</textarea>
+        <div class="qrow">
+          <label>画幅<select><option>9:16 竖屏</option><option>16:9 横屏</option><option>1:1 方形</option></select></label>
+          <label>时长<select><option>29s</option><option>15s</option><option>60s</option></select></label>
+        </div>
+        <div class="toggles">
+          <div class="tg"><span class="sw on" data-sw><i></i></span><span>自动生成剧本</span></div>
+          <div class="tg"><span class="sw on" data-sw><i></i></span><span>自动进入导演阶段</span></div>
+          <div class="tg"><span class="sw" data-sw><i></i></span><span>自动完成渲染（需人工审片）</span></div>
+          <div class="tg"><span class="sw on" data-sw><i></i></span><span>需要人工审片</span></div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:12px">
+          <button class="btn primary" id="start" style="flex:1;justify-content:center">生成导演方案</button>
+          <button class="btn" data-toast="原型未覆盖：从抖音选题创建">选题</button>
+        </div>
+        <p class="mini-note">发布始终需要人工确认。此处开关只影响创作链，不影响发布权限。</p>
+      </section>
+    </div>
+
+    <div class="plans">
+      <section class="panel">
+        <div class="panel-h"><h2>创作计划</h2><span class="n">Asia/Shanghai · 启用 2 条</span><div class="acts"><button class="btn sm" data-toast="原型未覆盖：新建定时计划">新建</button></div></div>
+        <div class="plan-row"><span class="t">09:30</span><div><div class="kw">AI 动画教程 · 每日采集</div><div class="meta">关键词「AI 动画制作教程」· 检索 12 条 · 不自动生产</div></div><span class="chip ok"><span class="dot ok"></span>已执行</span></div>
+        <div class="plan-row"><span class="t">11:00</span><div><div class="kw">自动策划</div><div class="meta">主题「夜景反转」· 3 条选题 · 自动生成剧本</div></div><span class="chip ok"><span class="dot ok"></span>已执行</span></div>
+        <div class="plan-row"><span class="t">15:00</span><div><div class="kw">夜间生产</div><div class="meta">2 条 · 竖屏 9:16 · 需人工审片 · 禁止自动发布</div></div><span class="chip mute"><span class="dot off"></span>已跳过</span></div>
+        <div class="qa">计划执行依赖抖音 CLI 采集结果；未审片的作品不会进入发布队列。</div>
+      </section>
+
+      <section class="panel acct">
+        <div class="panel-h" style="margin:-14px -14px 12px;border-bottom:1px solid var(--line-2)"><h2>抖音账号</h2><span class="n">只读</span></div>
+        <div class="who"><span class="ava">抖</span><div><b>未授权</b><span>授权后可采集与发布；当前仅可查看参考内容</span></div></div>
+        <div class="lines">
+          <div><span>内容采集</span><b style="color:#B26A00">受限（示例数据）</b></div>
+          <div><span>发布权限</span><b style="color:#C0392B">未开启</b></div>
+          <div><span>最近同步</span><b class="mono">12-07 22:10</b></div>
+        </div>
+        <button class="btn" style="margin-top:12px;width:100%;justify-content:center" data-toast="原型未覆盖：抖音授权流程（由 AI-6 提供）">去授权</button>
+      </section>
+    </div>
+  </main>
+
+  <!-- ===== 视图：导演控制台 ===== -->
+  <main class="canvas" id="work-view" hidden style="padding:0;overflow:hidden">
+    <div class="work" id="work">
+      <div class="wbar">
+        <button class="btn icon" id="tg-tree" title="折叠项目树">☰</button>
+        <span class="nm">灯亮之后</span>
+        <span class="code">proj_m0 · 方案 v3</span>
+        <div class="stepper">
+          <span class="s done"><span class="dot ok"></span>方案</span><span class="arw">›</span>
+          <span class="s done"><span class="dot ok"></span>预演</span><span class="arw">›</span>
+          <span class="s now"><span class="dot run pulse"></span>审片</span><span class="arw">›</span>
+          <span class="s"><span class="dot off"></span>生产</span>
+        </div>
+        <div class="sp"></div>
+        <div class="acts">
+          <button class="btn sm" id="save">保存</button>
+          <button class="btn sm" id="preview">预演</button>
+          <button class="btn sm" id="review">审片</button>
+          <button class="btn sm primary" id="produce">正式生产</button>
+        </div>
+        <button class="btn icon" id="tg-insp" title="折叠检查器">≡</button>
+      </div>
+
+      <!-- 左：项目树 -->
+      <aside class="tree" id="tree-col">
+        <div class="th"><div class="seg"><button class="on">镜头</button><button data-toast="原型未覆盖：角色树">角色</button><button data-toast="原型未覆盖：资产树">资产</button></div></div>
+        <div class="node" id="tree-body"></div>
+        <div class="resize" id="rz-tree"></div>
+      </aside>
+
+      <!-- 中：胶片条 + 预览 + 质检 -->
+      <div class="center">
+        <div class="filmstrip" id="filmstrip"></div>
+        <div class="viewer"><div class="stage" id="stage">
+          <img id="frame-img" src="assets/frame-wide.jpg" alt="预演帧">
+          <div class="grid9"></div>
+          <span class="hud"><span class="dot ok"></span><span id="hud-shot">镜 01 · 黄昏平台</span></span>
+          <span class="tcb mono" id="hud-tc">00:00.0</span>
+        </div></div>
+        <div class="transport">
+          <button class="btn icon" id="prev">◀</button>
+          <button class="btn icon" id="play">▶</button>
+          <button class="btn icon" id="next">▶</button>
+          <span class="tc" id="tc">00:00.0 / 29.0</span>
+          <div class="scrub" id="scrub"><div class="l"></div><div class="f" id="f"></div><div class="k" id="k"></div></div>
+          <button class="btn sm" id="gridbtn">构图参考</button>
+          <button class="btn icon" id="zoomout">−</button><span class="mono" style="font-size:10px;color:#939BA8" id="zl">24</span><button class="btn icon" id="zoomin">＋</button>
+        </div>
+        <div class="checks">
+          <span class="chip ok"><span class="dot ok"></span>资产引用 3/3</span>
+          <span class="chip ok"><span class="dot ok"></span>音频 4/6 句</span>
+          <span class="chip warn"><span class="dot warn"></span>镜 02 待返工</span>
+          <span class="chip info"><span class="dot run"></span>时长 29.0s / 目标 30s</span>
+        </div>
+      </div>
+
+      <!-- 右：检查器 -->
+      <aside class="insp" id="insp-col">
+        <div class="tabs"><button class="on" data-tab="ai">AI 导演</button><button data-tab="shot">镜头</button><button data-tab="asset">资产</button><button data-tab="audio">音频</button></div>
+        <div class="insp-b" id="insp-b"></div>
+        <div class="insp-f"><input id="say" placeholder="对导演下指令：镜 02 手部放慢 0.3s"><button class="btn primary sm" id="send">发送</button></div>
+      </aside>
+
+      <!-- 底：时间轴 -->
+      <div class="tl">
+        <div class="tlh"><button class="btn icon" id="tl-toggle">⌄</button><span>时间轴</span><span class="mono">29.0s</span><span class="sp"></span><span><span class="dot ok"></span> 已通过</span><span><span class="dot warn"></span> 返工</span><span><span class="dot off"></span> 未生成</span><button class="btn sm" data-toast="原型未覆盖：吸附设置">吸附</button></div>
+        <div class="tlb">
+          <div class="tlhds"><div class="r"></div><div class="h">镜头</div><div class="h">角色动作</div><div class="h">配音</div><div class="h">字幕</div></div>
+          <div class="tlscroll" id="tlscroll"><div class="tlin" id="tlin"></div></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="mask" id="mask">
+  <div class="modal">
+    <header><h3>正式生产 · 阶段确认</h3><button class="btn icon" id="mx">✕</button></header>
+    <div class="bd">
+      <div class="ln"><span class="dot ok"></span><span>方案校验</span><span class="tip">DSL / IR 编译通过</span><b style="color:#12805F">完成</b></div>
+      <div class="ln"><span class="dot ok"></span><span>Godot 渲染</span><span class="tip">场景 1 · 300 帧</span><b style="color:#12805F">完成</b></div>
+      <div class="ln"><span class="dot warn"></span><span>配音字幕</span><span class="tip">6 句中 4 句通过 · 第 3 句返工中</span><b style="color:#B26A00">阻断</b></div>
+      <div class="ln"><span class="dot off"></span><span>合成质检</span><span class="tip">等待上游</span><b>未开始</b></div>
+      <div class="ln"><span class="dot off"></span><span>入库待审</span><span class="tip">默认不自动发布</span><b>未开始</b></div>
+      <p class="tip">生产任务使用独立编号与独立产物目录，不覆盖历史版本；发布动作由发布中心单独确认。</p>
+    </div>
+    <footer><button class="btn" id="mc">取消</button><button class="btn primary" id="mg">加入队列</button></footer>
+  </div>
+</div>
+
+<script>
+/* ===== 示例数据 ===== */
+const SHOTS=[
+ {no:'01',name:'黄昏平台',cls:'approved',dur:5.6,frame:'assets/frame-wide.jpg',cam:'固定 · 35mm',act:'侦察员 · 观察',vo:'先观察，再靠近按钮。',cap:'黄昏把整座城压成一张旧照片。',ver:'v3',asset:'3/3'},
+ {no:'02',name:'按钮特写',cls:'revising',dur:4.4,frame:'assets/frame-close.jpg',cam:'推进 · 微距',act:'手部 · 伸向按钮',vo:'（呼吸声）',cap:'她按下了第一个键。',ver:'v4',asset:'3/3'},
+ {no:'03',name:'伸手',cls:'approved',dur:6.2,frame:'assets/frame-close.jpg',cam:'环绕 · 50mm',act:'侦察员 · 半跪',vo:'如果灯亮起来，就说明它还在。',cap:'指尖停在半空。',ver:'v3',asset:'2/3'},
+ {no:'04',name:'机关启动',cls:'todo',dur:7.8,frame:'assets/frame-wide.jpg',cam:'升降 · 24mm',act:'控制台 · 脉冲',vo:'（低频嗡鸣）',cap:'齿轮咬合的声音从地底传来。',ver:'v2',asset:'1/3'},
+ {no:'05',name:'灯亮',cls:'todo',dur:5.0,frame:'assets/frame-wide.jpg',cam:'拉远 · 大远景',act:'城市 · 逐层点亮',vo:'灯亮了，她笑了。',cap:'整座城一寸一寸地亮起来。',ver:'v2',asset:'0/3'}
+];
+const TOTAL=SHOTS.reduce((a,s)=>a+s.dur,0);
+const STARTS=SHOTS.map((s,i)=>SHOTS.slice(0,i).reduce((a,x)=>a+x.dur,0));
+const LB={approved:'已通过',revising:'返工中',todo:'未生成'};
+const st={shot:0,t:0,playing:false,pps:24,tab:'ai',raf:null,last:0,tree:true,insp:true,tl:true};
+const $=id=>document.getElementById(id);
+const toast=m=>{const e=$('toast');e.textContent=m;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),1900)};
+const mm=t=>{const m=Math.floor(t/60);return String(m).padStart(2,'0')+':'+(t%60).toFixed(1).padStart(4,'0')};
+
+function go(r){
+  const home=r!=='director';
+  $('home-view').hidden=!home; $('work-view').hidden=home;
+  $('crumb').textContent=home?'创作首页':'导演控制台 · 灯亮之后';
+  if(!home){ renderTree(); renderFilm(); renderTl(); renderInsp(); paint(); }
+  history.replaceState(null,'','#'+r);
+}
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{
+  const r=b.dataset.go; if(r==='director'||r==='home') go(r); else toast('原型未覆盖');
+}));
+document.querySelectorAll('[data-toast]').forEach(b=>b.addEventListener('click',()=>toast(b.dataset.toast)));
+document.querySelectorAll('[data-sw]').forEach(s=>s.addEventListener('click',()=>{s.classList.toggle('on');toast(s.classList.contains('on')?'已开启':'已关闭')}));
+$('start').addEventListener('click',()=>{const b=$('start');b.textContent='生成中…';b.style.opacity=.75;
+  setTimeout(()=>{b.textContent='生成导演方案';b.style.opacity=1;go('director');toast('已生成 5 镜方案 v3（示例数据）')},900)});
+
+/* ===== 项目树 ===== */
+function renderTree(){
+  let h='<div class="proj"><span class="dot ok"></span>灯亮之后 <span class="mono" style="margin-left:auto;font-size:9.5px;color:#939BA8">M0</span></div>';
+  let scene='';
+  SHOTS.forEach((s,i)=>{
+    if(i===0) h+='<div class="sc"><b>场景 1</b>天台 · 黄昏<span style="margin-left:auto" class="mono">3 镜</span></div>';
+    if(i===3) h+='<div class="sc"><b>场景 2</b>地下与城市<span style="margin-left:auto" class="mono">2 镜</span></div>';
+    h+=`<button class="shot-row ${i===st.shot?'on':''}" data-shot="${i}">
+      <span class="no">${s.no}</span>
+      <span class="t"><b>${s.name}</b><span>${s.dur.toFixed(1)}s · ${s.ver} · ${LB[s.cls]}</span></span>
+      <span class="dot ${s.cls==='approved'?'ok':s.cls==='revising'?'warn':'off'}"></span>
+    </button>`;
+  });
+  $('tree-body').innerHTML=h;
+  document.querySelectorAll('[data-shot]').forEach(b=>b.addEventListener('click',()=>select(+b.dataset.shot)));
+}
+function renderFilm(){
+  $('filmstrip').innerHTML=SHOTS.map((s,i)=>`<button class="fs ${i===st.shot?'on':''}" data-fs="${i}"><img src="${s.frame}" alt=""><span class="cap">${s.no} ${s.name}</span></button>`).join('');
+  document.querySelectorAll('[data-fs]').forEach(b=>b.addEventListener('click',()=>select(+b.dataset.fs)));
+}
+function select(i){ st.shot=i; st.t=STARTS[i]; renderTree(); renderFilm(); renderTl(); renderInsp(); paint(); }
+function paint(){
+  const s=SHOTS[st.shot];
+  $('frame-img').src=s.frame;
+  $('hud-shot').textContent='镜 '+s.no+' · '+s.name;
+  $('hud-tc').textContent=mm(st.t);
+  $('tc').textContent=mm(st.t)+' / 29.0';
+  const p=st.t/TOTAL*100; $('f').style.width=p+'%'; $('k').style.left=p+'%';
+  const ph=document.querySelector('.ph'); if(ph) ph.style.left=(st.t*st.pps)+'px';
+}
+function playToggle(){
+  st.playing=!st.playing; $('play').textContent=st.playing?'❚❚':'▶';
+  if(st.playing){ st.last=performance.now(); tick(); } else cancelAnimationFrame(st.raf);
+}
+function tick(){
+  if(!st.playing) return;
+  const now=performance.now(); const dt=(now-st.last)/1000; st.last=now;
+  st.t+=dt;
+  if(st.t>=TOTAL){ st.t=TOTAL; st.playing=false; $('play').textContent='▶'; }
+  const idx=STARTS.findIndex((x,i)=>st.t>=x&&st.t<x+SHOTS[i].dur);
+  if(idx>=0&&idx!==st.shot){ st.shot=idx; renderTree(); renderFilm(); renderTl(); renderInsp(); }
+  paint(); if(st.playing) st.raf=requestAnimationFrame(tick);
+}
+
+/* ===== 检查器 ===== */
+function renderInsp(){
+  const s=SHOTS[st.shot]; const b=$('insp-b');
+  if(st.tab==='ai'){
+    b.innerHTML=`
+      <div class="fld">导演模型
+        <div class="model-row"><select><option>director-agent · GPT-5 类（示例）</option><option>本地模型 qwen3-14b</option></select><button class="btn sm" data-toast="已切换模型（示例）">切换</button></div>
+        <span class="badge-model">绑定 Agent：director</span>
+      </div>
+      <div class="msg agent"><b>导演 AGENT · 12:31</b>镜 ${s.no} 节奏偏慢，建议动作提前 0.3s，让按钮亮起与台词同拍。</div>
+      <div class="msg me"><b>我 · 12:33</b>保留呼吸声，02 的尾巴接回 03 的抬手。</div>
+      <div style="display:flex;gap:6px">
+        <button class="btn sm" id="regen">重新生成本镜</button>
+        <button class="btn sm" data-toast="已加入对比（示例）">对比 v${s.ver.replace('v','')} / v${+s.ver.replace('v','')+1}</button>
+      </div>
+      <p class="tip">修改意见写入本镜，生成新版本；旧版本保留可回溯。</p>`;
+    $('regen').addEventListener('click',e=>{
+      e.currentTarget.textContent='生成中…'; e.currentTarget.style.opacity=.65;
+      setTimeout(()=>{ s.cls='revising'; renderTree(); renderFilm(); renderTl(); toast('镜 '+s.no+' 已提交重生成（示例）'); },1600);
+    });
+  }
+  if(st.tab==='shot'){
+    b.innerHTML=`<div class="fld2">
+      <div class="fld">镜头号<div class="v mono">${s.no}</div></div>
+      <div class="fld">时长<div class="v mono">${s.dur.toFixed(1)}s</div></div>
+      <div class="fld">运镜<div class="v">${s.cam}</div></div>
+      <div class="fld">版本<div class="v mono">${s.ver}</div></div>
+    </div>
+    <div class="fld">动作<div class="v">${s.act}</div></div>
+    <div class="fld">台词<div class="v">${s.vo}</div></div>
+    <div class="fld">字幕<div class="v">${s.cap}</div></div>
+    <div class="fld">状态<div class="v"><span class="chip ${s.cls==='approved'?'ok':s.cls==='revising'?'warn':'mute'}"><span class="dot ${s.cls==='approved'?'ok':s.cls==='revising'?'warn':'off'}"></span>${LB[s.cls]}</span></div></div>`;
+  }
+  if(st.tab==='asset'){
+    b.innerHTML=`
+      <div class="fld">资产引用（${s.asset}）
+        <div class="v" style="display:grid;gap:5px">
+          <span>角色 · 侦察员 v2</span><span>道具 · 旧式控制台 v1</span><span>场景 · 高架平台 v3</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px"><button class="btn sm" data-toast="原型未覆盖：替换资产">替换</button><button class="btn sm" data-toast="原型未覆盖：新建资产版本">新建版本</button></div>
+      <p class="tip">资产替换会生成新版本，不覆盖已有交付描述符。</p>`;
+  }
+  if(st.tab==='audio'){
+    b.innerHTML=`
+      <div class="fld">配音（CosyVoice · 4/6 句）
+        <div class="v" style="display:grid;gap:6px">
+          <span><span class="dot ok"></span> 01 先观察，再靠近按钮。</span>
+          <span><span class="dot ok"></span> 02 呼吸声</span>
+          <span><span class="dot warn"></span> 03 如果灯亮起来…（返工中）</span>
+          <span><span class="dot off"></span> 04 低频嗡鸣（未生成）</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px"><button class="btn sm" data-toast="已试听第 3 句（示例）">试听</button><button class="btn sm" data-toast="已重新配音第 3 句（示例）">重配</button></div>
+      <p class="tip">配音与渲染不同时抢占 GPU：渲染任务进行中，配音走 CPU 队列。</p>`;
+  }
+  document.querySelectorAll('[data-toast]').forEach(x=>x.addEventListener('click',()=>toast(x.dataset.toast)));
+}
+
+/* ===== 时间轴 ===== */
+function renderTl(){
+  const pps=st.pps, W=TOTAL*pps+30;
+  let h=`<div class="ruler" style="width:${W}px">`;
+  for(let t=0;t<=Math.ceil(TOTAL);t++) h+=`<span style="left:${t*pps}px">${t}s</span>`;
+  h+='</div><div class="trk">';
+  SHOTS.forEach((s,i)=>h+=`<div class="clip ${s.cls} ${i===st.shot?'on':''}" data-c="${i}" style="left:${STARTS[i]*pps}px;width:${s.dur*pps-2}px">${s.no} ${s.name}</div>`);
+  h+='</div><div class="trk">';
+  SHOTS.forEach((s,i)=>h+=`<div style="position:absolute;top:9px;left:${(STARTS[i]+s.dur*.4)*pps}px;width:6px;height:6px;background:#3557C8;border-radius:1px;transform:rotate(45deg)"></div>`);
+  h+='</div><div class="trk">';
+  SHOTS.forEach((s,i)=>h+=`<div class="wv" style="left:${(STARTS[i]+.4)*pps}px;width:${(s.dur-.8)*pps}px;opacity:${s.cls==='todo'?.3:.75}"></div>`);
+  h+='</div><div class="trk">';
+  SHOTS.forEach((s,i)=>h+=`<div class="capc" style="left:${STARTS[i]*pps}px;width:${s.dur*pps-2}px">${s.cap}</div>`);
+  h+=`</div><div class="ph" style="left:${st.t*pps}px"></div>`;
+  $('tlin').innerHTML=h; $('tlin').style.width=W+'px';
+  document.querySelectorAll('[data-c]').forEach(x=>x.addEventListener('click',()=>select(+x.dataset.c)));
+}
+/* ===== 工具 ===== */
+$('play').addEventListener('click',playToggle);
+$('prev').addEventListener('click',()=>select(Math.max(0,st.shot-1)));
+$('next').addEventListener('click',()=>select(Math.min(SHOTS.length-1,st.shot+1)));
+$('scrub').addEventListener('click',e=>{const r=e.currentTarget.getBoundingClientRect();st.t=(e.clientX-r.left)/r.width*TOTAL;
+  const idx=STARTS.findIndex((x,i)=>st.t>=x&&st.t<x+SHOTS[i].dur); if(idx>=0&&idx!==st.shot){st.shot=idx;renderTree();renderFilm();renderTl();renderInsp();} paint();});
+$('zoomin').addEventListener('click',()=>{st.pps=Math.min(80,st.pps+8);$('zl').textContent=st.pps;renderTl();});
+$('zoomout').addEventListener('click',()=>{st.pps=Math.max(12,st.pps-8);$('zl').textContent=st.pps;renderTl();});
+$('gridbtn').addEventListener('click',()=>{$('stage').classList.toggle('grid-on');toast($('stage').classList.contains('grid-on')?'构图参考线已显示':'已隐藏')});
+$('tl-toggle').addEventListener('click',()=>{st.tl=!st.tl;$('work').classList.toggle('no-tl',!st.tl);$('tl-toggle').textContent=st.tl?'⌄':'⌃'});
+$('tg-tree').addEventListener('click',()=>{st.tree=!st.tree;$('work').classList.toggle('no-tree',!st.tree)});
+$('tg-insp').addEventListener('click',()=>{st.insp=!st.insp;$('work').classList.toggle('no-insp',!st.insp)});
+document.querySelectorAll('.insp .tabs button').forEach(b=>b.addEventListener('click',()=>{
+  st.tab=b.dataset.tab; document.querySelectorAll('.insp .tabs button').forEach(x=>x.classList.toggle('on',x===b)); renderInsp();
+}));
+$('send').addEventListener('click',()=>{const v=$('say').value.trim();if(!v)return;$('say').value='';
+  $('insp-b').insertAdjacentHTML('beforeend','<div class="msg me"><b>我 · 现在</b>'+v+'</div>');
+  setTimeout(()=>$('insp-b').insertAdjacentHTML('beforeend',`<div class="msg agent"><b>导演 AGENT · 现在</b>收到，已写入镜 ${SHOTS[st.shot].no} 的修改意见。</div>`),650)});
+$('save').addEventListener('click',()=>toast('已保存（示例，不写生产库）'));
+$('preview').addEventListener('click',()=>toast('预演已提交：Godot dry-run'));
+$('review').addEventListener('click',()=>toast('转入审片中心'));
+$('produce').addEventListener('click',()=>$('mask').classList.add('show'));
+['mx','mc'].forEach(id=>$(id).addEventListener('click',()=>$('mask').classList.remove('show')));
+$('mg').addEventListener('click',()=>{$('mask').classList.remove('show');toast('已加入生产队列（示例，独立任务编号）')});
+(function(){const rz=$('rz-tree');if(!rz)return;rz.addEventListener('mousedown',e=>{e.preventDefault();
+  const startX=e.clientX, startW=$('tree-col').getBoundingClientRect().width;
+  const mv=ev=>{const w=Math.max(220,Math.min(380,startW+(ev.clientX-startX))); $('work').style.gridTemplateColumns=w+'px minmax(0,1fr) var(--insp)'};
+  const up=()=>{document.removeEventListener('mousemove',mv);document.removeEventListener('mouseup',up)};
+  document.addEventListener('mousemove',mv);document.addEventListener('mouseup',up)})})();
+window.addEventListener('keydown',e=>{if($('work-view').hidden)return;
+  if(e.key===' '&&['INPUT','TEXTAREA'].indexOf(e.target.tagName)<0){e.preventDefault();playToggle()}
+  if(e.key==='ArrowRight')select(Math.min(SHOTS.length-1,st.shot+1));
+  if(e.key==='ArrowLeft')select(Math.max(0,st.shot-1))});
+
+go(location.hash.replace('#','')==='director'?'director':'home');
+renderTree();renderFilm();renderTl();renderInsp();
+</script>
+</body>
+</html>

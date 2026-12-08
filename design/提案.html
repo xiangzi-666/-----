@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI-1 设计提案 · 抖音 AI 动画生产系统前端</title>
+<style>
+:root{--bg:#0F1114;--card:#171A20;--card2:#1D2128;--line:#2A2F38;--text:#E9E7E1;--dim:#949CA8;--accent:#F0703A;--ok:#4FBF8B}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:400 14px/1.65 "Inter","Segoe UI","PingFang SC","Microsoft YaHei UI",sans-serif}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1240px;margin:0 auto;padding:54px 32px 90px}
+.top{display:flex;align-items:center;gap:12px;font-size:12px;color:var(--dim);margin-bottom:26px}
+.top i{width:22px;height:22px;border-radius:5px;background:linear-gradient(135deg,#F0703A,#7A2A12)}
+.top b{color:var(--text);font-weight:600}
+h1{font-size:40px;line-height:1.2;letter-spacing:-.02em;margin:0 0 12px;font-weight:650}
+.lede{color:var(--dim);max-width:760px;font-size:14.5px}
+.meta{display:flex;gap:22px;margin-top:22px;font-size:12px;color:var(--dim);flex-wrap:wrap}
+.meta span{display:flex;gap:6px;align-items:center}
+.dot{width:6px;height:6px;border-radius:50%;display:inline-block}
+.dot.ok{background:var(--ok)} .dot.w{background:#E5A54B}
+
+h2{font-size:19px;margin:52px 0 6px;font-weight:600;letter-spacing:-.01em}
+h2 em{font-style:normal;color:var(--dim);font-size:12px;font-weight:400;margin-left:10px}
+.rule{height:1px;background:var(--line);margin:16px 0 20px}
+
+/* 方向卡 */
+.dirs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.dir{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;transition:.2s}
+.dir:hover{border-color:#3B424E;transform:translateY(-2px)}
+.dir .shot{display:block;aspect-ratio:16/10;overflow:hidden;background:#0A0B0D;position:relative}
+.dir .shot img{width:100%;height:100%;object-fit:cover;object-position:top left;display:block;filter:saturate(1.02)}
+.dir .shot .tag{position:absolute;left:10px;top:10px;font-size:10.5px;padding:3px 7px;border-radius:4px;background:rgba(8,9,11,.8);border:1px solid rgba(255,255,255,.14)}
+.dir .bd{padding:16px 18px 18px;display:grid;gap:8px;flex:1}
+.dir h3{font-size:16px;margin:0;font-weight:600}
+.dir p{color:var(--dim);font-size:12.5px;margin:0}
+.dir .sw{display:flex;gap:6px;margin-top:2px}
+.dir .sw b{width:20px;height:20px;border-radius:4px;border:1px solid rgba(255,255,255,.14)}
+.dir .open{margin-top:auto;display:flex;gap:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 13px;border-radius:8px;border:1px solid var(--line);background:var(--card2);font-size:12.5px;color:var(--text)}
+.btn:hover{border-color:#46505E}
+.btn.p{background:var(--accent);border-color:var(--accent);color:#1A0B05;font-weight:650}
+
+/* 对比 */
+table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}
+th,td{border-bottom:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+th{color:var(--dim);font-weight:500;font-size:11.5px;letter-spacing:.04em}
+td b{font-weight:600}
+th:first-child,td:first-child{width:150px;color:var(--dim)}
+
+/* 现状对比 */
+.before{display:grid;grid-template-columns:1.1fr 1.9fr;gap:18px;align-items:start}
+.pane{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.pane .ph{padding:9px 14px;font-size:11.5px;color:var(--dim);border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center}
+.pane img{width:100%;display:block}
+.pane .ft{padding:12px 14px;font-size:12px;color:var(--dim);line-height:1.7}
+
+/* 结构 */
+.ia{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.col{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.col h4{margin:0 0 8px;font-size:12px;color:var(--dim);font-weight:500;letter-spacing:.08em}
+.col ul{margin:0;padding:0;list-style:none;font-size:12.5px}
+.col li{padding:5px 0;border-bottom:1px dashed #23272E;display:flex;gap:8px}
+.col li span{color:var(--dim);font-family:"JetBrains Mono",Consolas,monospace;font-size:10.5px;margin-left:auto}
+.col li:last-child{border-bottom:0}
+
+.pick{background:linear-gradient(180deg,#1B1613,#141518);border:1px solid #3A2A22;border-radius:14px;padding:22px 24px;margin-top:22px}
+.pick h3{margin:0 0 8px;font-size:16px}
+.pick p{margin:0;color:#C8C2BA;font-size:13px;line-height:1.75}
+.pick .row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+
+.note{color:var(--dim);font-size:12px;line-height:1.8;margin-top:14px}
+.footer{margin-top:56px;border-top:1px solid var(--line);padding-top:18px;color:var(--dim);font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><i></i><b>抖音 AI 动画生产系统</b><span>·</span><span>AI-1 前端设计提案</span><span style="margin-left:auto">2026-12-08 · v0.1</span></div>
+
+  <h1>把制作台，做成一个创作空间</h1>
+  <p class="lede">三套完整的视觉方向，每套都包含可交互的创作首页与导演工作台：真实联动的时间轴、镜头选择、播放定位、AI 导演对话与单镜返工。请你选一套，选定后我在独立工作区按正式前端实施。</p>
+  <div class="meta">
+    <span><span class="dot ok"></span>现有站点已实拍审查（9 页）</span>
+    <span><span class="dot ok"></span>三套原型可交互，非截图</span>
+    <span><span class="dot w"></span>示例数据：项目「灯亮之后」</span>
+    <span><span class="dot w"></span>真实接口尚未接入</span>
+  </div>
+
+  <h2>01 · 三个方向 <em>点击进入，页内可切换首页 / 工作台</em></h2>
+  <div class="rule"></div>
+  <div class="dirs">
+    <a class="dir" href="方向A-暗房影棚.html">
+      <span class="shot"><img src="audit/A-home.png" alt="方向 A 首页"><span class="tag">A · 首页</span></span>
+      <div class="bd">
+        <h3>A · 暗房影棚</h3>
+        <p>黑匣子剧场。预览最大，AI 导演右挂，时间轴压底——最接近 LTX Studio / Runway 的创作空间感。</p>
+        <div class="sw"><b style="background:#0A0B0D"></b><b style="background:#F0703A"></b><b style="background:#7C93FF"></b><b style="background:#EDEAE3"></b></div>
+        <div class="open"><span class="btn p">打开原型</span><span class="btn">工作台 →</span></div>
+        <p style="font-size:11px;color:#6E7681">#director 直达导演工作台</p>
+      </div>
+    </a>
+    <a class="dir" href="方向B-纸上编剧室.html">
+      <span class="shot"><img src="audit/B-home.png" alt="方向 B 首页"><span class="tag">B · 首页</span></span>
+      <div class="bd">
+        <h3>B · 纸上编剧室</h3>
+        <p>稿纸与剧本文本优先。左侧改字即改片，右侧预览与批注——Descript 的返工方式，克制、耐读。</p>
+        <div class="sw"><b style="background:#F4F0E7"></b><b style="background:#22368F"></b><b style="background:#E7C15A"></b><b style="background:#1B1915"></b></div>
+        <div class="open"><span class="btn p">打开原型</span><span class="btn">工作台 →</span></div>
+        <p style="font-size:11px;color:#6E7681">#director 直达导演工作台</p>
+      </div>
+    </a>
+    <a class="dir" href="方向C-制片控制台.html">
+      <span class="shot"><img src="audit/C-home.png" alt="方向 C 首页"><span class="tag">C · 首页</span></span>
+      <div class="bd">
+        <h3>C · 制片控制台</h3>
+        <p>任务、阶段、发布节奏优先。KPI + 队列 + 项目树 + 阶段步进器，信息密度最高，适合多人协作。</p>
+        <div class="sw"><b style="background:#F4F6F9"></b><b style="background:#0E9C89"></b><b style="background:#3557C8"></b><b style="background:#15181D"></b></div>
+        <div class="open"><span class="btn p">打开原型</span><span class="btn">工作台 →</span></div>
+        <p style="font-size:11px;color:#6E7681">#director 直达导演工作台</p>
+      </div>
+    </a>
+  </div>
+
+  <h2>02 · 现状与改造 <em>左：现在的导演工作台（实拍）｜右：方向 A 的同一页</em></h2>
+  <div class="rule"></div>
+  <div class="before">
+    <div class="pane">
+      <div class="ph"><span class="dot w"></span>现状 · http://127.0.0.1:8787</div>
+      <img src="audit/current-director.png" alt="现有导演工作台">
+      <div class="ft">纵向表单流：项目/剧本/方案三个下拉 → 方案表单 → 修改意见 → 空占位 → 生产任务。没有预览、没有镜头、没有时间轴。</div>
+    </div>
+    <div class="pane">
+      <div class="ph"><span class="dot ok"></span>方向 A · 同一项目</div>
+      <img src="audit/A-director.png" alt="方向 A 导演工作台">
+      <div class="ft">三栏工作空间：场景/分镜 → 16:9 预览与播放定位 → AI 导演对话；底部镜头、动作、配音、字幕四轨随播放头联动，面板可折叠、可拖拽。</div>
+    </div>
+  </div>
+
+  <h2>03 · 信息架构 <em>11 个一级页面，三组</em></h2>
+  <div class="rule"></div>
+  <div class="ia">
+    <div class="col">
+      <h4>创作</h4>
+      <ul>
+        <li>创作首页<span>/</span></li>
+        <li>我的作品<span>/works</span></li>
+        <li>导演工作台<span>/director/:id</span></li>
+        <li>素材库<span>/assets</span></li>
+        <li>审片中心<span>/review</span></li>
+      </ul>
+    </div>
+    <div class="col">
+      <h4>抖音运营</h4>
+      <ul>
+        <li>抖音内容与选题<span>/douyin</span></li>
+        <li>发布中心<span>/publish</span></li>
+        <li>创作计划与定时<span>/schedule</span></li>
+      </ul>
+    </div>
+    <div class="col">
+      <h4>进阶</h4>
+      <ul>
+        <li>导演优化<span>/optimize</span></li>
+        <li>模型与 Agent<span>/models</span></li>
+        <li>系统管理<span>/system</span></li>
+        <li style="border:0;color:#6E7681;font-size:11px">生产记录 / 健康 / Git 收纳在此</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>04 · 对比与建议</h2>
+  <div class="rule"></div>
+  <table>
+    <tr><th></th><th>A 暗房影棚</th><th>B 纸上编剧室</th><th>C 制片控制台</th></tr>
+    <tr><td>气质</td><td>影像优先，专业创作软件</td><td>文字优先，克制的编辑室</td><td>流程优先，制片办公室</td></tr>
+    <tr><td>首页重心</td><td>大输入框 + 任务/审片并置</td><td>稿纸输入 + 三个起点 + 修订记录</td><td>KPI + 任务队列 + 参数化快创</td></tr>
+    <tr><td>工作台重心</td><td><b>预览最大</b>，AI 右挂，时间轴压底</td><td><b>剧本左置</b>，改字即改片</td><td><b>项目树 + 检查器</b>，阶段步进器</td></tr>
+    <tr><td>最适合</td><td>以画面判断为主、要"像专业软件"</td><td>编剧/口播驱动、按句返工</td><td>多人协作、任务与发布排期</td></tr>
+    <tr><td>代价</td><td>深色长时阅读疲劳</td><td>镜头级操作与时间轴表达偏弱</td><td>密度高，新手需要引导</td></tr>
+  </table>
+
+  <div class="pick">
+    <h3>建议：以 A 为主，吸收 B 与 C 的两个机制</h3>
+    <p>主视觉用 <b>暗房影棚</b>，因为导演工作台的核心是"看见画面、改一句话、再看见"；把 B 的<b>文本驱动返工</b>（点台词就地重做该镜）接进右侧 AI 面板，把 C 的<b>阶段步进器</b>（方案 → 预演 → 审片 → 生产）接进顶栏。这样三套方向的优点合成一套，而不是三选一的折损。</p>
+    <div class="row"><span class="btn p">选定 A</span><span class="btn">选定 B</span><span class="btn">选定 C</span><span class="btn">混合 A+B+C</span></div>
+  </div>
+
+  <p class="note">说明：原型内所有项目、镜头、时长、任务、抖音账号均为<b>示例数据</b>；预览画面是生成的示意帧，不是真实渲染产物。原型验证的是交互与布局，不代表后端业务已通过。选定方向后，正式前端在 <code>ai1/frontend-design</code> 分支独立目录实施，接入真实接口，再走浏览器实际操作验收。</p>
+
+  <div class="footer">AI-1 · 前端 / UI / Design System · 交付物：设计系统、页面结构、三套原型、接口需求、审查记录<br>完整文档见同目录《产品审查与信息架构.md》；现状实拍见 audit/current-*.png</div>
+</div>
+</body>
+</html>
