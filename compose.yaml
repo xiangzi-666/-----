@@ -16,6 +16,8 @@ services:
       STUDIO_VIDEO: http://studio-video:8102
       STUDIO_PORTRAIT: http://studio-portrait:8110
       STUDIO_TTS: http://studio-tts:5000
+      DIRECTOR_AGENT_URL: ${DIRECTOR_AGENT_URL:-http://host.docker.internal:17861}
+      DIRECTOR_API_TOKEN: ${DIRECTOR_API_TOKEN:-}
     volumes:
       - ./.studio-runtime:/runtime
       - ./studio:/app:ro
