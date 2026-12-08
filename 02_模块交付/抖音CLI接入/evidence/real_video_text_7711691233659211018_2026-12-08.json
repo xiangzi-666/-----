@@ -1,0 +1,8 @@
+{
+  "ok": false,
+  "error": {
+    "code": "CLI_EXIT_1",
+    "message": "CLI 返回非零退出码",
+    "stderr": "�ܾ����ʡ�\r\n"
+  }
+}

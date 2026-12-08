@@ -1,0 +1,8 @@
+Authorization logout
+
+Usage:
+  douyin-open-cli auth logout [flags]
+
+Flags:
+  -h, --help            help for logout
+      --output string   Output format (json) (default "json")

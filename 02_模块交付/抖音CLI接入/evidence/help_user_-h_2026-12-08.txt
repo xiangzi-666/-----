@@ -1,0 +1,13 @@
+查询收藏作品
+
+Usage:
+  douyin-open-cli user [flags]
+  douyin-open-cli user [command]
+
+Available Commands:
+  favorites   List user favorites
+
+Flags:
+  -h, --help   help for user
+
+Use "douyin-open-cli user [command] --help" for more information about a command.

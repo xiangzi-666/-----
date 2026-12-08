@@ -1,0 +1,15 @@
+查询作品与文本
+
+Usage:
+  douyin-open-cli video [flags]
+  douyin-open-cli video [command]
+
+Available Commands:
+  list        List published videos
+  parse       Get video text
+  text        Get video text
+
+Flags:
+  -h, --help   help for video
+
+Use "douyin-open-cli video [command] --help" for more information about a command.

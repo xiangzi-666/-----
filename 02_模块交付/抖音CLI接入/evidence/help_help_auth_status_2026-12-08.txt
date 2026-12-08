@@ -1,0 +1,8 @@
+Authorization status
+
+Usage:
+  douyin-open-cli auth status [flags]
+
+Flags:
+  -h, --help            help for status
+      --output string   Output format (json) (default "json")
