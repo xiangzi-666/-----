@@ -77,3 +77,12 @@
 - 沙箱程序黑名单拦截 `WMIC.exe`，CLI 设备采集被拦截；本次扫码授权仍成功，未绕过、未改策略。若后续刷新失败需评估该程序策略。详见 `INSTALL_REPORT.md` 与 `SECURITY.md`。
 - Windows 登录态存于注册表/DPAPI，不在 E 盘；未启用未加密的 `DOUYIN_OPEN_CLI_AUTH_DIR`。
 - 二维码图片是短期授权信息，已在 E 盘证据目录留存；仅本机查看，不要外传。
+
+## 7. Git 管理
+
+- 分支：`ai6/douyin-cli`
+- 独立 worktree：`E:\抖音流水线\.worktrees\ai6-douyin-cli`
+- 首提交：`ea030f4 feat(douyin-cli): add official CLI integration and douyin-service`（67 文件，4936 行）
+- 主工作目录仍停留在 `main`，未切换、未合并；主目录中的 `02_模块交付/抖音CLI接入/` 是运行副本与实时数据，Git 来源以本 worktree 为准。
+- 未提交内容：官方 CLI 二进制（`runtime/bin/*.exe`）、服务令牌与任务记录（`runtime/data/*`）、发布预检目录（`runtime/publish/*`）。
+- 未执行任何 merge、rebase 或对其他 AI 分支的写操作。
