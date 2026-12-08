@@ -721,7 +721,7 @@ async function runs() {
     } else if (failedStep === 'compile') {
       nextAction = '可查看编译日志，或复制输入修改后重新提交。';
     }
-    status.replaceChildren(element('div', { class: 'stage-strip' }, ...Object.entries(steps).map(([name, label]) => {
+    status.replaceChildren(...[element('div', { class: 'stage-strip' }, ...Object.entries(steps).map(([name, label]) => {
       const stage = current.stages[name];
       const value = stage?.status;
       return element('div', { class: 'stage', 'data-state': value }, label, element('small', {}, statusLabel[value] ?? '待运行'),
@@ -730,7 +730,7 @@ async function runs() {
         stage?.result?.calls != null ? element('small', {}, `${stage.result.calls} 句重新生成`) : null);
     })), stopped ? element('strong', {}, `${failedStep ? steps[failedStep] + '阶段' : '任务'}${statusLabel[current.status]}`) : null,
     current.error ? element('p', { class: 'notice' }, current.error) : null,
-    nextAction ? element('small', { class: 'muted' }, nextAction) : null);
+    nextAction ? element('small', { class: 'muted' }, nextAction) : null].filter(Boolean));
   }
   drawStatus(job);
   if (['queued', 'running'].includes(job.status)) {
