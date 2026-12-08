@@ -1,6 +1,11 @@
 import { mkdir, readFile, writeFile, copyFile, unlink } from 'node:fs/promises';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
+import {
+  timelineAnchors, inferLineAnchors, scheduleDialogue, formatSrt, dialogueCoverage,
+  planInfoCues, validateDesignSilence, planSound, auditAudio, keyTimes, classifySilence, DEFAULTS,
+} from './audio.mjs';
+import { ensureAudioAssets, hash as digest } from './audio-sfx.mjs';
 
 export async function request(url, { data, headers, timeout = 30000, signal, method } = {}) {
   const deadline = AbortSignal.timeout(timeout);
@@ -97,12 +102,22 @@ export function createPipeline({ runtime, project, urls, key, lookup }) {
   const pathFor = (id, name) => join(runtime, 'jobs', id, name);
   const save = (id, name, value) => writeFile(pathFor(id, name), JSON.stringify(value, null, 2));
   const read = async (id, name) => JSON.parse(await readFile(pathFor(id, name), 'utf8'));
+
+  /** 已确认方案的 DSL：正常由 direct 阶段落盘，重跑时也接受任务输入里的原样副本。 */
+  const timelineFor = async (job, plan) => {
+    const dsl = await read(job.id, 'dsl.json').catch(error => {
+      if (error.code !== 'ENOENT') throw error;
+      return job.input.dsl ?? null;
+    });
+    if (!dsl) throw new Error('缺少 dsl.json：没有已确认方案就无法把台词排到动作锚点上');
+    return timelineAnchors(dsl, { fps: plan.fps, frames: plan.frames });
+  };
   const bridge = async (stage, id, signal) => (await request(`${urls.render}/${stage}/${id}`, {
     method: 'POST', headers: { 'x-studio-key': key }, timeout: 660000, signal })).json();
   const fixture = join(project, '03_证据', 'I2_I3_集成验收_2026-12-07', 'inputs', 'dsl.json');
 
-  async function video(workId, endpoint, data, signal) {
-    const receipt = `${endpoint.replaceAll('/', '-')}.receipt.json`;
+  async function video(workId, endpoint, data, signal, receiptName) {
+    const receipt = receiptName ?? `${endpoint.replaceAll('/', '-')}.receipt.json`;
     const recorded = await read(workId, receipt).catch(error => {
       if (error.code !== 'ENOENT') throw error;
       return null;
@@ -172,13 +187,19 @@ export function createPipeline({ runtime, project, urls, key, lookup }) {
     async render(job, signal) { return bridge('render', job.id, signal); },
     async voice(job, signal) {
       const lines = job.input.lines;
-      if (!lines.length) return { cues: [], source: '无台词' };
       const plan = job.stages.compile.result;
       const duration = plan.frames / plan.fps;
       const audioFolder = join(runtime, 'video', 'audio');
       const subtitleFolder = join(runtime, 'video', 'subtitles');
       await Promise.all([mkdir(audioFolder, { recursive: true }), mkdir(subtitleFolder, { recursive: true })]);
+
+      // 时间锚点一律取自已确认方案的镜头边界与关键事件帧，不接受人工口头时刻。
+      const timeline = await timelineFor(job, plan);
+      const designed = validateDesignSilence(job.input.designSilence ?? [], { duration });
+      const library = await ensureAudioAssets({ directory: join(runtime, 'video'), duration, gaps: designed.intervals });
+
       const takes = [];
+      const takesReport = [];
       let calls = 0;
       let model = '';
       const config = lookup(job, 'voice');
@@ -206,15 +227,79 @@ export function createPipeline({ runtime, project, urls, key, lookup }) {
           model ||= response.headers.get('x-tts-model') ?? '';
         }
         const buffer = cached ?? Buffer.from(await response.arrayBuffer());
-        takes.push(wav(buffer));
+        const take = wav(buffer);
+        takes.push(take);
         await writeFile(pathFor(job.id, name), buffer);
+        takesReport.push({ line: index, file: name, origin: cached ? 'cache' : 'generated', parent: cached ? job.parent.id : null,
+          sha256: digest(buffer), duration: Number((take.samples.length / 2 / take.rate).toFixed(3)), rate: take.rate });
       }
-      const result = assembleVoice(lines, takes, duration, job.input.starts);
-      await writeFile(join(audioFolder, `${job.id}.wav`), result.audio);
-      await writeFile(join(subtitleFolder, `${job.id}.srt`), result.srt);
-      await writeFile(pathFor(job.id, 'subtitles.srt'), result.srt);
-      return { cues: result.cues, audio: `audio/${job.id}.wav`, subtitle: `subtitles/${job.id}.srt`,
-        model: model || config.model || undefined, calls };
+
+      const mapping = lines.length ? inferLineAnchors(lines, timeline, { explicit: job.input.lineAnchors }) : [];
+      const scheduled = lines.length
+        ? scheduleDialogue({ lines, takes, timeline, starts: job.input.starts ?? [], mapping, duration })
+        : { cues: [], issues: [{ code: 'NO_DIALOGUE', message: '本任务没有台词，字幕按信息条目与音效编排', severity: 'note' }] };
+      const infoCues = planInfoCues({ timeline, captions: job.input.captions ?? [] });
+      const cues = [...scheduled.cues, ...infoCues].sort((left, right) => left.start - right.start);
+      const srt = formatSrt(cues);
+      let voiceTrack = null;
+      if (lines.length) {
+        voiceTrack = assembleVoice(lines, takes, duration, scheduled.cues.map(cue => cue.start)).audio;
+        await writeFile(join(audioFolder, `${job.id}.wav`), voiceTrack);
+      }
+
+      const sound = planSound({ timeline, duration, library, designedSilence: designed.intervals,
+        stepSeconds: job.input.soundDesign?.stepSeconds ?? DEFAULTS.stepSeconds });
+      const inputs = [];
+      if (voiceTrack) inputs.push({ path: `audio/${job.id}.wav`, volume: 1, offset: 0 });
+      for (const layer of sound.layers) {
+        const asset = library[layer.asset];
+        if (!asset) throw new Error(`音效库缺少 ${layer.asset}`);
+        inputs.push({ path: asset.path, volume: layer.volume, offset: layer.at });
+      }
+      if (job.input.soundDesign?.ambience !== false) {
+        inputs.push({ path: library['ambience/platform-dusk'].path, volume: sound.ambience.volume, offset: 0,
+          fade_in: sound.ambience.fadeIn, fade_out: sound.ambience.fadeOut });
+      }
+      if (inputs.length > 32) throw new Error(`混音层数 ${inputs.length} 超过视频服务的 32 层上限`);
+
+      let mixPath = null;
+      const silence = null;
+      if (inputs.length) {
+        mixPath = `audio/${job.id}-mix.wav`;
+        await video(job.id, '/audio/mix', { inputs, output: mixPath, duration, sample_rate: 48000,
+          normalize: true, target_lufs: -16, overwrite: true }, signal);
+      }
+
+      const coverage = dialogueCoverage({ lines, cues, takes, rate: takes[0]?.rate, captions: job.input.captions ?? [] });
+      const thresholds = { nonDesignSilence: job.input.audioThresholds?.nonDesignSilence ?? DEFAULTS.nonDesignSilence };
+      const audit = auditAudio({ mode: 'plan', lines, cues, takes, rate: takes[0]?.rate, timestamp: new Date().toISOString(),
+        duration, silence, designedSilence: designed.intervals, coverage, issues: scheduled.issues, thresholds });
+      const planReport = {
+        schema: 'audio-plan/1', job: job.id, duration, fps: plan.fps, frames: plan.frames,
+        anchors: timeline.events.map(anchor => ({ id: anchor.id, kind: anchor.kind, shot: anchor.shotId, frame: anchor.startFrame, time: anchor.start })),
+        mapping: mapping.map((item, index) => ({ line: index, text: item.text, anchor: item.anchor?.id ?? null, source: item.source })),
+        takes: takesReport, cues, infoCues, designedSilence: designed,
+        mix: { path: mixPath, layers: inputs, library: Object.fromEntries(Object.entries(library).map(([id, entry]) =>
+          [id, { path: entry.path, sha256: entry.sha256, source: entry.source, license: entry.license, duration: entry.duration }])) },
+        keyTimes: keyTimes({ timeline, cues, library, sound }),
+        issues: scheduled.issues, coverage, audit,
+      };
+      await save(job.id, 'audio-plan.json', planReport);
+      await save(job.id, 'audio-audit.json', audit);
+      await writeFile(join(subtitleFolder, `${job.id}.srt`), srt);
+      await writeFile(pathFor(job.id, 'subtitles.srt'), srt);
+
+      if (job.input.audioPolicy !== 'report' && audit.verdict === 'fail') {
+        const failed = audit.checks.filter(check => check.status === 'fail').map(check => `${check.name}：${check.detail}`);
+        throw new Error(`音频自检未通过（${failed.length} 项）：${failed.join('；')}`);
+      }
+      return { cues, audio: mixPath ?? (voiceTrack ? `audio/${job.id}.wav` : null),
+        voiceTrack: voiceTrack ? `audio/${job.id}.wav` : null, subtitle: cues.length ? `subtitles/${job.id}.srt` : null,
+        model: model || config.model || undefined, calls,
+        cache: { hits: takesReport.filter(item => item.origin === 'cache').length, calls },
+        mix: mixPath ? { path: mixPath, layers: inputs.length, library: keyTimes({ timeline, cues, library, sound }).library } : null,
+        designedSilence: designed.intervals, audit: { verdict: audit.verdict, report: 'audio-audit.json', coverage, issues: scheduled.issues },
+        anchors: timeline.events.map(anchor => ({ id: anchor.id, kind: anchor.kind, frame: anchor.startFrame, time: anchor.start })) };
     },
     async compose(job, signal) {
       const plan = job.stages.compile.result;
@@ -223,17 +308,38 @@ export function createPipeline({ runtime, project, urls, key, lookup }) {
       if (plan.frames !== render.frames) throw new Error(`渲染输出 ${render.frames} 帧，预期 ${plan.frames} 帧`);
       const output = `videos/${job.id}.mp4`;
       const portrait = job.input.outputLayout === 'portrait';
+      const audio = voice.mix?.path ?? voice.audio;
       const rough = portrait || voice.subtitle ? `videos/${job.id}-native.mp4` : output;
       const { width, height } = plan.canvas;
       await video(job.id, '/video/encode', { frames_dir: render.directory, pattern: 'frame*.png', input_fps: plan.fps,
         frame_count: plan.frames, output: rough, canvas: { width, height, fps: plan.fps },
-        ...(voice.audio ? { audio: { path: voice.audio } } : {}), overwrite: true }, signal);
+        ...(audio ? { audio: { path: audio } } : {}), overwrite: true }, signal);
       const input = portrait ? (await (await request(`${urls.portrait}/portrait/${job.id}`, {
         method: 'POST', headers: { 'x-studio-key': key }, timeout: 510000, signal })).json()).output : rough;
       if (voice.subtitle) await video(job.id, '/subtitle/burn', { video: input, subtitle: voice.subtitle, output,
         style: { font_name: 'Noto Sans CJK SC', font_size: portrait ? 22 : 20, margin_v: portrait ? 42 : 18 }, overwrite: true }, signal);
       else if (input !== output) await copyFile(join(runtime, 'video', input), join(runtime, 'video', output));
-      return { output };
+
+      let report = null;
+      let verdict = 'skipped';
+      if (audio) {
+        const duration = plan.frames / plan.fps;
+        const measured = await video(job.id, '/analysis/audio', { input: output, output_dir: `analysis/${job.id}-final`,
+          overwrite: true, silence_db: DEFAULTS.silenceDb, min_silence_seconds: 0.4 }, signal, 'analysis-audio-film.receipt.json');
+        const silence = measured.result?.silence?.intervals ?? [];
+        const designed = voice.designedSilence ?? [];
+        const over = classifySilence(silence, designed).unexpected
+          .filter(item => item.duration >= (job.input.audioThresholds?.nonDesignSilence ?? DEFAULTS.nonDesignSilence));
+        verdict = over.length ? 'fail' : 'pass';
+        report = { schema: 'audio-film-audit/1', output, duration, silence, designedSilence: designed,
+          nonDesign: over, threshold: job.input.audioThresholds?.nonDesignSilence ?? DEFAULTS.nonDesignSilence,
+          verdict, at: new Date().toISOString() };
+        await save(job.id, 'audio-film-audit.json', report);
+        if (job.input.audioPolicy !== 'report' && verdict === 'fail') {
+          throw new Error(`成片仍有 ${over.length} 段非设计静音（最长 ${Math.max(...over.map(item => item.duration))} 秒）：${over.map(item => `${item.start}–${item.end}s`).join('，')}`);
+        }
+      }
+      return { output, audio: { mix: audio ?? null, verdict, report: report ? 'audio-film-audit.json' : null, subtitle: voice.subtitle ?? null } };
     },
     async quality(job, signal) {
       const plan = job.stages.compile.result;
