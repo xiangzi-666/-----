@@ -1,0 +1,10 @@
+{
+  "result": "FAIL",
+  "exportDir": "E:\\抖音流水线\\.worktrees\\T1-1\\06_n8n调度\\workflows\\export\\2026-12-09",
+  "count": 0,
+  "expectedCount": 19,
+  "findings": [],
+  "failures": [
+    "缺少 E:\\抖音流水线\\.worktrees\\T1-1\\06_n8n调度\\workflows\\export\\2026-12-09\\manifest.json"
+  ]
+}

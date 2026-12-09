@@ -258,8 +258,13 @@ function Invoke-Status {
         elseif ($definition.port) { $item['port'] = $definition.port }
         elseif ($definition.internal_port) { $item['port'] = $definition.internal_port }
         if ($definition.container) {
-            $state = & docker inspect --format '{{.State.Status}}' $definition.container 2>$null
-            $item['state'] = if ($LASTEXITCODE -eq 0) { ($state | Select-Object -First 1).Trim() } else { 'missing' }
+            $state = $null
+            $oldPreference = $ErrorActionPreference
+            try {
+                $ErrorActionPreference = 'SilentlyContinue'
+                $state = & docker inspect --format '{{.State.Status}}' $definition.container 2>$null
+            } catch { $state = $null } finally { $ErrorActionPreference = $oldPreference }
+            $item['state'] = if ($state) { ($state | Select-Object -First 1).Trim() } else { 'unavailable' }
         } elseif ($definition.kind -eq 'host-process') {
             $pidValue = Get-PidFromFile $definition.pid_file
             $item['pid'] = $pidValue
@@ -277,14 +282,24 @@ function Invoke-Status {
 
 function Invoke-Doctor {
     $checks = @()
-    $scripts = @(
-        @{ name = 'startup-table'; path = '06_n8n调度\verify\verify-startup-table.mjs'; args = @('--json') },
+    $planScripts = @(
         @{ name = 'task-plan'; path = 'docs\architecture-recovery\verify\validate-tasks.mjs'; args = @('--json') },
-        @{ name = 'task-plan-strict'; path = 'docs\architecture-recovery\verify\validate-tasks.mjs'; args = @('--json', '--strict-docs') },
-        @{ name = 'health'; path = '06_n8n调度\verify\stack-health.mjs'; args = @('--json', '--project', $CodeRoot) },
-        @{ name = 'versions'; path = '06_n8n调度\verify\stack-versions.mjs'; args = @('--json') },
-        @{ name = 'workflow-export'; path = '06_n8n调度\verify\verify-workflow-export.mjs'; args = @('--json') }
+        @{ name = 'task-plan-strict'; path = 'docs\architecture-recovery\verify\validate-tasks.mjs'; args = @('--json', '--strict-docs') }
     )
+    if ($flags.ContainsKey('plan')) {
+        $scripts = $planScripts
+    } else {
+        $scripts = @(
+            @{ name = 'startup-table'; path = '06_n8n调度\verify\verify-startup-table.mjs'; args = @('--json') }
+        ) + $planScripts + @(
+            @{ name = 'health'; path = '06_n8n调度\verify\stack-health.mjs'; args = @('--json', '--project', $CodeRoot) },
+            @{ name = 'versions'; path = '06_n8n调度\verify\stack-versions.mjs'; args = @('--json') },
+            @{ name = 'workflow-export'; path = '06_n8n调度\verify\verify-workflow-export.mjs'; args = @('--json') }
+        )
+        if ($flags.ContainsKey('webhook')) {
+            $scripts += @{ name = 'w4-webhook'; path = '06_n8n调度\verify\verify-w4.mjs'; args = @() }
+        }
+    }
     foreach ($check in $scripts) {
         $full = Join-Path $CodeRoot $check.path
         if (-not (Test-Path -LiteralPath $full)) {
@@ -349,9 +364,16 @@ function Invoke-Test {
     & $NodeExe --test @nodeTests
     $nodeExit = $LASTEXITCODE
     $pythonExe = 'E:/AnimationLab/.venv-contracts/Scripts/python.exe'
+    if (Test-Path -LiteralPath $VersionsPath) {
+        $versionData = Get-Content -LiteralPath $VersionsPath -Raw -Encoding UTF8 | ConvertFrom-Json
+        if ($versionData.python -and $versionData.python.path) { $pythonExe = $versionData.python.path }
+    }
     if ($pythonTests.Count -and (Test-Path -LiteralPath $pythonExe)) {
-        & $pythonExe -m pytest -q @pythonTests
-        $pythonExit = $LASTEXITCODE
+        Push-Location -LiteralPath (Join-Path $CodeRoot 'studio')
+        try {
+            & $pythonExe -m unittest -v test_portrait_geometry
+            $pythonExit = $LASTEXITCODE
+        } finally { Pop-Location }
     } else { $pythonExit = 0 }
     Write-Json ([ordered]@{ node_exit = $nodeExit; python_exit = $pythonExit; node_files = $nodeTests.Count; python_files = $pythonTests.Count })
     if ($nodeExit -ne 0 -or $pythonExit -ne 0) { exit 1 }

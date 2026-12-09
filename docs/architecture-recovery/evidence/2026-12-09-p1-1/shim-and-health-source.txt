@@ -1,0 +1,5 @@
+--- Start-Stack shim forbidden implementation tokens ---
+NONE
+--- stack-health URLs source ---
+1:// 唯一健康探测引擎。所有 URL/容器名/PID 路径均来自 stack/ports.json。
+19:const ports = JSON.parse(readFileSync(resolve(repoRoot, 'stack/ports.json'), 'utf8'));
