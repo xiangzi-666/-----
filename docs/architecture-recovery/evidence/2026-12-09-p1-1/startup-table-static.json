@@ -1,6 +1,6 @@
 {
   "name": "startup-table-ready",
-  "at": "2026-12-09T16:12:16.343Z",
+  "at": "2026-12-09T16:46:38.037Z",
   "result": "PASS",
   "repo_root": "E:/抖音流水线/.worktrees/T1-1",
   "video_service_managed": false,
@@ -39,3 +39,4 @@
   ],
   "failures": []
 }
+

@@ -1,6 +1,6 @@
 {
   "result": "PASS",
-  "at": "2026-12-09T16:13:04.189Z",
+  "at": "2026-12-09T16:46:38.154Z",
   "exportDir": "E:/抖音流水线/.worktrees/T1-1/06_n8n调度/workflows/export/2026-12-09",
   "exported_at": "2026-12-09T16:13:00.119Z",
   "n8n_version": "3.4.4",
@@ -11,3 +11,4 @@
   "findings": [],
   "failures": []
 }
+

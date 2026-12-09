@@ -1,41 +1,42 @@
 {
-  "at": "2026-12-09T16:26:38.883Z",
+  "at": "2026-12-09T16:29:50.221Z",
   "result": "SCHEDULE_PASS_BUSINESS_FAIL",
   "scheduling_ok": true,
   "business_ok": false,
-  "entry": "direct-webhook",
+  "entry": "workbench-api-auto-webhook",
   "webhook_url": "http://127.0.0.1:5678/webhook/douyin-studio-v1",
   "request": {
-    "id": "c9a1289f-1b91-44a9-baff-f07cebb3fb6c",
-    "dispatch_redacted": true
+    "id": "05a46270-1e71-4937-ad81-bbf13bfd2312",
+    "dispatch_redacted": false,
+    "mode": "production"
   },
   "webhook_response": {
-    "status": 200,
-    "body": "{\"message\":\"Workflow was started\"}"
+    "status": "auto-dispatched-by-workbench",
+    "body": "studio server.mjs enqueue() 已 POST n8n webhook"
   },
   "n8n_execution": {
-    "id": 3511,
+    "id": 3536,
     "workflowId": "DouyinStudioV1",
     "mode": "webhook",
     "status": "error",
-    "startedAt": "2026-12-09 16:13:48.434",
-    "stoppedAt": "2026-12-09 16:14:13.028",
+    "startedAt": "2026-12-09 16:26:45.753",
+    "stoppedAt": "2026-12-09 16:27:10.050",
     "binds_job": true
   },
   "n8n_executions": [
     {
-      "id": 3511,
+      "id": 3536,
       "workflowId": "DouyinStudioV1",
       "mode": "webhook",
       "status": "error",
-      "startedAt": "2026-12-09 16:13:48.434",
-      "stoppedAt": "2026-12-09 16:14:13.028",
+      "startedAt": "2026-12-09 16:26:45.753",
+      "stoppedAt": "2026-12-09 16:27:10.050",
       "binds_job": true,
-      "data_excerpt": "[{\"version\":1,\"startData\":\"1\",\"resultData\":\"2\",\"executionData\":\"3\",\"binaryDataAccess\":\"4\",\"resumeToken\":\"5\"},{},{\"error\":\"6\",\"runData\":\"7\",\"lastNodeExecuted\":\"8\"},{\"contextData\":\"9\",\"nodeExecutionStack\":\"10\",\"metadata\":\"11\",\"waitingExecution\":\"12\",\"waitingExecutionSource\":\"13\",\"runtimeData\":\"14\"},[],\"adadf183841b8771d51e308339d00ee7a9cf25d50478eec691f0c039ee4adef7\",{\"name\":\"15\",\"level\":\"16\",\"shouldReport\":true,\"description\":\"17\",\"tags\":\"18\",\"timestamp\":1796832853026,\"context\":\"19\",\"functionality\":\"20\",\"node\":\"21\",\"messages\":\"22\",\"httpCode\":\"23\",\"message\":\"24\",\"stack\":\"25\"},{\"制作台派发\":\"26\",\"导演导入\":\"27\"},\"导演导入\",{},[\"28\"],{},{},{},{\"version\":1,\"establishedAt\":1796832828409,\"source\":\"29\",\"triggerNode\":\"30\",\"redaction\":\"31\"},\"NodeApiError\",\"warning\",\"导演没有返回有效 DSL\",{},{\"itemIndex\":0,\"request\":\"32\"},\"regular\",{\"id\":\"33\",\"name\":\"8\",\"type\":\"34\",\"typeVersion\":4.2,\"position\":\"35\",\"parameters\":\"36\",\"credentials\":\"37\"},[\"38\"],\"422\",\"Your request is invalid or could not be processed by the service\",\"NodeApiError: Your request is invalid or could not be processed by the service\\n    at ExecuteContext.execute (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/n8n-nodes-base@file++++home+runner+_work"
+      "data_excerpt": "[{\"version\":1,\"startData\":\"1\",\"resultData\":\"2\",\"executionData\":\"3\",\"binaryDataAccess\":\"4\",\"resumeToken\":\"5\"},{},{\"error\":\"6\",\"runData\":\"7\",\"lastNodeExecuted\":\"8\"},{\"contextData\":\"9\",\"nodeExecutionStack\":\"10\",\"metadata\":\"11\",\"waitingExecution\":\"12\",\"waitingExecutionSource\":\"13\",\"runtimeData\":\"14\"},[],\"5d0e321272fbd4e767bdaab048b3c5c03d6ec8c1d43ccea093ee330da13c2221\",{\"name\":\"15\",\"level\":\"16\",\"shouldReport\":true,\"description\":\"17\",\"tags\":\"18\",\"timestamp\":1796833630049,\"context\":\"19\",\"functionality\":\"20\",\"node\":\"21\",\"messages\":\"22\",\"httpCode\":\"23\",\"message\":\"24\",\"stack\":\"25\"},{\"制作台派发\":\"26\",\"导演导入\":\"27\"},\"导演导入\",{},[\"28\"],{},{},{},{\"version\":1,\"establishedAt\":1796833605732,\"source\":\"29\",\"triggerNode\":\"30\",\"redaction\":\"31\"},\"NodeApiError\",\"warning\",\"导演没有返回有效 DSL\",{},{\"itemIndex\":0,\"request\":\"32\"},\"regular\",{\"id\":\"33\",\"name\":\"8\",\"type\":\"34\",\"typeVersion\":4.2,\"position\":\"35\",\"parameters\":\"36\",\"credentials\":\"37\"},[\"38\"],\"422\",\"Your request is invalid or could not be processed by the service\",\"NodeApiError: Your request is invalid or could not be processed by the service\\n    at ExecuteContext.execute (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/n8n-nodes-base@file++++home+runner+_work"
     }
   ],
   "studio_job": {
-    "id": "c9a1289f-1b91-44a9-baff-f07cebb3fb6c",
+    "id": "05a46270-1e71-4937-ad81-bbf13bfd2312",
     "status": "failed",
     "error": "导演没有返回有效 DSL",
     "failed_stage": "direct",

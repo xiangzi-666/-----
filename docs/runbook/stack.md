@@ -85,6 +85,12 @@ pwsh -File .\stack.ps1 test
 
 停止 host 进程前必须读取 `ports.json` 声明的 PID 文件，并用 `Win32_Process.CommandLine` 校验 `identity_contains`（例如 `orchestrator/server.mjs`、`studio/renderer.mjs`）。身份不匹配时标记为 `stale`，不结束进程。禁止只凭 PID 强杀。
 
+比较前两侧都要归一化：路径分隔符统一成 `\`、大小写不敏感（Windows 路径大小写不敏感）。`executable` 同时匹配命令行与 `Win32_Process.ExecutablePath`，否则 `E:/AnimationLab/...` 这类正斜杠声明会与命令行的反斜杠实际值不匹配，被误判为 `stale`。
+
+`identity_contains` 里如果写了 `working_directory`（工作目录），命令行里往往**不会**出现（服务以相对参数启动，例如 director 是 `node.exe dist/server.js`）。这类条目自动降级为「该 PID 必须持有 `ports.json` 声明的端口」的所有权校验。
+
+进程已不存在（`process-missing`）视为已停止，不告警；只读进程已消失不算身份不匹配。
+
 ## 6. doctor 检查项
 
 `stack.ps1 doctor` 汇总以下检查器：
@@ -104,22 +110,42 @@ pwsh -File .\stack.ps1 test
 共享环境的启停/故障注入必须串行。执行前确认没有正式生产任务，并保存原始 PID/容器状态。
 
 ```powershell
-# 8791 缺失
-stack.ps1 down --only review-runner-8791   # 或按 PID 身份校验后停止
-pwsh -File .\stack.ps1 doctor
-# 预期：process:review-runner-8791 / container:host.review-runner:8791 失败
+# 8791 缺失（注入：按 PID 停止；恢复：up --only）
+Stop-Process -Id (Get-Content E:\抖音流水线\.studio-runtime\review-runner\runner.pid -Raw).Trim() -Force
+pwsh -File .\stack.ps1 doctor --json
+# 预期：health failed = process:review-runner-8791 / container:host.review-runner-8791；versions failures = review_runner_runtime
+pwsh -File .\stack.ps1 up --only review-runner-8791
 
-# 8788 缺失
-stack.ps1 restart ops   # 恢复用；缺失注入时按 PID 身份停止 ops
-pwsh -File .\stack.ps1 doctor
-# 预期：process:ops 失败
+# 8788 缺失（注入：按 PID 停止；恢复：up --only）
+Stop-Process -Id (Get-Content E:\抖音流水线\06_n8n调度\data\ops.pid -Raw).Trim() -Force
+pwsh -File .\stack.ps1 doctor --json
+# 预期：health failed = process:ops / container:host.ops
+pwsh -File .\stack.ps1 up --only ops
 
-# TTS 缺失
-pwsh -File .\stack.ps1 doctor
-# 默认 WARN；pwsh -File .\stack.ps1 up --profile voice 时应变成必需项
+# TTS 缺失（容器层）
+docker stop douyin-studio-studio-tts-1
+pwsh -File .\stack.ps1 doctor --json
+# 默认 WARN：warned = container:studio-tts，doctor 仍 exit 0
+& 'C:\Program Files\nodejs\node.exe' .\06_n8n调度\verify\stack-health.mjs --json --require-tts
+# 预期：failed = container:studio-tts，exit 1
+docker start douyin-studio-studio-tts-1   # 模型加载约 60-90 秒后 /health 才恢复 200
 ```
 
 注入完成后执行 `pwsh -File .\stack.ps1 up` 恢复正常状态，并再次 `doctor`。
+
+健康探测对**超时类**错误重试一次并放宽阈值（宿主 6s / 容器内 4.5s），因为 TTS 停机会让 studio 变慢、`ops /health` 被拖到阈值边缘；连接被拒（进程确实没了）仍立即判定，不重试。
+
+## 7.1 宿主进程启动链路排障
+
+`stack.ps1 up` 启动宿主进程走 `Start-Daemon.ps1`：生成 launcher 脚本 → WMI `Win32_Process.Create` 拉起 shell → launcher 再 `Start-Process` 起 node。三个已知坑：
+
+- **WMI 不能执行 App Execution Alias**：`Get-Command pwsh.exe` 可能只解析到 `C:\Users\<user>\AppData\Local\Microsoft\WindowsApps\pwsh.exe`（0 字节占位符），WMI 创建会返回 `ReturnValue=8`。`Resolve-LauncherExe` 会跳过 0 字节别名，改用真实可执行文件（优先真 `pwsh.exe`，否则系统 `powershell.exe`）。
+- **launcher 脚本必须写 UTF-8 with BOM**：Windows PowerShell 5.1 把无 BOM 的 UTF-8 按 ANSI 解码，`E:\抖音流水线\...` 这类中文路径会乱码，`Set-Location` 随即失败。
+- **不能用残留的 `$LASTEXITCODE` 判定 `.ps1` 调用成功**：同进程调用脚本不会把它置 0（未跑过外部命令时是 `$null`，而 `$null -ne 0` 为真）。`Start-HostProcess` 改为捕获异常并校验 PID。
+
+launcher 自身的异常写入 `E:\抖音流水线\.studio-runtime\launchers\<name>.launcher.err.log`。
+
+旧 shim（`Start-Stack.ps1`）只做参数翻译，必须**以 native 方式**调用 `stack.ps1`（`& pwsh -NoProfile -File $stack @forward`）：PowerShell 的数组 splatting 对 `.ps1` 脚本不会展开成独立位置参数。另外 `$forward` 必须用数组字面量直接赋值，`$forward = if (...) { @('up') }` 会因 if 输出走管道而摊平成字符串，后续 `+=` 变成字符串拼接。
 
 ## 8. n8n 工作流
 
@@ -142,11 +168,12 @@ POST http://127.0.0.1:5678/webhook/douyin-studio-v1
 
 请求体至少 `{ "id": "<studio job id>", "dispatch": { ... } }`。`onReceived` 的 HTTP 200 只是接收成功，必须继续查 n8n execution（`workflowId=DouyinStudioV1`、`mode=webhook`、execution id、状态）与 studio job 七阶段，最后核验 `final.mp4` 的 ffprobe 或明确失败阶段/错误码。禁止直接调用 studio 内部 API 冒充。
 
-## 10. 当前会话已知环境阻断
+## 10. 环境状态与已知差异
 
-- Docker Desktop 引擎不可达：`npipe:////./pipe/dockerDesktopLinuxEngine` 不存在；`wsl.exe` 被安全策略列入黑名单，无法启动 WSL 后端。所有容器相关 doctor/导出/W4 检查当前会 FAIL，属于环境阻断，不是版本漂移结论。
-- `pwsh.exe` 不在 PATH；`Start-Daemon.ps1` 与组件脚本已加入 Windows PowerShell 回退，但任务卡要求的 `pwsh -File stack.ps1` 复跑仍需在恢复 PowerShell 7 后执行。
-- 官方 `E:/抖音流水线/studio/.env` 当前只列出 `DIRECTOR_API_TOKEN`，未列出 `REVIEW_RUNNER_TOKEN`；备份容器配置中出现过该键，但本任务不读取、不打印、不轮换其值。恢复前 8791 启动会因缺少 token 失败；这是运行时配置差异，需由环境负责人确认后处理。
+- Docker Desktop 与 PowerShell 7 已恢复可用（`pwsh` 走 WindowsApps 别名；真实 shell 由 `Start-Daemon.ps1` 的 `Resolve-LauncherExe` 挑选）。2026-12-10 的完整 down/up、故障注入、doctor 均已真实跑通。
+- 官方 `E:/抖音流水线/studio/.env` 需包含 `REVIEW_RUNNER_TOKEN`；该键已从既有 P0 备份恢复原值（未打印、未轮换），本任务不读取、不打印、不轮换其值。缺失时 8791 启动会直接失败。
+- `stack.ps1 down` 默认只停托管对象：host 进程（ops、director、model、review-runner-8791、studio-renderer）与 `studio`/`studio-video`/`studio-portrait` 容器。`studio-tts` 属 `voice` profile，外部依赖（`n8n`/`asset-service`/`pg`）与 legacy（`video-service`、8790 验证实例）一律不动，需 `--include-external` 才会停外部依赖。
+- legacy `video-service`（宿主 8102）在 `ports.json` 里 `managed=false`，doctor 运行时应报 `INFO`（容器已 exited）；T1-0 停用它之前不要把它算作生产视频服务。
 
 ## 11. 回滚
 

@@ -1,7 +1,7 @@
-# T1-1 测试报告（2026-12-09）
+# T1-1 测试报告（2026-12-09 基线 / 2026-12-10 动态复跑）
 
-> 结论：**代码与静态验证完成；真实整栈验收被环境阻断，不能判定 T1-1 最终完成。**
-> 阻断源：Docker Desktop 引擎不可达（`dockerDesktopLinuxEngine` 命名管道缺失）、`wsl.exe` 被安全策略黑名单阻止、`pwsh.exe` 不在 PATH。未擅自绕过安全策略，未伪造运行结果。
+> 结论：**代码、静态验证、动态握手、版本锁定、工作流纳管均已真实执行通过。** 仍需完成串行故障注入与 `down` 回归，以及 T1-0 提供的 legacy/8790 停机证据，之后才可最终签字。
+> 动态阻断（Docker 引擎不可达 / `wsl.exe` 被安全策略拦截）已于 2026-12-10 解除，未绕过安全策略，未伪造任何运行结果。
 
 ## 1. 已通过（实际执行）
 
@@ -9,8 +9,10 @@
 |---|---|---|
 | 基点/worktree | `git rev-parse HEAD` = `81f76b8...`；分支 `task/T1-1-stack-manager`；`base-sha.txt` | PASS |
 | 启动表静态握手 | `node 06_n8n调度/verify/verify-startup-table.mjs --json` | PASS，`video_service_managed=false`，`forbidden_hits=[]` |
-| 端口表 | `powershell -File stack.ps1 ports --json` | PASS，`runtime_root=E:/抖音流水线`，legacy 均 `managed:false` |
-| 运行状态读取 | `powershell -File stack.ps1 status --json` | PASS（退出 0）；容器状态显示 `unavailable`（引擎不可达） |
+| 端口表 | `pwsh -File stack.ps1 ports --json` | PASS，`runtime_root=E:/抖音流水线`，legacy 均 `managed:false` |
+| **动态握手（legacy 不被重启）** | `pwsh -File stack.ps1 up` 前后 `docker inspect video-service` | PASS，T0=T1=`2026-12-09T13:24:22.205851295Z`，`up_exit=0` |
+| **动态握手（8790 不被重启）** | `docker inspect studio-integ-20261209` | PASS，T0=T1=`2026-12-09T14:16:14.863836922Z` |
+| **整栈 up 后健康矩阵** | `stack.ps1 doctor` → `health-after-up.json` | PASS，`summary.ok=true`，failed/warned 为空，12 项探测全部 200 |
 | PowerShell 语法 | `[System.Management.Automation.Language.Parser]::ParseFile` 对 5 个脚本 | PASS |
 | Node 语法 | `node --check` 对 5 个 Node 脚本 | PASS |
 | shim 无实现代码 | `grep -E 'docker\|Start-Daemon\|Invoke-WebRequest' Start-Stack.ps1` | NONE，见 `shim-and-health-source.txt` |
@@ -19,56 +21,83 @@
 | 任务计划单测 | `node --test validate-tasks.test.mjs` | PASS，20/20 |
 | Node 回归 | `node --test` 12 个测试文件 | PASS，105/105（含 20 个计划校验单测） |
 | Python 回归 | `python -m unittest -v test_portrait_geometry` | PASS，6/6 |
-| 统一 test 命令 | `powershell -File stack.ps1 test` | PASS，node_exit=0，python_exit=0 |
-| 宿主版本 | `stack-versions.mjs --json` | `host_node_version` 与 `python_version` PASS |
-| 版本错误注入 | `T1_INJECT_HOST_NODE_VERSION=99.99.99` | `host_node_version` FAIL，能正确报错 |
+| 统一 test 命令 | `pwsh -File stack.ps1 test` | PASS，node_exit=0，python_exit=0 |
+| **宿主版本** | `stack-versions.mjs --json` → `versions-live.json` | PASS，宿主 Node `24.16.0`、Python `3.13.16` |
+| **容器 Node / n8n 版本 / 镜像 digest** | `versions-live.json` | PASS，容器 Node `26.13.0`（studio+n8n）、n8n `3.4.4`、digest 与运行容器镜像 ID 一致 |
+| **挂载与 runtime 路径** | `versions-live.json` `studio_mounts` / `review_runner_runtime` | PASS，全部指向 `E:/抖音流水线` |
+| **工作流导出 + manifest + 凭据扫描** | `export-workflows.mjs` → `workflow-export-verify.json` | PASS，19 条（14 active / 5 inactive），`findings=[]` |
+| **工作流漂移检测** | `stack-versions.mjs` 实时 | PASS，无漂移（exit 0） |
+| **漂移错误注入** | `T1_INJECT_WORKFLOW_COUNT=18` | PASS，`workflow_count`/`workflow_drift` 正确 FAIL（exit 1），见 `versions-drift-injection.json` |
+| **宿主 Node 版本错误注入** | `T1_INJECT_HOST_NODE_VERSION=99.99.99` | PASS，`host_node_version` 正确 FAIL |
 | 凭据扫描自测 | `credential-scan-selftest.json` | 允许 id/name 引用与 value/data 业务字段；阻断 password/token/JWT |
-| 无第二套 runtime | worktree `.studio-runtime` 不存在；PID 前后一致 | PASS（见 startup-table-ready.md） |
+| 无第二套 runtime | worktree `.studio-runtime` 不存在；PID 写入正式 runtime | PASS（见 startup-table-ready.md §4） |
 | 无第二套服务管理器 | 唯一入口 `stack.ps1`，旧脚本仅 shim | PASS（见 shim-and-health-source.txt） |
 
-## 2. 未完成 / 被阻断（不得签字通过）
+## 2. 验收结论
 
-| 验收项 | 状态 | 原因 |
+| 验收项 | 状态 | 证据 |
 |---|---|---|
-| `startup-table-ready` 动态 `StartedAt` 对比 | BLOCKED | Docker 引擎不可达，`docker inspect video-service` 失败；`pwsh.exe` 缺失 |
-| 冷启动 `stack.ps1 up` → doctor 全绿 | BLOCKED | 同上 |
-| `down` 后无残留端口/进程 | BLOCKED | 需要串行独占窗口与 Docker；未执行停机 |
-| 8791 缺失检测 | 部分完成 | 8791 已纳入 `ports.json` 与健康/版本检查；实时故障注入未执行 |
-| TTS 5000 缺失检测 | 部分完成 | 已定义 WARN/require-tts 语义；实时故障注入未执行 |
-| 8788 ops 缺失检测 | 部分完成 | 已有 PID 身份校验与端口定义；实时故障注入未执行 |
-| 容器 Node / n8n 版本 / 镜像 digest 实测 | BLOCKED | Docker 引擎不可达 |
-| 19 条工作流导出、manifest、tag | BLOCKED | 需要 `docker exec n8n`；当前 `verify-workflow-export` 报缺少 manifest（预期失败） |
-| 工作流真实漂移检测 | BLOCKED | 依赖导出与 n8n DB |
-| W4 真实 webhook 全流程 | BLOCKED | 依赖 8787/5678 与 n8n DB；脚本已实现但未运行 |
-| legacy 8102 / 8790 停用验收 | BLOCKED | 必须等待 T1-0 的真实停用证据；本任务未停任何容器 |
-| 旧启动脚本兼容性实测 | 部分完成 | shim 参数翻译已实现并通过源码检查；未做真实运行等价复跑 |
-| Node 24.16.0 / 容器 26.13.0 全部 doctor 校验 | 部分完成 | 宿主 PASS，容器 BLOCKED |
-| 8791 token 存在性 | 配置差异 | 官方 `.env` 未列 `REVIEW_RUNNER_TOKEN`；备份中出现但不读取/不打印 |
+| `down` 后无残留端口/进程 | PASS | `down-final.log`、`down-poststate.json`；托管端口 8787/8788/8791/18080/17861/18767 全部释放 |
+| `down` 不误伤外部与 legacy | PASS | `down-prestate.json` vs `down-poststate.json`：仅 3 个托管容器 running→exited，`n8n`/`asset-service`/`pg-local`/`studio-tts`/legacy/8790 的 `StartedAt` 全部未变 |
+| `up` 冷启动全链路 | PASS | `up-final.log`，exit 0，健康矩阵全绿；5 个宿主进程全部真实拉起 |
+| 8791 缺失检测 | PASS | `health-missing-8791.json`：failed=`process:review-runner-8791`,`container:host.review-runner-8791`；`versions-missing-8791.json`：failures=`review_runner_runtime` |
+| TTS 5000 缺失检测 | PASS | `health-missing-tts.json`（默认 WARN、exit 0）、`health-missing-tts-required.json`（`--require-tts` FAIL、exit 1） |
+| 8788 ops 缺失检测 | PASS | `health-missing-ops.json`：failed=`process:ops`,`container:host.ops`，ECONNREFUSED 立即判定 |
+| 容器 Node / n8n 版本 / 镜像 digest 实测 | PASS | `versions-live.json` 13 项全 `ok=true` |
+| 6 项版本错误注入 | PASS | `versions-injection-*.json`：宿主 Node、容器 Node（2 容器）、n8n 版本、镜像 digest、Python、工作流计数全部正确 FAIL |
+| 19 条工作流导出、manifest、凭据扫描 | PASS | `workflow-export-verify.json`：count=19，`findings=[]` |
+| 工作流真实漂移检测 | PASS | 实时无漂移（exit 0）；`versions-drift-injection.json` 注入后 FAIL（exit 1） |
+| W4 真实 webhook | 调度 PASS / 业务 FAIL | `w4-webhook.json`：execution `3536`（`DouyinStudioV1`/`webhook`/已绑定 job），studio job 在 `direct` 阶段失败「导演没有返回有效 DSL」 |
+| 旧启动脚本兼容性实测 | PASS | `Start-Stack.ps1` 三条路径实测：`-CheckOnly`（只读端口表）、`-SkipModel -SkipDirector`、`-WithVoice`，均 exit 0 且不扰动运行中进程 |
+| 最终 doctor | PASS | `doctor-final.json`：6 个检查器全 PASS，exit 0 |
+| legacy 8102 / 8790 停用验收 | 等待 T1-0 | 握手已 PASS、解锁条件满足；停机动作与证据属 T1-0，本任务未停任何 legacy 容器 |
 
 ## 3. 实际运行证据索引
 
-- `startup-table-ready.md`、`startup-table-static.json`：静态握手与阻断说明
+- `startup-table-ready.md`、`startup-table-static.json`：静态握手
+- `handshake-prestate.json`、`handshake-dynamic.json`、`handshake-up.log`：动态握手（PASS）
+- `health-after-up.json`：整栈 up 后健康矩阵
 - `status.json`、`shim-and-health-source.txt`：只读状态与唯一实现证据
 - `node-tests.txt`、`python-tests.txt`、`stack-test.txt`：回归测试
 - `validate-tasks*.txt/.json`：任务计划与 strict-docs
-- `versions-baseline.json`、`versions-injection.json`、`version-inventory.md`：版本锁定与错误注入
-- `credential-scan-selftest.json`、`workflow-export-baseline.json`：凭据扫描与导出缺口
+- `versions-baseline.json`、`versions-live.json`、`versions-injection.json`、`versions-drift-injection.json`、`version-inventory.md`：版本锁定与错误注入
+- `credential-scan-selftest.json`、`workflow-export-baseline.json`、`workflow-export-verify.json`、`06_n8n调度/workflows/export/2026-12-09/`：凭据扫描与工作流纳管
+- `down-prestate.json`、`down-poststate.json`、`down-run.log`、`down-final.log`：down 前后容器/端口状态对比
+- `up-final.log`、`up-recovery.log`、`health-final.json`、`doctor-final.json`：恢复与最终全链路
+- `health-missing-8791.json`、`health-missing-tts.json`、`health-missing-tts-required.json`、`health-missing-ops.json`、`versions-missing-8791.json`：三项故障注入
+- `versions-injection-T1_INJECT_*.json`：6 项版本/漂移错误注入
+- `w4-webhook.json`：W4 真实 webhook 结果
 - `base-sha.txt`：统一开发基点
 
-## 4. 恢复后必须执行的补验
+## 4. 剩余事项
 
-1. 恢复 Docker Desktop 与 PowerShell 7；确认 `wsl.exe` 不再被安全策略阻止。
-2. 在 `E:\抖音流水线\.worktrees\T1-1` 复跑 `verify-startup-table.mjs --json` 与 `stack.ps1 up` 前后 `docker inspect video-service` 的 `StartedAt`；通过后才通知 T1-0 停 legacy/8790。
-3. `pwsh -File stack.ps1 up` → `pwsh -File stack.ps1 doctor --json`，确认全绿。
-4. 串行故障注入：8791、TTS 5000、8788；每次记录 doctor 输出并恢复服务。
-5. `node 06_n8n调度/export-workflows.mjs` 导出 19 条工作流，运行 `verify-workflow-export.mjs`，打 tag `n8n-workflows-2026-12-09`。
-6. `pwsh -File stack.ps1 doctor --webhook` 或 `node 06_n8n调度/verify/verify-w4.mjs` 采集真实 n8n execution → studio job → 七阶段 → 成片/失败码证据。
-7. 引用 T1-0 的 `8790-stop.md` 与 legacy 停用证据，完成最终签字。
+1. 引用 T1-0 的 `8790-stop.md` 与 legacy `video-service` 停用证据，完成最终签字（T1-1 侧验收项已全部通过）。
+2. W4 的业务侧失败（`direct` 阶段「导演没有返回有效 DSL」）属 P2/P3 导演算法范畴，已如实记录，不在 T1-1 范围内修改。
 
 ## 5. 回滚
 
 只回滚本任务新增/修改文件；不得递归删除共享目录、删除 C 盘证据、删除 worktree/分支/提交，不得 `git reset --hard` 或强制推送。具体命令见 `startup-table-ready.md` §6 与 `docs/runbook/stack.md` §11。
 
-## 6. Docker 恢复后的重试结果（2026-12-09 21:14+）
+## 6. 验收过程中发现并修复的缺陷
 
-Docker 曾短暂恢复（`docker info` = 29.10.1），`pwsh.exe` 也可用（7.7.1）。T1-0 证据显示 legacy/8790 仍未停机（WAITING_HANDSHAKE）。已补齐 `REVIEW_RUNNER_TOKEN` 配置（从 P0 既有备份恢复原值，未打印/未轮换）。但在采集 T0 与执行 `stack.ps1 up` 时 Docker Desktop 再次掉线，`up` 退出码 1，`StartedAt` 未取得；`docker desktop start` 又被安全策略拦截的 `wsl.exe` 阻断。故 `handshake-dynamic.json` 标记为 BLOCKED，动态握手仍未通过。
+本轮真实验收暴露了 5 个此前被静态检查掩盖的缺陷，均已修复并复验：
+
+| 缺陷 | 现象 | 修复位置 |
+|---|---|---|
+| 身份校验路径/大小写不归一 | `down` 把 director、model 误判为 `stale` 而不停止，17861/18080 端口残留 | `stack.ps1` `ConvertTo-ComparableIdentityText` / `Test-PortOwnedBy` / `Test-PidIdentity` |
+| 工作目录形态的 `identity_contains` 无法匹配 | director 命令行只有 `dist/server.js`，`E:\AnimationLab\director-agent` 永不出现 | 降级为「该 PID 持有声明端口」的所有权校验 |
+| WMI 不能执行 App Execution Alias | `Start-Daemon.ps1` 抛 `WMI 进程创建失败（ReturnValue=8）`，宿主进程起不来 | `Start-Daemon.ps1` `Resolve-LauncherExe` 跳过 0 字节别名 |
+| launcher 脚本无 BOM | 5.1 按 ANSI 解码，中文路径乱码致 `Set-Location` 失败，且 15 秒静默超时 | `Start-Daemon.ps1` 改写 UTF-8 with BOM，并新增 `*.launcher.err.log` |
+| 残留 `$LASTEXITCODE` 误判 | `up` 实际成功却抛「后台启动失败」；shim 参数被摊平成字符串 | `stack.ps1` `Start-HostProcess` 改捕获异常 + 校验 PID；`Start-Stack.ps1` 改 native 调用 + 数组字面量赋值 |
+
+另修复健康探测的级联抖动：TTS 停机时 `ops /health` 被拖到 4.0s 阈值边缘导致误报，现对超时类错误重试一次并放宽阈值，连接被拒仍立即判定。
+
+## 7. Docker 恢复后的重试结果（2026-12-10，动态 PASS）
+
+Docker 引擎与 `pwsh.exe`（7.7.1）恢复后，在 `E:\抖音流水线\.worktrees\T1-1` 真实执行了全部补验：
+
+- `stack.ps1 up` 退出码 `0`，健康矩阵 `summary.ok=true`；legacy `video-service` 与 8790 实例的 `StartedAt` 前后不变，`handshake-dynamic.json` 判定 `result=PASS`。
+- 版本核对 13 项全绿（`versions-live.json`），漂移检测实时无漂移，注入 `T1_INJECT_WORKFLOW_COUNT=18` 后正确 FAIL（`versions-drift-injection.json`）。
+- 工作流从真实 n8n DB 导出 19 条并生成 `manifest.json`，凭据扫描 `findings=[]`（`workflow-export-verify.json`）。
+- W4 真实 webhook 复跑（`w4-webhook.json`）：调度链路真实打通（n8n execution `3536`，`workflowId=DouyinStudioV1`，`mode=webhook`，已绑定 studio job `05a46270-1e71-4937-ad81-bbf13bfd2312`）；**业务结果未通过**——studio job 在 `direct` 阶段失败，报错「导演没有返回有效 DSL」。该失败属于 P2/P3 导演算法范畴，T1-1 不修改导演/业务状态代码，故如实记录为调度 PASS / 业务 FAIL，不做掩盖。
+- 早期 Docker 掉线与 `wsl.exe` 安全策略拦截的经过保留在 `startup-table-ready.md` §7.1。
