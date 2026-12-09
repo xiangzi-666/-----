@@ -1,0 +1,4 @@
+﻿27faba4 (HEAD -> main) fix(p0): 8787 指向正式基线并接入评审/资产挂载
+713057a merge(p0): 正式工程基线 = e9b9273（main 文档 + final-merge 代码），P0 基线收敛
+e2d32d9 (tag: pre-p0-main-20261209, origin/main) docs: 新增架构收敛审计文档（总览/基线/拓扑/差距/根因）
+e9b9273 (origin/integ/architecture-recovery-20261209, integ/architecture-recovery-20261209) merge(integ): 架构收敛基线 = main(6750125) + integ/final-merge(6851f32)；冲突仅 studio/pipeline.mjs，取联调版（含音频+评审+竖屏门禁）
