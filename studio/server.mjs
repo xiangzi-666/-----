@@ -12,6 +12,7 @@ import { openDatabase, tableCounts, createSealer, fail, getRecord, listRecords }
 import { modelApi, resolveAgentConfig, recordUsage, freezeModelSnapshot } from './models.mjs';
 import { projectApi, productionPlanInput } from './projects.mjs';
 import { directorApi } from './directorClient.mjs';
+import { assetCatalog, assetDetail, referenceView } from './resourceMeta.mjs';
 
 const runCommand = promisify(execFile);
 const runtime = resolve(process.env.STUDIO_RUNTIME ?? '.studio-runtime');
@@ -191,20 +192,17 @@ async function body(request, limit = 65536) {
   } catch { throw fail(400, '请求需要有效 JSON 对象'); }
 }
 
+/** 生产素材目录：来源/许可/动作/哈希/预览/审核字段统一由 resourceMeta 适配层生成。 */
 async function catalog() {
-  const filename = join(runtime, 'asset-index.json');
-  const index = JSON.parse(await readFile(filename, 'utf8').catch(error => {
-    if (error.code !== 'ENOENT') throw error;
-    return '{}';
-  }));
-  return Object.values(index.assets ?? {}).filter(item => item.ref && item.production_eligible && item.descriptor_path).map(item => ({
-    ...resource(item.ref), id: item.ref, name: resource(item.ref).name || item.display_name || item.ref, kind: item.kind ?? item.ref.split('/')[0], production: true,
-    sha256: item.content_hash,
-    thumbnail: /^[a-f0-9]{64}$/.test(item.content_hash) ? `/api/thumbnails/${item.content_hash}.png` : null,
-  }));
+  return assetCatalog({ runtimeDir: runtime });
 }
 
-const resources = async () => [...await catalog(), ...db.prepare('SELECT record FROM resources WHERE id NOT LIKE ?').all('%@%').map(row => JSON.parse(row.record))];
+const references = () => db.prepare('SELECT record FROM resources WHERE id NOT LIKE ?').all('%@%').map(row => referenceView(JSON.parse(row.record)));
+
+const resources = async (include = 'production') => [
+  ...await assetCatalog({ runtimeDir: runtime, include }),
+  ...references(),
+];
 
 async function enqueue(job) {
   job.status = 'queued';
@@ -228,8 +226,15 @@ async function enqueue(job) {
 
 const creating = new Map();
 
+/** 同一 idempotencyKey 映射到同一任务号：双击“开始生产”不会建出两个任务（P1-4 / ENG-02）。 */
+function idFromKey(value) {
+  const hex = createHash('sha256').update(String(value)).digest('hex');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20, 32)}`;
+}
+
 function start(input, parent) {
-  const id = input.id ?? randomUUID();
+  const id = input.id ?? (typeof input.idempotencyKey === 'string' && input.idempotencyKey.trim()
+    ? idFromKey(input.idempotencyKey.trim()) : randomUUID());
   if (!uuid.test(id)) throw fail(400, '任务编号无效');
   if (creating.has(id)) return creating.get(id);
   const creation = createJob(id, input, parent).finally(() => creating.delete(id));
@@ -349,6 +354,22 @@ async function stage(name, input) {
       });
     }
     if (name === stages.at(-1)) current.status = 'succeeded';
+    if (name === 'quality') {
+      // L1（D）返回的结构化终审结论；没有返回时按“技术未通过”记，不默认放行。
+      const verdict = result ?? {};
+      current.review = {
+        status: verdict.finalStatus ?? (verdict.technicalPass ? 'pending_human_final' : 'fail'),
+        technical_pass: verdict.technicalPass === true,
+        verdict: verdict.verdict ?? null,
+        gate_decision: verdict.gateDecision ?? null,
+        semantic: verdict.semantic ?? null,
+        blocking: verdict.blocking ?? [],
+        report: verdict.report ?? null,
+        evidence: verdict.evidence ?? null,
+        l1: verdict.l1 ?? null,
+        aesthetic_weighted: verdict.aestheticWeighted ?? null,
+      };
+    }
     store(current);
     return { ok: true };
   } catch (error) {
@@ -356,6 +377,8 @@ async function stage(name, input) {
     if (current.status !== 'cancelled') current.status = 'failed';
     current.error = errorText(error, current);
     current.stages[name] = { status: current.status, started, error: current.error, ended: new Date().toISOString() };
+    // 终审失败也保留结构化结论（拦截项/报告路径），失败态页面据此显示原因，不必去翻文件。
+    if (error.review) current.review = error.review;
     store(current);
     throw fail(error.status ?? 422, current.error);
   } finally {
@@ -415,10 +438,37 @@ async function handle(requestIn, response) {
   if (!local || (origin && origin !== `http://${requestIn.headers.host}`)) throw fail(403, '请使用本机地址');
   if (!['GET', 'HEAD'].includes(method) && requestIn.headers['x-studio-request'] !== '1') throw fail(403, '请求缺少制作台标识');
   const payload = ['GET', 'HEAD', 'DELETE'].includes(method) ? {} : await body(requestIn, 12 * 1024 * 1024);
-  if (method === 'GET' && path === '/api/health') return reply(await Promise.all(['asset', 'video', 'render', 'portrait', 'tts'].map(async name => {
-    try { return { name, ready: Boolean(await request(`${urls[name]}/health`, { timeout: 2000 })) }; }
-    catch { return { name, ready: false }; }
-  })));
+  // 分层健康（F）：保留原有数组返回给前端，同时区分“宿主进程 / 容器网服务 / 未配置”，
+  // 避免把 ready:false 一律当成服务崩溃。真实业务调用由 ops verify/business-probes.mjs 另测。
+  async function healthEntry(name) {
+    const target = urls[name] ?? '';
+    const containerNetwork = Boolean(target) && !/^(?:http:\/\/)?(?:127\.0\.0\.1|localhost|host\.docker\.internal)/.test(target);
+    const started = Date.now();
+    if (!target) return { name, ready: false, state: 'not_configured', target: null, network: 'none', latencyMs: 0 };
+    try {
+      const response = await request(`${target}/health`, { timeout: 2000 });
+      return { name, ready: Boolean(response), state: 'ready', target, network: containerNetwork ? 'container' : 'host', latencyMs: Date.now() - started };
+    } catch (error) {
+      return { name, ready: false, state: error.upstreamStatus ? 'unhealthy' : 'unreachable', target,
+        network: containerNetwork ? 'container' : 'host', latencyMs: Date.now() - started,
+        detail: String(error.message ?? '').slice(0, 160) };
+    }
+  }
+  if (method === 'GET' && path === '/api/health') return reply(await Promise.all(['asset', 'video', 'render', 'portrait', 'tts'].map(healthEntry)));
+  if (method === 'GET' && path === '/api/health/layers') {
+    const services = await Promise.all(['asset', 'video', 'render', 'portrait', 'tts'].map(healthEntry));
+    const host = services.filter(item => item.network === 'host').map(item => item.name);
+    const container = services.filter(item => item.network === 'container').map(item => item.name);
+    const ready = services.filter(item => item.ready).map(item => item.name);
+    const blocked = services.filter(item => !item.ready).map(item => item.name);
+    return reply({
+      ok: true, ready: blocked.filter(name => name !== 'tts').length === 0,
+      studio: { inContainer: process.env.STUDIO_IN_CONTAINER === '1', runtime, at: new Date().toISOString() },
+      layers: { host, container, not_configured: services.filter(item => item.network === 'none').map(item => item.name) },
+      readyServices: ready, blockedServices: blocked, services,
+    });
+  }
+
   if (method === 'GET' && path === '/api/settings') return reply(Object.fromEntries(nodes.map(name => {
     const { key, ...configuration } = getSetting(name);
     return [name, { ...configuration, configured: Boolean(key) }];
@@ -527,10 +577,16 @@ async function handle(requestIn, response) {
     if (method === 'GET' && !action) return reply(clean(job));
     if (method === 'POST' && action === 'cancel') {
       if (!['queued', 'running'].includes(job.status)) throw fail(409, '任务已结束');
+      const ownedGpu = gpuOwner === id;
+      const runningStage = Object.entries(job.stages ?? {}).find(([, value]) => value?.status === 'running')?.[0] ?? null;
       job.status = 'cancelled';
-      store(job);
+      job.cancelledAt = new Date().toISOString();
+      if (runningStage) job.stages[runningStage].status = 'cancelled';
+      // 取消要立刻释放执行资源：中止本任务的控制器、归还显卡占用，后续排队任务才能在本轮被调度（UI-04）。
       active.get(id)?.abort();
-      return reply(clean(job));
+      if (ownedGpu) gpuOwner = null;
+      store(job);
+      return reply({ ...clean(job), release: { gpu: ownedGpu, stage: runningStage, controller: active.has(id) } });
     }
     if (method === 'POST' && action === 'retry') {
       if (!['failed', 'interrupted', 'cancelled'].includes(job.status) || active.has(id)) throw fail(409, '当前任务无法重试');
@@ -553,13 +609,16 @@ async function handle(requestIn, response) {
     }
     if (['GET', 'HEAD'].includes(method) && action === 'files') {
       if (file === 'final.mp4') return stream(requestIn, response, join(runtime, 'video', 'videos', `${id}.mp4`));
-      if (file && /^(?:dsl\.json|ir\.json|director-review\.json|compile-report\.json|compile\.log|validate\.log|assets\.json|render\.log|render-manifest\.json|render-verify\.json|quality\.json|subtitles\.srt|voice-\d+\.wav)$/.test(file)) {
+      if (file && /^(?:dsl\.json|ir\.json|director-review\.json|compile-report\.json|compile\.log|validate\.log|assets\.json|render\.log|render-manifest\.json|render-verify\.json|quality\.json|portrait-safety\.json|audio-plan\.json|audio-audit\.json|audio-film-audit\.json|quality-review\.json|quality-review\.md|review-evidence\.json|review-l1\.json|review-l1\.sidecar\.json|review-human\.json|subtitles\.srt|voice-\d+\.wav)$/.test(file)) {
         return stream(requestIn, response, join(runtime, 'jobs', id, file));
       }
       return reply((await readdir(join(runtime, 'jobs', id))).filter(name => /\.(json|log|srt|wav)$/.test(name) && name !== 'asset-index.json' && !name.endsWith('.receipt.json')));
     }
   }
-  if (method === 'GET' && path === '/api/resources') return reply(await resources());
+  if (method === 'GET' && path === '/api/resources') {
+    const include = new URL(requestIn.url, 'http://localhost').searchParams.get('include') === 'all' ? 'all' : 'production';
+    return reply(await resources(include));
+  }
   const thumbnail = /^\/api\/thumbnails\/([a-f0-9]{64}\.png)$/.exec(path);
   if (thumbnail && ['GET', 'HEAD'].includes(method)) return stream(requestIn, response, join(runtime, 'thumbnails', thumbnail[1]));
   if (path === '/api/resources' && method === 'POST') {
@@ -577,16 +636,23 @@ async function handle(requestIn, response) {
   }
   if (path.startsWith('/api/resources/')) {
     const id = decodeURIComponent(path.slice('/api/resources/'.length));
-    const entry = (await resources()).find(item => item.id === id);
+    const entry = (await resources('all')).find(item => item.id === id);
     if (!entry) throw fail(404, '素材不存在');
-    if (method === 'GET' && entry.suffix) return stream(requestIn, response, join(runtime, 'uploads', entry.id + entry.suffix));
+    const wantMeta = new URL(requestIn.url, 'http://localhost').searchParams.get('meta') === '1';
+    // 上传文件默认按原始字节返回（现有前端预览依赖此行为）；?meta=1 或资产引用返回元数据。
+    if (method === 'GET' && entry.suffix && !wantMeta) return stream(requestIn, response, join(runtime, 'uploads', entry.id + entry.suffix));
+    if (method === 'GET') {
+      if (entry.ref) return reply(await assetDetail({ runtimeDir: runtime, id: entry.ref }));
+      return reply(entry);
+    }
     if (method === 'POST') {
       const input = payload;
-      const record = { ...entry, name: String(input.name ?? entry.name).trim().slice(0, 150),
+      const stored = JSON.parse(db.prepare('SELECT record FROM resources WHERE id=?').get(entry.id)?.record ?? '{}');
+      const record = { ...stored, id: entry.id, name: String(input.name ?? entry.name).trim().slice(0, 150),
         notes: String(input.notes ?? entry.notes ?? '').slice(0, 1000), archived: Boolean(input.archived),
         voiceAllowed: entry.suffix === '.wav' && Boolean(input.voiceAllowed) };
       saveResource(record);
-      return reply(record);
+      return reply(entry.ref ? entry : referenceView(record));
     }
   }
   if (path === '/api/git' && method === 'GET') return reply({ status: await git('status', '--short', '--untracked-files=all', '--', ...gitPaths),

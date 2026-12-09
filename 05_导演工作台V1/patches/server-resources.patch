@@ -1,0 +1,81 @@
+diff --git a/studio/server.mjs b/studio/server.mjs
+--- a/studio/server.mjs
++++ b/studio/server.mjs
+@@ -12,6 +12,7 @@ import { openDatabase, tableCounts, createSealer, fail, getRecord, listRecords }
+ import { modelApi, resolveAgentConfig, recordUsage, freezeModelSnapshot } from './models.mjs';
+ import { projectApi, productionPlanInput } from './projects.mjs';
+ import { directorApi } from './directorClient.mjs';
++import { assetCatalog, assetDetail, referenceView } from './resourceMeta.mjs';
+ 
+ const runCommand = promisify(execFile);
+ const runtime = resolve(process.env.STUDIO_RUNTIME ?? '.studio-runtime');
+@@ -191,20 +192,17 @@ async function body(request, limit = 65536) {
+   } catch { throw fail(400, '请求需要有效 JSON 对象'); }
+ }
+ 
++/** 生产素材目录：来源/许可/动作/哈希/预览/审核字段统一由 resourceMeta 适配层生成。 */
+ async function catalog() {
+-  const filename = join(runtime, 'asset-index.json');
+-  const index = JSON.parse(await readFile(filename, 'utf8').catch(error => {
+-    if (error.code !== 'ENOENT') throw error;
+-    return '{}';
+-  }));
+-  return Object.values(index.assets ?? {}).filter(item => item.ref && item.production_eligible && item.descriptor_path).map(item => ({
+-    ...resource(item.ref), id: item.ref, name: resource(item.ref).name || item.display_name || item.ref, kind: item.kind ?? item.ref.split('/')[0], production: true,
+-    sha256: item.content_hash,
+-    thumbnail: /^[a-f0-9]{64}$/.test(item.content_hash) ? `/api/thumbnails/${item.content_hash}.png` : null,
+-  }));
++  return assetCatalog({ runtimeDir: runtime });
+ }
+ 
+-const resources = async () => [...await catalog(), ...db.prepare('SELECT record FROM resources WHERE id NOT LIKE ?').all('%@%').map(row => JSON.parse(row.record))];
++const references = () => db.prepare('SELECT record FROM resources WHERE id NOT LIKE ?').all('%@%').map(row => referenceView(JSON.parse(row.record)));
++
++const resources = async (include = 'production') => [
++  ...await assetCatalog({ runtimeDir: runtime, include }),
++  ...references(),
++];
+ 
+ async function enqueue(job) {
+   job.status = 'queued';
+@@ -559,7 +557,10 @@ async function handle(requestIn, response) {
+       return reply((await readdir(join(runtime, 'jobs', id))).filter(name => /\.(json|log|srt|wav)$/.test(name) && name !== 'asset-index.json' && !name.endsWith('.receipt.json')));
+     }
+   }
+-  if (method === 'GET' && path === '/api/resources') return reply(await resources());
++  if (method === 'GET' && path === '/api/resources') {
++    const include = new URL(requestIn.url, 'http://localhost').searchParams.get('include') === 'all' ? 'all' : 'production';
++    return reply(await resources(include));
++  }
+   const thumbnail = /^\/api\/thumbnails\/([a-f0-9]{64}\.png)$/.exec(path);
+   if (thumbnail && ['GET', 'HEAD'].includes(method)) return stream(requestIn, response, join(runtime, 'thumbnails', thumbnail[1]));
+   if (path === '/api/resources' && method === 'POST') {
+@@ -577,16 +578,23 @@ async function handle(requestIn, response) {
+   }
+   if (path.startsWith('/api/resources/')) {
+     const id = decodeURIComponent(path.slice('/api/resources/'.length));
+-    const entry = (await resources()).find(item => item.id === id);
++    const entry = (await resources('all')).find(item => item.id === id);
+     if (!entry) throw fail(404, '素材不存在');
+-    if (method === 'GET' && entry.suffix) return stream(requestIn, response, join(runtime, 'uploads', entry.id + entry.suffix));
++    const wantMeta = new URL(requestIn.url, 'http://localhost').searchParams.get('meta') === '1';
++    // 上传文件默认按原始字节返回（现有前端预览依赖此行为）；?meta=1 或资产引用返回元数据。
++    if (method === 'GET' && entry.suffix && !wantMeta) return stream(requestIn, response, join(runtime, 'uploads', entry.id + entry.suffix));
++    if (method === 'GET') {
++      if (entry.ref) return reply(await assetDetail({ runtimeDir: runtime, id: entry.ref }));
++      return reply(entry);
++    }
+     if (method === 'POST') {
+       const input = payload;
+-      const record = { ...entry, name: String(input.name ?? entry.name).trim().slice(0, 150),
++      const stored = JSON.parse(db.prepare('SELECT record FROM resources WHERE id=?').get(entry.id)?.record ?? '{}');
++      const record = { ...stored, id: entry.id, name: String(input.name ?? entry.name).trim().slice(0, 150),
+         notes: String(input.notes ?? entry.notes ?? '').slice(0, 1000), archived: Boolean(input.archived),
+         voiceAllowed: entry.suffix === '.wav' && Boolean(input.voiceAllowed) };
+       saveResource(record);
+-      return reply(record);
++      return reply(entry.ref ? entry : referenceView(record));
+     }
+   }
+   if (path === '/api/git' && method === 'GET') return reply({ status: await git('status', '--short', '--untracked-files=all', '--', ...gitPaths),
+

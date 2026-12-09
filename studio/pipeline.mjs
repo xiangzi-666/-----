@@ -1,4 +1,5 @@
 import { mkdir, readFile, writeFile, copyFile, unlink } from 'node:fs/promises';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import {
@@ -6,6 +7,8 @@ import {
   planInfoCues, validateDesignSilence, planSound, auditAudio, keyTimes, classifySilence, DEFAULTS,
 } from './audio.mjs';
 import { ensureAudioAssets, hash as digest } from './audio-sfx.mjs';
+import { buildReviewRequest, reviewProduction } from './review/index.mjs';
+import { profileFor, validateDsl } from './safe-area.mjs';
 
 export async function request(url, { data, headers, timeout = 30000, signal, method } = {}) {
   const deadline = AbortSignal.timeout(timeout);
@@ -25,8 +28,7 @@ export async function request(url, { data, headers, timeout = 30000, signal, met
   return response;
 }
 
-export async function chat(config, messages, signal) {
-  if (!config?.url || !config?.model) throw new Error('请先为这个节点设置 Base URL 和模型');
+export async function chat(config, messages, signal) {  if (!config?.url || !config?.model) throw new Error('请先为这个节点设置 Base URL 和模型');
   const url = `${config.url.replace(/\/+$/, '').replace(/\/chat\/completions$/, '')}/chat/completions`;
   const response = await request(url, { data: { model: config.model, messages, stream: false },
     headers: config.key ? { authorization: `Bearer ${config.key}` } : {}, timeout: 150000, signal });
@@ -98,6 +100,25 @@ export function assembleVoice(lines, takes, duration, starts = []) {
   return { audio: wave(track, rate), cues, srt };
 }
 
+/**
+ * 终审执行：容器内 studio 没有 python/ffmpeg，L1 依赖宿主的 review-runtime。
+ * 配置了 REVIEW_RUNNER_URL 时交给宿主运行器（studio/review/runner.mjs）执行；
+ * 未配置时就地执行（宿主直接跑 studio 的场景）。两条路都是 fail-closed，不做降级通过。
+ */
+async function runReview(reviewRequest, runtime, signal) {
+  const runner = (process.env.REVIEW_RUNNER_URL ?? '').trim();
+  if (!runner) return reviewProduction(reviewRequest, { runtimeDir: runtime, signal });
+  const response = await request(`${runner.replace(/\/+$/, '')}/review`, {
+    data: { request: reviewRequest },
+    headers: { 'x-review-key': process.env.REVIEW_RUNNER_TOKEN ?? '' },
+    timeout: 1500000,
+    signal,
+  });
+  const payload = await response.json();
+  if (!payload?.report) throw new Error('宿主评审运行器没有返回终审报告');
+  return payload;
+}
+
 export function createPipeline({ runtime, project, urls, key, lookup }) {
   const pathFor = (id, name) => join(runtime, 'jobs', id, name);
   const save = (id, name, value) => writeFile(pathFor(id, name), JSON.stringify(value, null, 2));
@@ -115,6 +136,32 @@ export function createPipeline({ runtime, project, urls, key, lookup }) {
   const bridge = async (stage, id, signal) => (await request(`${urls.render}/${stage}/${id}`, {
     method: 'POST', headers: { 'x-studio-key': key }, timeout: 660000, signal })).json();
   const fixture = join(project, '03_证据', 'I2_I3_集成验收_2026-12-07', 'inputs', 'dsl.json');
+
+  /**
+   * 素材描述符（C 竖屏安全区校核用）。asset-index 里是宿主绝对路径；
+   * 容器内不可读时按 STUDIO_ASSET_ROOT 下同名相对路径重定位，重定位失败就不进 map，
+   * 由调用方把"描述符不可读"如实记为 blocked，而不是当成通过。
+   */
+  function descriptorMap() {
+    const indexPath = join(runtime, 'asset-index.json');
+    const map = {};
+    if (!existsSync(indexPath)) return map;
+    let index;
+    try { index = JSON.parse(readFileSync(indexPath, 'utf8')); } catch { return map; }
+    const root = (process.env.STUDIO_ASSET_ROOT ?? '').trim();
+    for (const entry of Object.values(index.assets ?? {})) {
+      const declared = entry?.descriptor_path;
+      if (!declared || !entry?.ref) continue;
+      let file = declared;
+      if (!existsSync(file) && root) {
+        const tail = declared.replaceAll('\\', '/').split('/assets/')[1];
+        if (tail) file = join(root, tail);
+      }
+      if (!existsSync(file)) continue;
+      try { map[entry.ref] = JSON.parse(readFileSync(file, 'utf8')); } catch { /* 单条描述符损坏不拖垮整批 */ }
+    }
+    return map;
+  }
 
   async function video(workId, endpoint, data, signal, receiptName) {
     const receipt = receiptName ?? `${endpoint.replaceAll('/', '-')}.receipt.json`;
@@ -182,7 +229,36 @@ export function createPipeline({ runtime, project, urls, key, lookup }) {
     async compile(job, signal) {
       const result = await bridge('compile', job.id, signal);
       if (job.input.assets.some(asset => !result.assets.includes(asset))) throw new Error('实际编译资产与项目选择不一致');
-      return result;
+      // 竖屏安全区门禁（C/D-05）：编译后用同一份已确认 DSL 校验角色/道具/接触点是否落在 810×1440 可见窗口内。
+      // 只做检查并留下可定位到镜头/帧的报告；不自动改分镜。audioPolicy 之外单独用 compositionPolicy 控制是否强制。
+      let safety = null;
+      if (job.input.outputLayout === 'portrait') {
+        const dsl = await read(job.id, 'dsl.json').catch(error => {
+          if (error.code !== 'ENOENT') throw error;
+          return job.input.dsl ?? null;
+        });
+        if (!dsl) throw new Error('竖屏任务缺少 dsl.json，无法做安全区校核');
+        const descriptors = descriptorMap();
+        const reportable = (job.input.compositionPolicy ?? 'enforce') === 'report';
+        if (!Object.keys(descriptors).length) {
+          safety = { schema: 'portrait-safety/1', status: 'blocked', reason: '素材描述符不可读（容器内需挂载 assets 并设 STUDIO_ASSET_ROOT）',
+            generatedAt: new Date().toISOString() };
+          await save(job.id, 'portrait-safety.json', safety);
+          if (!reportable) throw new Error('竖屏安全区校核受阻：没有可读的素材描述符，无法判断角色/道具是否出画');
+        } else {
+          safety = validateDsl(dsl, descriptors, { profile: profileFor('portrait'), fps: result.fps ?? dsl.project?.fps ?? 30 });
+          await save(job.id, 'portrait-safety.json', safety);
+          if (safety.summary?.ok !== true && !reportable) {
+            const first = safety.summary?.firstBadShot ? `首个问题镜头 ${safety.summary.firstBadShot}` : '存在越界';
+            const advice = (safety.feedback ?? []).slice(0, 3).join('；');
+            throw new Error(`竖屏安全区校核未通过（${first}，${safety.summary?.findings ?? 0} 处）：${advice}。报告见 portrait-safety.json`);
+          }
+        }
+      }
+      return { ...result, portraitSafety: safety ? {
+        report: 'portrait-safety.json', status: safety.status ?? null, verdict: safety.summary?.verdict ?? null,
+        findings: safety.summary?.findings ?? null, firstBadShot: safety.summary?.firstBadShot ?? null,
+      } : null };
     },
     async render(job, signal) { return bridge('render', job.id, signal); },
     async voice(job, signal) {
@@ -342,17 +418,44 @@ export function createPipeline({ runtime, project, urls, key, lookup }) {
       return { output, audio: { mix: audio ?? null, verdict, report: report ? 'audio-film-audit.json' : null, subtitle: voice.subtitle ?? null } };
     },
     async quality(job, signal) {
-      const plan = job.stages.compile.result;
-      const voice = job.stages.voice.result;
-      const result = await video(job.id, '/quality/check', { input: job.stages.compose.result.output,
-        ...(voice.subtitle ? { subtitle: voice.subtitle } : {}), expect_fps: plan.fps, expect_duration: plan.frames / plan.fps }, signal);
-      await save(job.id, 'quality.json', result);
-      const verdict = result.result?.verdict ?? result.result?.status;
-      if (verdict !== 'pass') throw new Error(`成片技术质检未通过（${verdict ?? '报告缺少状态'}），请查看 quality.json`);
-      if (voice.audio && !result.result?.media?.audio) throw new Error('质检没有检测到要求的配音音轨');
-      const stream = result.result?.media?.video;
-      if (job.input.outputLayout === 'portrait' && stream?.width * 16 !== stream?.height * 9) throw new Error('质检没有检测到要求的 9:16 画幅');
-      return { report: 'quality.json', verdict };
+      // 生产终审（D/D-07/QA-01）：L1 技术门 + 字幕/锚点对齐 + 语义评审；无多模态模型时记录受阻，不伪造通过。
+      // 任一环节不可用都 fail-closed：L1 缺失直接失败，语义缺失记 blocked，最终仍需人工终审。
+      const reviewRequest = buildReviewRequest(job, {
+        runtimeDir: runtime,
+        outDir: join(runtime, 'jobs', job.id, 'review'),
+        mirrorDir: join(runtime, 'jobs', job.id),
+        model: lookup(job, 'reviewer') ?? null,
+      });
+      const review = await runReview(reviewRequest, runtime, signal);
+      const report = review.report;
+      if (report.hard_fail?.failed) {
+        const list = report.hard_fail.items
+          .map(item => `${item.basis}@${item.location?.time_start_ms ?? item.location?.frame_start ?? '-'}`)
+          .join('；');
+        const blocked = new Error(`成片终审命中硬失败（${list}）。报告已保留：quality-review.json / review-evidence.json`);
+        // 失败也要把终审结论带回任务记录，工作台才能在失败态显示拦截项（QA-01/UI-04）。
+        blocked.review = {
+          status: 'fail', technical_pass: report.verdict?.technical_pass === true,
+          verdict: report.verdict?.result ?? null, gate_decision: report.verdict?.gate_decision ?? null,
+          semantic: report.layers?.semantic?.status ?? null,
+          blocking: report.hard_fail.items.map(item => item.basis),
+          report: 'quality-review.json', evidence: 'review-evidence.json', l1: 'review-l1.json',
+          aesthetic_weighted: report.aesthetic_weighted ?? null,
+        };
+        throw blocked;
+      }
+      return {
+        report: 'quality-review.json',
+        evidence: 'review-evidence.json',
+        l1: 'review-l1.json',
+        verdict: report.verdict.result,
+        technicalPass: report.verdict.technical_pass,
+        finalStatus: report.verdict.final_state,
+        gateDecision: report.verdict.gate_decision,
+        blocking: (report.hard_fail?.items ?? []).map(item => item.basis),
+        semantic: report.layers?.semantic?.status ?? null,
+        aestheticWeighted: report.aesthetic_weighted ?? null,
+      };
     },
   };
 }
