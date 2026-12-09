@@ -1,4 +1,5 @@
 import { mkdir, readFile, writeFile, copyFile, unlink } from 'node:fs/promises';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import {
@@ -7,7 +8,7 @@ import {
 } from './audio.mjs';
 import { ensureAudioAssets, hash as digest } from './audio-sfx.mjs';
 import { buildReviewRequest, reviewProduction } from './review/index.mjs';
-import { profileFor, readDescriptors, validateDsl } from './safe-area.mjs';
+import { profileFor, validateDsl } from './safe-area.mjs';
 
 export async function request(url, { data, headers, timeout = 30000, signal, method } = {}) {
   const deadline = AbortSignal.timeout(timeout);
@@ -27,8 +28,7 @@ export async function request(url, { data, headers, timeout = 30000, signal, met
   return response;
 }
 
-export async function chat(config, messages, signal) {
-  if (!config?.url || !config?.model) throw new Error('请先为这个节点设置 Base URL 和模型');
+export async function chat(config, messages, signal) {  if (!config?.url || !config?.model) throw new Error('请先为这个节点设置 Base URL 和模型');
   const url = `${config.url.replace(/\/+$/, '').replace(/\/chat\/completions$/, '')}/chat/completions`;
   const response = await request(url, { data: { model: config.model, messages, stream: false },
     headers: config.key ? { authorization: `Bearer ${config.key}` } : {}, timeout: 150000, signal });
@@ -100,6 +100,25 @@ export function assembleVoice(lines, takes, duration, starts = []) {
   return { audio: wave(track, rate), cues, srt };
 }
 
+/**
+ * 终审执行：容器内 studio 没有 python/ffmpeg，L1 依赖宿主的 review-runtime。
+ * 配置了 REVIEW_RUNNER_URL 时交给宿主运行器（studio/review/runner.mjs）执行；
+ * 未配置时就地执行（宿主直接跑 studio 的场景）。两条路都是 fail-closed，不做降级通过。
+ */
+async function runReview(reviewRequest, runtime, signal) {
+  const runner = (process.env.REVIEW_RUNNER_URL ?? '').trim();
+  if (!runner) return reviewProduction(reviewRequest, { runtimeDir: runtime, signal });
+  const response = await request(`${runner.replace(/\/+$/, '')}/review`, {
+    data: { request: reviewRequest },
+    headers: { 'x-review-key': process.env.REVIEW_RUNNER_TOKEN ?? '' },
+    timeout: 1500000,
+    signal,
+  });
+  const payload = await response.json();
+  if (!payload?.report) throw new Error('宿主评审运行器没有返回终审报告');
+  return payload;
+}
+
 export function createPipeline({ runtime, project, urls, key, lookup }) {
   const pathFor = (id, name) => join(runtime, 'jobs', id, name);
   const save = (id, name, value) => writeFile(pathFor(id, name), JSON.stringify(value, null, 2));
@@ -117,6 +136,32 @@ export function createPipeline({ runtime, project, urls, key, lookup }) {
   const bridge = async (stage, id, signal) => (await request(`${urls.render}/${stage}/${id}`, {
     method: 'POST', headers: { 'x-studio-key': key }, timeout: 660000, signal })).json();
   const fixture = join(project, '03_证据', 'I2_I3_集成验收_2026-12-07', 'inputs', 'dsl.json');
+
+  /**
+   * 素材描述符（C 竖屏安全区校核用）。asset-index 里是宿主绝对路径；
+   * 容器内不可读时按 STUDIO_ASSET_ROOT 下同名相对路径重定位，重定位失败就不进 map，
+   * 由调用方把"描述符不可读"如实记为 blocked，而不是当成通过。
+   */
+  function descriptorMap() {
+    const indexPath = join(runtime, 'asset-index.json');
+    const map = {};
+    if (!existsSync(indexPath)) return map;
+    let index;
+    try { index = JSON.parse(readFileSync(indexPath, 'utf8')); } catch { return map; }
+    const root = (process.env.STUDIO_ASSET_ROOT ?? '').trim();
+    for (const entry of Object.values(index.assets ?? {})) {
+      const declared = entry?.descriptor_path;
+      if (!declared || !entry?.ref) continue;
+      let file = declared;
+      if (!existsSync(file) && root) {
+        const tail = declared.replaceAll('\\', '/').split('/assets/')[1];
+        if (tail) file = join(root, tail);
+      }
+      if (!existsSync(file)) continue;
+      try { map[entry.ref] = JSON.parse(readFileSync(file, 'utf8')); } catch { /* 单条描述符损坏不拖垮整批 */ }
+    }
+    return map;
+  }
 
   async function video(workId, endpoint, data, signal, receiptName) {
     const receipt = receiptName ?? `${endpoint.replaceAll('/', '-')}.receipt.json`;
@@ -193,17 +238,25 @@ export function createPipeline({ runtime, project, urls, key, lookup }) {
           return job.input.dsl ?? null;
         });
         if (!dsl) throw new Error('竖屏任务缺少 dsl.json，无法做安全区校核');
-        const descriptors = readDescriptors(null, join(runtime, 'asset-index.json'));
-        safety = validateDsl(dsl, descriptors, { profile: profileFor('portrait'), fps: result.fps ?? dsl.project?.fps ?? 30 });
-        await save(job.id, 'portrait-safety.json', safety);
-        if (safety.summary?.ok !== true && (job.input.compositionPolicy ?? 'enforce') !== 'report') {
-          const first = safety.summary?.firstBadShot ? `首个问题镜头 ${safety.summary.firstBadShot}` : '存在越界';
-          const advice = (safety.feedback ?? []).slice(0, 3).join('；');
-          throw new Error(`竖屏安全区校核未通过（${first}，${safety.summary?.findings ?? 0} 处）：${advice}。报告见 portrait-safety.json`);
+        const descriptors = descriptorMap();
+        const reportable = (job.input.compositionPolicy ?? 'enforce') === 'report';
+        if (!Object.keys(descriptors).length) {
+          safety = { schema: 'portrait-safety/1', status: 'blocked', reason: '素材描述符不可读（容器内需挂载 assets 并设 STUDIO_ASSET_ROOT）',
+            generatedAt: new Date().toISOString() };
+          await save(job.id, 'portrait-safety.json', safety);
+          if (!reportable) throw new Error('竖屏安全区校核受阻：没有可读的素材描述符，无法判断角色/道具是否出画');
+        } else {
+          safety = validateDsl(dsl, descriptors, { profile: profileFor('portrait'), fps: result.fps ?? dsl.project?.fps ?? 30 });
+          await save(job.id, 'portrait-safety.json', safety);
+          if (safety.summary?.ok !== true && !reportable) {
+            const first = safety.summary?.firstBadShot ? `首个问题镜头 ${safety.summary.firstBadShot}` : '存在越界';
+            const advice = (safety.feedback ?? []).slice(0, 3).join('；');
+            throw new Error(`竖屏安全区校核未通过（${first}，${safety.summary?.findings ?? 0} 处）：${advice}。报告见 portrait-safety.json`);
+          }
         }
       }
       return { ...result, portraitSafety: safety ? {
-        report: 'portrait-safety.json', verdict: safety.summary?.verdict ?? null,
+        report: 'portrait-safety.json', status: safety.status ?? null, verdict: safety.summary?.verdict ?? null,
         findings: safety.summary?.findings ?? null, firstBadShot: safety.summary?.firstBadShot ?? null,
       } : null };
     },
@@ -373,7 +426,7 @@ export function createPipeline({ runtime, project, urls, key, lookup }) {
         mirrorDir: join(runtime, 'jobs', job.id),
         model: lookup(job, 'reviewer') ?? null,
       });
-      const review = await reviewProduction(reviewRequest, { runtimeDir: runtime, signal });
+      const review = await runReview(reviewRequest, runtime, signal);
       const report = review.report;
       if (report.hard_fail?.failed) {
         const list = report.hard_fail.items

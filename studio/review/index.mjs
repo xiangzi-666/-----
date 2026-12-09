@@ -7,7 +7,7 @@
  */
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { runL1, sha256File } from './l1.mjs';
+import { resolveReviewRuntime, runL1, sha256File } from './l1.mjs';
 import { parseSrt, checkSubtitleAndAnchors } from './srt.mjs';
 import { buildBundle, runSemanticReview, summarizeHumanReview } from './semantic.mjs';
 import { buildProductionReport, writeReviewOutputs } from './report.mjs';
@@ -106,13 +106,16 @@ export async function reviewProduction(request, options = {}) {
   const videoHash = sha256File(request.video);
   const outDir = request.out_dir;
   mkdirSync(outDir, { recursive: true });
+  const reviewRuntimeRoot = resolveReviewRuntime();
 
   const l1 = await runL1({
     videoPath: request.video,
     subtitlePath: request.subtitle,
     expect: { width: expected.width, height: expected.height, fps: expected.fps, duration: expected.duration, frames: expected.frames, requireAudio: request.require_audio !== false },
     outDir, workId: request.job_id, projectId: request.project_id ?? 'production',
-    runtimeDir: options.runtimeDir,
+    // runL1 的 runtimeDir 同时充当 PYTHONPATH 与被读配置的根，必须指向 review-runtime 本体，
+    // 不能传制作台运行目录（否则模块与阈值都找不到）。
+    runtimeDir: reviewRuntimeRoot,
   });
 
   const probe = l1.report?.technical?.probe ?? {};

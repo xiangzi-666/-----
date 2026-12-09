@@ -37,19 +37,38 @@ function indexEntryRef(item) {
   return item?.ref ?? `${item?.asset_id ?? ''}@${item?.version ?? ''}`;
 }
 
+/**
+ * 素材索引里记录的是宿主绝对路径；制作台跑在容器里时这类路径不可读。
+ * 配置了 STUDIO_ASSET_ROOT（容器内挂载点）时，按 "…/assets/…" 之后的部分重定位，
+ * 只做路径换算，不编造描述符内容。
+ */
+function relocate(path) {
+  const root = (process.env.STUDIO_ASSET_ROOT ?? '').trim();
+  if (!root || !path) return null;
+  const tail = path.replaceAll('\\', '/').split('/assets/')[1];
+  if (!tail) return null;
+  return join(root, tail);
+}
+
 /** 读描述符：可读则解析并重算哈希，不可读只报状态，不猜内容。 */
 async function loadDescriptor(path) {
   if (!path) return { state: 'missing', path: null, error: null, json: null, sha256: null, size: null };
   if (!/\.json$/i.test(path)) return { state: 'unreadable', path, error: '描述符路径不是 JSON', json: null, sha256: null, size: null };
-  try {
-    const info = await stat(path);
-    if (!info.isFile()) return { state: 'unreadable', path, error: '描述符不是文件', json: null, sha256: null, size: null };
-    if (info.size > DESCRIPTOR_LIMIT) return { state: 'unreadable', path, error: `描述符超过 ${DESCRIPTOR_LIMIT} 字节`, json: null, sha256: null, size: info.size };
-    const bytes = await readFile(path);
-    return { state: 'loaded', path, error: null, json: JSON.parse(bytes.toString('utf8')), sha256: sha256(bytes), size: info.size };
-  } catch (error) {
-    return { state: 'unreadable', path, error: `${error.code ?? ''} ${error.message ?? error}`.trim(), json: null, sha256: null, size: null };
+  const candidates = [path, relocate(path)].filter(Boolean);
+  for (const candidate of candidates) {
+    try {
+      const info = await stat(candidate);
+      if (!info.isFile()) continue;
+      if (info.size > DESCRIPTOR_LIMIT) return { state: 'unreadable', path, error: `描述符超过 ${DESCRIPTOR_LIMIT} 字节`, json: null, sha256: null, size: info.size };
+      const bytes = await readFile(candidate);
+      return { state: 'loaded', path, error: null, json: JSON.parse(bytes.toString('utf8')), sha256: sha256(bytes), size: info.size };
+    } catch (error) {
+      if (candidate === candidates.at(-1)) {
+        return { state: 'unreadable', path, error: `${error.code ?? ''} ${error.message ?? error}`.trim(), json: null, sha256: null, size: null };
+      }
+    }
   }
+  return { state: 'unreadable', path, error: '描述符不可读', json: null, sha256: null, size: null };
 }
 
 function availabilityOf(item) {
