@@ -1381,6 +1381,10 @@ async function runsPage(ctx) {
       element('dt', {}, '创建 / 更新'), element('dd', {}, `${fmtDate(job.created)} / ${fmtDate(job.updated)}`)),
     stagePanel,
     job.error ? element('p', { class: 'notice' }, `${failedStageOf(job) ? steps[failedStageOf(job)] + '阶段 · ' : ''}${job.error}`) : null,
+    job.review ? element('p', { class: 'notice' }, `成片终审：${job.review.technical_pass ? '技术检查通过' : '技术检查未通过'} · `
+      + `${job.review.status === 'fail' ? '命中硬失败，阻止通过' : '待人工终审'}`
+      + `${job.review.semantic ? `（语义评审：${job.review.semantic}）` : ''}`
+      + `${(job.review.blocking ?? []).length ? `｜拦截项 ${job.review.blocking.join('、')}` : ''}`) : null,
     muted(nextActionText(job)),
     player?.node ?? null,
     group(

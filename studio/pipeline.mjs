@@ -6,6 +6,8 @@ import {
   planInfoCues, validateDesignSilence, planSound, auditAudio, keyTimes, classifySilence, DEFAULTS,
 } from './audio.mjs';
 import { ensureAudioAssets, hash as digest } from './audio-sfx.mjs';
+import { buildReviewRequest, reviewProduction } from './review/index.mjs';
+import { profileFor, readDescriptors, validateDsl } from './safe-area.mjs';
 
 export async function request(url, { data, headers, timeout = 30000, signal, method } = {}) {
   const deadline = AbortSignal.timeout(timeout);
@@ -182,7 +184,28 @@ export function createPipeline({ runtime, project, urls, key, lookup }) {
     async compile(job, signal) {
       const result = await bridge('compile', job.id, signal);
       if (job.input.assets.some(asset => !result.assets.includes(asset))) throw new Error('实际编译资产与项目选择不一致');
-      return result;
+      // 竖屏安全区门禁（C/D-05）：编译后用同一份已确认 DSL 校验角色/道具/接触点是否落在 810×1440 可见窗口内。
+      // 只做检查并留下可定位到镜头/帧的报告；不自动改分镜。audioPolicy 之外单独用 compositionPolicy 控制是否强制。
+      let safety = null;
+      if (job.input.outputLayout === 'portrait') {
+        const dsl = await read(job.id, 'dsl.json').catch(error => {
+          if (error.code !== 'ENOENT') throw error;
+          return job.input.dsl ?? null;
+        });
+        if (!dsl) throw new Error('竖屏任务缺少 dsl.json，无法做安全区校核');
+        const descriptors = readDescriptors(null, join(runtime, 'asset-index.json'));
+        safety = validateDsl(dsl, descriptors, { profile: profileFor('portrait'), fps: result.fps ?? dsl.project?.fps ?? 30 });
+        await save(job.id, 'portrait-safety.json', safety);
+        if (safety.summary?.ok !== true && (job.input.compositionPolicy ?? 'enforce') !== 'report') {
+          const first = safety.summary?.firstBadShot ? `首个问题镜头 ${safety.summary.firstBadShot}` : '存在越界';
+          const advice = (safety.feedback ?? []).slice(0, 3).join('；');
+          throw new Error(`竖屏安全区校核未通过（${first}，${safety.summary?.findings ?? 0} 处）：${advice}。报告见 portrait-safety.json`);
+        }
+      }
+      return { ...result, portraitSafety: safety ? {
+        report: 'portrait-safety.json', verdict: safety.summary?.verdict ?? null,
+        findings: safety.summary?.findings ?? null, firstBadShot: safety.summary?.firstBadShot ?? null,
+      } : null };
     },
     async render(job, signal) { return bridge('render', job.id, signal); },
     async voice(job, signal) {
@@ -342,17 +365,34 @@ export function createPipeline({ runtime, project, urls, key, lookup }) {
       return { output, audio: { mix: audio ?? null, verdict, report: report ? 'audio-film-audit.json' : null, subtitle: voice.subtitle ?? null } };
     },
     async quality(job, signal) {
-      const plan = job.stages.compile.result;
-      const voice = job.stages.voice.result;
-      const result = await video(job.id, '/quality/check', { input: job.stages.compose.result.output,
-        ...(voice.subtitle ? { subtitle: voice.subtitle } : {}), expect_fps: plan.fps, expect_duration: plan.frames / plan.fps }, signal);
-      await save(job.id, 'quality.json', result);
-      const verdict = result.result?.verdict ?? result.result?.status;
-      if (verdict !== 'pass') throw new Error(`成片技术质检未通过（${verdict ?? '报告缺少状态'}），请查看 quality.json`);
-      if (voice.audio && !result.result?.media?.audio) throw new Error('质检没有检测到要求的配音音轨');
-      const stream = result.result?.media?.video;
-      if (job.input.outputLayout === 'portrait' && stream?.width * 16 !== stream?.height * 9) throw new Error('质检没有检测到要求的 9:16 画幅');
-      return { report: 'quality.json', verdict };
+      // 生产终审（D/D-07/QA-01）：L1 技术门 + 字幕/锚点对齐 + 语义评审；无多模态模型时记录受阻，不伪造通过。
+      // 任一环节不可用都 fail-closed：L1 缺失直接失败，语义缺失记 blocked，最终仍需人工终审。
+      const reviewRequest = buildReviewRequest(job, {
+        runtimeDir: runtime,
+        outDir: join(runtime, 'jobs', job.id, 'review'),
+        mirrorDir: join(runtime, 'jobs', job.id),
+        model: lookup(job, 'reviewer') ?? null,
+      });
+      const review = await reviewProduction(reviewRequest, { runtimeDir: runtime, signal });
+      const report = review.report;
+      if (report.hard_fail?.failed) {
+        const list = report.hard_fail.items
+          .map(item => `${item.basis}@${item.location?.time_start_ms ?? item.location?.frame_start ?? '-'}`)
+          .join('；');
+        throw new Error(`成片终审命中硬失败（${list}）。报告已保留：quality-review.json / review-evidence.json`);
+      }
+      return {
+        report: 'quality-review.json',
+        evidence: 'review-evidence.json',
+        l1: 'review-l1.json',
+        verdict: report.verdict.result,
+        technicalPass: report.verdict.technical_pass,
+        finalStatus: report.verdict.final_state,
+        gateDecision: report.verdict.gate_decision,
+        blocking: (report.hard_fail?.items ?? []).map(item => item.basis),
+        semantic: report.layers?.semantic?.status ?? null,
+        aestheticWeighted: report.aesthetic_weighted ?? null,
+      };
     },
   };
 }
