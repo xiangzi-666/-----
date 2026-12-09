@@ -95,20 +95,27 @@ const hostChecks = await Promise.all(processServices.map(([name, def]) =>
   probeHttp(name, def.health, { headers: hostHeaders[name] ?? {} })));
 
 // 宿主 8102 属于 legacy，不作为生产健康项；正式视频服务只在容器网络内探测。
+// 容器网络内访问宿主服务时必须用 host.docker.internal；ports.json 里的 health 是宿主口径（127.0.0.1），
+// 直接在容器里用 127.0.0.1 会指向容器自身，必然 ECONNREFUSED。
+function containerHostUrl(definition) {
+  const url = new URL(definition.health);
+  url.hostname = 'host.docker.internal';
+  return url.toString();
+}
+
 const containerTargets = {};
 for (const [name, def] of Object.entries(services)) {
   if (def.health_layer === 'container' && def.health) containerTargets[name] = def.health;
 }
-containerTargets['host.renderer:18767'] = services['studio-renderer'].health;
-containerTargets['host.director:17861'] = services['director'].health;
-containerTargets['host.ops:8788'] = services['ops'].health;
-containerTargets['host.review-runner:8791'] = services['review-runner-8791'].health;
+for (const name of ['studio-renderer', 'director', 'ops', 'review-runner-8791']) {
+  containerTargets[`host.${name}`] = containerHostUrl(services[name]);
+}
 
 const studioContainer = services.studio.container;
 const n8nContainer = services.n8n.container;
 const containerChecks = [
   ...containerProbe(studioContainer, containerTargets),
-  ...containerProbe(n8nContainer, { 'host.ops:8788': services.ops.health }),
+  ...containerProbe(n8nContainer, { 'host.ops': containerHostUrl(services.ops) }),
 ];
 
 const containers = Object.fromEntries(
@@ -123,7 +130,7 @@ const requiredHost = new Set(
     .map(([name]) => name)
 );
 requiredHost.add('n8n');
-const requiredContainerNames = new Set(['studio-video', 'studio-portrait', 'host.renderer:18767', 'host.director:17861', 'host.ops:8788', 'host.review-runner:8791']);
+const requiredContainerNames = new Set(['studio-video', 'studio-portrait', 'host.studio-renderer', 'host.director', 'host.ops', 'host.review-runner-8791']);
 
 const failedHost = hostChecks.filter(item => requiredHost.has(item.name) && !item.ok);
 const isTts = item => /studio-tts/.test(item.name ?? '') || /studio-tts/.test(item.url ?? '');

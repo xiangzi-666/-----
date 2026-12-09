@@ -1,0 +1,202 @@
+{
+  "schema": "n8n-workflow-manifest/1",
+  "exported_at": "2026-12-09T16:13:00.119Z",
+  "n8n_version": "3.4.4",
+  "image_digest": "docker.n8n.io/n8nio/n8n@sha256:239af82b5092901ccf086942e1312a535faf6e329053ba653dad310eba119d19",
+  "source": "n8n:n8n:/home/node/.n8n/database.sqlite",
+  "count": 19,
+  "expected_count": 19,
+  "credential_policy": "仅允许 credential id/name 引用；禁止密码/Cookie/Token/JWT/PEM 值；允许普通 value/data 业务字段。",
+  "workflows": [
+    {
+      "id": "9iGsJQamcgAuMBeD",
+      "name": "W5 · 作品评审",
+      "active": true,
+      "updatedAt": "2026-12-08T05:29:45.397Z",
+      "file": "9iGsJQamcgAuMBeD-W5_作品评审.json",
+      "sha256": "afb15875d420a17cbeb31cc4775ab534e82eaf8d274f6cd1eaf37a57470c2320",
+      "source": "n8n:n8n:/home/node/.n8n/database.sqlite",
+      "n8n_version": "3.4.4"
+    },
+    {
+      "id": "AnimPngSmoke2026",
+      "name": "AnimationLab · PNG 转 MP4 验证",
+      "active": true,
+      "updatedAt": "2026-12-06T16:09:45.545Z",
+      "file": "AnimPngSmoke2026-AnimationLab_PNG_转_MP4_验证.json",
+      "sha256": "a32edc08a13bbe4e62876306ee12c169c24027b6b046e71f1a948c0262a7a752",
+      "source": "n8n:n8n:/home/node/.n8n/database.sqlite",
+      "n8n_version": "3.4.4"
+    },
+    {
+      "id": "AVkxuCrAE66A0le3",
+      "name": "W7 · 抖音发布",
+      "active": true,
+      "updatedAt": "2026-12-08T05:29:46.352Z",
+      "file": "AVkxuCrAE66A0le3-W7_抖音发布.json",
+      "sha256": "a58077b0d8461f5440018aa5f3c874acb4208610c4dfc47391dd8cce930b3df4",
+      "source": "n8n:n8n:/home/node/.n8n/database.sqlite",
+      "n8n_version": "3.4.4"
+    },
+    {
+      "id": "aX6MVFQSghJgn1ex",
+      "name": "DIR-04 · 导演实验与优化接口 v0.1",
+      "active": false,
+      "updatedAt": "2026-12-07T08:20:21.708Z",
+      "file": "aX6MVFQSghJgn1ex-DIR-04_导演实验与优化接口_v0_1.json",
+      "sha256": "9bd5ca7c5b3223ff693c9ea1cf90fc9716dabdea65fc9938a2b9dd3f3e7297f7",
+      "source": "n8n:n8n:/home/node/.n8n/database.sqlite",
+      "n8n_version": "3.4.4"
+    },
+    {
+      "id": "CBr7T1fnZRYhlHOY",
+      "name": "DIR-02 · 外部视频逆向学习接口 v0.1",
+      "active": false,
+      "updatedAt": "2026-12-07T08:17:03.433Z",
+      "file": "CBr7T1fnZRYhlHOY-DIR-02_外部视频逆向学习接口_v0_1.json",
+      "sha256": "462f8453d22ccf89c48d6f5bcf20f1b1d89f616d9d0e297103f655bb536c8cad",
+      "source": "n8n:n8n:/home/node/.n8n/database.sqlite",
+      "n8n_version": "3.4.4"
+    },
+    {
+      "id": "DouyinStudioV1",
+      "name": "W4 · 动画生产",
+      "active": true,
+      "updatedAt": "2026-12-08T05:29:44.971Z",
+      "file": "DouyinStudioV1-W4_动画生产.json",
+      "sha256": "cbf9debaf745584e6d300388be0351f85ce1bf627f70fa8388ef904fcfd1d5db",
+      "source": "n8n:n8n:/home/node/.n8n/database.sqlite",
+      "n8n_version": "3.4.4"
+    },
+    {
+      "id": "g9KpdUFjJRjUHncA",
+      "name": "W6 · 导演优化（独立）",
+      "active": true,
+      "updatedAt": "2026-12-08T05:29:45.902Z",
+      "file": "g9KpdUFjJRjUHncA-W6_导演优化_独立.json",
+      "sha256": "49bdfd9fb9ee37d753e5277bca474def4caccd5e66b8d12ff3ec17a7b3bc4a51",
+      "source": "n8n:n8n:/home/node/.n8n/database.sqlite",
+      "n8n_version": "3.4.4"
+    },
+    {
+      "id": "Iia4b9v3JVVhw3zc",
+      "name": "W8 · 作品数据回收",
+      "active": true,
+      "updatedAt": "2026-12-08T05:29:46.929Z",
+      "file": "Iia4b9v3JVVhw3zc-W8_作品数据回收.json",
+      "sha256": "a1ac6800b774ce149759bd935140f9406bd29c54b0ddb98a0473409a68cdad7a",
+      "source": "n8n:n8n:/home/node/.n8n/database.sqlite",
+      "n8n_version": "3.4.4"
+    },
+    {
+      "id": "IoF2s9OBmp8Q3EeD",
+      "name": "DIR-03 · 作品评审与反馈接口 v0.1",
+      "active": false,
+      "updatedAt": "2026-12-07T08:17:14.311Z",
+      "file": "IoF2s9OBmp8Q3EeD-DIR-03_作品评审与反馈接口_v0_1.json",
+      "sha256": "f8dd307ef61006b62d7c15bce93262a8f959d5b9bce48e6b709d28197781f7e7",
+      "source": "n8n:n8n:/home/node/.n8n/database.sqlite",
+      "n8n_version": "3.4.4"
+    },
+    {
+      "id": "jUUCddetwNRxj3UV",
+      "name": "WF-00_作品使用线",
+      "active": true,
+      "updatedAt": "2026-12-07T17:09:53.691Z",
+      "file": "jUUCddetwNRxj3UV-WF-00_作品使用线.json",
+      "sha256": "3dc2edddb539c5cb07cf768a91160d91709ad02bcc6428e7d10029568a0a73ba",
+      "source": "n8n:n8n:/home/node/.n8n/database.sqlite",
+      "n8n_version": "3.4.4"
+    },
+    {
+      "id": "jVx7Ldi5pJ9l6DfD",
+      "name": "WF-02_导演创作流水线",
+      "active": true,
+      "updatedAt": "2026-12-07T16:01:01.735Z",
+      "file": "jVx7Ldi5pJ9l6DfD-WF-02_导演创作流水线.json",
+      "sha256": "795568e1952df117b88d3cc26a37e5e045b28001acdf5ef05d95f7dee09e8a7d",
+      "source": "n8n:n8n:/home/node/.n8n/database.sqlite",
+      "n8n_version": "3.4.4"
+    },
+    {
+      "id": "KZTb7t9g8Vk01vcN",
+      "name": "W2 · 导演创作",
+      "active": true,
+      "updatedAt": "2026-12-08T05:29:44.555Z",
+      "file": "KZTb7t9g8Vk01vcN-W2_导演创作.json",
+      "sha256": "d35421864bd05f1bf8a57095359c711cd134db1565c9a75b225b9384752ef384",
+      "source": "n8n:n8n:/home/node/.n8n/database.sqlite",
+      "n8n_version": "3.4.4"
+    },
+    {
+      "id": "LHDaBYjU53zr7ZEG",
+      "name": "WF-01_主生产流水线",
+      "active": true,
+      "updatedAt": "2026-12-07T17:00:44.340Z",
+      "file": "LHDaBYjU53zr7ZEG-WF-01_主生产流水线.json",
+      "sha256": "021e4ee264d5d3626978ed3b93f357123c84880c0c6afe42d468b7229c5e07c1",
+      "source": "n8n:n8n:/home/node/.n8n/database.sqlite",
+      "n8n_version": "3.4.4"
+    },
+    {
+      "id": "MPCJ7jCDWt538OXD",
+      "name": "W0 · 选题策划",
+      "active": true,
+      "updatedAt": "2026-12-08T05:29:43.591Z",
+      "file": "MPCJ7jCDWt538OXD-W0_选题策划.json",
+      "sha256": "6680d7e40de55ea674cddec4350a12563d69f18fa6cd97885a3cba8f54a5e756",
+      "source": "n8n:n8n:/home/node/.n8n/database.sqlite",
+      "n8n_version": "3.4.4"
+    },
+    {
+      "id": "OEjhrNSRlXzx51as",
+      "name": "WF-03_创作能力进化流水线",
+      "active": true,
+      "updatedAt": "2026-12-07T17:00:44.629Z",
+      "file": "OEjhrNSRlXzx51as-WF-03_创作能力进化流水线.json",
+      "sha256": "4f541f9963954dd735ff419f2fc0b52c71dd01bbf91109e6c4bc1feeaa95062c",
+      "source": "n8n:n8n:/home/node/.n8n/database.sqlite",
+      "n8n_version": "3.4.4"
+    },
+    {
+      "id": "Rd9rX7cqF5piEu8s",
+      "name": "W1 · 剧本创作",
+      "active": true,
+      "updatedAt": "2026-12-08T05:29:44.128Z",
+      "file": "Rd9rX7cqF5piEu8s-W1_剧本创作.json",
+      "sha256": "161c2c05bf880e5592d5320238ade4b57b6c3a29674c26fde696d849b0c5c511",
+      "source": "n8n:n8n:/home/node/.n8n/database.sqlite",
+      "n8n_version": "3.4.4"
+    },
+    {
+      "id": "XNajE3moqjFK9H82",
+      "name": "DIR-CORE · 知识与决策中心接口 v0.1",
+      "active": false,
+      "updatedAt": "2026-12-07T08:16:54.049Z",
+      "file": "XNajE3moqjFK9H82-DIR-CORE_知识与决策中心接口_v0_1.json",
+      "sha256": "8545eca586a45fa591b4547fb58c6f25661637db8d3ec65550459d76e36089cc",
+      "source": "n8n:n8n:/home/node/.n8n/database.sqlite",
+      "n8n_version": "3.4.4"
+    },
+    {
+      "id": "xYJF00P1vBIKnQM1",
+      "name": "AnimationLab · 像素动画导演 v0.1",
+      "active": false,
+      "updatedAt": "2026-12-07T08:26:42.720Z",
+      "file": "xYJF00P1vBIKnQM1-AnimationLab_像素动画导演_v0_1.json",
+      "sha256": "2cbe7b5a2d2b0c29602eadb8767a22099540e0f5d2a953da4dd031806c02a6c7",
+      "source": "n8n:n8n:/home/node/.n8n/database.sqlite",
+      "n8n_version": "3.4.4"
+    },
+    {
+      "id": "ZdGN4D3pgTJLd786",
+      "name": "调度 · 恢复执行",
+      "active": true,
+      "updatedAt": "2026-12-08T05:29:47.308Z",
+      "file": "ZdGN4D3pgTJLd786-调度_恢复执行.json",
+      "sha256": "5650e44f67c6cb75fdb9a3286c95490376cb72a90502a7e3de4e92e9fa0fe527",
+      "source": "n8n:n8n:/home/node/.n8n/database.sqlite",
+      "n8n_version": "3.4.4"
+    }
+  ]
+}

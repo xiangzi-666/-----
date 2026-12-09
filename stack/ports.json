@@ -212,8 +212,9 @@
       "kind": "container",
       "managed": false,
       "group": "external-dependency",
-      "container": "postgres",
-      "note": "外部依赖占位；实际容器名以 n8n compose 为准，down 默认不动。"
+      "container": "pg-local",
+      "host_port": 5432,
+      "note": "外部依赖；down 默认不动。实际容器名以 n8n compose 为准。"
     },
     "video-service": {
       "kind": "container",

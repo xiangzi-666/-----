@@ -61,10 +61,17 @@ const n8nVersion = normalizeVersion(injected('T1_INJECT_N8N_VERSION') ?? n8nVers
 add('n8n_version', n8nVersionResult.ok && n8nVersion === versions.n8n.version,
   versions.n8n.version, n8nVersionResult.ok ? n8nVersion : n8nVersionResult.stderr);
 
-const digestResult = run('docker', ['image', 'inspect', n8nContainer, '--format', '{{index .RepoDigests 0}}']);
+// 镜像摘要必须按镜像引用查（容器名不是镜像名），并同时核对运行中容器的镜像 ID。
+const n8nImageRef = versions.n8n.image.split('@')[0];
+const digestResult = run('docker', ['image', 'inspect', n8nImageRef, '--format', '{{index .RepoDigests 0}}']);
 const digestText = injected('T1_INJECT_N8N_DIGEST') ?? digestResult.stdout;
 const digestOk = digestResult.ok && digestText.includes(versions.n8n.expected_digest.replace('sha256:', ''));
 add('n8n_image_digest', digestOk, versions.n8n.expected_digest, digestResult.ok ? digestText : digestResult.stderr);
+
+const runningImage = run('docker', ['inspect', '--format', '{{.Image}}', n8nContainer]);
+const runningImageId = runningImage.ok ? runningImage.stdout.trim().replace('sha256:', '') : runningImage.stderr;
+add('n8n_running_image', runningImage.ok && runningImageId === versions.n8n.expected_digest.replace('sha256:', ''),
+  versions.n8n.expected_digest, runningImageId);
 
 // 4. Python 实际版本。
 const pythonResult = run(versions.python.path, ['--version']);
@@ -151,12 +158,13 @@ if (manifest) {
 
   const index = new Map(manifest.workflows?.map(item => [String(item.id), item]) ?? []);
   const drift = [];
+  // 清单里 active 是布尔值，SQLite 里是 0/1，比较前统一成布尔语义。
+  const asBool = value => (value === true || value === 1 || value === '1' || value === 'true');
   for (const row of dbRows) {
     const entry = index.get(String(row.id));
     if (!entry) { drift.push(`${row.id}:missing-in-manifest`); continue; }
-    for (const field of ['name', 'active']) {
-      if (String(entry[field]) !== String(row[field])) drift.push(`${row.id}:${field}`);
-    }
+    if (String(entry.name) !== String(row.name)) drift.push(`${row.id}:name`);
+    if (asBool(entry.active) !== asBool(row.active)) drift.push(`${row.id}:active`);
   }
   add('workflow_fields', drift.length === 0 && !dbError, 'no drift', dbError ? `db-error: ${dbError}` : (drift.join(', ') || 'no drift'));
   if (!countOk || drift.length || dbError) {

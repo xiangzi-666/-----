@@ -40,7 +40,9 @@ run('docker', ['exec', n8nContainer, 'sh', '-c', `rm -rf ${containerExportDir} &
 run('docker', ['exec', n8nContainer, 'n8n', 'export:workflow', '--all', '--separate', '--pretty', `--output=${containerExportDir}`]);
 
 const n8nVersion = run('docker', ['exec', n8nContainer, 'n8n', '--version']).split(/\s+/).at(-1);
-const digest = run('docker', ['image', 'inspect', n8nContainer, '--format', '{{index .RepoDigests 0}}']);
+// 摘要按镜像引用查；容器名不是镜像名。
+const n8nImageRef = versions.n8n.image.split('@')[0];
+const digest = run('docker', ['image', 'inspect', n8nImageRef, '--format', '{{index .RepoDigests 0}}']);
 const source = `n8n:${n8nContainer}:/home/node/.n8n/database.sqlite`;
 
 const tempDir = mkdtempSync(join(tmpdir(), 't11-n8n-export-'));

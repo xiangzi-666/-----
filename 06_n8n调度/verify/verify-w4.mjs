@@ -25,7 +25,12 @@ const n8nContainer = ports.services.n8n.container;
 function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
 
 async function fetchJson(url, options = {}) {
-  const response = await fetch(url, { ...options, signal: AbortSignal.timeout(options.timeout ?? 20000) });
+  const response = await fetch(url, {
+    ...options,
+    // 制作台要求写操作带 x-studio-request 头；否则返回 403「请求缺少制作台标识」。
+    headers: { 'x-studio-request': '1', ...(options.headers ?? {}) },
+    signal: AbortSignal.timeout(options.timeout ?? 20000),
+  });
   const text = await response.text();
   let body;
   try { body = JSON.parse(text); } catch { body = text.slice(0, 500); }
@@ -41,10 +46,15 @@ function run(command, commandArgs, options = {}) {
 async function pickAssets() {
   const result = await fetchJson(`${studioBase}/api/resources`);
   if (result.status !== 200 || !Array.isArray(result.body)) return [];
-  return result.body
-    .filter(item => item && item.id && item.archived !== true && /^[0-9a-f-]{36}$/i.test(String(item.id)))
-    .slice(0, 2)
-    .map(item => String(item.id));
+  // 资产 id 形如 character/pilot_scout@1，取已交付且未归档的真实目录项。
+  const usable = result.body.filter(item => item && item.id && item.archived !== true && !/^@/.test(String(item.id)));
+  const byKind = {};
+  for (const item of usable) {
+    const kind = String(item.kind ?? 'other');
+    if (!byKind[kind]) byKind[kind] = item.id;
+  }
+  const picked = Object.values(byKind).slice(0, 3);
+  return picked;
 }
 
 async function createJob() {
@@ -82,16 +92,31 @@ async function findExecution(jobId, startedAfter) {
   const { tmp, dbPath } = copyN8nDb();
   try {
     const db = new DatabaseSync(dbPath, { readOnly: true });
+    // n8n 3.x 把执行数据放在 execution_data（executionId 关联），execution_entity 没有 data 列。
     const rows = db.prepare(`
-      SELECT id, workflowId, mode, status, startedAt, stoppedAt, data
-      FROM execution_entity
-      WHERE workflowId = 'DouyinStudioV1' AND mode = 'webhook' AND data LIKE ?
-      ORDER BY startedAt DESC LIMIT 20
-    `).all(`%${jobId}%`);
+      SELECT e.id, e.workflowId, e.mode, e.status, e.startedAt, e.stoppedAt,
+             d.data, d.workflowData
+      FROM execution_entity e
+      LEFT JOIN execution_data d ON d.executionId = e.id
+      WHERE e.workflowId = 'DouyinStudioV1' AND e.mode = 'webhook'
+      ORDER BY e.startedAt DESC LIMIT 30
+    `).all();
     db.close();
     return rows
-      .map(row => ({ ...row, data: String(row.data ?? '').slice(0, 2000) }))
-      .filter(row => !startedAfter || !row.startedAt || Date.parse(row.startedAt) >= startedAfter - 60000);
+      .filter(row => !jobId || String(row.data ?? '').includes(jobId) || String(row.workflowData ?? '').includes(jobId))
+      // 传入既有 job id 时不再按时间窗过滤：该 job 的 execution 可能早于本次脚本启动时间。
+      .filter(row => !startedAfter || givenJobId || !row.startedAt
+        || Date.parse(row.startedAt.replace(' ', 'T') + 'Z') >= startedAfter - 60000)
+      .map(row => ({
+        id: row.id,
+        workflowId: row.workflowId,
+        mode: row.mode,
+        status: row.status,
+        startedAt: row.startedAt,
+        stoppedAt: row.stoppedAt,
+        binds_job: Boolean(jobId && (String(row.data ?? '').includes(jobId) || String(row.workflowData ?? '').includes(jobId))),
+        data_excerpt: String(row.data ?? '').slice(0, 1200),
+      }));
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
@@ -164,7 +189,13 @@ try {
   const stageNames = ['direct', 'review', 'compile', 'render', 'voice', 'compose', 'quality'];
   const stages = Object.fromEntries(stageNames.map(name => [name, finalJob.stages?.[name]?.status ?? 'not_run']));
   const businessOk = finalJob.status === 'succeeded' && stages.quality === 'succeeded';
-  const schedulingOk = executions.some(item => item.workflowId === 'DouyinStudioV1' && item.mode === 'webhook');
+  const failedStage = stageNames.find(name => stages[name] === 'failed') ?? null;
+  // 调度结果与业务结果分开判定：n8n 真实收到 webhook 并推进即调度成功；
+  // 成片质量、导演产出等属业务结果，可能因 P2/P3 已知缺陷失败，不得混为一谈。
+  const execution = executions.find(item => item.binds_job) ?? executions[0] ?? null;
+  const schedulingOk = Boolean(execution)
+    && execution.workflowId === 'DouyinStudioV1'
+    && execution.mode === 'webhook';
 
   const report = {
     at: new Date().toISOString(),
@@ -175,12 +206,21 @@ try {
     webhook_url: webhookUrl,
     request: { id: job.id, dispatch_redacted: Boolean(payload?.dispatch), mode: payload?.mode },
     webhook_response: webhookResponse,
+    n8n_execution: execution ? {
+      id: execution.id,
+      workflowId: execution.workflowId,
+      mode: execution.mode,
+      status: execution.status,
+      startedAt: execution.startedAt,
+      stoppedAt: execution.stoppedAt,
+      binds_job: execution.binds_job,
+    } : null,
     n8n_executions: executions,
     studio_job: {
       id: finalJob.id,
       status: finalJob.status,
       error: finalJob.error ?? null,
-      failed_stage: stageNames.find(name => stages[name] === 'failed') ?? null,
+      failed_stage: failedStage,
       stages,
     },
     final_video: finalJob.status === 'succeeded' ? probeFinal(finalJob.id) : { exists: false, note: '任务未成功，无成片' },
