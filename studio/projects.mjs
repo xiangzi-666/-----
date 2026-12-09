@@ -1,8 +1,9 @@
 import { randomUUID, createHash } from 'node:crypto';
-import { getRecord, listRecords, putRecord, fail } from './db.mjs';
+import { appendEvent, getRecord, insertVersioned, listRecords, putRecord, saveVersioned, fail } from './db.mjs';
+import { PLAN_STATUSES, assertPlanTransition } from './businessState.mjs';
 
 const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/;
-const PLAN_STATUS = ['draft', 'submitted', 'approved', 'revised'];
+const PLAN_STATUS = PLAN_STATUSES;
 
 function now() { return new Date().toISOString(); }
 
@@ -84,7 +85,8 @@ export async function projectApi(method, path, body, deps) {
       id: randomUUID(), name, brief: String(body.brief ?? '').trim().slice(0, 10000),
       archived: false, createdAt: now(), updatedAt: now(),
     };
-    putRecord(db, 'projects', record.id, record);
+    insertVersioned(db, 'projects', record.id, record);
+    appendEvent(db, { type: 'project.created', projectId: record.id, detail: { name: record.name } });
     return { status: 201, body: record };
   }
 
@@ -121,6 +123,7 @@ export async function projectApi(method, path, body, deps) {
         parentId, status: 'draft', createdAt: now(),
       };
       putRecord(db, 'script_versions', record.id, record);
+      appendEvent(db, { type: 'script.created', projectId: id, detail: { scriptVersionId: record.id, versionNo: record.versionNo } });
       return { status: 201, body: record };
     }
 
@@ -142,6 +145,25 @@ export async function projectApi(method, path, body, deps) {
     }
     if (!body.dsl || typeof body.dsl !== 'object') throw fail(400, '方案缺少 DSL 文档');
     if (body.plan !== undefined && (typeof body.plan !== 'object' || body.plan === null)) throw fail(400, '导演展示方案必须是 JSON 对象');
+    if (body.jobId !== undefined && body.jobId !== null) {
+      if (!uuid.test(String(body.jobId)) || !getRecord(db, 'jobs', String(body.jobId))) throw fail(400, 'jobId 无效：方案不能引用不存在的任务');
+    }
+    const directorTaskId = typeof body.directorTaskId === 'string' && body.directorTaskId.trim() ? body.directorTaskId.trim() : null;
+    const dslSha256 = createHash('sha256').update(JSON.stringify(body.dsl)).digest('hex');
+
+    // 幂等：同一项目 + 同一导演任务只允许一个方案版本。重复提交（W2 重试）返回原版本，不重复写业务数据。
+    if (directorTaskId) {
+      const existing = listRecords(db, 'plan_versions')
+        .find(plan => plan.projectId === projectId && plan.directorTaskId === directorTaskId);
+      if (existing) {
+        if (existing.dslSha256 && existing.dslSha256 !== dslSha256) {
+          throw fail(409, '同一导演任务提交了不同 DSL；返工请创建新的导演任务与版本，不能覆盖已保存方案');
+        }
+        appendEvent(db, { type: 'plan.reused', projectId, planId: existing.id, versionId: existing.id, directorTaskId, detail: { reason: 'duplicate directorTaskId' } });
+        return { status: 200, body: { ...existing, reused: true } };
+      }
+    }
+
     const parent = parentId ? getRecord(db, 'plan_versions', parentId) : null;
     const diff = parent ? diffPlans(parent.dsl, body.dsl) : null;
     const record = {
@@ -151,19 +173,25 @@ export async function projectApi(method, path, body, deps) {
       // 旧实现把展示方案当成 DSL 保存，导致 W4 编译失败；此处不再复用同一字段。
       dsl: body.dsl,
       plan: body.plan ?? null,
-      dslSha256: createHash('sha256').update(JSON.stringify(body.dsl)).digest('hex'),
+      dslSha256,
       source: ['agent', 'import', 'manual'].includes(body.source) ? body.source : 'manual',
       parentId, diff,
       status: PLAN_STATUS.includes(body.status) ? body.status : 'draft',
       reviewNotes: body.reviewNotes ?? null,
       jobId: body.jobId ?? null,
-      directorTaskId: typeof body.directorTaskId === 'string' ? body.directorTaskId : null,
+      directorTaskId,
+      // productionId 是导演侧生产工作区 id（历史字段），不是 studio jobId；
+      // 任务关联只认 input.planVersionId / input.directorTaskId，读模型会标记该字段不可当 jobId 使用。
       productionId: typeof body.productionId === 'string' ? body.productionId : null,
       preview: body.preview && typeof body.preview === 'object' ? body.preview : null,
       toolUsage: Array.isArray(body.toolUsage) ? body.toolUsage.slice(0, 200) : [],
       createdAt: now(), updatedAt: now(),
     };
-    putRecord(db, 'plan_versions', record.id, record);
+    insertVersioned(db, 'plan_versions', record.id, record);
+    appendEvent(db, {
+      type: 'plan.created', projectId, planId: record.id, versionId: record.id,
+      status: record.status, detail: { versionNo: record.versionNo, parentId, directorTaskId, source: record.source },
+    });
     return { status: 201, body: record };
   }
 
@@ -179,17 +207,33 @@ export async function projectApi(method, path, body, deps) {
     }
     if (method === 'PUT') {
       const next = { ...plan };
+      const previousStatus = plan.status;
       if (body.status !== undefined) {
         if (!PLAN_STATUS.includes(body.status)) throw fail(400, '方案状态无效');
+        // 状态机：只允许设计文档定义的迁移，approved 不得静默回退为 draft/submitted。
+        assertPlanTransition(plan.status, body.status);
         next.status = body.status;
       }
       if (body.reviewNotes !== undefined) next.reviewNotes = String(body.reviewNotes).slice(0, 5000);
-      if (body.jobId !== undefined) next.jobId = body.jobId;
+      if (body.jobId !== undefined) {
+        if (body.jobId !== null && (!uuid.test(String(body.jobId)) || !getRecord(db, 'jobs', String(body.jobId)))) {
+          throw fail(400, 'jobId 无效：方案不能引用不存在的任务');
+        }
+        next.jobId = body.jobId;
+      }
       // 预演发生在方案保存之后：godot_preview 完成后把真实帧信息回填到同一方案版本。
       if (body.preview !== undefined) next.preview = body.preview && typeof body.preview === 'object' ? body.preview : null;
       next.updatedAt = now();
-      putRecord(db, 'plan_versions', id, next);
-      return { status: 200, body: next };
+      // 可选乐观锁：调用方传 rev 时，版本不符直接 409，不覆盖并发写入。
+      const expectedRev = Number.isInteger(body.rev) ? body.rev : undefined;
+      const rev = saveVersioned(db, 'plan_versions', id, next, expectedRev);
+      if (next.status !== previousStatus) {
+        appendEvent(db, {
+          type: 'plan.status.changed', projectId: plan.projectId, planId: id, versionId: id,
+          status: next.status, actor: 'studio.planApi', detail: { from: previousStatus, to: next.status, rev },
+        });
+      }
+      return { status: 200, body: { ...next, rev } };
     }
   }
 
