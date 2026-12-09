@@ -1,0 +1,21 @@
+{
+  "config_path": "E:\\AnimationLab\\review-runtime\\config\\review.config.json",
+  "base_url": "http://127.0.0.1:8102",
+  "output_dir": "E:\\AnimationLab\\review-runtime\\out",
+  "staging": "E:\\抖音流水线\\.studio-runtime\\review-evidence\\videos\\review-staging",
+  "staging_rel": "videos/review-staging",
+  "mounts": [
+    {
+      "windows_root": "E:\\AnimationLab\\renders",
+      "container_root": "/data/renders"
+    },
+    {
+      "windows_root": "E:\\抖音流水线\\.studio-runtime\\review-evidence",
+      "container_root": "/data"
+    }
+  ],
+  "profiles": [
+    "final-cut-29s",
+    "fixture-320x180-30fps"
+  ]
+}

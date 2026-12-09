@@ -1,0 +1,28 @@
+count 20
+keys ['config', 'created', 'dispatch', 'error', 'execution', 'id', 'input', 'notes', 'parent', 'review', 'stages', 'status', 'updated']
+status {'succeeded': 16, 'failed': 3, 'cancelled': 1}
+SUMMARY
+{"id": "0dbf74cf-32b8-47ca-a838-f31d4b7cd645", "status": "succeeded", "error": ""}
+{"id": "199bc290-1171-4206-b83b-3de146a02dc4", "status": "failed", "error": "host.docker.internal HTTP 422：REJECTED\r\n  [STAGE_MISMATCH] @ $.project project 画布 180x320，production-ir/1 固定 320x180\r\n"}
+{"id": "9201f632-f909-4e4d-a6e2-c9774f34d60a", "status": "failed", "error": "成片技术质检未通过（warn），请查看 quality.json"}
+{"id": "61cbbc4a-b25e-4de4-ba3f-63441dc39c32", "status": "failed", "error": "成片技术质检未通过（warn），请查看 quality.json"}
+{"id": "b065085a-b095-447a-ba50-8f0af955a386", "status": "succeeded", "error": ""}
+{"id": "72d1f3be-2e7f-48dd-962c-4068fb22cbfc", "status": "succeeded", "error": ""}
+{"id": "c460eb87-b361-4706-9f70-33a147fab974", "status": "succeeded", "error": ""}
+{"id": "b106bb05-5ae3-45e0-8aa1-9b22b7531fc9", "status": "succeeded", "error": ""}
+{"id": "46e3c655-fcb1-4b6a-b6c3-02cbbc39746b", "status": "succeeded", "error": ""}
+{"id": "7c0273c0-2471-4319-b9c1-eb719177ccd7", "status": "succeeded", "error": ""}
+{"id": "75c06478-288f-4f44-ac72-0cfb6b96f801", "status": "succeeded", "error": ""}
+{"id": "77145e32-f8db-43e3-be07-f977422444c4", "status": "succeeded", "error": ""}
+{"id": "7ba9b664-b4ab-42ad-bd15-1f142afd93b8", "status": "succeeded", "error": ""}
+{"id": "03d7615a-ed11-4330-b302-5ed770e2e6ed", "status": "succeeded", "error": ""}
+{"id": "ea607f3a-0709-4dc6-b0f5-ea77361d7cfc", "status": "succeeded", "error": ""}
+{"id": "e902af04-7e44-40d2-98fa-50c5975fe269", "status": "succeeded", "error": ""}
+{"id": "71aed8b2-5669-498e-9aeb-80af68af49e6", "status": "succeeded", "error": ""}
+{"id": "55b059ca-1329-4bb1-b988-a1bbb4d7cc53", "status": "succeeded", "error": ""}
+{"id": "7fe18100-c00b-4767-91ec-7345cbefb072", "status": "cancelled", "error": ""}
+{"id": "b376588a-ac54-af79-9486-76147ad2f43c", "status": "succeeded", "error": ""}
+created_range 2026-12-07T19:15:56.113Z 2026-12-09T08:11:46.788Z samples ['2026-12-07T19:15:56.113Z', '2026-12-07T19:31:02.278Z']
+updated_range 2026-12-07T19:20:25.579Z 2026-12-09T08:12:17.886Z samples ['2026-12-07T19:20:25.579Z', '2026-12-07T19:31:02.556Z']
+status_by_id_count 20
+dir_count 64

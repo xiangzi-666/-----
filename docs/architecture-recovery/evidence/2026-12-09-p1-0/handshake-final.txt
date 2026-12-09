@@ -1,0 +1,13 @@
+### FINAL handshake check
+2026-12-09T21:17:04+08:00
+4e9849d6d969889e9456a92b2bb863384c041061 2026-12-09 21:15:45 +0800 feat(T1-1): deliver static startup table handshake
+## task/T1-1-stack-manager...origin/task/T1-1-stack-manager
+ M "06_n8n\350\260\203\345\272\246/verify/stack-health.mjs"
+?? "06_n8n\350\260\203\345\272\246/verify/stack-versions.mjs"
+?? stack/versions.json
+PRESENT /e/抖音流水线/.worktrees/T1-1/docs/architecture-recovery/evidence/2026-12-09-p1-1/startup-table-ready.md
+PRESENT /e/抖音流水线/.worktrees/T1-1/stack/ports.json
+PRESENT /e/抖音流水线/.worktrees/T1-1/06_n8n调度/verify/verify-startup-table.mjs
+$ git ls-remote
+4e9849d6d969889e9456a92b2bb863384c041061	refs/heads/task/T1-1-stack-manager
+lsremote_exit=0

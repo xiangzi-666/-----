@@ -1,0 +1,88 @@
+# T1-0 真实命令清单（2026-12-09 21:08–21:16 +0800）
+
+工作目录缩写：R=`E:\抖音流水线`，W=`R\.worktrees\T1-0`，E=`W\docs\architecture-recovery\evidence\2026-12-09-p1-0`。
+以下为实际执行的关键命令；原始输出见同目录对应文件。
+
+## 基线与分支
+
+```bash
+git -C "$R" status --short --branch
+git -C "$R" rev-parse HEAD
+git -C "$R" cat-file -t 81f76b83a89a24cc7ffc84591ee1083f369f8c3b
+git -C "$R" worktree list
+git -C "$R" worktree add -b task/T1-0-runtime-cleanup "$R/.worktrees/T1-0" 81f76b83a89a24cc7ffc84591ee1083f369f8c3b
+git -C "$W" rev-parse HEAD
+git -C "$W" rev-parse --abbrev-ref HEAD
+printf '%s\n' 81f76b83a89a24cc7ffc84591ee1083f369f8c3b > "$E/base-sha.txt"
+git -C "$R" show 81f76b8:docs/architecture-recovery/tasks.json
+git -C "$R" show 81f76b8:docs/architecture-recovery/service-source.json
+```
+
+## C 盘证据冻结
+
+```bash
+find "$C" -type f | wc -l
+find "$C" -type d | wc -l
+find "$C" -type f -printf '%T@ %TY-%Tm-%TdT%TH:%TM:%TS %s %P\n' | sort -k4 > "$E/c-drive-evidence-fingerprint.before.txt"
+# 完成后同命令生成 .after.txt，并以 sed -E 's/^[^ ]+ [^ ]+ [^ ]+ //' 提取路径做 diff（0 行差异）
+```
+
+## 评审根切换
+
+```bash
+cp -p "$Ccfg" "$Ccfg.bak"
+# 用精确字符串替换把 mounts[1].windows_root 与 staging.windows_dir 改为 E 盘新根
+diff -u "$Ccfg.bak" "$Ccfg" > "$E/review-config.diff"
+cp -p "$Ccfg.bak" "$E/review.config.json.bak"
+sha256sum "$Ccfg" "$Ccfg.bak"
+cd /e/AnimationLab/review-runtime && PYTHONPATH=/e/AnimationLab/review-runtime "$PY" -m review_runtime config > "$E/review-config-effective.txt" 2>&1
+```
+
+## 六仓备份与恢复
+
+```bash
+for repo in director-agent dsl-compiler review-runtime contracts assets tools/ir-runtime; do
+  git -C "/e/AnimationLab/$repo" bundle create "/d/T1-0-backup-20261209/$name.bundle" --all
+  sha256sum "/d/T1-0-backup-20261209/$name.bundle"
+  git clone "/d/T1-0-backup-20261209/$name.bundle" "/d/T1-0-restore-drill-20261209/$name"
+  git -C "/d/T1-0-restore-drill-20261209/$name" rev-parse 'p0-20261209^{commit}'
+  git -C "/d/T1-0-restore-drill-20261209/$name" fsck --full --no-dangling
+done
+```
+
+完整逐仓输出：`six-repos-backup-restore.txt`。
+
+## 8787 历史任务与服务盘点
+
+```bash
+"$PY" - <<'PY'  # sqlite3.connect('file:E:/抖音流水线/.studio-runtime/studio.sqlite?mode=ro', uri=True)
+...  # 只读查询 jobs 表 count/status/created/updated
+PY
+curl -s -m 8 http://127.0.0.1:8787/api/health
+docker version --format '{{.Server.Version}}'
+docker ps -a --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}'
+Get-NetTCPConnection -State Listen | Where-Object { $_.LocalPort -in 8102,8787,8790,8791 }
+```
+
+## 握手与环境复核
+
+```bash
+git -C "$T11" log -5 --format='%H %ci %s'
+git -C "$T11" status --short --branch
+ls -la "$T11/stack/ports.json" "$T11/06_n8n调度/verify/verify-startup-table.mjs" "$T11/docs/architecture-recovery/evidence/2026-12-09-p1-1/startup-table-ready.md"
+cd "$T11" && node './06_n8n调度/verify/verify-startup-table.mjs' --json
+git -C "$T11" ls-remote origin refs/heads/task/T1-1-stack-manager
+```
+
+输出见 `handshake-recheck.txt`、`handshake-prerun.txt`。信息性预跑不替代握手。
+
+## 回归与校验（在 W 执行）
+
+```bash
+node --test studio/model-capability.test.mjs studio/resource-meta.test.mjs studio/safe-area.test.mjs studio/verify-audio.test.mjs studio/verify-pipeline-audio.test.mjs studio/verify-plan-production.test.mjs studio/verify-timing.test.mjs studio/review/tests/*.test.mjs
+cd studio && "$PY" test_portrait_geometry.py
+node docs/architecture-recovery/verify/validate-tasks.mjs
+node docs/architecture-recovery/verify/validate-tasks.mjs --strict-docs
+```
+
+结果：Node 85 pass / 0 fail；Python 6 OK；校验器两次均 0 error。
