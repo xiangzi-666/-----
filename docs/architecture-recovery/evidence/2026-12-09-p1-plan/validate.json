@@ -1,0 +1,17 @@
+{
+  "at": "2026-12-09T11:34:21.727Z",
+  "planPath": "E:\\抖音流水线\\docs\\architecture-recovery\\tasks.json",
+  "mainCommit": "e9e8000",
+  "counts": {
+    "tasks": 26,
+    "gates": 2,
+    "sharedFiles": 45
+  },
+  "summary": {
+    "ok": true,
+    "errors": 0,
+    "warnings": 0
+  },
+  "errors": [],
+  "warnings": []
+}
