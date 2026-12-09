@@ -36,15 +36,19 @@
 
 结论：两套服务使用同一镜像 `video-service:1.0.0`，接口能力同源；正式链路已由 `studio-video` 产出 `quality-review.json` / `review-evidence.json` / `review/l1/` 全套证据，格式比 legacy 的 `quality-check.json` 更完整，可替代 legacy 作为正式证据源。历史 C 盘证据与 EV 路径保留原样，不批量改写。原始 schema 输出见 `video-evidence-schema-compare.txt`。
 
-## 停机计划（未执行，WAITING_HANDSHAKE）
+## 停机执行情况（22:03 +0800，已执行且可回滚）
 
-握手完成后且确认无用户生产任务时执行：
+动态握手通过、且确认 8787/8790 两库均无非终态 job 后执行：
 
 ```powershell
-docker stop video-service
+docker stop video-service   # 输出 video-service，exit 0
 ```
 
-保留容器与镜像 tag `video-service:1.0.0`，不删除容器/镜像/历史数据。回滚：`docker start video-service`。如需 `docker inspect` 备份，必须在 Docker 恢复后、停机前补做并脱敏（去除环境变量中的 token）。
+实测停机前：容器 Id `4834dd3e0f02da9a4792fc8bc859c858eb68edfd8940311ad193a06d60f6b00d6`，镜像 `sha256:d39de95a501eaa03a17ad594c839c85613357ae49377b377ce42a74d5945fcef`，绑定 `127.0.0.1:8102`，重启策略 `unless-stopped`，StartedAt `2026-12-09T13:24:22.205851295Z`。
+
+停机后：`Status=exited (143)`，容器 Id / 镜像 / StartedAt 不变；`curl 127.0.0.1:8102/health` 返回 000；8787 `/api/health/layers` 仍 `ready=true`、`blockedServices=[]`。原始 inspect 留在本机 D 盘，脱敏副本见 `video-service-pre-stop-inspect.redacted.json`、`video-service-post-stop-inspect.redacted.json`；真实输出见 `stop-execution.txt`。
+
+保留容器与镜像 tag `video-service:1.0.0`，不删除容器/镜像/历史数据。回滚：`docker start video-service`（原重启策略 `unless-stopped` 保持不变，容器未删除）。
 
 ## 端口调用方风险与 compose 变更申请
 

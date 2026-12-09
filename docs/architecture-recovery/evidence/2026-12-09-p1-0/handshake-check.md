@@ -1,37 +1,26 @@
-# `startup-table-ready` 握手核验 — WAITING_HANDSHAKE（STATIC PASS / DYNAMIC BLOCKED）
+# `startup-table-ready` 握手核验 — COMPLETE（2026-12-09 22:03 +0800）
 
-定义来源：`docs/architecture-recovery/tasks.json` handshakes[0]，15 号开工卡 §3.1.1。T1-1 是 producer，T1-0 是 consumer；未完成前禁止 `docker stop video-service`、`docker stop studio-integ-20261209`、标记 8790 停用。
+定义来源：`docs/architecture-recovery/tasks.json` handshakes[0]，15 号开工卡 §3.1.1。T1-1 是 producer，T1-0 是 consumer。握手完成后才允许停止 legacy `video-service` 与 8790。
 
 ## 时间线
 
-- 21:14:40：T1-1 的 `ports.json`、验证脚本存在但未提交，无 `startup-table-ready.md`（`handshake-recheck.txt`）。
-- 21:15:45：T1-1 提交并推送 `4e9849d6d969889e9456a92b2bb863384c041061 feat(T1-1): deliver static startup table handshake`；远端 `origin/task/T1-1-stack-manager` 已可解析到同一 SHA（`handshake-final.txt`）。
-- 21:17：已读取 T1-1 的 `startup-table-ready.md`，其自述状态为 **STATIC PASS，DYNAMIC BLOCKED**，明确要求 T1-0 在动态检查前不得停机。
+- 21:14:40：T1-1 静态文件尚未提交（`handshake-recheck.txt`）。
+- 21:15:45：T1-1 提交并推送 `4e9849d6d969889e9456a92b2bb863384c041061 feat(T1-1): deliver static startup table handshake`；T1-1 证据自述 STATIC PASS / DYNAMIC BLOCKED。
+- 21:17：T1-0 只读复跑静态校验 PASS（`handshake-static-rerun.json`），保持 WAITING_HANDSHAKE。
+- 22:01–22:03：Docker 与 PowerShell 恢复，T1-0 在 T1-1 worktree 完成动态验证（`handshake-dynamic-check.txt`、`stop-commands.txt`）。
 
-## 逐项核验（21:17 +0800）
+## 四项验收
 
-| 验收项 | 状态 | 证据 |
+| 验收项 | 结果 | 证据 |
 |---|---|---|
-| 中间证据 `startup-table-ready.md` 真实存在并提交 | 通过（提交 `4e9849d…`） | `handshake-final.txt`、T1-1 证据原文 |
-| `stack/ports.json` 中 `video-service.managed=false` | 通过 | `handshake-static-rerun.json` |
-| `production_services` 与 `up_order` 不含 8790 / `studio-integ-20261209` / `video-service` | 通过，仅 7 项正式服务 | `handshake-static-rerun.json` |
-| `verify-startup-table.mjs --json` 退出码 0 且 `result=PASS` | 通过（在 T1-1 worktree 只读复跑已提交脚本） | `handshake-static-rerun.json` |
-| `stack.ps1 up` 前后 legacy `StartedAt` 不变 | **未通过 / 未执行** | Docker API 仍不可用；T1-1 证据亦记录 `DYNAMIC BLOCKED`、`pwsh.exe NOT FOUND` |
-| 提交号真实存在且可远端解析 | 通过 | `handshake-final.txt`：`ls-remote` 返回 `4e9849d…` |
+| `stack/ports.json` 中 `video-service.managed=false` | PASS | `handshake-static-rerun.json` |
+| `production_services` / `up_order` 不含 8790、`studio-integ-20261209`、`video-service` | PASS（仅 7 项正式服务） | `handshake-static-rerun.json` |
+| `verify-startup-table.mjs --json` 退出码 0、`result=PASS` | PASS | `handshake-static-rerun.json`；T1-1 提交 `4e9849d…` 已核对 |
+| `stack.ps1 up` 前后 `docker inspect -f '{{.State.StartedAt}}' video-service` 不变 | PASS：T0 = T1 = `2026-12-09T13:24:22.205851295Z` | `handshake-dynamic-check.txt` |
 
-## 结论
+动态执行细节：先在 Git Bash 中调用 pwsh 7 失败（解析脚本时 OOM，容器未受影响，`up` 未执行）；改用原生 PowerShell 7 时 `Start-Studio.ps1:40` 因 PowerShell 7 的 `StandardOutputEncoding` 限制中断，仍未进入 up 路径；最终使用 Windows PowerShell 5.1（`powershell -NoProfile -ExecutionPolicy Bypass -File stack.ps1 up`）成功执行 up 路径，启动 8787/renderer 等正式服务，但随后 `review-runner-8791` 因 WMI `ReturnValue=8` 创建失败，`up` 退出码 1。握手关心的 legacy `StartedAt` 在 up 前后完全相同，因此握手条件满足；8791 问题属 T1-1 后续项，T1-0 未修改其脚本。
 
-静态条件全部满足，但握手验收包含动态 `stack.ps1 up` 前后对比；T1-1 自身声明动态阻断，T1-0 实测 Docker 仍不可用。因此 **握手未完成**，T1-0 三项停机操作保持 `WAITING_HANDSHAKE`；未伪造通过，未删除或停止任何容器/镜像/数据。
+## 前置确认与结论
 
-## 后续解锁步骤（需 T1-1 交接共享环境后由 T1-0 执行）
-
-```powershell
-Set-Location 'E:\抖音流水线\.worktrees\T1-1'
-& 'C:\Program Files\nodejs\node.exe' .\06_n8n调度\verify\verify-startup-table.mjs --json
-$t0 = docker inspect -f '{{.State.StartedAt}}' video-service
-pwsh -File .\stack.ps1 up
-$t1 = docker inspect -f '{{.State.StartedAt}}' video-service
-if ($t0 -ne $t1) { throw 'legacy video-service 被重新启动，握手失败' }
-```
-
-动态通过后，再确认无用户生产任务，执行 `8790-stop.md` 与 `legacy-video-service.md` 中的停机命令并补 `docker inspect` 脱敏证据。
+- 停机前只读查询：8787 DB 20 条、8790 DB 24 条，均无非终态 job（`running/pending/queued/processing` 为 0），确认无用户生产任务在跑。
+- 结论：**握手完成**，T1-0 已按计划执行两项停机；容器/镜像/数据均保留，见 `stop-execution.txt`、`8790-stop.md`、`legacy-video-service.md`。

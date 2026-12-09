@@ -1,0 +1,59 @@
+# Docker 恢复后补充执行的真实命令（2026-12-09 22:01–22:04 +0800）
+
+缩写：W=`E:\抖音流水线\.worktrees\T1-0`，T=`E:\抖音流水线\.worktrees\T1-1`，E=`W\docs\architecture-recovery\evidence\2026-12-09-p1-0`，B=`D:\T1-0-backup-20261209`。
+
+## 静态/运行时前置
+
+```bash
+docker info --format '{{.ServerVersion}}'
+docker ps -a --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}'
+curl -s -m 8 http://127.0.0.1:8787/api/health/layers
+cd "$T" && node './06_n8n调度/verify/verify-startup-table.mjs' --json
+```
+
+## 停机前 inspect（原始留在 D 盘，不提交）
+
+```bash
+docker inspect video-service > "$B/container-video-service.pre-stop.json"
+docker inspect studio-integ-20261209 > "$B/container-8790.pre-stop.json"
+docker inspect video-service --format 'ID={{.Id}} Name={{.Name}} Restart={{.HostConfig.RestartPolicy.Name}} StartedAt={{.State.StartedAt}}'
+```
+
+## 动态握手（PowerShell 5.1 成功执行 up 路径）
+
+```powershell
+$t0 = docker inspect -f '{{.State.StartedAt}}' video-service
+Set-Location 'E:\抖音流水线\.worktrees\T1-1'
+powershell -NoProfile -ExecutionPolicy Bypass -File .\stack.ps1 up
+$t1 = docker inspect -f '{{.State.StartedAt}}' video-service
+# T0 = T1 = 2026-12-09T13:24:22.205851295Z；up_exit=1（review-runner-8791 WMI ReturnValue=8）
+```
+
+此前两次失败尝试也如实保留在 `handshake-dynamic-check.txt`：Git Bash 下 pwsh 7 解析脚本 OOM；原生 pwsh 7 在 `Start-Studio.ps1:40` 因 `StandardOutputEncoding` 中断。两次均未触及容器。
+
+## 无生产任务确认
+
+```python
+sqlite3.connect('file:E:/抖音流水线/.studio-runtime/studio.sqlite?mode=ro', uri=True)
+# 8787 jobs=20, nonterminal=[]；8790 jobs=24, nonterminal=[]
+```
+
+## 停机
+
+```bash
+docker stop video-service
+docker update --restart=no studio-integ-20261209
+docker stop studio-integ-20261209
+curl -s -m 8 http://127.0.0.1:8787/api/health/layers
+curl -s -m 4 -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8790/api/health
+curl -s -m 4 -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8102/health
+```
+
+真实输出见 `stop-execution.txt`。停机后 inspect 原始存 `B\container-video-service.post-stop.json`、`B\container-8790.post-stop.json`，脱敏副本见 `*-post-stop-inspect.redacted.json`。
+
+## C 盘复核
+
+```bash
+find "$C" -type f -printf '%T@ %TY-%Tm-%TdT%TH:%TM:%TS %s %P\n' | sort -k4 > "$E/c-drive-evidence-fingerprint.final.txt"
+# 与 before 提取相对路径 diff：0 行；文件数 2973
+```

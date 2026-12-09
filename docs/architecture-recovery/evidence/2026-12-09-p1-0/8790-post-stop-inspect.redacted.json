@@ -1,0 +1,317 @@
+[
+  {
+    "Id": "cb88eb3d833c796aa97063268d14ad7d8d195ab0e87220793a73372e396c6552",
+    "Created": "2026-12-09T08:33:55.534646551Z",
+    "Path": "node",
+    "Args": [
+      "/app/server.mjs"
+    ],
+    "State": {
+      "Status": "exited",
+      "Running": false,
+      "Paused": false,
+      "Restarting": false,
+      "OOMKilled": false,
+      "Dead": false,
+      "Pid": 0,
+      "ExitCode": 137,
+      "Error": "",
+      "StartedAt": "2026-12-09T13:25:26.364979307Z",
+      "FinishedAt": "2026-12-09T14:03:15.428026771Z"
+    },
+    "Image": "sha256:239af82b5092901ccf086942e1312a535faf6e329053ba653dad310eba119d19",
+    "ResolvConfPath": "/var/lib/docker/containers/cb88eb3d833c796aa97063268d14ad7d8d195ab0e87220793a73372e396c6552/resolv.conf",
+    "HostnamePath": "/var/lib/docker/containers/cb88eb3d833c796aa97063268d14ad7d8d195ab0e87220793a73372e396c6552/hostname",
+    "HostsPath": "/var/lib/docker/containers/cb88eb3d833c796aa97063268d14ad7d8d195ab0e87220793a73372e396c6552/hosts",
+    "LogPath": "",
+    "Name": "/studio-integ-20261209",
+    "RestartCount": 0,
+    "Driver": "overlayfs",
+    "Platform": "linux",
+    "MountLabel": "",
+    "ProcessLabel": "",
+    "AppArmorProfile": "",
+    "ExecIDs": null,
+    "HostConfig": {
+      "Binds": [
+        "E:\\抖音流水线\\studio:/app:ro",
+        "E:\\AnimationLab\\assets:/assets:ro",
+        "E:\\抖音流水线:/project",
+        "E:\\验收_2026-12-09\\runtime:/runtime",
+        "E:\\抖音流水线\\.studio-runtime\\jobs:/runtime/jobs",
+        "E:\\抖音流水线\\.studio-runtime\\renders:/runtime/renders",
+        "E:\\抖音流水线\\.studio-runtime\\video:/runtime/video"
+      ],
+      "ContainerIDFile": "",
+      "LogConfig": {
+        "Type": "local",
+        "Config": {}
+      },
+      "NetworkMode": "n8n-net",
+      "PortBindings": {
+        "8787/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "8790"
+          }
+        ]
+      },
+      "RestartPolicy": {
+        "Name": "no",
+        "MaximumRetryCount": 0
+      },
+      "AutoRemove": false,
+      "VolumeDriver": "",
+      "VolumesFrom": null,
+      "ConsoleSize": [
+        0,
+        0
+      ],
+      "CapAdd": null,
+      "CapDrop": null,
+      "CgroupnsMode": "private",
+      "Dns": [],
+      "DnsOptions": [],
+      "DnsSearch": [],
+      "ExtraHosts": null,
+      "GroupAdd": null,
+      "IpcMode": "private",
+      "Cgroup": "",
+      "Links": null,
+      "OomScoreAdj": 0,
+      "PidMode": "",
+      "Privileged": false,
+      "PublishAllPorts": false,
+      "ReadonlyRootfs": false,
+      "SecurityOpt": null,
+      "UTSMode": "",
+      "UsernsMode": "",
+      "ShmSize": 67108864,
+      "Runtime": "runc",
+      "Isolation": "",
+      "CpuShares": 0,
+      "Memory": 0,
+      "NanoCpus": 0,
+      "CgroupParent": "",
+      "BlkioWeight": 0,
+      "BlkioWeightDevice": [],
+      "BlkioDeviceReadBps": [],
+      "BlkioDeviceWriteBps": [],
+      "BlkioDeviceReadIOps": [],
+      "BlkioDeviceWriteIOps": [],
+      "CpuPeriod": 0,
+      "CpuQuota": 0,
+      "CpuRealtimePeriod": 0,
+      "CpuRealtimeRuntime": 0,
+      "CpusetCpus": "",
+      "CpusetMems": "",
+      "Devices": [],
+      "DeviceCgroupRules": null,
+      "DeviceRequests": null,
+      "MemoryReservation": 0,
+      "MemorySwap": 0,
+      "MemorySwappiness": null,
+      "OomKillDisable": null,
+      "PidsLimit": null,
+      "Ulimits": null,
+      "CpuCount": 0,
+      "CpuPercent": 0,
+      "IOMaximumIOps": 0,
+      "IOMaximumBandwidth": 0,
+      "MaskedPaths": [
+        "/proc/acpi",
+        "/proc/asound",
+        "/proc/interrupts",
+        "/proc/kcore",
+        "/proc/keys",
+        "/proc/latency_stats",
+        "/proc/sched_debug",
+        "/proc/scsi",
+        "/proc/timer_list",
+        "/proc/timer_stats",
+        "/sys/devices/virtual/powercap",
+        "/sys/firmware"
+      ],
+      "ReadonlyPaths": [
+        "/proc/bus",
+        "/proc/fs",
+        "/proc/irq",
+        "/proc/sys",
+        "/proc/sysrq-trigger"
+      ]
+    },
+    "Storage": {
+      "RootFS": {
+        "Snapshot": {
+          "Name": "overlayfs"
+        }
+      }
+    },
+    "Mounts": [
+      {
+        "Type": "bind",
+        "Source": "E:\\抖音流水线\\studio",
+        "Destination": "/app",
+        "Mode": "ro",
+        "RW": false,
+        "Propagation": "rprivate"
+      },
+      {
+        "Type": "bind",
+        "Source": "E:\\AnimationLab\\assets",
+        "Destination": "/assets",
+        "Mode": "ro",
+        "RW": false,
+        "Propagation": "rprivate"
+      },
+      {
+        "Type": "bind",
+        "Source": "E:\\抖音流水线",
+        "Destination": "/project",
+        "Mode": "",
+        "RW": true,
+        "Propagation": "rprivate"
+      },
+      {
+        "Type": "bind",
+        "Source": "E:\\验收_2026-12-09\\runtime",
+        "Destination": "/runtime",
+        "Mode": "",
+        "RW": true,
+        "Propagation": "rprivate"
+      },
+      {
+        "Type": "bind",
+        "Source": "E:\\抖音流水线\\.studio-runtime\\jobs",
+        "Destination": "/runtime/jobs",
+        "Mode": "",
+        "RW": true,
+        "Propagation": "rprivate"
+      },
+      {
+        "Type": "bind",
+        "Source": "E:\\抖音流水线\\.studio-runtime\\renders",
+        "Destination": "/runtime/renders",
+        "Mode": "",
+        "RW": true,
+        "Propagation": "rprivate"
+      },
+      {
+        "Type": "bind",
+        "Source": "E:\\抖音流水线\\.studio-runtime\\video",
+        "Destination": "/runtime/video",
+        "Mode": "",
+        "RW": true,
+        "Propagation": "rprivate"
+      }
+    ],
+    "Config": {
+      "Hostname": "cb88eb3d833c",
+      "Domainname": "",
+      "User": "node",
+      "AttachStdin": false,
+      "AttachStdout": false,
+      "AttachStderr": false,
+      "ExposedPorts": {
+        "5678/tcp": {},
+        "8787/tcp": {}
+      },
+      "Tty": false,
+      "OpenStdin": false,
+      "StdinOnce": false,
+      "Env": [
+        "STUDIO_PORTRAIT=http://studio-portrait:8110",
+        "STUDIO_ASSET=http://asset-service:8101",
+        "REVIEW_RUNNER_URL=http://host.docker.internal:8791",
+        "STUDIO_OPS=http://host.docker.internal:8788",
+        "NPM_CONFIG_UPDATE_NOTIFIER=false",
+        "SHELL=/bin/sh",
+        "MAGICK_CODER_STABILITY=PRIMARY",
+        "DIRECTOR_AGENT_URL=http://host.docker.internal:17861",
+        "REVIEW_RUNNER_TOKEN=[REDACTED]",
+        "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+        "STUDIO_RUNTIME=/runtime",
+        "STUDIO_N8N=http://n8n:5678/webhook/douyin-studio-v1",
+        "STUDIO_VIDEO=http://studio-video:8102",
+        "STUDIO_RENDER=http://host.docker.internal:18767",
+        "STUDIO_TTS=http://studio-tts:5000",
+        "STUDIO_IN_CONTAINER=1",
+        "DIRECTOR_API_TOKEN=[REDACTED]",
+        "STUDIO_OPS_FALLBACK=http://host.docker.internal:8788",
+        "STUDIO_PROJECT=/project",
+        "STUDIO_ASSET_ROOT=/assets",
+        "NODE_VERSION=26.13.0-r1",
+        "NODE_PATH=/usr/local/lib/node_modules",
+        "NODE_ENV=production",
+        "N8N_RELEASE_TYPE=stable"
+      ],
+      "Cmd": [
+        "/app/server.mjs"
+      ],
+      "Image": "docker.n8n.io/n8nio/n8n",
+      "Volumes": null,
+      "WorkingDir": "/home/node",
+      "Entrypoint": [
+        "node"
+      ],
+      "Labels": {
+        "com.docker.dhi.chain-id": "sha256:6de3002cdaecfb8e4da33be49408ba597749224c35810a7317f0b0e730e4d6a4",
+        "com.docker.dhi.compliance": "cis",
+        "com.docker.dhi.created": "2026-11-06T00:43:44Z",
+        "com.docker.dhi.date.release": "2026-05-05",
+        "com.docker.dhi.definition": "image/node/alpine-3.24/26-dev",
+        "com.docker.dhi.distro": "alpine-3.24",
+        "com.docker.dhi.entitlement": "public",
+        "com.docker.dhi.flavor": "",
+        "com.docker.dhi.name": "dhi/node",
+        "com.docker.dhi.package-manager": "apk",
+        "com.docker.dhi.shell": "busybox",
+        "com.docker.dhi.title": "Node.js 26.x (dev)",
+        "com.docker.dhi.url": "https://dhi.io/catalog/node",
+        "com.docker.dhi.variant": "dev",
+        "com.docker.dhi.version": "26.13.0-alpine3.24-dev",
+        "org.opencontainers.image.description": "Workflow Automation Tool",
+        "org.opencontainers.image.source": "https://github.com/n8n-io/n8n",
+        "org.opencontainers.image.title": "n8n",
+        "org.opencontainers.image.url": "https://n8n.io",
+        "org.opencontainers.image.version": "3.4.4"
+      }
+    },
+    "NetworkSettings": {
+      "SandboxID": "",
+      "SandboxKey": "",
+      "Ports": {},
+      "Networks": {
+        "n8n-net": {
+          "IPAMConfig": null,
+          "Links": null,
+          "Aliases": null,
+          "DriverOpts": null,
+          "GwPriority": 0,
+          "NetworkID": "34e7afe2dcfaa8f85f3f3ba8e607a1579f94512bfcbf41817e6e69c7a70044ea",
+          "EndpointID": "",
+          "Gateway": "",
+          "IPAddress": "",
+          "MacAddress": "",
+          "IPPrefixLen": 0,
+          "IPv6Gateway": "",
+          "GlobalIPv6Address": "",
+          "GlobalIPv6PrefixLen": 0,
+          "DNSNames": [
+            "studio-integ-20261209",
+            "cb88eb3d833c"
+          ]
+        }
+      }
+    },
+    "ImageManifestDescriptor": {
+      "mediaType": "application/vnd.oci.image.manifest.v1+json",
+      "digest": "sha256:7281f487a2a31e0ecc9cb475f99893da3ec02340901d10bc2479b03ee0a4bf29",
+      "size": 3901,
+      "platform": {
+        "architecture": "amd64",
+        "os": "linux"
+      }
+    }
+  }
+]

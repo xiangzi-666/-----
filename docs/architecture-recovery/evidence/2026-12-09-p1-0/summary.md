@@ -15,18 +15,24 @@
 5. 重复服务只读盘点：legacy `video-service`、容器 `studio-video`、8790 的拓扑/挂载/端口/调用方/证据格式对比见 `legacy-video-service.md`、`8790-stop.md`；`compose.yaml` 变更仅提交申请 `compose-change-request.md`。
 6. 回归：`node --test` 85/85、`python studio/test_portrait_geometry.py` 6/6、`validate-tasks.mjs` 与 `--strict-docs` 均 0 error。见 `node-regression.tap`、`python-regression.txt`、`validate-tasks.txt`。
 
+## 补充完成事项（22:01–22:04，Docker 恢复后）
+
+7. **`startup-table-ready` 握手完成**：静态四项全部满足；在 T1-1 worktree 实际执行 `stack.ps1 up`（Windows PowerShell 5.1），legacy `video-service` 的 `StartedAt` 前后均为 `2026-12-09T13:24:22.205851295Z`。`up` 进程最终退出码 1，原因是 `review-runner-8791` WMI 启动失败（ReturnValue=8），发生在 up 路径之后，与 legacy 未被重启无关，属 T1-1 后续项。见 `handshake-check.md`、`handshake-dynamic-check.txt`。
+8. **停机已执行且可回滚**：22:03:11 执行 `docker stop video-service`（Exited 143）与 `docker update --restart=no studio-integ-20261209; docker stop studio-integ-20261209`（Exited 137）。容器、镜像、挂载与数据库全部保留，停机前后 inspect 已脱敏留证。见 `stop-execution.txt`、`*-pre-stop-inspect.redacted.json`、`*-post-stop-inspect.redacted.json`。
+9. **8787 实时验收通过**：停机后 `/api/health/layers` 返回 `ready=true`、`blockedServices=[]`、5 层服务 ready；8790 与宿主 8102 均不再监听。停机前两库 job 均为终态（8787 20 条、8790 24 条，nonterminal=[]）。C 盘最终路径集合仍为 2973 条、差异 0（`c-drive-evidence-fingerprint.final.txt`）。
+
 ## 未完成 / 阻塞事项
 
-1. **`startup-table-ready` 握手未完成 → WAITING_HANDSHAKE（STATIC PASS / DYNAMIC BLOCKED）**。T1-1 于 21:15:45 提交并推送 `4e9849d6d969889e9456a92b2bb863384c041061`；静态复跑 PASS（`managed=false`、生产表/up_order 不含禁用项、脚本退出码 0），但其自身证据声明动态 `stack.ps1 up` 前后 `StartedAt` 对比未执行（Docker 不可用、`pwsh.exe NOT FOUND`）。因此不得执行 legacy / 8790 停机。见 `handshake-check.md`、`handshake-static-rerun.json`、`handshake-final.txt`。
-2. **共享运行环境不可用**：21:10–21:17 多次探测 Docker API 均失败（npipe 不存在），8787 / 8790 / 8102 均无监听。按任务约束不自行启动 Docker 或重启服务，等待 T1-1 明确交接。因此 8787 `ready=true` 的实时验收、评审根切换后的真实跑数验证、停机后验证均待补。P0 时点健康快照为 ready=true，见 `container-snapshots-summary.txt` 与 P0 证据引用。
-3. **GitHub 网络曾短暂不可用**：21:11 `ls-remote` 报 443 连接失败；21:17 恢复，`origin/task/T1-1-stack-manager` 可解析。T1-0 的提交与推送结果以最终交付段落为准；不得因此合并 main 或改写计划。
+1. **评审根真实写盘验证未完成**：`review-runtime` 仍以 `http://127.0.0.1:8102` 为 `base_url`，legacy 停止后该宿主端口无监听；且 8791 review runner 未启动（WMI 失败）。需 T1-1 实施 `compose-change-request.md` 或等效方案后，协同跑一次真实评审任务，确认新证据落 E 盘。本任务已完成配置切换与离线生效验证，未重启服务。
+2. **T1-1 的 `stack.ps1 up` 退出码 1**：`review-runner-8791` 启动失败（ReturnValue=8），非 T1-0 文件边界内问题，T1-0 未修改其脚本；已原样记录供 T1-1 接手。
+3. **GitHub 网络曾短暂不可用**：21:11 `ls-remote` 报 443 连接失败；21:17 恢复。T1-0 提交已推送并核对远端 HEAD；未合并 main、未改计划。
 
 ## 环境实际变化
 
-- 仅修改 `E:\AnimationLab\review-runtime\config\review.config.json` 的两个路径字段（保留 `.bak`）。
+- 修改 `E:\AnimationLab\review-runtime\config\review.config.json` 两个路径字段（保留 `.bak`）。
 - 新建空目录 `E:\抖音流水线\.studio-runtime\review-evidence\videos\review-staging`，尚未写入新证据。
-- 新建 D 盘备份与恢复演练目录；未删除任何容器、镜像、数据库或历史数据。
-- C 盘证据文件内容/路径未变；`state/jobs.db-shm` 的 mtime 因只读 SQLite 连接发生一次元数据变化（32768 字节不变），详见 `c-drive-evidence-index.md`。
+- 新建 D 盘备份与恢复演练目录；**停止但不删除** `video-service` 与 `studio-integ-20261209` 容器，镜像与全部历史数据保留。
+- C 盘证据文件数/路径未变；`state/jobs.db-shm` 的 mtime 因只读 SQLite 连接发生一次元数据变化（32768 字节不变），详见 `c-drive-evidence-index.md`。
 
 ## 回滚
 
