@@ -1,0 +1,88 @@
+# 2026-12-09 P1 计划加固 — 真实执行命令
+# 工作目录：E:\抖音流水线\.worktrees\plan-hardening
+# Shell：PowerShell 7.6.4；Node：C:\Program Files\nodejs\node.exe（v24.16.0）
+
+## 0. 基线核对
+
+git -C E:\抖音流水线 status --porcelain=v1 -b
+# ## integ/arch-docs-e9-20261209...origin/integ/arch-docs-e9-20261209
+
+git -C E:\抖音流水线 rev-parse HEAD
+# 1a1c0d21d3ea707eb27689ec2caa1a22652847b5
+
+git -C E:\抖音流水线 rev-parse "HEAD^"
+# 155d7ee019123235530c997187d60a53c795b3b6
+
+git -C E:\抖音流水线 rev-parse origin/integ/arch-docs-e9-20261209
+# 1a1c0d21d3ea707eb27689ec2caa1a22652847b5
+
+git -C E:\抖音流水线 rev-parse origin/main
+# e9e8000ee7e77bb019ffaba46ca1de44c4828a64
+
+git -C E:\抖音流水线 fetch origin --prune
+# 首次失败：fatal: unable to access 'https://github.com/xiangzi-666/-----.git/':
+# Recv failure: Connection was reset
+# 本地 origin/* 跟踪 ref 已与指定 SHA 一致，未改变基线判定。
+
+git -C E:\抖音流水线 rev-parse "HEAD^{tree}"
+# 52fdc7c41baf3e6f69a7935cf531f7ee6ae6f447
+
+## 1. 创建独立修订 worktree
+
+git -C E:\抖音流水线 worktree add -b integ/arch-plan-hardening-20261209 ".worktrees/plan-hardening" 1a1c0d21d3ea707eb27689ec2caa1a22652847b5
+# Preparing worktree (new branch 'integ/arch-plan-hardening-20261209')
+# HEAD is now at 1a1c0d2 docs(architecture): add P1 kickoff cards and task plan
+
+## 2. 正常计划校验
+
+node docs/architecture-recovery/verify/validate-tasks.mjs
+# 任务 26 / 门禁 2 / 共享文件 45 / 握手 1 / 豁免 2（基线 e9e8000）
+# 结论：通过（0 error）
+
+node docs/architecture-recovery/verify/validate-tasks.mjs --strict-docs
+# 任务 26 / 门禁 2 / 共享文件 45 / 握手 1 / 豁免 2（基线 e9e8000）
+# 结论：通过（0 error）
+
+node docs/architecture-recovery/verify/validate-tasks.mjs --json --out docs/architecture-recovery/evidence/2026-12-09-plan-hardening/validate.json
+# 输出 JSON：summary.ok=true, errors=0, warnings=0
+
+node docs/architecture-recovery/verify/validate-tasks.mjs --strict-docs --json --out docs/architecture-recovery/evidence/2026-12-09-plan-hardening/strict-docs.json
+# 输出 JSON：summary.ok=true, errors=0, warnings=0
+
+## 3. 注册表同步
+
+node docs/architecture-recovery/verify/render-task-registry.mjs --check
+# IN_SYNC docs/architecture-recovery/08_并行开发任务与AI分工.md
+# IN_SYNC docs/architecture-recovery/13_架构计划修订_2026-12-09.md
+
+## 4. 负向测试
+
+node --test --test-reporter=tap docs/architecture-recovery/verify/validate-tasks.test.mjs > docs/architecture-recovery/evidence/2026-12-09-plan-hardening/negative-tests.tap
+node docs/architecture-recovery/verify/collect-tap-results.mjs --in docs/architecture-recovery/evidence/2026-12-09-plan-hardening/negative-tests.tap --out docs/architecture-recovery/evidence/2026-12-09-plan-hardening/negative-tests.json
+# {"total":20,"passed":20,"failed":0,"ok":true}
+
+node --test docs/architecture-recovery/verify/validate-tasks.test.mjs
+# # tests 20
+# # pass 20
+# # fail 0
+
+## 5. 提交前检查
+
+git diff --check
+# EXIT=0（仅 LF/CRLF 提示，无空白错误）
+
+git status --porcelain=v1 -b
+# ## integ/arch-plan-hardening-20261209
+
+git rev-parse HEAD
+# 1a1c0d21d3ea707eb27689ec2caa1a22652847b5
+
+git rev-parse "HEAD^{tree}"
+# 52fdc7c41baf3e6f69a7935cf531f7ee6ae6f447
+
+## 6. 本轮未执行的命令（明确边界）
+
+# 未执行：git reset / git rebase / git clean -fd / git push --force
+# 未执行：创建 task/T1-0-runtime-cleanup、task/T1-1-stack-manager、task/T1-5-workbench-ux
+# 未执行：任何 studio/**、director-agent/**、contracts/**、compose.yaml、n8n 工作流或数据库修改
+# 未执行：合并 main

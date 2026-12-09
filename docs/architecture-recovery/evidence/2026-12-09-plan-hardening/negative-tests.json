@@ -1,0 +1,90 @@
+{
+  "generated_at": "2026-12-09T12:36:22.103Z",
+  "runner": "node --test --test-reporter=tap",
+  "total": 20,
+  "passed": 20,
+  "failed": 0,
+  "ok": true,
+  "tests": [
+    {
+      "name": "正常任务计划：普通校验与 strict-docs 均通过",
+      "ok": true
+    },
+    {
+      "name": "两个任务循环依赖：失败并报 dep.cycle",
+      "ok": true
+    },
+    {
+      "name": "依赖不存在：失败并报 dep.missing",
+      "ok": true
+    },
+    {
+      "name": "P2 任务绕过 G2-1：失败并报 phase.gate",
+      "ok": true
+    },
+    {
+      "name": "T3-2 缺少豁免理由：失败并报 phase.exempt",
+      "ok": true
+    },
+    {
+      "name": "未授权任务添加豁免：失败并报 phase.exempt.unknown",
+      "ok": true
+    },
+    {
+      "name": "T5-2 不依赖 T4-3：失败并报 gate.t52",
+      "ok": true
+    },
+    {
+      "name": "两个任务共享独占文件：失败并报 shared.conflict",
+      "ok": true
+    },
+    {
+      "name": "两个通配符目录重叠：失败并报 parallel.conflict",
+      "ok": true
+    },
+    {
+      "name": "允许文件与禁止文件冲突：失败并报 files.conflict",
+      "ok": true
+    },
+    {
+      "name": "T1-0 提前停止 legacy：失败并报 handshake.premature",
+      "ok": true
+    },
+    {
+      "name": "T1-1 启动表错误包含 8790：失败并报 handshake.startup_table",
+      "ok": true
+    },
+    {
+      "name": "T1-0 被整体设为 T1-1 前置：失败并报 handshake.block",
+      "ok": true
+    },
+    {
+      "name": "文档负责人与任务数据不一致：strict-docs 失败并报 docs.task.owner",
+      "ok": true
+    },
+    {
+      "name": "文档模型与任务数据不一致：strict-docs 失败并报 docs.task.model",
+      "ok": true
+    },
+    {
+      "name": "文档门禁与 tasks.json 不一致：strict-docs 失败并报 docs.gate.depends_on",
+      "ok": true
+    },
+    {
+      "name": "删除必要的回滚信息：失败并报 schema.rollback",
+      "ok": true
+    },
+    {
+      "name": "删除必要的证据路径：失败并报 schema.evidence",
+      "ok": true
+    },
+    {
+      "name": "危险回滚：递归删除共享导出目录，失败并报 rollback.unsafe",
+      "ok": true
+    },
+    {
+      "name": "通配符重叠表：六组路径按预期判冲突/不冲突",
+      "ok": true
+    }
+  ]
+}

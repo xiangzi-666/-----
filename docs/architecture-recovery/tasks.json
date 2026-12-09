@@ -1,8 +1,9 @@
 {
-  "schema": "task-plan/2",
-  "generated_at": "2026-12-09T19:30:00+08:00",
+  "schema": "task-plan/3",
+  "generated_at": "2026-12-09T20:24:08+08:00",
   "main_commit": "e9e8000",
-  "plan_version": "P1-kickoff-2026-12-09",
+  "repo_root": "E:/抖音流水线",
+  "plan_version": "P1-kickoff-2026-12-09-hardening",
   "references": {
     "plan": "docs/architecture-recovery/13_架构计划修订_2026-12-09.md",
     "task_cards": "docs/architecture-recovery/08_并行开发任务与AI分工.md",
@@ -10,7 +11,7 @@
     "p0_acceptance": "docs/architecture-recovery/11_P0_正式基线收敛验收_2026-12-09.md",
     "validator": "docs/architecture-recovery/verify/validate-tasks.mjs"
   },
-  "notes": "T0-1/T0-2/T0-3 已由 P0 完成；T1+ 是执行任务卡；P2-0/P2-1 是门禁 G2-0/G2-1，不另设 T 实现卡。依赖、共享文件与阶段门禁由 validate-tasks.mjs 强制校验。",
+  "notes": "T0-1/T0-2/T0-3 已由 P0 完成；T1+ 是执行任务卡；P2-0/P2-1 是门禁 G2-0/G2-1，不另设 T 实现卡。依赖、共享文件、阶段门禁、开发基点、启动表握手、阶段豁免与回滚边界由 validate-tasks.mjs 强制校验。",
   "models": {
     "Codex": "架构决策、跨文件重构、契约设计、最终审阅",
     "DeepSeek-V4.1 Flash": "算法/边界/一致性审阅、测试设计、根因分析、故障注入",
@@ -28,6 +29,173 @@
   },
   "pre_frozen_contracts": {
     "C-05": "asset-descriptor/1 已在 E:/AnimationLab/contracts/contract-registry.json 中 frozen；允许 T3-2 在 T3-1 前启动存量/兼容资产，新增字段走 C-05/2 评审"
+  },
+  "development_base": {
+    "branch": "integ/arch-plan-hardening-20261209",
+    "base_parent": "1a1c0d21d3ea707eb27689ec2caa1a22652847b5",
+    "base_commit": null,
+    "base_commit_rule": "统一基点 = 修订分支最终提交 HEAD；三个任务开工前必须共同执行 git rev-parse HEAD 并把同一 SHA 写入各自的 base-sha.txt，三个任务分支首提交的父提交必须等于该 SHA",
+    "record_file": "docs/architecture-recovery/evidence/2026-12-09-p1-{task_suffix}/base-sha.txt",
+    "same_parent_required": true,
+    "forbidden_base_refs": [
+      "main",
+      "origin/main",
+      "1a1c0d21d3ea707eb27689ec2caa1a22652847b5",
+      "integ/arch-docs-e9-20261209"
+    ],
+    "task_branches": [
+      {
+        "task": "T1-0",
+        "branch": "task/T1-0-runtime-cleanup",
+        "worktree": ".worktrees/T1-0",
+        "evidence_dir": "docs/architecture-recovery/evidence/2026-12-09-p1-0"
+      },
+      {
+        "task": "T1-1",
+        "branch": "task/T1-1-stack-manager",
+        "worktree": ".worktrees/T1-1",
+        "evidence_dir": "docs/architecture-recovery/evidence/2026-12-09-p1-1"
+      },
+      {
+        "task": "T1-5",
+        "branch": "task/T1-5-workbench-ux",
+        "worktree": ".worktrees/T1-5",
+        "evidence_dir": "docs/architecture-recovery/evidence/2026-12-09-p1-5"
+      }
+    ],
+    "kickoff_checks": [
+      "git rev-parse HEAD 必须等于 base-sha.txt 中的统一基点 SHA",
+      "git rev-parse HEAD^ 必须等于统一基点 SHA（任务分支首个提交之后）",
+      "git merge-base --is-ancestor <base-sha> HEAD 退出码必须为 0",
+      "禁止从 main、1a1c0d2、integ/arch-docs-e9-20261209 或其他任务分支创建"
+    ]
+  },
+  "handshakes": [
+    {
+      "id": "startup-table-ready",
+      "producer": "T1-1",
+      "consumer": "T1-0",
+      "deliverable": {
+        "name": "startup-table-ready",
+        "summary": "T1-1 先冻结启动表：video-service 标记 managed:false；8790 不在生产启动表与 up 顺序中；stack.ps1 up 不会重启 legacy video-service。",
+        "evidence": [
+          "docs/architecture-recovery/evidence/2026-12-09-p1-1/startup-table-ready.md",
+          "stack/ports.json",
+          "06_n8n调度/verify/verify-startup-table.mjs"
+        ],
+        "acceptance": [
+          "stack/ports.json 中 video-service.managed=false",
+          "production_services 与 up_order 均不含 8790、studio-integ-20261209、video-service",
+          "06_n8n调度/verify/verify-startup-table.mjs --json 退出码 0 且 result=PASS",
+          "执行 stack.ps1 up 前后，docker inspect -f '{{.State.StartedAt}}' video-service 的值不变"
+        ]
+      },
+      "gated_operations": [
+        {
+          "id": "stop-legacy-video-service",
+          "title": "停止 legacy video-service（8102）",
+          "command": "docker stop video-service"
+        },
+        {
+          "id": "stop-8790",
+          "title": "停止 8790 可写实例",
+          "command": "docker update --restart=no studio-integ-20261209; docker stop studio-integ-20261209"
+        },
+        {
+          "id": "mark-8790-disabled",
+          "title": "将 8790 记录为停用并留证",
+          "command": "docker inspect studio-integ-20261209 > docs/architecture-recovery/evidence/2026-12-09-p1-0/8790-stop-inspect.json"
+        }
+      ],
+      "consumer_parallel_work": [
+        "freeze-c-drive-evidence",
+        "repo-offsite-backup",
+        "restore-drill",
+        "legacy-jobs-inventory",
+        "review-root-switch",
+        "compose-change-request"
+      ],
+      "must_not_block_wholly": true,
+      "verification_commands": [
+        "pwsh -File E:/抖音流水线/stack.ps1 ports --json",
+        "node E:/抖音流水线/06_n8n调度/verify/verify-startup-table.mjs --json",
+        "docker inspect -f '{{.State.StartedAt}}' video-service"
+      ]
+    }
+  ],
+  "phase_gate_exemptions": [
+    {
+      "id": "EX-T3-2",
+      "task": "T3-2",
+      "phase": "P3",
+      "waives": ["G2-0", "G2-1"],
+      "reason": "C-05 asset-descriptor/1 当前版本已 frozen：存量资产与兼容 C-05 的资产生产不依赖引擎能力边界，也不新增公共契约字段，因此允许在 T3-1 前启动。",
+      "allowed_scope": [
+        "存量资产盘点与缺口清单",
+        "符合 C-05 当前 frozen 版本的资产生产",
+        "人工及 Pixel Art Studio 资产准备"
+      ],
+      "limits": [
+        "不得擅自新增未冻结的公共契约字段",
+        "新增竖屏/纵深字段必须先完成 C-05/2 契约评审",
+        "不得绕过契约评审直接改 schema",
+        "资产进入 P3 集成（T3-3）前仍必须满足 P2 门禁"
+      ],
+      "must_still_meet": [
+        "资产进入 T3-3 集成前 G2-0/G2-1 必须通过",
+        "完整版 AI 资产生成能力仍必须在 T6-5 验收"
+      ],
+      "expires_at": "T3-3 启动前"
+    },
+    {
+      "id": "EX-T5-1",
+      "task": "T5-1",
+      "phase": "P5",
+      "waives": ["G2-0", "G2-1"],
+      "reason": "抖音 CLI 是独立平台服务，只依赖 T0-2 已确认的端口与拓扑，不消费引擎能力、Studio API 或公共契约，因此允许在 P4 完成前启动接入与能力探测。",
+      "allowed_scope": [
+        "独立 douyin-service 搭建",
+        "抖音 CLI 能力探测",
+        "8120 健康检查",
+        "真实支持能力清单"
+      ],
+      "limits": [
+        "不得伪造 CLI 发布能力",
+        "不得因此提前启动 T5-2",
+        "没有真实上传命令必须标记 unsupported",
+        "不得改动 Studio 生产链路"
+      ],
+      "must_still_meet": [
+        "T5-2 仍必须等待 T4-3 完成",
+        "能力清单必须与 CLI --help 及实际命令一致"
+      ],
+      "expires_at": "T5-2 启动前"
+    }
+  ],
+  "rollback_policy": {
+    "forbidden_commands": ["git reset --hard", "git clean -fd", "git push --force", "rm -rf"],
+    "never_recurse_delete": [
+      "06_n8n调度/workflows/",
+      "06_n8n调度/workflows/export/",
+      "docs/architecture-recovery/",
+      "docs/",
+      "studio/",
+      "director-agent/",
+      "contracts/",
+      "assets/",
+      "knowledge/",
+      "cases/",
+      "evolution/",
+      ".worktrees/",
+      "C:/Users/10839/Doubao/chats/"
+    ],
+    "preserve": [
+      "历史 n8n 导出文件",
+      "C 盘历史证据",
+      "原始 worktree、Git 分支与提交",
+      "p0-20261209 标签"
+    ],
+    "required": "每个涉及删除的 P1 任务必须声明 rollback_owned_new_paths；递归删除只允许发生在该列表内，且删除前必须确认该路径在基点提交中不存在"
   },
   "tasks": [
     {
@@ -104,11 +272,31 @@
         "C:/Users/10839/Doubao/chats/"
       ],
       "evidence_dir": "docs/architecture-recovery/evidence/2026-12-09-p1-0",
-      "acceptance": "C 盘证据未删未移且无新增；review 新根为 E；legacy 8102 已停且可回滚；8790 已停且 restart=no；六仓非 E 源恢复演练全部回到 p0-20261209；历史任务只读盘点；8787 ready；85/85+6/6 不回归",
-      "rollback": "恢复 review.config.json.bak；docker start video-service；docker start studio-integ-20261209；删除 tools/backup 新增文件；全过程无数据删除",
+      "acceptance": "C 盘证据未删未移且无新增；review 新根为 E；六仓非 E 源恢复演练全部回到 p0-20261209；8787 历史任务只读盘点完成；startup-table-ready 握手证据可复跑；握手完成后 legacy 8102 已停且可回滚；8790 已停且 restart=no 并留 inspect；8787 ready；85/85+6/6 不回归；validate-tasks 通过",
+      "rollback": "按 backup-files.txt 只删除本任务新增的 tools/backup/ 文件，目录为空后删除空目录；恢复 review.config.json.bak；docker start video-service；docker update --restart=unless-stopped studio-integ-20261209 后 docker start；不递归删除共享目录；不删除 C 盘证据；不移动 p0-20261209",
+      "rollback_owned_new_paths": ["tools/backup/"],
       "parallel_group": 2,
-      "parallel_note": "与 T1-1/T1-5 并行；compose.yaml 只提变更申请，由 T1-1 实施",
-      "change_request_for": ["compose.yaml"]
+      "parallel_note": "与 T1-1/T1-5 并行；compose.yaml 只提变更申请，由 T1-1 实施；停机动作受 startup-table-ready 握手约束",
+      "change_request_for": ["compose.yaml"],
+      "branch": "task/T1-0-runtime-cleanup",
+      "worktree": ".worktrees/T1-0",
+      "base_rule": "从 integ/arch-plan-hardening-20261209 最终提交创建，父提交与 T1-1/T1-5 完全相同；开工先写 base-sha.txt",
+      "handshake_waits": ["startup-table-ready"],
+      "operations": {
+        "parallel_allowed": [
+          {"id": "freeze-c-drive-evidence", "title": "C 盘历史证据冻结与指纹记录"},
+          {"id": "repo-offsite-backup", "title": "六仓异地/D 盘备份"},
+          {"id": "restore-drill", "title": "从非 E 源恢复演练"},
+          {"id": "legacy-jobs-inventory", "title": "8787 历史任务只读盘点"},
+          {"id": "review-root-switch", "title": "评审证据根切到 E 盘"},
+          {"id": "compose-change-request", "title": "起草 compose 变更申请（不实施）"}
+        ],
+        "gated_by_handshake": [
+          {"id": "stop-legacy-video-service", "title": "停止 legacy video-service（8102）", "handshake": "startup-table-ready", "command": "docker stop video-service"},
+          {"id": "stop-8790", "title": "停止 8790 可写实例", "handshake": "startup-table-ready", "command": "docker update --restart=no studio-integ-20261209; docker stop studio-integ-20261209"},
+          {"id": "mark-8790-disabled", "title": "将 8790 记录为停用并留证", "handshake": "startup-table-ready", "command": "docker inspect studio-integ-20261209 > docs/architecture-recovery/evidence/2026-12-09-p1-0/8790-stop-inspect.json"}
+        ]
+      }
     },
     {
       "id": "T1-1",
@@ -125,6 +313,7 @@
         "Start-Stack.ps1",
         "06_n8n调度/verify/stack-health.mjs",
         "06_n8n调度/verify/stack-versions.mjs",
+        "06_n8n调度/verify/verify-startup-table.mjs",
         "06_n8n调度/verify/verify-workflow-export.mjs",
         "06_n8n调度/export-workflows.mjs",
         "06_n8n调度/workflows/export/",
@@ -150,10 +339,29 @@
         "C:/Users/10839/Doubao/chats/"
       ],
       "evidence_dir": "docs/architecture-recovery/evidence/2026-12-09-p1-1",
-      "acceptance": "stack.ps1 up 冷启动 doctor 全绿且拉起 8791 review runner；down 无残留且不误停 n8n/asset/pg，legacy video-service 停用后不被 up 重启；故障注入定位 8791/5000/8788；Start-Stack.ps1 仅参数 shim 且无启动实现；Node 24.16.0/容器 26.13.0/n8n 3.4.4+digest 可由 doctor 校验；19 条工作流导出+manifest+凭据扫描通过；W4 真实 webhook 产生 mode=webhook execution+studio job+七阶段证据；85/85+6/6；validate-tasks 通过",
-      "rollback": "删除 stack.ps1/stack/；Start-Stack.ps1 从 Git 恢复；compose.yaml 回 27faba4；stack-health.mjs 从 Git 恢复；导出目录可删；无数据迁移",
+      "acceptance": "先交付 startup-table-ready：video-service managed:false、8790 不在生产/up 列表、verify-startup-table.mjs 退出码 0、stack.ps1 up 前后 legacy StartedAt 不变，证据已提交；之后 stack.ps1 up 冷启动 doctor 全绿且拉起 8791 review runner；down 无残留且不误停 n8n/asset/pg；legacy video-service 停用后不被 up 重启；故障注入定位 8791/5000/8788；Start-Stack.ps1 仅参数 shim 且无启动实现；Node 24.16.0/容器 26.13.0/n8n 3.4.4+digest 可由 doctor 校验；19 条工作流导出+manifest+凭据扫描通过；W4 真实 webhook 产生 mode=webhook execution+studio job+七阶段证据；85/85+6/6；validate-tasks 通过",
+      "rollback": "git restore --source=<base-sha> Start-Stack.ps1；按清单删除本任务新增的 stack.ps1 与 stack/ 文件；stack-health.mjs 从基点恢复；compose.yaml 回 27faba4；工作流导出只删除本次 manifest 新增文件，历史导出保留；覆盖前已留 .bak 的文件按 .bak 恢复；无数据迁移",
+      "rollback_owned_new_paths": ["stack.ps1", "stack/"],
       "parallel_group": 2,
-      "parallel_note": "与 T1-0/T1-5 并行；compose.yaml 唯一负责人"
+      "parallel_note": "与 T1-0/T1-5 并行；compose.yaml 唯一负责人；必须先提交 startup-table-ready 再让 T1-0 停机",
+      "branch": "task/T1-1-stack-manager",
+      "worktree": ".worktrees/T1-1",
+      "base_rule": "从 integ/arch-plan-hardening-20261209 最终提交创建，父提交与 T1-0/T1-5 完全相同；开工先写 base-sha.txt",
+      "handshake_delivers": ["startup-table-ready"],
+      "startup_table": {
+        "file": "stack/ports.json",
+        "video_service_entry": "video-service",
+        "video_service_managed": false,
+        "production_services": ["studio-video", "studio", "studio-renderer", "review-runner-8791", "model", "director", "ops"],
+        "up_order": ["studio-video", "studio", "studio-renderer", "review-runner-8791", "model", "director", "ops"],
+        "must_not_include": ["8790", "studio-integ-20261209", "video-service"],
+        "verify_script": "06_n8n调度/verify/verify-startup-table.mjs",
+        "verify_commands": [
+          "node 06_n8n调度/verify/verify-startup-table.mjs --json",
+          "docker inspect -f '{{.State.StartedAt}}' video-service"
+        ],
+        "dynamic_check": "记录 stack.ps1 up 前后 docker inspect video-service 的 State.StartedAt，值必须不变"
+      }
     },
     {
       "id": "T1-2",
@@ -229,10 +437,14 @@
         "contracts/"
       ],
       "evidence_dir": "docs/architecture-recovery/evidence/2026-12-09-p1-5",
-      "acceptance": "09 T-G 全过；四层 IA/5 流程/状态矩阵/可点击原型；line.kind、subtitle_policy、锚点/字幕 required 可见；产品/前端/导演三方签字；生产 UI 未合并",
-      "rollback": "删除 docs/design、prototypes/workbench-20261209 与证据目录；不影响生产代码",
+      "acceptance": "09 T-G 全过；四层 IA/5 流程/状态矩阵/可点击原型；line.kind、subtitle_policy、锚点/字幕 required 可见；产品/前端/导演三方签字；生产 UI 未合并；base-sha.txt 与另两个任务一致",
+      "rollback": "只删除本任务新建的 docs/design/、prototypes/workbench-20261209/ 与证据目录；删除前先确认这些路径在基点提交中不存在；不触碰生产代码、其他任务文件与共享目录",
+      "rollback_owned_new_paths": ["docs/design/", "prototypes/workbench-20261209/"],
       "parallel_group": 2,
-      "parallel_note": "与 T1-0/T1-1 并行；不依赖后端接口冻结"
+      "parallel_note": "与 T1-0/T1-1 并行；不依赖后端接口冻结",
+      "branch": "task/T1-5-workbench-ux",
+      "worktree": ".worktrees/T1-5",
+      "base_rule": "从 integ/arch-plan-hardening-20261209 最终提交创建，父提交与 T1-0/T1-1 完全相同；开工先写 base-sha.txt"
     },
     {
       "id": "T2-1",
@@ -345,7 +557,8 @@
       "rollback": "新增资产可回滚出库；不删除既有资产；descriptor 只增不破",
       "parallel_group": 8,
       "parallel_note": "C-05 当前 frozen 后可早于 T3-1 启动；新增竖屏/纵深字段先走 C-05/2；进入 T3-3 前需 T3-1",
-      "phase_gate_exempt_reason": "C-05 当前版本已 frozen，允许在 T3-1 前启动存量/兼容资产；新增字段走 C-05/2 评审，进入 T3-3 集成前需 T3-1 完成"
+      "phase_gate_exemption": "EX-T3-2",
+      "phase_gate_exempt_reason": "C-05 asset-descriptor/1 当前版本已 frozen：存量资产与兼容 C-05 的资产生产不依赖引擎能力边界，也不新增公共契约字段，允许在 T3-1 前启动；新增字段必须走 C-05/2 评审，资产进入 T3-3 集成前必须通过 G2-0/G2-1"
     },
     {
       "id": "T3-3",
@@ -431,8 +644,11 @@
       "acceptance": "8120 /health + 能力清单；无命令的能力明确 unsupported",
       "rollback": "停 8120；删除 douyin-service 新增目录；不影响既有链路",
       "parallel_group": 2,
-      "parallel_note": "T0-2 后可提前，与 P1/P2 并行",
-      "phase_gate_exempt_reason": "抖音服务是独立平台任务，不依赖引擎能力与 Studio 契约；仅依赖 T0-2 端口/拓扑"
+      "parallel_note": "T0-2 后可提前，与 P1/P2 并行；不得据此提前启动 T5-2",
+      "phase_gate_exemption": "EX-T5-1",
+      "phase_gate_exempt_reason": "抖音 CLI 是独立平台服务，只依赖 T0-2 已确认的端口与拓扑，不消费引擎能力、Studio API 或公共契约，允许在 P4 完成前启动接入与能力探测；不得伪造发布能力，T5-2 仍必须等待 T4-3",
+      "exemption_allowed_scope": ["独立 douyin-service", "CLI 能力探测", "8120 健康检查", "真实支持能力清单"],
+      "exemption_limits": ["不得伪造 CLI 发布能力", "不得提前启动 T5-2", "没有真实上传命令必须标记 unsupported"]
     },
     {
       "id": "T5-2",
@@ -619,9 +835,33 @@
       "G2-1 depends_on 必须直接含 G2-0",
       "T2-1 depends_on 必须直接含 G2-1",
       "T3-1 depends_on 必须直接含 G2-0 与 G2-1，requires_contracts 必须含 C-03/C-04/C-06",
+      "T5-2 depends_on 必须直接含 T5-1 与 T4-3，且不得豁免阶段门禁",
       "compose.yaml owner 必须是 T1-1，且 T1-0 files 不得包含 compose.yaml"
     ],
-    "phase_gate_exemptions": ["T5-1", "T3-2"],
+    "phase_gate_exemptions": ["T3-2", "T5-1"],
+    "base_rules": [
+      "三个 P1 任务必须从同一个修订提交创建，父提交 SHA 完全相同",
+      "每个任务使用独立 worktree，不得直接修改修订分支或主工作区",
+      "禁止从 main、1a1c0d2、integ/arch-docs-e9-20261209 或其他任务分支创建任务分支",
+      "开工前必须把统一基点 SHA 写入各自证据目录的 base-sha.txt"
+    ],
+    "handshake_rules": [
+      "T1-1 必须先交付 startup-table-ready，T1-0 才能停止 legacy video-service、停止 8790、标记 8790 停用",
+      "T1-0 的 C 盘证据冻结、六仓备份、恢复演练、8787 历史任务盘点等不得被该握手阻塞",
+      "不允许把 T1-0 的 depends_on 整体指向 T1-1",
+      "握手交付物必须有证据路径、验收条件与实际验证命令"
+    ],
+    "rollback_rules": [
+      "只允许回滚本任务新增或修改的文件",
+      "覆盖共享文件前必须留原始备份，回滚必须能恢复原文件",
+      "不得递归删除共享目录，不得删除其他 AI 或其他任务的文件",
+      "不得删除 C 盘历史证据、原始 worktree、Git 分支与提交"
+    ],
+    "docs_rules": [
+      "tasks.json 是唯一任务数据源；08 的任务注册表与 13 的门禁注册表由校验器比对",
+      "文档可以保留人工说明，但 AUTO-GENERATED 区间内的字段必须与 tasks.json 完全一致",
+      "禁止只用字符串包含判断一致性"
+    ],
     "evidence_policy": "新增证据只写 E 盘；C 盘历史证据只读保留；每任务证据目录独立",
     "secret_policy": "凭据值不得进入 Git、文档或工作流导出物；导出只允许 credential id/name"
   }
