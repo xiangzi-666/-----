@@ -1,0 +1,38 @@
+{
+  "generated_at": "2026-12-09T07:20:00Z",
+  "tasks": [
+    {"id": "T0-1", "phase": "P0", "title": "基线合并与发布", "model": "Codex", "effort": "最高", "depends_on": ["human_approval"], "files": ["git"], "owner": "架构负责人", "parallel_group": 0, "acceptance": "main 含 e9b9273 全部内容；远程同步；8787/8790 同提交"},
+    {"id": "T0-2", "phase": "P0", "title": "8787 切换与外部服务纳管", "model": "CodeBuddy HY 4 Flash", "effort": "300K", "depends_on": ["T0-1"], "files": ["compose.yaml", "containers", "external repos"], "owner": "集成", "parallel_group": 1, "acceptance": "8787 health/layers 正常；外部服务可从 tag 重建"},
+    {"id": "T0-3", "phase": "P0", "title": "分支与历史交付分类", "model": "CodeBuddy HY 4 Flash", "effort": "300K", "depends_on": [], "files": ["docs/"], "owner": "架构负责人", "parallel_group": 1, "acceptance": "每分支有结论；ai6 有纳管计划"},
+    {"id": "T1-1", "phase": "P1", "title": "统一启停与诊断 stack.ps1", "model": "CodeBuddy HY 4 Flash", "effort": "600K", "depends_on": ["T0-2"], "files": ["stack.ps1", "docs/runbook"], "owner": "集成", "parallel_group": 2, "acceptance": "冷启动全绿；doctor 定位故障；down 无残留"},
+    {"id": "T1-2", "phase": "P1", "title": "状态权威与读一致性", "model": "Codex", "effort": "极高", "depends_on": ["T1-1"], "files": ["studio/db.mjs", "studio/projects.mjs", "studio/server.mjs"], "owner": "后端负责人（唯一）", "parallel_group": 3, "acceptance": "同一 job 三处一致；审片页不空；无重复写"},
+    {"id": "T1-3", "phase": "P1", "title": "可观测性 usage/错误码/耗时", "model": "DeepSeek-V4.1 Flash", "effort": "高", "depends_on": ["T1-2"], "files": ["director-agent/src/core/budget.ts", "studio/pipeline.mjs", "ops read-only"], "owner": "导演/流水线", "parallel_group": 3, "acceptance": "失败可见 24 次调用/tokens/耗时；空转有标记"},
+    {"id": "T1-4", "phase": "P1", "title": "模型绑定合并", "model": "CodeBuddy HY 4 Flash", "effort": "600K", "depends_on": ["T1-2"], "files": ["studio/models.mjs", "studio/server.mjs", "studio/public/app.js"], "owner": "后端（串行）+前端", "parallel_group": 3, "acceptance": "导演/复核/编剧角色绑定；能力探测完整"},
+    {"id": "T2-1", "phase": "P2", "title": "导演输出分步化", "model": "Codex", "effort": "极高", "depends_on": ["T1-4", "T1-3"], "files": ["director-agent/src/director/prompt.ts", "schema.ts", "src/core/executors/apiExecutor.ts"], "owner": "导演负责人（唯一）", "parallel_group": 4, "acceptance": "3 组 brief 全过；无截断重试；24 次预算不触发"},
+    {"id": "T2-2", "phase": "P2", "title": "音频时间轴与双向门禁", "model": "Codex", "effort": "极高", "depends_on": ["T2-1"], "files": ["studio/audio.mjs", "studio/review/srt.mjs"], "owner": "音频负责人（唯一）", "parallel_group": 4, "acceptance": "无 >1000ms 漂移；覆盖率达标；两门禁一致"},
+    {"id": "T2-3", "phase": "P2", "title": "镜头返工 UI 与父子版本", "model": "CodeBuddy HY 4 Flash", "effort": "960K", "depends_on": ["T2-1", "T2-2"], "files": ["studio/public/app.js", "studio/server.mjs"], "owner": "前端负责人", "parallel_group": 5, "acceptance": "shot-02 7s→4s 生成子版本；父不变；可播放"},
+    {"id": "T2-4", "phase": "P2", "title": "删除模板直出路径", "model": "DeepSeek-V4.1 Flash", "effort": "中", "depends_on": ["T2-1", "T2-2"], "files": ["studio/pipeline.mjs"], "owner": "流水线负责人", "parallel_group": 5, "acceptance": "grep 无 fixture 分支；pilot/import 仍可测"},
+    {"id": "T3-1", "phase": "P3", "title": "竖屏原生与场景分层", "model": "Codex", "effort": "最高", "depends_on": ["T2"], "files": ["contracts", "dsl-compiler", "ir-runtime", "studio/safe-area.mjs"], "owner": "引擎接口负责人（唯一）", "parallel_group": 6, "acceptance": "3 镜头无裁切；安全区回归；旧横屏留 tag"},
+    {"id": "T3-2", "phase": "P3", "title": "资产扩充", "model": "CodeBuddy HY 4 Flash", "effort": "600K", "depends_on": ["T3-1"], "files": ["assets", "asset-service"], "owner": "资产负责人", "parallel_group": 6, "acceptance": "≥2 角色/3 场景/3 道具/1 特效/1 表情；license 完整"},
+    {"id": "T3-3", "phase": "P3", "title": "首部原创闭环（剧本 A）", "model": "DeepSeek-V4.1 Flash", "effort": "高", "depends_on": ["T3-1", "T3-2", "T2-3"], "files": ["content", "runtime"], "owner": "创作/验收", "parallel_group": 7, "acceptance": "09 T-A..T-F 全过；非历史样片"},
+    {"id": "T4-1", "phase": "P4", "title": "工作台四层与播放器/时间轴", "model": "CodeBuddy HY 4 Flash", "effort": "960K", "depends_on": ["T3-3"], "files": ["studio/public/*"], "owner": "前端负责人（唯一）", "parallel_group": 8, "acceptance": "不打开终端/n8n/JSON；刷新不丢；10 镜头可定位"},
+    {"id": "T4-2", "phase": "P4", "title": "审片与多任务并行", "model": "CodeBuddy HY 4 Flash", "effort": "600K", "depends_on": ["T4-1"], "files": ["studio/public/app.js", "studio/server.mjs"], "owner": "前端（串行）+后端", "parallel_group": 8, "acceptance": "审片列表正确；意见落库；两项目不串"},
+    {"id": "T4-3", "phase": "P4", "title": "第二部原创剧本 B 验收", "model": "DeepSeek-V4.1 Flash", "effort": "高", "depends_on": ["T4-2"], "files": ["content", "runtime"], "owner": "验收", "parallel_group": 9, "acceptance": "不同角色行为/场景结构；非硬编码"},
+    {"id": "T5-1", "phase": "P5", "title": "抖音服务纳管", "model": "CodeBuddy HY 4 Flash", "effort": "600K", "depends_on": ["T0-2"], "files": ["02_模块交付/抖音CLI接入", "douyin-service"], "owner": "平台", "parallel_group": 8, "acceptance": "8120 health+能力清单；无命令=unsupported"},
+    {"id": "T5-2", "phase": "P5", "title": "定时策划/自动制作/发布", "model": "DeepSeek-V4.1 Flash", "effort": "高", "depends_on": ["T5-1", "T4-3"], "files": ["n8n workflows", "ops", "studio/api/schedules"], "owner": "调度", "parallel_group": 9, "acceptance": "W0 真采集；W4 显式开关停审；W7 无命令不假成功"},
+    {"id": "T6-1", "phase": "P6", "title": "进化工作区", "model": "Codex", "effort": "极高", "depends_on": ["T4-3", ">=5 部作品"], "files": ["knowledge", "cases", "evolution"], "owner": "架构负责人", "parallel_group": 10, "acceptance": "候选→对照→批准→版本→回滚；生产只读"}
+  ],
+  "shared_file_owners": {
+    "studio/server.mjs": "T1-2",
+    "studio/pipeline.mjs": "T2-2/T2-4 sequential",
+    "studio/public/app.js": "T4-1",
+    "director-agent/src/director/prompt.ts": "T2-1",
+    "director-agent/src/director/schema.ts": "T2-1",
+    "studio/audio.mjs": "T2-2",
+    "studio/review/srt.mjs": "T2-2",
+    "contracts/*": "T3-1",
+    "dsl-compiler": "T3-1",
+    "compose.yaml": "T1-1",
+    "stack.ps1": "T1-1"
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "generated_at": "2026-12-09T07:20:00Z",
+  "ports": [
+    {"port": 5678, "service": "n8n", "kind": "container", "bind": "0.0.0.0", "required": true},
+    {"port": 5432, "service": "pg-local", "kind": "container", "bind": "127.0.0.1", "required": true},
+    {"port": 8080, "service": "searxng", "kind": "container", "bind": "0.0.0.0", "required": true},
+    {"port": 8101, "service": "asset-service", "kind": "container", "bind": "127.0.0.1", "required": true},
+    {"port": 8102, "service": "video-service", "kind": "container", "bind": "8102/tcp", "required": true, "note": "另有宿主 video-service 同名端口"},
+    {"port": 8110, "service": "studio-portrait", "kind": "container", "bind": "8110/tcp", "required": false, "note": "重复实例，迁移期保留"},
+    {"port": 5000, "service": "studio-tts", "kind": "container-internal", "bind": "5000/tcp", "required": true},
+    {"port": 8787, "service": "studio", "kind": "container", "bind": "127.0.0.1", "required": true},
+    {"port": 8790, "service": "studio-integ", "kind": "container", "bind": "127.0.0.1", "required": false, "note": "迁移期回滚实例"},
+    {"port": 17861, "service": "director-agent", "kind": "host", "bind": "127.0.0.1", "required": true},
+    {"port": 18080, "service": "llama-server", "kind": "host", "bind": "127.0.0.1", "required": true},
+    {"port": 18767, "service": "renderer", "kind": "host", "bind": "0.0.0.0", "required": true},
+    {"port": 8788, "service": "ops-orchestrator", "kind": "host", "bind": "127.0.0.1", "required": true},
+    {"port": 8791, "service": "review-runner", "kind": "host", "bind": "127.0.0.1", "required": true},
+    {"port": 8120, "service": "douyin-service", "kind": "host", "bind": "127.0.0.1", "required": false, "status": "not_listening", "since": "P5"}
+  ],
+  "containers": [
+    {"name": "n8n", "image": "docker.n8n.io/n8nio/n8n", "status": "up", "ports": ["0.0.0.0:5678"], "data": "D:\\docker\\n8n"},
+    {"name": "pg-local", "image": "postgres:17-alpine", "status": "up_healthy", "ports": ["127.0.0.1:5432"], "data": "volume"},
+    {"name": "searxng-core", "image": "searxng/searxng:latest", "status": "up", "ports": ["0.0.0.0:8080"], "data": "volume"},
+    {"name": "searxng-valkey", "image": "valkey/valkey:9-alpine", "status": "up", "ports": ["6379/tcp"], "data": "volume"},
+    {"name": "n8n-sandbox-sandbox-api-1", "image": "ghcr.io/n8n-io/n8n-sandbox-service-api:1.18.0", "status": "up_healthy", "ports": ["8080/tcp", "9090/tcp"]},
+    {"name": "n8n-sandbox-sandbox-runner-1-1", "image": "ghcr.io/n8n-io/n8n-sandbox-service-runner-dind:1.18.0", "status": "up", "ports": ["2375-2376/tcp", "8080/tcp"]},
+    {"name": "n8n-sandbox-sandbox-certs-1", "status": "exited", "note": "删除候选"},
+    {"name": "asset-service", "image": "asset-service:1.0.0", "status": "up_healthy", "ports": ["127.0.0.1:8101"], "volumes": ["E:\\AnimationLab\\exchange\\assets", "E:\\AnimationLab\\assets"]},
+    {"name": "douyin-studio-studio-video-1", "image": "video-service:1.0.0", "status": "up_healthy", "ports": ["8102/tcp"], "volumes": [".studio-runtime/video:/data", ".studio-runtime/renders:/data/renders:ro"]},
+    {"name": "douyin-studio-studio-portrait-1", "image": "video-service:1.0.0", "status": "up_healthy", "ports": ["8110/tcp"], "note": "重复实例"},
+    {"name": "douyin-studio-studio-tts-1", "image": "python:3.11-slim-bookworm", "status": "up", "ports": ["5000/tcp"], "volumes": [".studio-runtime/cosyvoice*"]},
+    {"name": "douyin-studio-studio-1", "image": "docker.n8n.io/n8nio/n8n", "status": "up", "ports": ["127.0.0.1:8787"], "entrypoint": "node /app/server.mjs", "app_mount": ".worktrees/integration/studio", "runtime_mount": ".studio-runtime", "project_mount": "主仓库", "env_review": false},
+    {"name": "studio-integ-20261209", "image": "docker.n8n.io/n8nio/n8n", "status": "up", "ports": ["127.0.0.1:8790"], "entrypoint": "node /app/server.mjs", "app_mount": ".worktrees/final-merge/studio", "runtime_mount": "E:\\验收_2026-12-09\\runtime", "asset_mount": "E:\\AnimationLab\\assets", "env_review": true},
+    {"name": "video-service", "image": "video-service:1.0.0", "status": "up_healthy", "ports": ["127.0.0.1:8102"], "note": "宿主第二套 video"}
+  ],
+  "host_processes": [
+    {"port": 17861, "binary": "node", "cmd": "dist/server.js", "cwd": "E:\\AnimationLab\\director-agent", "node_runtime": "doubao-sandbox", "supervision": "none"},
+    {"port": 18080, "binary": "llama-server.exe", "cmd": "-m Qwen_Qwen3-4B-Instruct-2507-Q4_K_M.gguf --alias qwen3-4b-instruct -c 24576 --host 127.0.0.1 --port 18080 --jinja -ngl 99", "supervision": "none"},
+    {"port": 18767, "binary": "node", "cmd": "studio/renderer.mjs", "node_runtime": "doubao-sandbox", "supervision": "script"},
+    {"port": 8788, "binary": "node", "cmd": "orchestrator/server.mjs", "cwd": "E:\\抖音流水线\\06_n8n调度", "node_runtime": "doubao-sandbox", "supervision": "script"},
+    {"port": 8791, "binary": "node", "cmd": "studio/review/runner.mjs", "cwd": ".worktrees/final-merge", "node_runtime": "doubao-sandbox", "supervision": "none"}
+  ],
+  "health": [
+    {"service": "studio-8787", "endpoint": "/api/health", "result": "5 services true", "layers": false, "business": "旧版，无 review/safe-area/audio"},
+    {"service": "studio-8790", "endpoint": "/api/health/layers", "result": "10 layers, blocked=[]", "layers": true, "business": "可跑，但 97b266f6 failed"},
+    {"service": "director", "endpoint": "/health", "result": "401 without key", "business": "35 tasks: 17 fail / 14 pass / 3 cancel / 1 review"},
+    {"service": "renderer", "endpoint": "/health", "result": "200", "business": "真实渲染"},
+    {"service": "review-runner", "endpoint": "/health", "result": "200", "business": "L1 ok, L2 MODEL_NOT_CONFIGURED"},
+    {"service": "asset", "endpoint": "/health", "result": "healthy", "business": "3 assets; jobs 114 ok / 18 fail"},
+    {"service": "n8n", "endpoint": "/healthz", "result": "healthy", "business": "19 workflows; 12-09 mostly idle"},
+    {"service": "douyin", "endpoint": "8120", "result": "not listening", "business": "unavailable"}
+  ],
+  "data_ownership": [
+    {"data": "业务状态（projects/scripts/plans/jobs/assets）", "path": "E:\\抖音流水线\\.studio-runtime\\studio.sqlite", "writer": "studio-8787", "reader": "studio/ops"},
+    {"data": "业务状态（联调实例）", "path": "E:\\验收_2026-12-09\\runtime\\studio.sqlite", "writer": "studio-8790", "reader": "studio-integ/ops", "size_kb": 264},
+    {"data": "调度任务/计划", "path": "E:\\抖音流水线\\06_n8n调度\\data\\ops.sqlite", "writer": "ops-8788", "reader": "ops/n8n", "size_kb": 176, "wal_kb": 4023},
+    {"data": "导演任务/产物", "path": "E:\\AnimationLab\\director-agent\\workspace", "writer": "director", "reader": "director/studio via API"},
+    {"data": "n8n 执行历史", "path": "D:\\docker\\n8n\\database.sqlite", "writer": "n8n", "reader": "n8n", "size_kb": 30592},
+    {"data": "渲染中间产物", "path": ".studio-runtime\\jobs; E:\\验收_2026-12-09\\runtime\\jobs", "writer": "pipeline", "reader": "pipeline/review", "job_dirs": [19, 67]},
+    {"data": "成片", "path": ".studio-runtime\\video\\videos\\<id>[-portrait|-native].mp4", "writer": "video", "reader": "studio/审片"},
+    {"data": "资产", "path": "E:\\AnimationLab\\assets; E:\\AnimationLab\\exchange\\assets", "writer": "asset-service/人工", "reader": "director/studio"},
+    {"data": "评审报告", "path": "<job>\\quality-review.json / review-evidence.json / review-l1.json", "writer": "review", "reader": "工作台"}
+  ],
+  "duplicate_capabilities": [
+    {"capability": "studio", "instances": ["8787 integration", "8790 final-merge", "main 6750125"]},
+    {"capability": "video", "instances": ["studio-video", "studio-portrait", "host video-service"]},
+    {"capability": "audio", "instances": ["inline voice() in integration pipeline", "audio.mjs plan/audit"]},
+    {"capability": "director", "instances": ["director-agent tools", "pipeline.direct() whole JSON"]},
+    {"capability": "model-config", "instances": ["models/agent_bindings", "system settings old node config"]},
+    {"capability": "state", "instances": ["studio.sqlite x2", "ops.sqlite", "director workspace", "n8n executions"]}
+  ]
+}
