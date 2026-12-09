@@ -1,0 +1,93 @@
+{
+  "generatedAt": "2026-12-09T16:30:00+08:00",
+  "project": {
+    "root": "E:\\抖音流水线",
+    "remote": "https://github.com/xiangzi-666/-----.git",
+    "baselineMerge": "713057af231311b59fd3f2ea6ab3f211f589d3aa",
+    "entryConfig": "27faba43e49b3e629d80d75a5860285b26760de6",
+    "tag": "p0-20261209",
+    "previousMain": "e2d32d98a871044a23dd3c44035a40169a538d2d",
+    "mirrorInstance": {
+      "name": "studio-integ-20261209",
+      "port": 8790,
+      "appMount": "E:\\抖音流水线\\studio",
+      "projectMount": "E:\\抖音流水线",
+      "runtime": "E:\\验收_2026-12-09\\runtime",
+      "rollbackContainer": "studio-integ-20261209-rollback"
+    }
+  },
+  "services": [
+    {
+      "name": "studio",
+      "kind": "project",
+      "path": "E:\\抖音流水线\\studio",
+      "commit": "27faba43e49b3e629d80d75a5860285b26760de6",
+      "tag": "p0-20261209",
+      "deploy": "docker compose service studio",
+      "mount": "E:\\抖音流水线\\studio -> /app (ro)",
+      "port": 8787,
+      "runtime": "E:\\抖音流水线\\.studio-runtime",
+      "health": "http://127.0.0.1:8787/api/health/layers"
+    },
+    {
+      "name": "director-agent",
+      "kind": "external",
+      "path": "E:\\AnimationLab\\director-agent",
+      "commit": "c4254997b0696cb56696ec114e301717bb460abd",
+      "tag": "p0-20261209",
+      "port": 17861,
+      "note": "data-rework/ 为未跟踪运行数据，未进入 tag"
+    },
+    {
+      "name": "dsl-compiler",
+      "kind": "external",
+      "path": "E:\\AnimationLab\\dsl-compiler",
+      "commit": "6354566bd6a137fc5cb9add0537f2709e432d68c",
+      "tag": "p0-20261209",
+      "note": "本地仓，未配置远端"
+    },
+    {
+      "name": "review-runtime",
+      "kind": "external",
+      "path": "E:\\AnimationLab\\review-runtime",
+      "commit": "a24540f7f66d68c4d4b2210145ad2252e5181358",
+      "tag": "p0-20261209",
+      "port": 8791,
+      "note": "由 studio/review/runner.mjs 调用"
+    },
+    {
+      "name": "contracts",
+      "kind": "external",
+      "path": "E:\\AnimationLab\\contracts",
+      "commit": "bb3ea35f23b08d6498eb39c1c9bd55c78d90a154",
+      "tag": "p0-20261209",
+      "note": "本地仓，未配置远端"
+    },
+    {
+      "name": "assets",
+      "kind": "external",
+      "path": "E:\\AnimationLab\\assets",
+      "commit": "83e45a84d893e64ac84ec6c120b317391ae3717e",
+      "tag": "p0-20261209",
+      "mount": "E:/AnimationLab/assets -> /assets (ro)",
+      "note": "仅 3 个 descriptor；assets/index.json 为 0 字节，资产事实以 descriptors 为准"
+    },
+    {
+      "name": "ir-runtime",
+      "kind": "external",
+      "path": "E:\\AnimationLab\\tools\\ir-runtime",
+      "commit": "b008e85d288cf80202aabd4ffaba3ec28c88664e",
+      "tag": "p0-20261209",
+      "note": "本地仓，未配置远端"
+    },
+    {
+      "name": "n8n",
+      "kind": "external-runtime",
+      "path": "container",
+      "port": 5678,
+      "workflows": 19,
+      "version": "unverified",
+      "note": "工作流未纳入版本管理；W4 指向 8787 的路径未在 P0 后重测"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+﻿== Node v24.16.0 ==
+# tests 85
+# pass 85
+# fail 0
+# duration_ms 12720.862
+
+== Python ==
+Ran 6 tests in 0.000s
+OK

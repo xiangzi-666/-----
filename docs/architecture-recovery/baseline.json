@@ -1,0 +1,82 @@
+{
+  "generated_at": "2026-12-09T07:20:00Z",
+  "generated_by": "architecture-recovery-audit",
+  "snapshot_status": "historical_audit",
+  "superseded_by": [
+    "docs/architecture-recovery/11_P0_正式基线收敛验收_2026-12-09.md",
+    "docs/architecture-recovery/13_架构计划修订_2026-12-09.md"
+  ],
+  "note": "本文件是 P0 前审计快照；main/e9/8787/8790 状态已过时，当前版本见 service-source.json 与 11。",
+  "repo": {
+    "path": "E:\\抖音流水线",
+    "remote": "https://github.com/xiangzi-666/-----",
+    "main_head": "67501251e4bf6d8d9212c7ec7a5359eb23ff72f8",
+    "main_head_date": "2026-12-09T14:25:13+08:00",
+    "worktree_clean": true,
+    "remote_branches": ["main"],
+    "remote_has_final_merge": false
+  },
+  "branches": [
+    {"name": "main", "head": "6750125", "ahead": 0, "merged": true, "pushed": true, "content": "audio(B) + 两份报告，缺 C/D/E/F/G"},
+    {"name": "integ/final-merge-20261209", "head": "6851f32", "ahead": 17, "merged": false, "pushed": false, "content": "联调合并树 B+C+D+E+F+G"},
+    {"name": "integ/architecture-recovery-20261209", "head": "e9b9273", "ahead": 18, "merged": false, "pushed": false, "content": "main + final-merge，本轮候选基线，85/85+6/6"},
+    {"name": "codex/production-integration", "head": "d6759c4", "ahead": 0, "merged": true, "pushed": false, "content": "12-08 生产集成；8787 实际挂载"},
+    {"name": "fix/audio-d03-d04-20261209", "head": "285edee", "ahead": 1, "merged": false, "pushed": false, "content": "音频计划/审计"},
+    {"name": "fix/d05-vid01-20261209", "head": "8d3e125", "ahead": 1, "merged": false, "pushed": false, "content": "竖屏裁切/安全区"},
+    {"name": "fix/meta-d08-20261209", "head": "a08ccd5", "ahead": 2, "merged": false, "pushed": false, "content": "资源/模型元数据"},
+    {"name": "fix/ops-d06-eng01-20261209", "head": "80cf990", "ahead": 1, "merged": false, "pushed": false, "content": "运维健康/恢复"},
+    {"name": "fix/review-l1-d07-qa01", "head": "babea6c", "ahead": 1, "merged": false, "pushed": false, "content": "L1 评审接入"},
+    {"name": "qa/independent-acceptance-20261208", "head": "4c647e8", "ahead": 1, "merged": false, "pushed": false, "content": "独立验收脚本/报告"},
+    {"name": "ui/workbench-usability-20261208", "head": "0812ee6", "ahead": 1, "merged": false, "pushed": false, "content": "工作台可用性"},
+    {"name": "ai1/frontend-design", "head": "6e0e429", "ahead": 2, "merged": false, "pushed": false, "content": "前端设计文档"},
+    {"name": "ai2/model-agent", "head": "8017edd", "ahead": 4, "merged": false, "pushed": false, "content": "模型探测/导演 E2E（部分重复）"},
+    {"name": "ai4/runtime-env", "head": "e18a5e0", "ahead": 1, "merged": false, "pushed": false, "content": "运行环境证据"},
+    {"name": "ai5/qa-evidence", "head": "32e4cc6", "ahead": 1, "merged": false, "pushed": false, "content": "独立验收计划/用例"},
+    {"name": "ai6/douyin-cli", "head": "f0c4af7", "ahead": 2, "merged": false, "pushed": false, "content": "抖音 CLI + douyin-service"},
+    {"name": "verify/patch-apply-20261209", "head": "d421a4f", "ahead": 0, "merged": true, "pushed": false, "content": "补丁应用验证基线"}
+  ],
+  "worktrees": [
+    {"path": "E:\\抖音流水线", "branch": "main", "head": "6750125", "dirty": false, "role": "主工作区/文档/脚本"},
+    {"path": ".worktrees/arch-recovery", "branch": "integ/architecture-recovery-20261209", "head": "e9b9273", "dirty": false, "role": "本轮候选基线"},
+    {"path": ".worktrees/integration", "branch": "codex/production-integration", "head": "d6759c4", "dirty": false, "role": "8787 容器挂载（旧版）"},
+    {"path": ".worktrees/final-merge", "branch": "integ/final-merge-20261209", "head": "6851f32", "dirty": false, "role": "8790 容器挂载 + review runner"},
+    {"path": ".worktrees/audio-d03-d04", "branch": "fix/audio-d03-d04-20261209", "head": "285edee", "dirty": false, "role": "B 音频交付"},
+    {"path": ".worktrees/d05-vid01", "branch": "fix/d05-vid01-20261209", "head": "8d3e125", "dirty": false, "role": "竖屏交付"},
+    {"path": ".worktrees/meta-d08", "branch": "fix/meta-d08-20261209", "head": "a08ccd5", "dirty": false, "role": "元数据交付"},
+    {"path": ".worktrees/ops-d06", "branch": "fix/ops-d06-eng01-20261209", "head": "80cf990", "dirty": false, "role": "运维交付"},
+    {"path": ".worktrees/qa-acceptance", "branch": "qa/independent-acceptance-20261208", "head": "4c647e8", "dirty": false, "role": "独立验收"},
+    {"path": ".worktrees/review-l1", "branch": "fix/review-l1-d07-qa01", "head": "babea6c", "dirty": false, "role": "评审 L1"},
+    {"path": ".worktrees/ui-workbench", "branch": "ui/workbench-usability-20261208", "head": "0812ee6", "dirty": false, "role": "工作台 UI"}
+  ],
+  "running_versions": [
+    {"service": "studio-8787", "container": "douyin-studio-studio-1", "mount": ".worktrees/integration/studio", "commit": "d6759c4", "has_audio_mjs": false, "has_review": false, "has_safe_area": false},
+    {"service": "studio-8790", "container": "studio-integ-20261209", "mount": ".worktrees/final-merge/studio", "commit": "6851f32", "has_audio_mjs": true, "has_review": true, "has_safe_area": true}
+  ],
+  "external": [
+    {"name": "director-agent", "path": "E:\\AnimationLab\\director-agent", "git": true, "head": "c425499", "dirty_untracked": ["data-rework/"], "dist_in_repo": true},
+    {"name": "dsl-compiler", "path": "E:\\AnimationLab\\dsl-compiler", "git": false, "version": "director-dsl 0.1 / dslcompiler"},
+    {"name": "review-runtime", "path": "E:\\AnimationLab\\review-runtime", "git": false, "version": "1.0.0"},
+    {"name": "contracts", "path": "E:\\AnimationLab\\contracts", "git": false},
+    {"name": "assets", "path": "E:\\AnimationLab\\assets", "git": false, "asset_count": 3},
+    {"name": "ir-runtime", "path": "E:\\AnimationLab\\tools\\ir-runtime", "git": false, "godot": "4.7.2"},
+    {"name": "ffmpeg", "path": "E:\\AnimationLab\\tools\\FFmpeg\\ffmpeg-9.1-full_build-shared\\bin\\ffmpeg.exe", "git": false},
+    {"name": "llama.cpp", "path": "E:\\AnimationLab\\tools\\llama.cpp\\bin\\llama-server.exe", "model": "Qwen3-4B-Instruct-2507-Q4_K_M", "ctx": 24576, "port": 18080}
+  ],
+  "patches": [
+    "00_总控/integ-final-merge.patch",
+    "00_总控/final-frontend.patch",
+    "00_总控/final-backend.patch",
+    "00_总控/final-ops.patch",
+    "00_总控/final-video.patch",
+    "00_总控/final-runtime.patch",
+    "00_总控/final-audio.patch",
+    "E:\\验收_2026-12-09\\integ-final-merge.patch"
+  ],
+  "verification": {
+    "node_tests": {"pass": 85, "fail": 0, "duration_ms": 11394},
+    "python_tests": {"pass": 6, "fail": 0},
+    "compose_config": "pass",
+    "node_check_ops": "pass",
+    "authored_merge_commit": "e9b9273891e6fe8e2a3c6bbb2e58243089642d6a"
+  }
+}

@@ -10,6 +10,7 @@ services:
     environment:
       STUDIO_RUNTIME: /runtime
       STUDIO_PROJECT: /project
+      STUDIO_IN_CONTAINER: "1"
       STUDIO_N8N: http://n8n:5678/webhook/douyin-studio-v1
       STUDIO_RENDER: http://host.docker.internal:18767
       STUDIO_ASSET: http://asset-service:8101
@@ -17,11 +18,19 @@ services:
       STUDIO_PORTRAIT: http://studio-portrait:8110
       STUDIO_TTS: http://studio-tts:5000
       DIRECTOR_AGENT_URL: ${DIRECTOR_AGENT_URL:-http://host.docker.internal:17861}
-      DIRECTOR_API_TOKEN: ${DIRECTOR_API_TOKEN:-}
+      STUDIO_OPS: http://host.docker.internal:8788
+      STUDIO_OPS_FALLBACK: http://host.docker.internal:8788
+      STUDIO_N8N_W2: http://n8n:5678/webhook/ai3/w2
+      STUDIO_N8N_W5: http://n8n:5678/webhook/ai3/w5
+      REVIEW_RUNNER_URL: http://host.docker.internal:8791
+      STUDIO_ASSET_ROOT: /assets
+    env_file:
+      - ./studio/.env
     volumes:
       - ./.studio-runtime:/runtime
       - ./studio:/app:ro
       - ./:/project
+      - "E:/AnimationLab/assets:/assets:ro"
     depends_on:
       studio-video:
         condition: service_healthy

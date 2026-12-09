@@ -1,0 +1,174 @@
+{
+  "generated_at": "2026-12-09T07:20:00Z",
+  "snapshot_status": "historical_audit",
+  "note": "F-01 基线分裂已由 P0 收敛；F-02/F-03/F-04/F-05/F-06/F-07/F-08 等仍需 P1/P2/P3。当前状态见 11/13。",
+  "findings": [
+    {
+      "id": "F-01",
+      "title": "基线分裂：三份代码、两套 runtime、两个入口",
+      "severity": "blocker",
+      "status": "confirmed",
+      "evidence": [
+        "8787 /app mount = .worktrees/integration/studio (d6759c4), /api/health/layers 404",
+        "8790 /app mount = .worktrees/final-merge/studio (6851f32), health/layers ok",
+        "main 6750125 has audio.mjs but no review/safe-area; remote only main",
+        "runtime: .studio-runtime (19 jobs) vs E:\\验收_2026-12-09\\runtime (67 job dirs)"
+      ],
+      "impact": "任何验收/回滚/复现都无唯一基准",
+      "fix": "D-01; e9b9273 作为唯一候选基线"
+    },
+    {
+      "id": "F-02",
+      "title": "业务状态四套并存，无权威源",
+      "severity": "blocker",
+      "status": "confirmed",
+      "evidence": [
+        "studio.sqlite x2 (8787/8790)",
+        "ops.sqlite 176KB + WAL 4.0MB",
+        "director workspace 35 tasks",
+        "n8n database 30.6MB",
+        "UI 审片页 empty vs 生产记录 19 jobs; runtime jobs 67 vs 19"
+      ],
+      "impact": "任务详情无法关联项目/方案；重试/取消对不上号",
+      "fix": "D-02; studio.sqlite 权威，其余只读镜像"
+    },
+    {
+      "id": "F-03",
+      "title": "导演创作观与目标产品结构性冲突",
+      "severity": "blocker",
+      "status": "confirmed",
+      "evidence": [
+        "director-agent/src/director/prompt.ts:136 '舞台剧与皮影戏/单水平线/320x180'",
+        "HARD_CONSTRAINTS: 不支持前后纵深/角色接触/垂直位移",
+        "dslBuilder.ts:50-51 SCENE_WIDTH=320 SCENE_HEIGHT=180",
+        "assets only pilot_scout/button_l/platform_dusk"
+      ],
+      "impact": "即使链路修好，产出也不符合二维游戏世界/竖屏/室内外",
+      "fix": "D-04; P3 竖屏原生+场景分层+资产扩充"
+    },
+    {
+      "id": "F-04",
+      "title": "模型能力与输出契约不匹配（4B + 整份 JSON）",
+      "severity": "blocker",
+      "status": "confirmed",
+      "evidence": [
+        "Qwen3-4B-Instruct Q4_K_M, ctx 24576, maxTokens 4096",
+        "task-mxfo158a failed: budget_model_calls_exceeded 24/24",
+        "usage all zeros",
+        "35 tasks: 17 failed / 14 succeeded",
+        "prompt requires full DirectorPlan JSON + build_dsl"
+      ],
+      "impact": "导演成功率不可预测，失败不可诊断",
+      "fix": "D-03; 决策片段 + build_dsl 逐镜装配"
+    },
+    {
+      "id": "F-05",
+      "title": "音频/字幕时间基准半成品，门禁口径相反",
+      "severity": "blocker",
+      "status": "confirmed",
+      "evidence": [
+        "audio.mjs:172-174 start=anchor-lead then max(previousEnd+minGap)",
+        "97b266f6 ISS-002 drift 2783ms, ISS-003 drift 3183ms",
+        "audio-audit anchor_alignment=warn (only early check), review hard_fail",
+        "subtitle coverage 40.9%, gap 0-10.15s",
+        "mapping line2->shot-02-signal 10.767, line3->shot-03-move 13.167"
+      ],
+      "impact": "换台词即复现音画错位；首阶段无法稳定出片",
+      "fix": "D-05; eventId 显式绑定 + 双向容差 + 单一审计"
+    },
+    {
+      "id": "F-06",
+      "title": "竖屏是后期裁切而非原生构图",
+      "severity": "major",
+      "status": "confirmed",
+      "evidence": [
+        "safe-area.mjs: CANVAS 320x180, OUTPUT 810x1440, scale 8, crop.x 875",
+        "visible world width = 101.25px",
+        "97b266f6 L1 expect-width 320 height 180 (native)"
+      ],
+      "impact": "构图失衡、走位被裁、精品竖屏不成立",
+      "fix": "D-04; DSL output/camera + Godot 直接 810x1440"
+    },
+    {
+      "id": "F-07",
+      "title": "工作台是调试台不是产品",
+      "severity": "blocker",
+      "status": "confirmed",
+      "evidence": [
+        "导演台：3 张静态帧、无播放器、时间轴只读文字",
+        "返工点击无请求，提示 '请先发起一次导演方案任务'",
+        "审片页 '暂无生产任务记录' vs 生产记录 19 条",
+        "任务详情无失败原因/耗时/项目/方案版本",
+        "生产记录列表无 id/时间/项目"
+      ],
+      "impact": "创作者无法完成 预演→返工→审片 闭环",
+      "fix": "D-08; P4 四层信息架构+播放器+返工+审片"
+    },
+    {
+      "id": "F-08",
+      "title": "评审体系哲学正确、能力缺失",
+      "severity": "major",
+      "status": "confirmed",
+      "evidence": [
+        "97b266f6 semantic status=blocked MODEL_NOT_CONFIGURED",
+        "director reviewer same 4B text model, image=false",
+        "human status=none; workbench no review entry"
+      ],
+      "impact": "只能技术通过+语义 blocked，人工终审无入口",
+      "fix": "D-07; L4 工作台硬功能，L2 接多模态后只作建议"
+    },
+    {
+      "id": "F-09",
+      "title": "资产与内容单样片化",
+      "severity": "blocker",
+      "status": "confirmed",
+      "evidence": [
+        "assets/index.json only 3 entries",
+        "successful jobs all 邮差/检修员-按钮-等待",
+        "prompt.ts:179 hardcodes 3 asset ids"
+      ],
+      "impact": "无法证明非硬编码；第二部片子无法开拍",
+      "fix": "D-09; 资产扩充 + asset_query only"
+    },
+    {
+      "id": "F-10",
+      "title": "部署不可复现、不可持续",
+      "severity": "blocker",
+      "status": "confirmed",
+      "evidence": [
+        "host services run under Doubao sandbox node.exe",
+        "only Start-Renderer.ps1 / Start-Studio.ps1; no stack script",
+        "compose covers only studio/asset/video/portrait/tts",
+        "n8n W4 hardcodes http://studio:8787",
+        "8120 not listening; ai6 branch unmerged"
+      ],
+      "impact": "重启/升级即失联；排障靠猜",
+      "fix": "D-06; stack.ps1 + port table + dependency order"
+    },
+    {
+      "id": "F-11",
+      "title": "重复实现（技术债）",
+      "severity": "major",
+      "status": "confirmed",
+      "evidence": [
+        "studio x3, video x3, audio x2, director x2, model-config x2, state x4"
+      ],
+      "impact": "维护成本翻倍、行为不一致",
+      "fix": "06.4 删除候选（需批准）"
+    },
+    {
+      "id": "F-12",
+      "title": "可观测性缺失",
+      "severity": "major",
+      "status": "confirmed",
+      "evidence": [
+        "task usage all zeros",
+        "8787 job detail no error render",
+        "n8n 12-09 executions all success but idle",
+        "ops WAL 4MB not checkpointed"
+      ],
+      "impact": "失败不可解释，空转被当成功",
+      "fix": "T1-3; job events + usage + idle flag"
+    }
+  ]
+}
