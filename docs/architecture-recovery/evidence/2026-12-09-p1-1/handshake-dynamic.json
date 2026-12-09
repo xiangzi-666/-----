@@ -1,0 +1,18 @@
+﻿{
+    "at":  "2026-12-09T16:12:12.1059349Z",
+    "command":  "pwsh -File stack.ps1 up",
+    "legacy":  {
+                   "t0":  "2026-12-09T13:24:22.205851295Z",
+                   "t1":  "2026-12-09T13:24:22.205851295Z",
+                   "status_t0":  "exited",
+                   "status_t1":  "exited",
+                   "started_at_unchanged":  true
+               },
+    "validation_instance_8790":  {
+                                     "t0":  "2026-12-09T14:16:14.863836922Z",
+                                     "t1":  "2026-12-09T14:16:14.863836922Z",
+                                     "started_at_unchanged":  true
+                                 },
+    "up_exit":  0,
+    "result":  "PASS"
+}

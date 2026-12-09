@@ -1,0 +1,479 @@
+{
+  "at": "2026-12-09T16:38:52.786Z",
+  "projectRoot": ".",
+  "repoRoot": "E:\\抖音流水线\\.worktrees\\T1-1",
+  "runtimeRoot": "E:/抖音流水线",
+  "ports_schema": "stack-ports/1",
+  "layers": {
+    "process": [
+      {
+        "name": "studio",
+        "layer": "process",
+        "url": "http://127.0.0.1:8787/api/health",
+        "ok": true,
+        "status": 200,
+        "ms": 2040,
+        "attempts": 1,
+        "body": [
+          {
+            "name": "asset",
+            "ready": true
+          },
+          {
+            "name": "video",
+            "ready": true
+          },
+          {
+            "name": "render",
+            "ready": true
+          },
+          {
+            "name": "portrait",
+            "ready": true
+          },
+          {
+            "name": "tts",
+            "ready": false
+          }
+        ]
+      },
+      {
+        "name": "studio-renderer",
+        "layer": "process",
+        "url": "http://127.0.0.1:18767/health",
+        "ok": true,
+        "status": 200,
+        "ms": 20,
+        "attempts": 1,
+        "body": {
+          "ready": true,
+          "busy": false
+        }
+      },
+      {
+        "name": "review-runner-8791",
+        "layer": "process",
+        "url": "http://127.0.0.1:8791/health",
+        "ok": true,
+        "status": 200,
+        "ms": 22,
+        "attempts": 1,
+        "body": {
+          "ready": true,
+          "runtime": "E:\\抖音流水线\\.studio-runtime",
+          "project": "E:\\抖音流水线",
+          "hasToken": true
+        }
+      },
+      {
+        "name": "model",
+        "layer": "process",
+        "url": "http://127.0.0.1:18080/v1/models",
+        "ok": true,
+        "status": 200,
+        "ms": 22,
+        "attempts": 1,
+        "body": [
+          "models",
+          "object",
+          "data"
+        ]
+      },
+      {
+        "name": "director",
+        "layer": "process",
+        "url": "http://127.0.0.1:17861/healthz",
+        "ok": true,
+        "status": 200,
+        "ms": 24,
+        "attempts": 1,
+        "body": {
+          "status": "ok",
+          "service": "animationlab-director-agent"
+        }
+      },
+      {
+        "name": "ops",
+        "layer": "process",
+        "url": "http://127.0.0.1:8788/health",
+        "ok": true,
+        "status": 200,
+        "ms": 4020,
+        "attempts": 1,
+        "body": {
+          "ready": true,
+          "ok": true,
+          "version": "1.0.0",
+          "service": "ai3-n8n-orchestrator",
+          "timezone": "Asia/Shanghai"
+        }
+      }
+    ],
+    "container": [
+      {
+        "name": "studio-video",
+        "url": "http://studio-video:8102/health",
+        "status": 200,
+        "ok": true,
+        "ms": 183,
+        "body": {
+          "status": "ok",
+          "service": "video-service",
+          "version": "1.0.0",
+          "api_version": "v1",
+          "uptime_seconds": 376.4,
+          "data_root": "/data",
+          "data_root_writable": true,
+          "data_root_error": null,
+          "disk": {
+            "total_gb": 476.94,
+            "free_gb": 155.23,
+            "used_gb": 321.71
+          },
+          "media": {
+            "ffmpeg": "ffmpeg version 7.1.6-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+            "ffprobe": "ffprobe version 7.1.6-0+deb13u1 Copyright (c) 2007-2026 the FFmpeg developers"
+          },
+          "jobs": {
+            "succeeded": 74
+          },
+          "concurrency": {
+            "max_concurrent_jobs": 1,
+            "ffmpeg_threads": 4,
+            "job_timeout_seconds": 1800
+          }
+        },
+        "attempts": 1,
+        "layer": "container",
+        "container": "douyin-studio-studio-1"
+      },
+      {
+        "name": "studio-portrait",
+        "url": "http://studio-portrait:8110/health",
+        "status": 200,
+        "ok": true,
+        "ms": 7,
+        "body": {
+          "ready": true
+        },
+        "attempts": 1,
+        "layer": "container",
+        "container": "douyin-studio-studio-1"
+      },
+      {
+        "name": "studio-tts",
+        "url": "http://studio-tts:5000/health",
+        "status": null,
+        "ok": false,
+        "ms": 3725,
+        "error": "ENOTFOUND",
+        "attempts": 1,
+        "layer": "container",
+        "container": "douyin-studio-studio-1"
+      },
+      {
+        "name": "host.studio-renderer",
+        "url": "http://host.docker.internal:18767/health",
+        "status": 200,
+        "ok": true,
+        "ms": 9,
+        "body": {
+          "ready": true,
+          "busy": false
+        },
+        "attempts": 1,
+        "layer": "container",
+        "container": "douyin-studio-studio-1"
+      },
+      {
+        "name": "host.director",
+        "url": "http://host.docker.internal:17861/healthz",
+        "status": 200,
+        "ok": true,
+        "ms": 8,
+        "body": {
+          "status": "ok",
+          "service": "animationlab-director-agent",
+          "requestId": "8f8464d5-fc51-478f-bf69-17a23332ec11"
+        },
+        "attempts": 1,
+        "layer": "container",
+        "container": "douyin-studio-studio-1"
+      },
+      {
+        "name": "host.ops",
+        "url": "http://host.docker.internal:8788/health",
+        "status": 200,
+        "ok": true,
+        "ms": 4015,
+        "body": {
+          "ok": true,
+          "ready": true,
+          "service": "ai3-n8n-orchestrator",
+          "version": "1.0.0",
+          "at": "2026-12-09T16:38:48.003Z",
+          "timezone": "Asia/Shanghai",
+          "ports": {
+            "studio": "http://127.0.0.1:8787",
+            "renderer": "http://127.0.0.1:18767",
+            "director": "http://127.0.0.1:17861",
+            "douyin": "http://127.0.0.1:8120"
+          },
+          "studio": {
+            "name": "studio",
+            "ready": true,
+            "status": 200
+          },
+          "renderer": {
+            "name": "renderer",
+            "ready": true,
+            "status": 200
+          },
+          "director": {
+            "name": "director",
+            "ready": true,
+            "status": 200
+          },
+          "douyin": {
+            "name": "douyin",
+            "ready": false,
+            "status": null
+          },
+          "studio_detail": [
+            {
+              "name": "asset",
+              "ready": true,
+              "state": "ready",
+              "target": "http://asset-service:8101",
+              "network": "container",
+              "latencyMs": 17
+            },
+            {
+              "name": "video",
+              "ready": true,
+              "state": "ready",
+              "target": "http://studio-video:8102",
+              "network": "container",
+              "latencyMs": 129
+            },
+            {
+              "name": "render",
+              "ready": true,
+              "state": "ready",
+              "target": "http://host.docker.internal:18767",
+              "network": "host",
+              "latencyMs": 4
+            },
+            {
+              "name": "portrait",
+              "ready": true,
+              "state": "ready",
+              "target": "http://studio-portrait:8110",
+              "network": "container",
+              "latencyMs": 3
+            },
+            {
+              "name": "tts",
+              "ready": false,
+              "state": "unreachable",
+              "target": "http://studio-tts:5000",
+              "network": "container",
+              "latencyMs": 2001,
+              "detail": "The operation was aborted due to timeout"
+            }
+          ],
+          "keys": {
+            "worker": true,
+            "director": true,
+            "douyin": true
+          }
+        },
+        "attempts": 1,
+        "layer": "container",
+        "container": "douyin-studio-studio-1"
+      },
+      {
+        "name": "host.review-runner-8791",
+        "url": "http://host.docker.internal:8791/health",
+        "status": 200,
+        "ok": true,
+        "ms": 7,
+        "body": {
+          "ready": true,
+          "runtime": "E:\\抖音流水线\\.studio-runtime",
+          "project": "E:\\抖音流水线",
+          "hasToken": true
+        },
+        "attempts": 1,
+        "layer": "container",
+        "container": "douyin-studio-studio-1"
+      },
+      {
+        "name": "host.ops",
+        "url": "http://host.docker.internal:8788/health",
+        "status": 200,
+        "ok": true,
+        "ms": 4077,
+        "body": {
+          "ok": true,
+          "ready": true,
+          "service": "ai3-n8n-orchestrator",
+          "version": "1.0.0",
+          "at": "2026-12-09T16:38:52.211Z",
+          "timezone": "Asia/Shanghai",
+          "ports": {
+            "studio": "http://127.0.0.1:8787",
+            "renderer": "http://127.0.0.1:18767",
+            "director": "http://127.0.0.1:17861",
+            "douyin": "http://127.0.0.1:8120"
+          },
+          "studio": {
+            "name": "studio",
+            "ready": true,
+            "status": 200
+          },
+          "renderer": {
+            "name": "renderer",
+            "ready": true,
+            "status": 200
+          },
+          "director": {
+            "name": "director",
+            "ready": true,
+            "status": 200
+          },
+          "douyin": {
+            "name": "douyin",
+            "ready": false,
+            "status": null
+          },
+          "studio_detail": [
+            {
+              "name": "asset",
+              "ready": true,
+              "state": "ready",
+              "target": "http://asset-service:8101",
+              "network": "container",
+              "latencyMs": 14
+            },
+            {
+              "name": "video",
+              "ready": true,
+              "state": "ready",
+              "target": "http://studio-video:8102",
+              "network": "container",
+              "latencyMs": 123
+            },
+            {
+              "name": "render",
+              "ready": true,
+              "state": "ready",
+              "target": "http://host.docker.internal:18767",
+              "network": "host",
+              "latencyMs": 3
+            },
+            {
+              "name": "portrait",
+              "ready": true,
+              "state": "ready",
+              "target": "http://studio-portrait:8110",
+              "network": "container",
+              "latencyMs": 3
+            },
+            {
+              "name": "tts",
+              "ready": false,
+              "state": "unreachable",
+              "target": "http://studio-tts:5000",
+              "network": "container",
+              "latencyMs": 2000,
+              "detail": "The operation was aborted due to timeout"
+            }
+          ],
+          "keys": {
+            "worker": true,
+            "director": true,
+            "douyin": true
+          }
+        },
+        "attempts": 1,
+        "layer": "container",
+        "container": "n8n"
+      }
+    ]
+  },
+  "containers": {
+    "studio-video": {
+      "state": "running",
+      "managed": true,
+      "group": "production"
+    },
+    "studio": {
+      "state": "running",
+      "managed": true,
+      "group": "production"
+    },
+    "studio-portrait": {
+      "state": "running",
+      "managed": true,
+      "group": "production-dependency"
+    },
+    "studio-tts": {
+      "state": "exited",
+      "managed": true,
+      "group": "profile-voice"
+    },
+    "n8n": {
+      "state": "running",
+      "managed": false,
+      "group": "external-dependency"
+    },
+    "asset-service": {
+      "state": "running",
+      "managed": false,
+      "group": "external-dependency"
+    },
+    "pg": {
+      "state": "running",
+      "managed": false,
+      "group": "external-dependency"
+    },
+    "video-service": {
+      "state": "exited",
+      "managed": false,
+      "group": "legacy-external"
+    },
+    "studio-integ-20261209": {
+      "state": "running",
+      "managed": false,
+      "group": "legacy-validation-instance"
+    }
+  },
+  "required": {
+    "host": [
+      "studio",
+      "studio-renderer",
+      "review-runner-8791",
+      "model",
+      "director",
+      "ops",
+      "n8n"
+    ],
+    "container": [
+      "studio-video",
+      "studio-portrait",
+      "host.studio-renderer",
+      "host.director",
+      "host.ops",
+      "host.review-runner-8791"
+    ]
+  },
+  "summary": {
+    "ok": true,
+    "failed": [],
+    "warned": [
+      "container:studio-tts"
+    ],
+    "requireTts": false
+  }
+}

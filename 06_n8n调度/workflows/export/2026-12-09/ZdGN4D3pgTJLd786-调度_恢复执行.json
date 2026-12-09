@@ -1,0 +1,128 @@
+{
+  "updatedAt": "2026-12-08T05:29:47.308Z",
+  "createdAt": "2026-12-08T05:29:14.826Z",
+  "id": "ZdGN4D3pgTJLd786",
+  "name": "调度 · 恢复执行",
+  "description": null,
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "id": "c803a099-81c3-4c84-9a0d-57892a95bac0",
+      "name": "每分钟检查恢复队列",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "f38387ac-0dc1-41b9-b5c0-efe0e5a519d1",
+      "name": "续跑待恢复任务",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        280,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=http://host.docker.internal:8788/internal/ops/resume-all",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 900000,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ limit: 3 }) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "YV9NBExIGKxu43ya",
+          "name": "AI3 OPS KEY"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "每分钟检查恢复队列": {
+      "main": [
+        [
+          {
+            "node": "续跑待恢复任务",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "saveManualExecutions": true,
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "timezone": "Asia/Shanghai",
+    "executionOrder": "v1",
+    "availableInMCP": true
+  },
+  "staticData": {
+    "node:每分钟检查恢复队列": {
+      "recurrenceRules": [
+        null
+      ],
+      "recurrenceRuleSignatures": [
+        null
+      ]
+    }
+  },
+  "meta": null,
+  "nodeGroups": [],
+  "pinData": null,
+  "versionId": "79e7410e-e736-4a1e-868f-c1ed6cba547d",
+  "activeVersionId": "79e7410e-e736-4a1e-868f-c1ed6cba547d",
+  "versionCounter": 2,
+  "triggerCount": 1,
+  "sourceWorkflowId": null,
+  "tags": [],
+  "shared": [
+    {
+      "updatedAt": "2026-12-08T05:29:14.829Z",
+      "createdAt": "2026-12-08T05:29:14.829Z",
+      "role": "workflow:owner",
+      "workflowId": "ZdGN4D3pgTJLd786",
+      "projectId": "Hw8XgrqcwO7O1Snw",
+      "project": {
+        "updatedAt": "2026-12-04T17:23:41.493Z",
+        "createdAt": "2026-12-04T17:16:28.821Z",
+        "id": "Hw8XgrqcwO7O1Snw",
+        "name": "x z <1083935442@qq.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "customTelemetryTags": [],
+        "creatorId": "7a02d32c-884e-48ea-9c9e-51d4c6325f31"
+      }
+    }
+  ],
+  "versionMetadata": {
+    "name": null,
+    "description": null
+  }
+}

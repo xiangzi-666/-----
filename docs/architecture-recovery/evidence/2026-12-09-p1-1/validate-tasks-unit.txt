@@ -1,0 +1,28 @@
+✔ 正常任务计划：普通校验与 strict-docs 均通过 (138.4763ms)
+✔ 两个任务循环依赖：失败并报 dep.cycle (73.0146ms)
+✔ 依赖不存在：失败并报 dep.missing (70.8686ms)
+✔ P2 任务绕过 G2-1：失败并报 phase.gate (71.3711ms)
+✔ T3-2 缺少豁免理由：失败并报 phase.exempt (73.9702ms)
+✔ 未授权任务添加豁免：失败并报 phase.exempt.unknown (73.1517ms)
+✔ T5-2 不依赖 T4-3：失败并报 gate.t52 (74.6582ms)
+✔ 两个任务共享独占文件：失败并报 shared.conflict (72.7916ms)
+✔ 两个通配符目录重叠：失败并报 parallel.conflict (72.8454ms)
+✔ 允许文件与禁止文件冲突：失败并报 files.conflict (73.4401ms)
+✔ T1-0 提前停止 legacy：失败并报 handshake.premature (71.6772ms)
+✔ T1-1 启动表错误包含 8790：失败并报 handshake.startup_table (72.5418ms)
+✔ T1-0 被整体设为 T1-1 前置：失败并报 handshake.block (70.2593ms)
+✔ 文档负责人与任务数据不一致：strict-docs 失败并报 docs.task.owner (73.8366ms)
+✔ 文档模型与任务数据不一致：strict-docs 失败并报 docs.task.model (75.6694ms)
+✔ 文档门禁与 tasks.json 不一致：strict-docs 失败并报 docs.gate.depends_on (75.3582ms)
+✔ 删除必要的回滚信息：失败并报 schema.rollback (73.3091ms)
+✔ 删除必要的证据路径：失败并报 schema.evidence (70.1693ms)
+✔ 危险回滚：递归删除共享导出目录，失败并报 rollback.unsafe (72.4475ms)
+✔ 通配符重叠表：六组路径按预期判冲突/不冲突 (431.1671ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1961.621
