@@ -4,7 +4,7 @@
 
 ## 当前状态（2026-12-09，P0 完成后）
 
-**当前唯一基线以 `docs/architecture-recovery/11_P0_正式基线收敛验收_2026-12-09.md` 为准；P1 起的执行计划以 `docs/architecture-recovery/13_架构计划修订_2026-12-09.md` 为准。**
+**当前唯一基线以 `docs/architecture-recovery/11_P0_正式基线收敛验收_2026-12-09.md` 为准；P1 起的执行计划以 `docs/architecture-recovery/13_架构计划修订_2026-12-09.md` 为准；任务卡/依赖/并行窗口/共享文件锁以 `docs/architecture-recovery/08_并行开发任务与AI分工.md` §8.2 为唯一映射，`tasks.json` 是执行任务卡。**
 
 8787 与 8790 均已挂载 main 工作区 `studio/`；候选基线 `e9b9273` 已并入 main（合并提交 `713057a`）；旧 `final-merge` 容器以 `studio-integ-20261209-rollback` 停止保留。
 
