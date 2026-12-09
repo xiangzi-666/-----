@@ -1,10 +1,16 @@
 /* 五条核心流程的浏览器走查：真实点击、真实等待模拟任务、逐步截图。 */
 import { launchChrome, pageTarget, navigate, evaluate, screenshot, waitFor, sleep, clickText, pressKey } from './cdp.mjs';
 import { writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, resolve } from 'node:path';
 
-const PORT = 9234;
-const PROFILE = 'E:/抖音流水线/.worktrees/T1-5/.browser-flows';
-const SHOTS = 'E:/抖音流水线/.worktrees/T1-5/docs/architecture-recovery/evidence/2026-12-09-p1-5/screenshots';
+const PORT = Number.parseInt(process.env.P1_CDP_PORT ?? '9234', 10);
+// 默认落在本文件所在证据目录；集成复跑时用环境变量指到本轮证据目录，避免覆盖历史截图。
+const HERE = dirname(fileURLToPath(import.meta.url));
+const SHOTS = process.env.P1_SHOTS_DIR ?? resolve(HERE, '..', 'screenshots');
+const FLOW_OUT = process.env.P1_FLOW_OUT ?? resolve(SHOTS, '..', 'flow-run.json');
+const PROFILE = process.env.P1_BROWSER_PROFILE ?? resolve(HERE, '..', '..', '..', '..', '.browser-flows');
+const FLOW_URL = process.env.P1_FLOW_URL ?? 'http://127.0.0.1:8795/';
 const errors = [];
 const steps = [];
 
@@ -65,9 +71,9 @@ async function nav(text) {
 }
 
 try {
-  await navigate(page, 'http://127.0.0.1:8795/');
+  await navigate(page, FLOW_URL);
   await evaluate(page, 'localStorage.clear()');
-  await navigate(page, 'http://127.0.0.1:8795/');
+  await navigate(page, FLOW_URL);
   await waitFor(page, 'document.querySelector(".uk-shell") !== null', 15000);
   await sleep(500);
   await shot('flow-00-start');
@@ -207,14 +213,14 @@ try {
   await waitText('任务已完成', 8000);
   await shot('flow-e-10-retried');
 
-  writeFileSync(`${SHOTS}/../flow-run.json`, JSON.stringify({ steps, errors }, null, 2));
+  writeFileSync(FLOW_OUT, JSON.stringify({ steps, errors, shots: SHOTS, url: FLOW_URL }, null, 2));
   console.log('ERRORS', JSON.stringify(errors, null, 2));
 } catch (error) {
   console.error('WALKTHROUGH FAILED:', error.message);
   console.log('BODY:', (await evaluate(page, 'document.body.innerText')).slice(0, 600));
   console.log('ERRORS', errors);
   await shot('flow-failure');
-  writeFileSync(`${SHOTS}/../flow-run.json`, JSON.stringify({ steps, errors, failure: error.message }, null, 2));
+  writeFileSync(FLOW_OUT, JSON.stringify({ steps, errors, failure: error.message, shots: SHOTS, url: FLOW_URL }, null, 2));
   process.exitCode = 1;
 } finally {
   page.close();

@@ -1,0 +1,4 @@
+# 导出的 n8n 工作流 JSON 带有 SHA256 清单，必须按原始字节保存。
+# Windows 上 core.autocrlf=true 会把 LF 转成 CRLF，导致 verify-workflow-export.mjs
+# 的 19 条哈希全部不匹配（每个新 worktree / 新克隆都会踩）。因此这些文件禁止换行转换。
+06_n8n调度/workflows/export/** -text
