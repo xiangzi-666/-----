@@ -86,3 +86,24 @@ git rev-parse "HEAD^{tree}"
 # 未执行：创建 task/T1-0-runtime-cleanup、task/T1-1-stack-manager、task/T1-5-workbench-ux
 # 未执行：任何 studio/**、director-agent/**、contracts/**、compose.yaml、n8n 工作流或数据库修改
 # 未执行：合并 main
+
+## 7. 推送与远端核对（内容提交 bf7c229）
+
+git push -u origin integ/arch-plan-hardening-20261209
+# 直连失败：fatal: unable to access ... Recv failure: Connection was reset
+
+git -c http.proxy=http://127.0.0.1:10808 -c https.proxy=http://127.0.0.1:10808 push -u origin integ/arch-plan-hardening-20261209
+# * [new branch] integ/arch-plan-hardening-20261209 -> integ/arch-plan-hardening-20261209
+# branch 'integ/arch-plan-hardening-20261209' set up to track 'origin/integ/arch-plan-hardening-20261209'.
+
+git -c http.proxy=http://127.0.0.1:10808 -c https.proxy=http://127.0.0.1:10808 ls-remote origin refs/heads/integ/arch-plan-hardening-20261209 refs/heads/main
+# bf7c229f42ba14f64bea6303bf03fa3fe8f9d540	refs/heads/integ/arch-plan-hardening-20261209
+# e9e8000ee7e77bb019ffaba46ca1de44c4828a64	refs/heads/main
+
+git -c http.proxy=http://127.0.0.1:10808 -c https.proxy=http://127.0.0.1:10808 fetch origin integ/arch-plan-hardening-20261209
+git rev-parse "origin/integ/arch-plan-hardening-20261209^{tree}"
+# 446d25122fd0068507b401a9653f9abb71d2c13f
+git rev-parse "HEAD^{tree}"
+# 446d25122fd0068507b401a9653f9abb71d2c13f
+git rev-parse origin/main
+# e9e8000ee7e77bb019ffaba46ca1de44c4828a64

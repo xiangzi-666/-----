@@ -68,7 +68,7 @@
 
 - **按设计未做**：未创建 `task/T1-0-*`、`task/T1-1-*`、`task/T1-5-*` 三个任务分支；未启动任何 P1 生产工作；未合并 main。
 - **待下一轮执行**：T1-1 先交付 `startup-table-ready`；T1-0 在握手前只做冻结/备份/演练/盘点；T1-5 可全程并行。
-- **环境提示**：首次 `git fetch` 遇到一次 `Recv failure: Connection was reset`；后续 push 如失败需重试，不能把未推送当作成功。
+- **网络提示**：直连 GitHub 443 失败（`Recv failure: Connection was reset` / `Could not connect to server`）；仅对 `ls-remote`、`fetch`、`push` 单条命令临时使用本机 `127.0.0.1:10808` HTTP 代理，未修改 Git 全局配置。首次 push 在直连下失败，代理下成功。
 - **无生产代码改动**：`studio/**`、`director-agent/**`、`contracts/**`、`compose.yaml`、n8n 工作流与数据库均未修改。
 
 ## 5. 证据文件
