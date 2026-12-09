@@ -20,4 +20,6 @@
 
 「灯亮之后」样片的 DSL 可通过 `node studio/samples/platform-confirmation.mjs` 生成。加 `--request` 生成包含逐句语气和时间的制作请求。
 
+配音与字幕以方案的镜头边界和关键事件帧为时间锚点：台词起点默认落在按压/亮灯锚点前 0.15–0.35 秒（`lineAnchors` 可逐句指定锚点与提前量，提前量上限 0.6 秒），终点由真实 WAV 长度决定。字幕只用台词原文，逐句一条，不做改写或截断；`captions` 用于登记无台词时也应出现的信息字幕。音效按事件触发：按键、亮灯、迈步分别取事件起始帧；环境底噪为原创合成，`designSilence` 声明的留白必须写理由与区间，且不能压住台词。voice 阶段产出 `audio-plan.json`、`audio-audit.json` 与混音轨，compose 阶段用视频服务对成片复检并把结果写入 `audio-film-audit.json`；非设计静音超过 1.5 秒即判失败（`audioPolicy: "report"` 可只记录不阻断）。音效与混音的来源、许可、sha256 都在 `audio-plan.json` 的 `mix.library` 中。
+
 竖屏输出沿用冻结的 320×180 引擎画布。在 Docker 合成时按 8 倍最近邻放大、居中裁到 810×1440，再按竖屏画面烧录字幕。镜头设计时保留人物与道具的中央可见区域。
