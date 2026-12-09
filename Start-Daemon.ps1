@@ -1,4 +1,4 @@
-param(
+﻿param(
     [Parameter(Mandatory)][string]$Name,
     [Parameter(Mandatory)][string]$FilePath,
     [string[]]$Arguments = @(),
@@ -34,10 +34,11 @@ $lines += ('$p = Start-Process -FilePath ' + (Quote $FilePath) + ' -ArgumentList
 $lines += ('Set-Content -LiteralPath ' + (Quote $PidFile) + ' -Value $p.Id')
 $lines += 'Start-Sleep -Milliseconds 200'
 $launcher = Join-Path $LauncherDirectory ($Name + '.ps1')
-Set-Content -LiteralPath $launcher -Value ($lines -join "`r`n") -Encoding utf8NoBOM
+[System.IO.File]::WriteAllText($launcher, ($lines -join "`r`n"), [System.Text.UTF8Encoding]::new($false))
 
-$pwsh = (Get-Command pwsh.exe -ErrorAction Stop).Source
-$commandLine = '"' + $pwsh + '" -NoProfile -NonInteractive -File "' + $launcher + '"'
+$launcherExe = Get-Command pwsh.exe -ErrorAction SilentlyContinue
+if (-not $launcherExe) { $launcherExe = Get-Command powershell.exe -ErrorAction Stop }
+$commandLine = '"' + $launcherExe.Source + '" -NoProfile -NonInteractive -File "' + $launcher + '"'
 $result = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{ CommandLine = $commandLine }
 if ($result.ReturnValue -ne 0) { throw "WMI 进程创建失败（$Name，ReturnValue=$($result.ReturnValue)）" }
 

@@ -1,8 +1,9 @@
-param(
+﻿param(
     [string]$AnimationLab = 'E:/AnimationLab',
     [string]$ProjectRoot = (Split-Path -Parent $PSScriptRoot),
     [switch]$SkipContainers,
     [switch]$WithVoice,
+    [switch]$ForceRecreate,
     [int]$TimeoutSec = 90
 )
 # 常规启动：按依赖顺序拉起主机构建台容器，再启动 Windows 渲染进程。
@@ -13,7 +14,7 @@ $null = New-Item -ItemType Directory -Force -Path $runtime
 $workerKey = Join-Path $runtime 'worker.key'
 if (!(Test-Path -LiteralPath $workerKey)) {
     $secret = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32)).ToLowerInvariant()
-    Set-Content -LiteralPath $workerKey -Value $secret -Encoding utf8NoBOM -NoNewline
+    [System.IO.File]::WriteAllText($workerKey, $secret, [System.Text.UTF8Encoding]::new($false))
 }
 
 function Get-ContainerState([string]$Name) {
@@ -40,7 +41,7 @@ function Get-StudioHealth {
 if ($LASTEXITCODE -ne 0) { throw 'Docker 引擎未就绪，请先启动 Docker Desktop。' }
 & docker network inspect n8n-net *> $null
 if ($LASTEXITCODE -ne 0) { throw '缺少外部网络 n8n-net（由 n8n 环境提供）。' }
-foreach ($name in @('asset-service', 'video-service', 'n8n')) {
+foreach ($name in @('asset-service', 'n8n')) {
     if ($null -eq (Get-ContainerState $name)) { throw "外部依赖容器 $name 不存在：请按 04_数据位置 说明准备后再启动制作台。" }
     Start-ExistingContainer $name
 }
@@ -59,7 +60,8 @@ if (-not $SkipContainers) {
             if ($LASTEXITCODE -ne 0) { throw "docker compose ps 失败：$service" }
             $id = ($id | Select-Object -First 1)
             if ([string]::IsNullOrWhiteSpace($id)) {
-                & docker @composeArgs up -d --no-recreate $service
+                $createFlag = if ($ForceRecreate) { '--force-recreate' } else { '--no-recreate' }
+                & docker @composeArgs up -d $createFlag $service
                 if ($LASTEXITCODE -ne 0) { throw "制作台服务创建失败：$service" }
             } else {
                 & docker start $id | Out-Null

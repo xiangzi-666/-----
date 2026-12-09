@@ -1,0 +1,242 @@
+{
+  "schema": "stack-ports/1",
+  "generated_at": "2026-12-09T21:15:00+08:00",
+  "description": "统一运行管理唯一数据源。code_root 是脚本所在工作树；runtime_root 永远是正式项目根，禁止用 worktree 路径替换服务挂载或 PID/日志位置。",
+  "runtime_root": "E:/抖音流水线",
+  "runtime_dir": "E:/抖音流水线/.studio-runtime",
+  "official_compose_file": "E:/抖音流水线/compose.yaml",
+  "animation_lab_root": "E:/AnimationLab",
+  "production_services": [
+    "studio-video",
+    "studio",
+    "studio-renderer",
+    "review-runner-8791",
+    "model",
+    "director",
+    "ops"
+  ],
+  "up_order": [
+    "studio-video",
+    "studio",
+    "studio-renderer",
+    "review-runner-8791",
+    "model",
+    "director",
+    "ops"
+  ],
+  "down_order": [
+    "ops",
+    "director",
+    "model",
+    "review-runner-8791",
+    "studio-renderer",
+    "studio",
+    "studio-video"
+  ],
+  "allowed_up_flags": ["--profile voice", "--only <svc,...>", "--skip-model", "--skip-director", "--skip-containers", "--force-recreate"],
+  "profiles": {
+    "voice": ["studio-tts"]
+  },
+  "services": {
+    "studio-video": {
+      "kind": "compose-container",
+      "managed": true,
+      "group": "production",
+      "container": "douyin-studio-studio-video-1",
+      "compose_service": "studio-video",
+      "internal_port": 8102,
+      "host_port": null,
+      "health": "http://studio-video:8102/health",
+      "health_layer": "container",
+      "image": "video-service:1.0.0",
+      "note": "正式生产视频服务；只在 compose 网络内可达。宿主 8102 属于 legacy video-service，不是本服务。"
+    },
+    "studio": {
+      "kind": "compose-container",
+      "managed": true,
+      "group": "production",
+      "container": "douyin-studio-studio-1",
+      "compose_service": "studio",
+      "host_port": 8787,
+      "url": "http://127.0.0.1:8787",
+      "health": "http://127.0.0.1:8787/api/health",
+      "health_layer": "process",
+      "mounts": {
+        "/app": "E:/抖音流水线/studio",
+        "/runtime": "E:/抖音流水线/.studio-runtime",
+        "/project": "E:/抖音流水线",
+        "/assets": "E:/AnimationLab/assets"
+      },
+      "note": "官方 runtime 固定；docker compose 使用 official_compose_file，不使用 worktree 内的 compose.yaml。"
+    },
+    "studio-portrait": {
+      "kind": "compose-container",
+      "managed": true,
+      "group": "production-dependency",
+      "container": "douyin-studio-studio-portrait-1",
+      "compose_service": "studio-portrait",
+      "internal_port": 8110,
+      "host_port": null,
+      "health": "http://studio-portrait:8110/health",
+      "health_layer": "container",
+      "note": "由 studio/Start-Studio.ps1 在 studio 前启动，不单列 up_order。"
+    },
+    "studio-renderer": {
+      "kind": "host-process",
+      "managed": true,
+      "group": "production",
+      "port": 18767,
+      "url": "http://127.0.0.1:18767",
+      "health": "http://127.0.0.1:18767/health",
+      "health_layer": "process",
+      "pid_file": "E:/抖音流水线/.studio-runtime/renderer.pid",
+      "stdout": "E:/抖音流水线/.studio-runtime/renderer-stdout.log",
+      "stderr": "E:/抖音流水线/.studio-runtime/renderer-stderr.log",
+      "script": "studio/renderer.mjs",
+      "working_directory": "E:/抖音流水线",
+      "identity_contains": ["studio/renderer.mjs"],
+      "launcher": "Start-Daemon.ps1"
+    },
+    "review-runner-8791": {
+      "kind": "host-process",
+      "managed": true,
+      "group": "production",
+      "port": 8791,
+      "url": "http://127.0.0.1:8791",
+      "health": "http://127.0.0.1:8791/health",
+      "health_layer": "process",
+      "pid_file": "E:/抖音流水线/.studio-runtime/review-runner/runner.pid",
+      "stdout": "E:/抖音流水线/.studio-runtime/review-runner/runner.out.log",
+      "stderr": "E:/抖音流水线/.studio-runtime/review-runner/runner.err.log",
+      "script": "studio/review/runner.mjs",
+      "arguments": ["studio/review/runner.mjs"],
+      "working_directory": "E:/抖音流水线",
+      "identity_contains": ["studio/review/runner.mjs"],
+      "environment": {
+        "RUNNER_RUNTIME": "E:/抖音流水线/.studio-runtime",
+        "RUNNER_PROJECT": "E:/抖音流水线",
+        "RUNNER_VIDEO": "E:/抖音流水线/.studio-runtime/video",
+        "REVIEW_RUNNER_BIND": "127.0.0.1",
+        "REVIEW_RUNNER_PORT": "8791",
+        "REVIEW_RUNNER_TOKEN": "from:E:/抖音流水线/studio/.env#REVIEW_RUNNER_TOKEN"
+      },
+      "token_check_only": true,
+      "launcher": "Start-Daemon.ps1",
+      "note": "8791 必须被真正启动和诊断；密钥只从官方 studio/.env 读取且只检查存在性，绝不打印。"
+    },
+    "model": {
+      "kind": "host-process",
+      "managed": true,
+      "group": "production",
+      "port": 18080,
+      "url": "http://127.0.0.1:18080/v1/models",
+      "health": "http://127.0.0.1:18080/v1/models",
+      "health_layer": "process",
+      "pid_file": "E:/抖音流水线/.studio-runtime/model.pid",
+      "stdout": "E:/抖音流水线/.studio-runtime/model-stdout.log",
+      "stderr": "E:/抖音流水线/.studio-runtime/model-stderr.log",
+      "executable": "E:/AnimationLab/tools/llama.cpp/bin/llama-server.exe",
+      "arguments": ["-m", "E:/AnimationLab/models/Qwen_Qwen3-4B-Instruct-2507-Q4_K_M.gguf", "--alias", "qwen3-4b-instruct", "-c", "24576", "--host", "127.0.0.1", "--port", "18080", "--jinja", "-ngl", "99", "--cache-type-k", "q8_0", "--cache-type-v", "q8_0", "--no-ui", "-t", "8"],
+      "working_directory": "E:/AnimationLab",
+      "identity_contains": ["llama-server.exe", "Qwen_Qwen3-4B-Instruct-2507-Q4_K_M.gguf"],
+      "launcher": "Start-Daemon.ps1"
+    },
+    "director": {
+      "kind": "host-process",
+      "managed": true,
+      "group": "production",
+      "port": 17861,
+      "url": "http://127.0.0.1:17861",
+      "health": "http://127.0.0.1:17861/healthz",
+      "health_layer": "process",
+      "pid_file": "E:/抖音流水线/.studio-runtime/director.pid",
+      "stdout": "E:/抖音流水线/.studio-runtime/director-stdout.log",
+      "stderr": "E:/抖音流水线/.studio-runtime/director-stderr.log",
+      "script": "dist/server.js",
+      "arguments": ["dist/server.js"],
+      "working_directory": "E:/AnimationLab/director-agent",
+      "identity_contains": ["dist/server.js", "E:\\AnimationLab\\director-agent"],
+      "launcher": "Start-Daemon.ps1"
+    },
+    "ops": {
+      "kind": "host-process",
+      "managed": true,
+      "group": "production",
+      "port": 8788,
+      "url": "http://127.0.0.1:8788",
+      "health": "http://127.0.0.1:8788/health",
+      "health_layer": "process",
+      "pid_file": "E:/抖音流水线/06_n8n调度/data/ops.pid",
+      "stdout": "E:/抖音流水线/06_n8n调度/data/ops.out.log",
+      "stderr": "E:/抖音流水线/06_n8n调度/data/ops.err.log",
+      "script": "orchestrator/server.mjs",
+      "working_directory": "E:/抖音流水线/06_n8n调度",
+      "identity_contains": ["orchestrator/server.mjs"],
+      "launcher": "06_n8n调度/启动调度适配器.ps1"
+    },
+    "studio-tts": {
+      "kind": "compose-container",
+      "managed": true,
+      "group": "profile-voice",
+      "container": "douyin-studio-studio-tts-1",
+      "compose_service": "studio-tts",
+      "internal_port": 5000,
+      "host_port": null,
+      "health": "http://studio-tts:5000/health",
+      "health_layer": "container",
+      "profile": "voice",
+      "default_severity": "warn",
+      "note": "默认不启动；--profile voice 才纳入必需项。"
+    },
+    "n8n": {
+      "kind": "container",
+      "managed": false,
+      "group": "external-dependency",
+      "container": "n8n",
+      "host_port": 5678,
+      "url": "http://127.0.0.1:5678",
+      "health": "http://127.0.0.1:5678/healthz",
+      "note": "外部依赖；down 默认不动，--include-external 才允许停止。"
+    },
+    "asset-service": {
+      "kind": "container",
+      "managed": false,
+      "group": "external-dependency",
+      "container": "asset-service",
+      "internal_port": 8101,
+      "host_port": 8101,
+      "health": "http://127.0.0.1:8101/health",
+      "note": "外部依赖；down 默认不动，--include-external 才允许停止。"
+    },
+    "pg": {
+      "kind": "container",
+      "managed": false,
+      "group": "external-dependency",
+      "container": "postgres",
+      "note": "外部依赖占位；实际容器名以 n8n compose 为准，down 默认不动。"
+    },
+    "video-service": {
+      "kind": "container",
+      "managed": false,
+      "group": "legacy-external",
+      "container": "video-service",
+      "host_port": 8102,
+      "health": "http://127.0.0.1:8102/health",
+      "note": "legacy 8102，由 T1-0 停用。stack.ps1 up/down 永不启动或停止它；doctor 在运行时应报 FAIL。"
+    },
+    "studio-integ-20261209": {
+      "kind": "container",
+      "managed": false,
+      "group": "legacy-validation-instance",
+      "container": "studio-integ-20261209",
+      "host_port": 8790,
+      "note": "验证实例，P1 默认停止；不得成为第二套生产，不进入生产启动顺序。"
+    }
+  },
+  "forbidden_production_tokens": ["8790", "studio-integ-20261209", "video-service"],
+  "handshake": {
+    "name": "startup-table-ready",
+    "verify_script": "06_n8n调度/verify/verify-startup-table.mjs",
+    "dynamic_check": "记录 stack.ps1 up 前后 docker inspect -f '{{.State.StartedAt}}' video-service，两次必须相同。"
+  }
+}
