@@ -432,7 +432,17 @@ export function createPipeline({ runtime, project, urls, key, lookup }) {
         const list = report.hard_fail.items
           .map(item => `${item.basis}@${item.location?.time_start_ms ?? item.location?.frame_start ?? '-'}`)
           .join('；');
-        throw new Error(`成片终审命中硬失败（${list}）。报告已保留：quality-review.json / review-evidence.json`);
+        const blocked = new Error(`成片终审命中硬失败（${list}）。报告已保留：quality-review.json / review-evidence.json`);
+        // 失败也要把终审结论带回任务记录，工作台才能在失败态显示拦截项（QA-01/UI-04）。
+        blocked.review = {
+          status: 'fail', technical_pass: report.verdict?.technical_pass === true,
+          verdict: report.verdict?.result ?? null, gate_decision: report.verdict?.gate_decision ?? null,
+          semantic: report.layers?.semantic?.status ?? null,
+          blocking: report.hard_fail.items.map(item => item.basis),
+          report: 'quality-review.json', evidence: 'review-evidence.json', l1: 'review-l1.json',
+          aesthetic_weighted: report.aesthetic_weighted ?? null,
+        };
+        throw blocked;
       }
       return {
         report: 'quality-review.json',

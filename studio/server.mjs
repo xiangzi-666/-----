@@ -377,6 +377,8 @@ async function stage(name, input) {
     if (current.status !== 'cancelled') current.status = 'failed';
     current.error = errorText(error, current);
     current.stages[name] = { status: current.status, started, error: current.error, ended: new Date().toISOString() };
+    // 终审失败也保留结构化结论（拦截项/报告路径），失败态页面据此显示原因，不必去翻文件。
+    if (error.review) current.review = error.review;
     store(current);
     throw fail(error.status ?? 422, current.error);
   } finally {
