@@ -16,5 +16,5 @@ remote_p1_wave1:         a5cf464d395e26b8f4405da91312faea1769afe7
 remote:                  https://github.com/xiangzi-666/-----.git
 
 main_worktree_before:    E:\抖音流水线 @ 1a1c0d21d3ea707eb27689ec2caa1a22652847b5 (integ/arch-docs-e9-20261209)
-main_worktree_modified:  NO — 主工作区未被本任务修改；只读盘点，详见 main-worktree-inventory.md
+main_worktree_modified:  NO tracked changes — 主工作区 tracked/工作文件未被本任务修改；仅在 .studio-runtime/backups 新增只读导出的任务/数据库备份
 production_root_switch:  NOT DONE — E:\抖音流水线 缺少 stack.ps1，R1 实际切换 WAITING_APPROVAL
