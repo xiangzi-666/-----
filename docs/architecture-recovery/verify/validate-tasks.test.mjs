@@ -156,8 +156,9 @@ test('两个任务共享独占文件：失败并报 shared.conflict', () => {
 
 test('两个通配符目录重叠：失败并报 parallel.conflict', () => {
   const result = runPlan((plan) => {
-    withTask(plan, 'T1-0', (task) => { task.files = ['assets/**']; });
-    withTask(plan, 'T1-5', (task) => { task.files = ['assets/generated/**']; });
+    // 并行组冲突只对未完成任务生效；这里显式把任务置为 pending，测试规则本身而不受真实验收状态影响。
+    withTask(plan, 'T1-0', (task) => { task.status = 'pending'; task.files = ['assets/**']; });
+    withTask(plan, 'T1-5', (task) => { task.status = 'pending'; task.files = ['assets/generated/**']; });
   });
   assert.equal(result.status, 1);
   assert.ok(hasError(result.report, 'parallel.conflict'));
@@ -239,6 +240,8 @@ test('删除必要的证据路径：失败并报 schema.evidence', () => {
 test('危险回滚：递归删除共享导出目录，失败并报 rollback.unsafe', () => {
   const result = runPlan((plan) => {
     withTask(plan, 'T1-1', (task) => {
+      // 回滚扫描跳过已完成任务；显式置 pending 以验证规则本身。
+      task.status = 'pending';
       task.rollback = 'Remove-Item E:\\抖音流水线\\06_n8n调度\\workflows\\export -Recurse -Force';
     });
   });
@@ -257,8 +260,8 @@ test('通配符重叠表：六组路径按预期判冲突/不冲突', () => {
   ];
   for (const [a, b, expected] of cases) {
     const result = runPlan((plan) => {
-      withTask(plan, 'T1-0', (task) => { task.files = [a]; });
-      withTask(plan, 'T1-5', (task) => { task.files = [b]; });
+      withTask(plan, 'T1-0', (task) => { task.status = 'pending'; task.files = [a]; });
+      withTask(plan, 'T1-5', (task) => { task.status = 'pending'; task.files = [b]; });
     });
     const actual = hasError(result.report, 'parallel.conflict');
     assert.equal(actual, expected, `${a} ↔ ${b} 预期 ${expected ? '冲突' : '不冲突'}，实际 ${actual}; codes=${errorCodes(result.report).join(',')}`);

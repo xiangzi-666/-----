@@ -182,8 +182,8 @@
 | compose 配置 | `docker compose -f E:/抖音流水线/compose.yaml config --quiet` | PASS |
 | 任务计划 | `validate-tasks.mjs` | PASS 0 error |
 | 任务计划 strict | `validate-tasks.mjs --strict-docs` | PASS（注册表已再生成） |
-| 计划校验单测 | `node --test`（含 `validate-tasks.test.mjs`） | 20/20 PASS |
-| Node 回归 | `node --test` 12 个文件 | **105/105 PASS** |
+| 计划校验单测 | `node --test docs/architecture-recovery/verify/validate-tasks.test.mjs` | 20/20 PASS |
+| Node 回归 | `node --test` 12 个文件 | **106/106 PASS** |
 | Python 回归 | `python -m unittest -v test_portrait_geometry` | **6/6 OK** |
 | 统一 test | `stack.ps1 test` | node_exit=0, python_exit=0 |
 | 新增负向测试 | `stack/test/run-negative.ps1` | **9/9 PASS** |
@@ -197,7 +197,9 @@
 | 真实 L1 评审 | `review.cmd ... --with-evidence` | 分析 job 全 succeeded，产物落 E 盘 |
 | 原型五条流程 | `run-flows.mjs`（本轮参数化） | 30 张截图，`errors=[]`，exit 0 |
 
-> 注：`node --test` 的 105 项里包含 20 项计划校验单测，因此“20/20”与“105/105”不是相加关系。
+> 回归口径说明：`validate-tasks.mjs` 的并行组冲突与回滚扫描只作用于**未完成**任务（`status==='done'` 跳过）。本轮把 T1-0/T1-1 置 `done` 后，原先默认三支任务都为 pending 的 3 条单测失去被测对象（表现为 `parallel.conflict` 缺失、`rollback.unsafe` 缺失、通配符表全判不冲突）。修法是在这 3 条用例的 mutator 里显式 `task.status='pending'`，让单测验证规则本身而不依赖真实验收状态；校验器语义未改。修正后 Node 全量 106/106、`stack.ps1 test` node_exit=0。
+
+> 注：`node --test` 的 106 项里包含 20 项计划校验单测，因此“20/20”与“106/106”不是相加关系。
 
 ## 10. 生产可复现性（对应 8.1-⑩）
 
@@ -273,6 +275,6 @@
 | `docker-ps-pre-stop-8790.txt` / `docker-ps-post-stop-8790.txt` | 容器清单前后 |
 | `prototype/flow-run.json` + `prototype/screenshots/` | 五条流程 30 步截图与错误列表 |
 | `prototype-server.txt` | 原型服务 pid/端口/入口 |
-| `stack-test.log` | 105 Node + 6 Python 统一测试输出 |
+| `stack-test.log` | 106 Node + 6 Python 统一测试输出 |
 | 本报告 | 结论、根因、修复、测试、遗留 |
 | `README.md` | 本轮交付索引与复跑命令 |

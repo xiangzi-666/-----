@@ -19,7 +19,7 @@
 | `prototype/flow-run.json` | 五条流程 30 步截图清单，`errors=[]` |
 | `prototype/screenshots/` | 30 张流程截图（A/B/C/D/E） |
 | `prototype-server.txt` | 原型服务 pid、端口、入口 |
-| `stack-test.log` | `stack.ps1 test`：105 Node + 6 Python |
+| `stack-test.log` | `stack.ps1 test`：106 Node + 6 Python |
 
 ## 复跑命令
 
