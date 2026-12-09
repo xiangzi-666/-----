@@ -12,16 +12,16 @@
   "container_node": {
     "version": "26.13.0",
     "containers": ["douyin-studio-studio-1", "n8n"],
-    "verified_live": false,
-    "source": "docs/architecture-recovery/13_架构计划修订_2026-12-09.md §1.2；当前会话 Docker 不可用，待 doctor 实测"
+    "verified_live": true,
+    "source": "实测：docker exec <container> node --version -> v26.13.0（studio 与 n8n 一致），证据 docs/architecture-recovery/evidence/2026-12-09-p1-1/versions-live.json"
   },
   "n8n": {
     "version": "3.4.4",
     "container": "n8n",
     "image": "docker.n8n.io/n8nio/n8n@sha256:239af82b5092901ccf086942e1312a535faf6e329053ba653dad310eba119d19",
     "expected_digest": "sha256:239af82b5092901ccf086942e1312a535faf6e329053ba653dad310eba119d19",
-    "verified_live": false,
-    "source": "docs/architecture-recovery/13_架构计划修订_2026-12-09.md §1.2；镜像摘要需由 docker image inspect 复核"
+    "verified_live": true,
+    "source": "实测：容器内 n8n --version -> 3.4.4；docker image inspect 摘要与运行容器 ImageID 一致，证据 docs/architecture-recovery/evidence/2026-12-09-p1-1/versions-live.json"
   },
   "python": {
     "version": "3.13.16",

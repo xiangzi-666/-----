@@ -97,17 +97,51 @@ function Get-PidFromFile([string]$PidFile) {
     return $null
 }
 
+function ConvertTo-ComparableIdentityText([string]$Text) {
+    if (-not $Text) { return '' }
+    return ($Text -replace '/', '\').ToLowerInvariant()
+}
+
+function Test-PortOwnedBy([int]$Port, [int]$ProcessId) {
+    try {
+        foreach ($connection in @(Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue)) {
+            if ($connection.OwningProcess -eq $ProcessId) { return $true }
+        }
+    } catch { }
+    try {
+        foreach ($row in @(& netstat.exe -ano -p TCP 2>$null | Select-String -Pattern 'LISTENING')) {
+            $parts = ($row.ToString().Trim() -split '\s+')
+            if ($parts.Count -lt 5) { continue }
+            if ($parts[1] -notmatch ':(\d+)$') { continue }
+            if ([int]$Matches[1] -ne $Port) { continue }
+            if ([int]$parts[4] -eq $ProcessId) { return $true }
+        }
+    } catch { }
+    return $false
+}
+
 function Test-PidIdentity([int]$ProcessId, [object]$Definition) {
     $process = Get-CimInstance Win32_Process -Filter "ProcessId=$ProcessId" -ErrorAction SilentlyContinue
     if (-not $process) { return [pscustomobject]@{ ok = $false; reason = 'process-missing' } }
     $line = [string]$process.CommandLine
+    $lineCmp = ConvertTo-ComparableIdentityText $line
+    $exeCmp = ConvertTo-ComparableIdentityText ([string]$process.ExecutablePath)
+    $workCmp = ConvertTo-ComparableIdentityText ([string]$Definition.working_directory)
+    $port = if ($Definition.port) { [int]$Definition.port } else { 0 }
     foreach ($needle in $Definition.identity_contains) {
-        if (-not $line.Contains([string]$needle)) {
-            return [pscustomobject]@{ ok = $false; reason = "identity-mismatch:$needle" }
-        }
+        $needleCmp = ConvertTo-ComparableIdentityText ([string]$needle)
+        if (-not $needleCmp) { continue }
+        if ($lineCmp.Contains($needleCmp)) { continue }
+        # 工作目录形态的标记无法出现在命令行里（服务以相对参数启动），
+        # 此时改用「该 PID 确实持有配置端口」作为等价的所有权校验。
+        if ($workCmp -and $needleCmp -eq $workCmp -and $port -gt 0 -and (Test-PortOwnedBy $port $ProcessId)) { continue }
+        return [pscustomobject]@{ ok = $false; reason = "identity-mismatch:$needle" }
     }
-    if ($Definition.executable -and -not $line.Contains([string]$Definition.executable)) {
-        return [pscustomobject]@{ ok = $false; reason = 'identity-mismatch:executable' }
+    if ($Definition.executable) {
+        $exeNeedle = ConvertTo-ComparableIdentityText ([string]$Definition.executable)
+        if ($exeNeedle -and -not ($lineCmp.Contains($exeNeedle) -or $exeCmp.Contains($exeNeedle))) {
+            return [pscustomobject]@{ ok = $false; reason = 'identity-mismatch:executable' }
+        }
     }
     return [pscustomobject]@{ ok = $true; reason = 'ok'; command_line = $line }
 }
@@ -119,6 +153,10 @@ function Stop-ManagedProcess([string]$Name) {
     if (-not $pidValue) { Write-Output "$Name 无 PID 文件，跳过"; return }
     $identity = Test-PidIdentity $pidValue $definition
     if (-not $identity.ok) {
+        if ($identity.reason -eq 'process-missing') {
+            Write-Output "$Name 进程已不存在（PID $pidValue），视为已停止"
+            return
+        }
         Write-Warning "$Name PID $pidValue 身份不匹配（$($identity.reason)），标记为 stale，不结束进程"
         return
     }
@@ -154,18 +192,24 @@ function Start-HostProcess([string]$Name, [hashtable]$ExtraEnvironment = @{}) {
     if ($definition.executable) { $filePath = $definition.executable }
     $daemon = Join-Path $CodeRoot 'Start-Daemon.ps1'
     $startedPid = 0
-    if ($envMap.Count -gt 0) {
-        $startedPid = [int](& $daemon -Name $Name -FilePath $filePath -Arguments $arguments `
-            -WorkingDirectory $definition.working_directory -Environment $envMap `
-            -Stdout $definition.stdout -Stderr $definition.stderr -PidFile $definition.pid_file `
-            -LauncherDirectory (Join-Path $RuntimeDir 'launchers'))
-    } else {
-        $startedPid = [int](& $daemon -Name $Name -FilePath $filePath -Arguments $arguments `
-            -WorkingDirectory $definition.working_directory `
-            -Stdout $definition.stdout -Stderr $definition.stderr -PidFile $definition.pid_file `
-            -LauncherDirectory (Join-Path $RuntimeDir 'launchers'))
+    # 启动器是同进程 .ps1 调用，不能用 $LASTEXITCODE 判定成败：
+    # 脚本成功并不会把 $LASTEXITCODE 置 0（未跑过外部命令时它是 $null，$null -ne 0 为真）。
+    try {
+        if ($envMap.Count -gt 0) {
+            $startedPid = [int](& $daemon -Name $Name -FilePath $filePath -Arguments $arguments `
+                -WorkingDirectory $definition.working_directory -Environment $envMap `
+                -Stdout $definition.stdout -Stderr $definition.stderr -PidFile $definition.pid_file `
+                -LauncherDirectory (Join-Path $RuntimeDir 'launchers'))
+        } else {
+            $startedPid = [int](& $daemon -Name $Name -FilePath $filePath -Arguments $arguments `
+                -WorkingDirectory $definition.working_directory `
+                -Stdout $definition.stdout -Stderr $definition.stderr -PidFile $definition.pid_file `
+                -LauncherDirectory (Join-Path $RuntimeDir 'launchers'))
+        }
+    } catch {
+        throw "$Name 后台启动失败：$($_.Exception.Message)"
     }
-    if ($LASTEXITCODE -ne 0) { throw "$Name 后台启动失败" }
+    if ($startedPid -le 0) { throw "$Name 后台启动失败：未取得有效 PID" }
     Write-Output "$Name 已启动 PID $startedPid"
 }
 

@@ -24,20 +24,33 @@ const hostHeaders = {
   studio: { 'x-studio-request': '1' },
 };
 
-async function probeHttp(name, url, { headers = {}, expect = [200], timeout = 4000, requireField = null } = {}) {
+function isTimeoutError(error) {
+  const name = error?.name ?? '';
+  return name === 'TimeoutError' || name === 'AbortError';
+}
+
+// 探测失败分两类：连接被拒/进程不存在是确定性故障，立即判定；
+// 超时往往是级联抖动（例如 tts 停止后 studio 变慢、ops /health 被拖到阈值边缘），
+// 因此对超时类错误重试一次并放宽阈值，避免把噪声报成故障。
+async function probeHttp(name, url, { headers = {}, expect = [200], timeout = 6000, retries = 1, requireField = null } = {}) {
   const started = Date.now();
-  try {
-    const response = await fetch(url, { headers, signal: AbortSignal.timeout(timeout) });
-    const text = await response.text();
-    let body = null;
-    try { body = JSON.parse(text); } catch { body = text.slice(0, 200); }
-    const statusOk = expect.includes(response.status);
-    const fieldOk = requireField ? Boolean(body && body[requireField]) : true;
-    return { name, layer: 'process', url, ok: statusOk && fieldOk, status: response.status, ms: Date.now() - started,
-      body: typeof body === 'string' ? body : summarize(body) };
-  } catch (error) {
-    return { name, layer: 'process', url, ok: false, status: null, ms: Date.now() - started, error: describeError(error) };
+  let last = null;
+  for (let attempt = 0; attempt <= retries; attempt += 1) {
+    try {
+      const response = await fetch(url, { headers, signal: AbortSignal.timeout(timeout) });
+      const text = await response.text();
+      let body = null;
+      try { body = JSON.parse(text); } catch { body = text.slice(0, 200); }
+      const statusOk = expect.includes(response.status);
+      const fieldOk = requireField ? Boolean(body && body[requireField]) : true;
+      return { name, layer: 'process', url, ok: statusOk && fieldOk, status: response.status, ms: Date.now() - started,
+        attempts: attempt + 1, body: typeof body === 'string' ? body : summarize(body) };
+    } catch (error) {
+      last = { name, layer: 'process', url, ok: false, status: null, ms: Date.now() - started, error: describeError(error), attempts: attempt + 1 };
+      if (!isTimeoutError(error)) break;
+    }
   }
+  return last;
 }
 
 function describeError(error) {
@@ -56,18 +69,30 @@ function summarize(value) {
 function containerProbe(container, targets) {
   const script = `
 const targets = ${JSON.stringify(targets)};
+const TIMEOUT = 4500;
+const isTimeout = (e) => {
+  const n = e && e.name;
+  return n === 'TimeoutError' || n === 'AbortError';
+};
 (async () => {
   const results = [];
   for (const [name, url] of Object.entries(targets)) {
     const started = Date.now();
-    try {
-      const r = await fetch(url, { signal: AbortSignal.timeout(3000) });
-      const text = await r.text();
-      let body; try { body = JSON.parse(text); } catch { body = text.slice(0, 120); }
-      results.push({ name, url, status: r.status, ok: r.ok, ms: Date.now() - started, body });
-    } catch (e) {
-      results.push({ name, url, status: null, ok: false, ms: Date.now() - started, error: (e && e.cause && (e.cause.code || e.cause.name)) || e.code || e.name || String(e.message) });
+    let item = null;
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      try {
+        const r = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT) });
+        const text = await r.text();
+        let body; try { body = JSON.parse(text); } catch { body = text.slice(0, 120); }
+        item = { name, url, status: r.status, ok: r.ok, ms: Date.now() - started, body, attempts: attempt + 1 };
+        break;
+      } catch (e) {
+        item = { name, url, status: null, ok: false, ms: Date.now() - started,
+          error: (e && e.cause && (e.cause.code || e.cause.name)) || e.code || e.name || String(e.message), attempts: attempt + 1 };
+        if (!isTimeout(e) || attempt === 1) break;
+      }
     }
+    results.push(item);
   }
   console.log(JSON.stringify(results));
 })();
