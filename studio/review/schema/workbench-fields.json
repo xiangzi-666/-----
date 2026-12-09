@@ -1,0 +1,46 @@
+{
+  "schema_version": "workbench-review-fields/1.0",
+  "source_report": "quality-review.json",
+  "job_field": "job.review",
+  "status_semantics": {
+    "fail": {
+      "technical_pass": false,
+      "final_state": "fail",
+      "display_status": "fail",
+      "label": "硬失败 · 阻止通过",
+      "meaning": "命中适用硬失败（blocker/critical），任务失败，报告与证据保留；不得发布。"
+    },
+    "pending_human_final": {
+      "technical_pass": true,
+      "final_state": "pending_human_final",
+      "display_status": "pending_final_review",
+      "label": "技术通过 · 待人工终审",
+      "meaning": "L1 技术门已过；语义评分可能仍受阻（blocked/text_only），必须人工完成九维评分与终审后才能发布。"
+    },
+    "technical_pass_and_scored": {
+      "technical_pass": true,
+      "final_state": "pending_human_final",
+      "result": "pass",
+      "label": "技术通过 · 九维过线 · 待人工终审",
+      "meaning": "多模态九维加权 ≥3.5 且无 major，但仍需人工点终审；系统不自动发布。"
+    }
+  },
+  "job_review_fields": [
+    { "name": "status", "type": "string", "values": ["fail", "pending_human_final", "human_approved", "human_rejected"], "description": "成片交付状态；初始恒为 pending_human_final（或 fail）" },
+    { "name": "technical_pass", "type": "boolean", "description": "L1 技术检查是否通过（不含语义与人工）" },
+    { "name": "verdict", "type": "string", "values": ["pass", "conditional_pass", "fail"], "description": "评审结论；conditional_pass 表示技术可过但语义未评/未过线" },
+    { "name": "gate_decision", "type": "string", "values": ["rework", "hold_for_human"], "description": "返工或等待人工终审" },
+    { "name": "semantic", "type": "string", "values": ["scored", "blocked", "text_only", "skipped"], "description": "语义/艺术评审状态；text_only 不代表多模态通过" },
+    { "name": "blocking", "type": "array<string>", "description": "命中的硬失败规则（如 RULE-SILENCE、RULE-SUB、RULE-SYNC）" },
+    { "name": "report", "type": "string", "description": "quality-review.json 相对链接" },
+    { "name": "evidence", "type": "string", "description": "review-evidence.json 相对链接" }
+  ],
+  "links": {
+    "quality-review.json": "机器可读生产评审报告（production-review/1.0）",
+    "review-evidence.json": "证据索引（sha256/路径/角色/layer）",
+    "quality-review.md": "人工快速阅读版",
+    "review-l1.json": "L1 原始 review-report/1.0.0",
+    "review-l1.sidecar.json": "L1 关联证据（关键帧、contact sheet、音轨）",
+    "review-human.json": "人工审片意见快照（自由文本不等于九维评分）"
+  }
+}
