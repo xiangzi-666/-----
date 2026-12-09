@@ -1,0 +1,45 @@
+{
+  "schema": "t1-2-git-verification/1",
+  "generatedAt": "2026-12-10T03:07:17.7909112+08:00",
+  "branch": "task/T1-2-state-authority",
+  "base_sha": "a5cf464d395e26b8f4405da91312faea1769afe7",
+  "base_subject": "test(p1): 计划校验单测显式置 pending，修正 done 任务不参与冲突扫描导致的 3 条误红",
+  "head_sha": "01d0fb69477e55a0fa479b2393764df7fe97492e",
+  "head_tree": "e7e258e2b36464427e25cc95b9ec899a862995c4",
+  "head_parent": "b68bc75864cb79c761819f3508adb0919c01d6a0",
+  "remote_head": "01d0fb69477e55a0fa479b2393764df7fe97492e",
+  "remote_main": "e9e8000ee7e77bb019ffaba46ca1de44c4828a64",
+  "local_main": "e9e8000ee7e77bb019ffaba46ca1de44c4828a64",
+  "main_unchanged": true,
+  "commits": [
+    {
+      "sha": "cc374c7bacbb6008387866bb1e9bf3170b16133c",
+      "tree": "1f36189ce214ff0de4ae697e7c78a1aef9d26480",
+      "subject": "fix(infra): 收口登录自启与 PID 身份校验遗留问题"
+    },
+    {
+      "sha": "ef56cb7817153f60974fe7ef0fdc6f5ef38e5a62",
+      "tree": "c8724402bdf88b9365dfb508d07e3d2f766daecc",
+      "subject": "feat(T1-2): 建立业务状态权威与统一读模型"
+    },
+    {
+      "sha": "44e3eb4744606a5c95da093507a98882cbf5bb50",
+      "tree": "0ac5c71accef0f47f6f0f2df310ee8641ba0d41b",
+      "subject": "test(T1-2): 增加一致性、幂等、并发与历史兼容回归"
+    },
+    {
+      "sha": "b68bc75864cb79c761819f3508adb0919c01d6a0",
+      "tree": "a923c007b68c43671d16fb2573825bc87649f9c6",
+      "subject": "docs(T1-2): 冻结状态/API 契约并提交验收证据"
+    },
+    {
+      "sha": "01d0fb69477e55a0fa479b2393764df7fe97492e",
+      "tree": "e7e258e2b36464427e25cc95b9ec899a862995c4",
+      "subject": "docs(T1-2): 补充任务基线与主工作区状态记录"
+    }
+  ],
+  "worktree_status": [],
+  "worktree_clean": true,
+  "remote_url": "https://github.com/xiangzi-666/-----.git",
+  "note": "生成于代码提交与首次推送之后；本文件自身随后作为一个 docs 提交推送，因此最终远端 HEAD 会比 remote_head 多一个验证提交"
+}
