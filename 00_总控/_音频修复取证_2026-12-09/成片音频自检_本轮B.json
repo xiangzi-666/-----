@@ -1,0 +1,24 @@
+{
+  "schema": "audio-film-audit/1",
+  "output": "videos/a0d10a01-0000-4000-8000-0000000000b2.mp4",
+  "duration": 18,
+  "silence": [
+    {
+      "start": 4.5,
+      "end": 5.25,
+      "duration": 0.75
+    }
+  ],
+  "designedSilence": [
+    {
+      "start": 4.5,
+      "end": 5.5,
+      "duration": 1,
+      "reason": "走位结束到按压之前的停顿：让观众先看清平台与按钮位置"
+    }
+  ],
+  "nonDesign": [],
+  "threshold": 1.5,
+  "verdict": "pass",
+  "at": "2026-12-08T18:37:43.365Z"
+}

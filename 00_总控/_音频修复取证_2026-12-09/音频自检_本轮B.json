@@ -1,0 +1,119 @@
+{
+  "schema": "audio-plan/1",
+  "mode": "plan",
+  "timestamp": "2026-12-08T18:37:30.074Z",
+  "checks": [
+    {
+      "name": "dialogue_coverage",
+      "status": "pass",
+      "detail": "3/3 句有字幕，缺 0 句",
+      "metrics": {
+        "lineRatio": 1,
+        "missing": []
+      }
+    },
+    {
+      "name": "speech_subtitle_fit",
+      "status": "pass",
+      "detail": "字幕时长/发声时长 1",
+      "metrics": {
+        "speechRatio": 1,
+        "gaps": [
+          {
+            "line": 0,
+            "start": 0.288,
+            "end": 2.536
+          },
+          {
+            "line": 1,
+            "start": 10.351,
+            "end": 12.296
+          },
+          {
+            "line": 2,
+            "start": 13.241,
+            "end": 15.477
+          }
+        ]
+      }
+    },
+    {
+      "name": "anchor_alignment",
+      "status": "pass",
+      "detail": "3 句台词最大提前量 0.15 秒（上限 0.6）",
+      "metrics": {
+        "early": 0,
+        "overrun": 0,
+        "maxLead": 0.6
+      }
+    },
+    {
+      "name": "non_design_silence",
+      "status": "pending",
+      "detail": "混音轨不直接做静音分析（视频服务只接受视频容器），改在成片阶段用同一服务复检",
+      "metrics": {
+        "threshold": 1.5,
+        "unexpected": null
+      }
+    },
+    {
+      "name": "designed_silence",
+      "status": "pass",
+      "detail": "1 段设计留白，共 1 秒，理由已记录",
+      "metrics": {
+        "intervals": [
+          {
+            "start": 4.5,
+            "end": 5.5,
+            "duration": 1,
+            "reason": "走位结束到按压之前的停顿：让观众先看清平台与按钮位置"
+          }
+        ]
+      }
+    },
+    {
+      "name": "subtitle_within_video",
+      "status": "pass",
+      "detail": "最后一条字幕结束于 15.657 秒，片长 18 秒",
+      "metrics": {
+        "last": 15.657,
+        "duration": 18
+      }
+    }
+  ],
+  "verdict": "pass",
+  "silence": null,
+  "coverage": {
+    "lines": 3,
+    "cues": 3,
+    "lineRatio": 1,
+    "speechSeconds": 6.429,
+    "cueSeconds": 6.88,
+    "speechRatio": 1,
+    "span": {
+      "start": 0.217,
+      "end": 15.657
+    },
+    "spanRatio": 0.446,
+    "missing": [],
+    "gaps": [
+      {
+        "line": 0,
+        "start": 0.288,
+        "end": 2.536
+      },
+      {
+        "line": 1,
+        "start": 10.351,
+        "end": 12.296
+      },
+      {
+        "line": 2,
+        "start": 13.241,
+        "end": 15.477
+      }
+    ],
+    "captions": []
+  },
+  "issues": []
+}

@@ -1,0 +1,196 @@
+{
+  "input": "videos/71aed8b2-5669-498e-9aeb-80af68af49e6.mp4",
+  "output_dir": "analysis/audit_d03_baseline",
+  "has_audio": true,
+  "window_seconds": 0.5,
+  "duration": 18.0,
+  "loudness": {
+    "mean_dbfs": -88.94,
+    "max_dbfs": -21.72,
+    "min_dbfs": -120.0,
+    "p10_dbfs": -30.88,
+    "p95_dbfs": -22.03,
+    "dynamic_range_db": 8.85,
+    "clipping_samples": 0,
+    "trend_per_window": -3.4585
+  },
+  "silence": {
+    "threshold_dbfs": -45.0,
+    "min_duration": 0.4,
+    "intervals": [
+      {
+        "start": 6.0,
+        "end": 17.75,
+        "duration": 11.75
+      }
+    ],
+    "total_seconds": 11.75,
+    "ratio": 0.6528
+  },
+  "rhythm": {
+    "onset_count": 3,
+    "candidates": [
+      {
+        "timestamp": 1.75,
+        "strength_db": 11.03
+      },
+      {
+        "timestamp": 3.75,
+        "strength_db": 8.63
+      },
+      {
+        "timestamp": 5.75,
+        "strength_db": 3.4
+      }
+    ],
+    "estimated_bpm": null
+  },
+  "series": [
+    {
+      "t": 0.25,
+      "dbfs": -26.22
+    },
+    {
+      "t": 0.75,
+      "dbfs": -22.87
+    },
+    {
+      "t": 1.25,
+      "dbfs": -32.75
+    },
+    {
+      "t": 1.75,
+      "dbfs": -21.72
+    },
+    {
+      "t": 2.25,
+      "dbfs": -28.99
+    },
+    {
+      "t": 2.75,
+      "dbfs": -26.52
+    },
+    {
+      "t": 3.25,
+      "dbfs": -30.92
+    },
+    {
+      "t": 3.75,
+      "dbfs": -22.29
+    },
+    {
+      "t": 4.25,
+      "dbfs": -25.0
+    },
+    {
+      "t": 4.75,
+      "dbfs": -26.97
+    },
+    {
+      "t": 5.25,
+      "dbfs": -30.55
+    },
+    {
+      "t": 5.75,
+      "dbfs": -27.15
+    },
+    {
+      "t": 6.25,
+      "dbfs": -120.0
+    },
+    {
+      "t": 6.75,
+      "dbfs": -120.0
+    },
+    {
+      "t": 7.25,
+      "dbfs": -120.0
+    },
+    {
+      "t": 7.75,
+      "dbfs": -120.0
+    },
+    {
+      "t": 8.25,
+      "dbfs": -120.0
+    },
+    {
+      "t": 8.75,
+      "dbfs": -120.0
+    },
+    {
+      "t": 9.25,
+      "dbfs": -120.0
+    },
+    {
+      "t": 9.75,
+      "dbfs": -120.0
+    },
+    {
+      "t": 10.25,
+      "dbfs": -120.0
+    },
+    {
+      "t": 10.75,
+      "dbfs": -120.0
+    },
+    {
+      "t": 11.25,
+      "dbfs": -120.0
+    },
+    {
+      "t": 11.75,
+      "dbfs": -120.0
+    },
+    {
+      "t": 12.25,
+      "dbfs": -120.0
+    },
+    {
+      "t": 12.75,
+      "dbfs": -120.0
+    },
+    {
+      "t": 13.25,
+      "dbfs": -120.0
+    },
+    {
+      "t": 13.75,
+      "dbfs": -120.0
+    },
+    {
+      "t": 14.25,
+      "dbfs": -120.0
+    },
+    {
+      "t": 14.75,
+      "dbfs": -120.0
+    },
+    {
+      "t": 15.25,
+      "dbfs": -120.0
+    },
+    {
+      "t": 15.75,
+      "dbfs": -120.0
+    },
+    {
+      "t": 16.25,
+      "dbfs": -120.0
+    },
+    {
+      "t": 16.75,
+      "dbfs": -120.0
+    },
+    {
+      "t": 17.25,
+      "dbfs": -120.0
+    },
+    {
+      "t": 17.75,
+      "dbfs": -120.0
+    }
+  ],
+  "outputs": [],
+  "audio_file": "analysis/audit_d03_baseline/audio/track.wav"
+}

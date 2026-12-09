@@ -1,0 +1,351 @@
+{
+  "schema": "audio-evidence/1",
+  "at": "2026-12-08T18:37:01.535Z",
+  "jobs": {
+    "A": "a0d10a01-0000-4000-8000-0000000000a1",
+    "B": "a0d10a01-0000-4000-8000-0000000000b2"
+  },
+  "durations": {
+    "voiceA": 18123,
+    "voiceB": 10386,
+    "composeB": 13278,
+    "qualityB": 3124
+  },
+  "source": {
+    "job": "71aed8b2-5669-498e-9aeb-80af68af49e6",
+    "frames": 540,
+    "fps": 30,
+    "directory": "renders/71aed8b2-5669-498e-9aeb-80af68af49e6/attempt-1796720037310/run-a/frames"
+  },
+  "voiceA": {
+    "calls": 3,
+    "cache": {
+      "hits": 0,
+      "calls": 3
+    },
+    "model": "FunAudioLLM/Fun-CosyVoice3-0.5B-2512",
+    "cues": [
+      {
+        "line": 0,
+        "text": "先走到检修台前，核对指示灯。",
+        "start": 0.217,
+        "end": 2.577,
+        "duration": 2.36,
+        "anchor": "shot-01-move",
+        "anchorKind": "move",
+        "anchorStart": 0.167,
+        "lead": -0.05,
+        "shot": "shot-01",
+        "source": "explicit",
+        "crossShot": false
+      },
+      {
+        "line": 1,
+        "text": "按下按钮，信号灯亮了。",
+        "start": 10.35,
+        "end": 12.47,
+        "duration": 2.12,
+        "anchor": "shot-02-press",
+        "anchorKind": "press",
+        "anchorStart": 10.5,
+        "lead": 0.15,
+        "shot": "shot-02",
+        "source": "explicit",
+        "crossShot": false
+      },
+      {
+        "line": 2,
+        "text": "灯很稳，转身离开。",
+        "start": 13.217,
+        "end": 15.657,
+        "duration": 2.44,
+        "anchor": "shot-03-move",
+        "anchorKind": "move",
+        "anchorStart": 13.167,
+        "lead": -0.05,
+        "shot": "shot-03",
+        "source": "explicit",
+        "crossShot": false
+      }
+    ],
+    "audit": {
+      "verdict": "pass",
+      "report": "audio-audit.json",
+      "coverage": {
+        "lines": 3,
+        "cues": 3,
+        "lineRatio": 1,
+        "speechSeconds": 6.315,
+        "cueSeconds": 6.92,
+        "speechRatio": 1,
+        "span": {
+          "start": 0.217,
+          "end": 15.657
+        },
+        "spanRatio": 0.448,
+        "missing": [],
+        "gaps": [
+          {
+            "line": 0,
+            "start": 0.252,
+            "end": 2.386
+          },
+          {
+            "line": 1,
+            "start": 10.351,
+            "end": 12.296
+          },
+          {
+            "line": 2,
+            "start": 13.241,
+            "end": 15.477
+          }
+        ],
+        "captions": []
+      },
+      "issues": []
+    },
+    "designedSilence": [
+      {
+        "start": 4.5,
+        "end": 5.5,
+        "duration": 1,
+        "reason": "走位结束到按压之前的停顿：让观众先看清平台与按钮位置"
+      }
+    ],
+    "mix": "audio/a0d10a01-0000-4000-8000-0000000000a1-mix.wav"
+  },
+  "voiceB": {
+    "calls": 1,
+    "cache": {
+      "hits": 2,
+      "calls": 1
+    },
+    "model": "FunAudioLLM/Fun-CosyVoice3-0.5B-2512",
+    "cues": [
+      {
+        "line": 0,
+        "text": "先走到检修台前，确认指示灯。",
+        "start": 0.217,
+        "end": 2.537,
+        "duration": 2.32,
+        "anchor": "shot-01-move",
+        "anchorKind": "move",
+        "anchorStart": 0.167,
+        "lead": -0.05,
+        "shot": "shot-01",
+        "source": "explicit",
+        "crossShot": false
+      },
+      {
+        "line": 1,
+        "text": "按下按钮，信号灯亮了。",
+        "start": 10.35,
+        "end": 12.47,
+        "duration": 2.12,
+        "anchor": "shot-02-press",
+        "anchorKind": "press",
+        "anchorStart": 10.5,
+        "lead": 0.15,
+        "shot": "shot-02",
+        "source": "explicit",
+        "crossShot": false
+      },
+      {
+        "line": 2,
+        "text": "灯很稳，转身离开。",
+        "start": 13.217,
+        "end": 15.657,
+        "duration": 2.44,
+        "anchor": "shot-03-move",
+        "anchorKind": "move",
+        "anchorStart": 13.167,
+        "lead": -0.05,
+        "shot": "shot-03",
+        "source": "explicit",
+        "crossShot": false
+      }
+    ],
+    "audit": {
+      "verdict": "pass",
+      "report": "audio-audit.json",
+      "coverage": {
+        "lines": 3,
+        "cues": 3,
+        "lineRatio": 1,
+        "speechSeconds": 6.429,
+        "cueSeconds": 6.88,
+        "speechRatio": 1,
+        "span": {
+          "start": 0.217,
+          "end": 15.657
+        },
+        "spanRatio": 0.446,
+        "missing": [],
+        "gaps": [
+          {
+            "line": 0,
+            "start": 0.288,
+            "end": 2.536
+          },
+          {
+            "line": 1,
+            "start": 10.351,
+            "end": 12.296
+          },
+          {
+            "line": 2,
+            "start": 13.241,
+            "end": 15.477
+          }
+        ],
+        "captions": []
+      },
+      "issues": []
+    },
+    "designedSilence": [
+      {
+        "start": 4.5,
+        "end": 5.5,
+        "duration": 1,
+        "reason": "走位结束到按压之前的停顿：让观众先看清平台与按钮位置"
+      }
+    ],
+    "mix": "audio/a0d10a01-0000-4000-8000-0000000000b2-mix.wav",
+    "takes": [
+      {
+        "line": 0,
+        "file": "voice-1.wav",
+        "origin": "generated",
+        "parent": null,
+        "sha256": "5dcb9ab70d51600f256ea58c21d6464aa15257a2110f8a1f787eba35ab16617d",
+        "duration": 2.32,
+        "rate": 24000
+      },
+      {
+        "line": 1,
+        "file": "voice-2.wav",
+        "origin": "cache",
+        "parent": "a0d10a01-0000-4000-8000-0000000000a1",
+        "sha256": "f1b6646af8ee11f908543040be59739f26d75246986c6061d0cb0b992b61219c",
+        "duration": 2.12,
+        "rate": 24000
+      },
+      {
+        "line": 2,
+        "file": "voice-3.wav",
+        "origin": "cache",
+        "parent": "a0d10a01-0000-4000-8000-0000000000a1",
+        "sha256": "fc0f063cb6d29aaedf1e5e279938eb895722d12fecb579492b359b833d8b06a9",
+        "duration": 2.44,
+        "rate": 24000
+      }
+    ]
+  },
+  "composeB": {
+    "output": "videos/a0d10a01-0000-4000-8000-0000000000b2.mp4",
+    "audio": {
+      "mix": "audio/a0d10a01-0000-4000-8000-0000000000b2-mix.wav",
+      "verdict": "pass",
+      "report": "audio-film-audit.json",
+      "subtitle": "subtitles/a0d10a01-0000-4000-8000-0000000000b2.srt"
+    }
+  },
+  "qualityB": {
+    "report": "quality.json",
+    "verdict": "pass"
+  },
+  "files": [
+    {
+      "name": "配音_本轮A_voice-1.wav",
+      "bytes": 113324,
+      "sha256": "e91aed047e89f58c5ed9009426f9c5e65acd2ca9c085b245706bd4552a9e48d5"
+    },
+    {
+      "name": "配音_本轮B_voice-1.wav",
+      "bytes": 111404,
+      "sha256": "5dcb9ab70d51600f256ea58c21d6464aa15257a2110f8a1f787eba35ab16617d"
+    },
+    {
+      "name": "配音_本轮A_voice-2.wav",
+      "bytes": 101804,
+      "sha256": "f1b6646af8ee11f908543040be59739f26d75246986c6061d0cb0b992b61219c"
+    },
+    {
+      "name": "配音_本轮B_voice-2.wav",
+      "bytes": 101804,
+      "sha256": "f1b6646af8ee11f908543040be59739f26d75246986c6061d0cb0b992b61219c"
+    },
+    {
+      "name": "配音_本轮A_voice-3.wav",
+      "bytes": 117164,
+      "sha256": "fc0f063cb6d29aaedf1e5e279938eb895722d12fecb579492b359b833d8b06a9"
+    },
+    {
+      "name": "配音_本轮B_voice-3.wav",
+      "bytes": 117164,
+      "sha256": "fc0f063cb6d29aaedf1e5e279938eb895722d12fecb579492b359b833d8b06a9"
+    },
+    {
+      "name": "配音A_混音轨.wav",
+      "bytes": 3456078,
+      "sha256": "7f3f97146793c241dfca8c9bc44af8f76c72b8464986399b1fd625da78c5a5f2"
+    },
+    {
+      "name": "配音B_混音轨.wav",
+      "bytes": 3456078,
+      "sha256": "b950d959d882354b81980cb3c2108af7015e25a2ff65f2b4b86d7cb9552b4a99"
+    },
+    {
+      "name": "成片_18s竖屏.mp4",
+      "bytes": 798538,
+      "sha256": "938d0a56737aaa616ca772686eb42c3e63f3ce3bada9e8ee025620cf3882ef45"
+    },
+    {
+      "name": "字幕_本轮B.srt",
+      "bytes": 203,
+      "sha256": "e183679657dc673c410be1cdeb4440496682b3b6748e00fed1f8a840c1a55dac"
+    },
+    {
+      "name": "音频方案_本轮B.json",
+      "bytes": 16118,
+      "sha256": "aec2e7abae89cefd233132450df079ca3f730e1b8b29a98092b76fe0ddcf6fa2"
+    },
+    {
+      "name": "音频自检_本轮B.json",
+      "bytes": 2554,
+      "sha256": "f61fa6f46fcb17c9e69d1bd6d6fbc55963788ee4632475e13f6df6c8b4bf6381"
+    },
+    {
+      "name": "成片音频自检_本轮B.json",
+      "bytes": 503,
+      "sha256": "8f9eca083830864e458cd473cbacde872ec0829e285e6a60e339d9673abad283"
+    },
+    {
+      "name": "质量自检_本轮B.json",
+      "bytes": 5515,
+      "sha256": "1be5e5f1fe0cae29be47eac2101ce111ebde294dff074fc1dab165fe94b645ee"
+    },
+    {
+      "name": "音效库清单.json",
+      "bytes": 2224,
+      "sha256": "cd171727ae9d1a6c995ad636f5c35ea59a1128c6f7d704567d1260a939d8631c"
+    },
+    {
+      "name": "旧样片_静音检测.json",
+      "bytes": 2900,
+      "sha256": "d106a8b32fd1c4faaa1d0aa65f4628cbecb24c02e2c234fca101c574e6a34112"
+    }
+  ],
+  "legacySilence": {
+    "intervals": [
+      {
+        "start": 6,
+        "end": 17.75,
+        "duration": 11.75
+      }
+    ],
+    "threshold": -45,
+    "min": 0.4
+  }
+}

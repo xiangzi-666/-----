@@ -1,0 +1,1306 @@
+From 285edee1693171ca0b417710d63c2ad61863b81a Mon Sep 17 00:00:00 2001
+From: xiangzi <1083935442@qq.com>
+Date: Wed, 9 Dec 2026 02:41:27 +0800
+Subject: [PATCH] =?UTF-8?q?fix(studio):=20=E9=85=8D=E9=9F=B3=E4=B8=8E?=
+ =?UTF-8?q?=E5=AD=97=E5=B9=95=E6=8C=89=E9=95=9C=E5=A4=B4/=E4=BA=8B?=
+ =?UTF-8?q?=E4=BB=B6=E9=94=9A=E7=82=B9=E6=8E=92=E7=A8=8B=E5=B9=B6=E6=8E=A5?=
+ =?UTF-8?q?=E5=85=A5=E9=9F=B3=E6=95=88=E4=B8=8E=E6=B7=B7=E9=9F=B3=E8=AF=81?=
+ =?UTF-8?q?=E6=8D=AE?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+D-03/D-04/VID-02/WF-01（音频部分）：voice 阶段以已确认方案的镜头边界与关键事件帧为锚点，用真实 WAV 长度排台词与 SRT；旁白早于锚点超过 0.6s 直接拒绝。按键、亮灯、迈步由事件帧触发轻量原创音效，环境底噪按声明的设计留白切段，混音走 /audio/mix 并记录来源、许可与 sha256。compose 阶段用视频服务复检成片静音，非设计静音 >= 1.5s 判失败。新增 audio-plan/1 方案、自检报告与跨镜头/无台词/超时处理。
+---
+ studio/README.md                      |   2 +
+ studio/audio-sfx.mjs                  | 165 ++++++++++
+ studio/audio.mjs                      | 421 ++++++++++++++++++++++++++
+ studio/pipeline.mjs                   | 130 +++++++-
+ studio/verify-audio.test.mjs          | 261 ++++++++++++++++
+ studio/verify-pipeline-audio.test.mjs | 205 +++++++++++++
+ 6 files changed, 1172 insertions(+), 12 deletions(-)
+ create mode 100644 studio/audio-sfx.mjs
+ create mode 100644 studio/audio.mjs
+ create mode 100644 studio/verify-audio.test.mjs
+ create mode 100644 studio/verify-pipeline-audio.test.mjs
+
+diff --git a/studio/README.md b/studio/README.md
+index 1d6e1e1..cd52db5 100644
+--- a/studio/README.md
++++ b/studio/README.md
+@@ -20,4 +20,6 @@
+ 
+ 「灯亮之后」样片的 DSL 可通过 `node studio/samples/platform-confirmation.mjs` 生成。加 `--request` 生成包含逐句语气和时间的制作请求。
+ 
++配音与字幕以方案的镜头边界和关键事件帧为时间锚点：台词起点默认落在按压/亮灯锚点前 0.15–0.35 秒（`lineAnchors` 可逐句指定锚点与提前量，提前量上限 0.6 秒），终点由真实 WAV 长度决定。字幕只用台词原文，逐句一条，不做改写或截断；`captions` 用于登记无台词时也应出现的信息字幕。音效按事件触发：按键、亮灯、迈步分别取事件起始帧；环境底噪为原创合成，`designSilence` 声明的留白必须写理由与区间，且不能压住台词。voice 阶段产出 `audio-plan.json`、`audio-audit.json` 与混音轨，compose 阶段用视频服务对成片复检并把结果写入 `audio-film-audit.json`；非设计静音超过 1.5 秒即判失败（`audioPolicy: "report"` 可只记录不阻断）。音效与混音的来源、许可、sha256 都在 `audio-plan.json` 的 `mix.library` 中。
++
+ 竖屏输出沿用冻结的 320×180 引擎画布。在 Docker 合成时按 8 倍最近邻放大、居中裁到 810×1440，再按竖屏画面烧录字幕。镜头设计时保留人物与道具的中央可见区域。
+diff --git a/studio/audio-sfx.mjs b/studio/audio-sfx.mjs
+new file mode 100644
+index 0000000..d7e2b93
+--- /dev/null
++++ b/studio/audio-sfx.mjs
+@@ -0,0 +1,165 @@
++import { createHash } from 'node:crypto';
++import { mkdir, readFile, writeFile } from 'node:fs/promises';
++import { join } from 'node:path';
++
++// 轻量音效与环境底噪全部由本文件按固定参数合成，属项目原创资产。
++// 合成是确定性的：同一 seed 与同一参数得到同一 WAV 和同一 sha256，便于在证据里核对。
++export const RATE = 48000;
++export const LICENSE = '项目原创（studio/audio-sfx.mjs 合成，自有版权，可用于本项目成片）';
++export const SOURCE = 'synthetic:studio/audio-sfx.mjs@1';
++
++const SEED = 0x5eed1234;
++
++export function noise(seed = SEED) {
++  let state = seed >>> 0;
++  return () => {
++    state ^= state << 13; state >>>= 0;
++    state ^= state >>> 17;
++    state ^= state << 5; state >>>= 0;
++    return (state / 0xffffffff) * 2 - 1;
++  };
++}
++
++function envelope(t, attack, decay) {
++  if (t < attack) return attack > 0 ? t / attack : 1;
++  return Math.exp(-(t - attack) / Math.max(decay, 1e-6));
++}
++
++function peak(samples) {
++  let value = 0;
++  for (const sample of samples) value = Math.max(value, Math.abs(sample));
++  return value || 1;
++}
++
++function scale(samples, target) {
++  const factor = target / peak(samples);
++  for (let index = 0; index < samples.length; index += 1) samples[index] *= factor;
++  return samples;
++}
++
++function seconds(duration) { return new Float32Array(Math.max(1, Math.round(duration * RATE))); }
++
++/** 按键：极短的点击瞬态 + 低频落座，像机械按钮被按到底。 */
++export function press() {
++  const samples = seconds(0.22);
++  const random = noise(SEED + 7);
++  for (let index = 0; index < samples.length; index += 1) {
++    const t = index / RATE;
++    const click = random() * envelope(t, 0.002, 0.010) * 0.7;
++    const body = Math.sin(2 * Math.PI * 640 * t) * envelope(t, 0.001, 0.028) * 0.35;
++    const thud = Math.sin(2 * Math.PI * 128 * t) * envelope(t, 0.004, 0.045) * 0.5;
++    samples[index] = click + body + thud;
++  }
++  return scale(samples, 0.5);
++}
++
++/** 指示灯亮起：两声上行提示音，尾音留 1 秒便于混音时听清。 */
++export function signal() {
++  const samples = seconds(1.10);
++  const random = noise(SEED + 11);
++  for (let index = 0; index < samples.length; index += 1) {
++    const t = index / RATE;
++    const low = Math.sin(2 * Math.PI * 880 * t) * envelope(t, 0.06, 0.42) * 0.55;
++    const high = t > 0.10 ? Math.sin(2 * Math.PI * 1320 * (t - 0.10)) * envelope(t - 0.10, 0.05, 0.34) * 0.35 : 0;
++    const tick = random() * envelope(t, 0.001, 0.006) * 0.15;
++    samples[index] = low + high + tick;
++  }
++  return scale(samples, 0.45);
++}
++
++/** 脚步：低频触地 + 轻微摩擦噪声。 */
++export function step() {
++  const samples = seconds(0.26);
++  const random = noise(SEED + 13);
++  let filtered = 0;
++  for (let index = 0; index < samples.length; index += 1) {
++    const t = index / RATE;
++    filtered += 0.18 * (random() - filtered);
++    const thud = Math.sin(2 * Math.PI * 96 * t) * envelope(t, 0.006, 0.055) * 0.6;
++    const scuff = filtered * envelope(t, 0.004, 0.05) * 0.5;
++    samples[index] = thud + scuff;
++  }
++  return scale(samples, 0.35);
++}
++
++/**
++ * 环境底噪：低通噪声 + 55Hz 低频 + 慢速起伏，按设计留白切出真实静音段。
++ * gaps 内（及两侧 0.12s）线性归零，避免混音边界出现台阶声。
++ */
++export function ambience(duration, gaps = [], seed = SEED + 17) {
++  const samples = seconds(duration);
++  const random = noise(seed);
++  let slow = 0;
++  let hum = 0;
++  const ramp = 0.12;
++  for (let index = 0; index < samples.length; index += 1) {
++    const t = index / RATE;
++    slow += 0.012 * (random() - slow);
++    hum += 0.004 * (random() - hum);
++    const lfo = 0.72 + 0.28 * Math.sin(2 * Math.PI * 0.11 * t + 0.6);
++    const value = (slow * 0.9 + Math.sin(2 * Math.PI * 55 * t) * 0.16 + hum * 0.5) * lfo;
++    let gain = 1;
++    for (const gap of gaps) {
++      if (t <= gap.start - ramp || t >= gap.end + ramp) continue;
++      if (t < gap.start) gain = Math.min(gain, (gap.start - t) / ramp);
++      else if (t > gap.end) gain = Math.min(gain, (t - gap.end) / ramp);
++      else gain = 0;
++    }
++    samples[index] = value * gain;
++  }
++  return scale(samples, 0.12);
++}
++
++export function wav(samples, rate = RATE) {
++  const header = Buffer.alloc(44);
++  header.write('RIFF', 0); header.writeUInt32LE(36 + samples.length * 2, 4); header.write('WAVEfmt ', 8);
++  header.writeUInt32LE(16, 16); header.writeUInt16LE(1, 20); header.writeUInt16LE(1, 22);
++  header.writeUInt32LE(rate, 24); header.writeUInt32LE(rate * 2, 28); header.writeUInt16LE(2, 32);
++  header.writeUInt16LE(16, 34); header.write('data', 36); header.writeUInt32LE(samples.length * 2, 40);
++  const pcm = Buffer.alloc(samples.length * 2);
++  for (let index = 0; index < samples.length; index += 1) {
++    const value = Math.max(-1, Math.min(1, samples[index]));
++    pcm.writeInt16LE(Math.round(value * 32767), index * 2);
++  }
++  return Buffer.concat([header, pcm]);
++}
++
++export const KINDS = {
++  'sfx/button-press@1': { file: 'button-press@1.wav', make: press, purpose: '按键接触' },
++  'sfx/signal-on@1': { file: 'signal-on@1.wav', make: signal, purpose: '指示灯亮起' },
++  'sfx/step@1': { file: 'step@1.wav', make: step, purpose: '角色迈步' },
++};
++
++export const hash = buffer => createHash('sha256').update(buffer).digest('hex');
++
++/**
++ * 生成/校验音效库并返回清单。文件写到 video 数据根下的 audio/sfx，随任务运行目录保存，不进代码仓库。
++ * @param {{directory: string, duration: number, gaps?: Array<{start:number,end:number}>}} options
++ */
++export async function ensureAudioAssets({ directory, duration, gaps = [] }) {
++  const folder = join(directory, 'audio', 'sfx');
++  await mkdir(folder, { recursive: true });
++  const entries = {};
++  for (const [id, spec] of Object.entries(KINDS)) {
++    const samples = spec.make();
++    const buffer = wav(samples);
++    const path = `audio/sfx/${spec.file}`;
++    const existing = await readFile(join(directory, path)).then(data => hash(data), () => null);
++    if (existing !== hash(buffer)) await writeFile(join(folder, spec.file), buffer);
++    entries[id] = { id, path, sha256: hash(buffer), rate: RATE, channels: 1,
++      duration: Number((samples.length / RATE).toFixed(3)), source: SOURCE, license: LICENSE, purpose: spec.purpose };
++  }
++  const bedSamples = ambience(duration, gaps);
++  const bedName = `ambience-${duration.toFixed(2)}-${gaps.map(gap => `${gap.start.toFixed(2)}_${gap.end.toFixed(2)}`).join('_') || 'solid'}.wav`;
++  const bedBuffer = wav(bedSamples);
++  const bedPath = `audio/sfx/${bedName}`;
++  const existingBed = await readFile(join(directory, bedPath)).then(data => hash(data), () => null);
++  if (existingBed !== hash(bedBuffer)) await writeFile(join(folder, bedName), bedBuffer);
++  entries['ambience/platform-dusk'] = { id: 'ambience/platform-dusk', path: bedPath, sha256: hash(bedBuffer),
++    rate: RATE, channels: 1, duration: Number((bedSamples.length / RATE).toFixed(3)),
++    source: `${SOURCE}#ambience`, license: LICENSE, purpose: '黄昏检修平台环境底噪（原创合成）',
++    designSilence: gaps };
++  const index = { schema: 'audio-index/1', generator: SOURCE, seed: SEED, rate: RATE, entries };
++  await writeFile(join(directory, 'audio', 'audio-index.json'), JSON.stringify(index, null, 2));
++  return entries;
++}
+diff --git a/studio/audio.mjs b/studio/audio.mjs
+new file mode 100644
+index 0000000..b9f1845
+--- /dev/null
++++ b/studio/audio.mjs
+@@ -0,0 +1,421 @@
++/**
++ * 配音、字幕与音效的时间编排模块（audio-plan/1）。
++ *
++ * 设计原则：
++ * 1. 时间锚点只来自已确认的方案：镜头边界（timeline[].start/end 帧）和关键事件帧（interactions / set_state / move）。
++ *    台词与字幕的起点按锚点计算，再用真实 WAV 长度决定终点，避免"旁白先于画面动作"。
++ * 2. 字幕文本只允许等于台词本身（或显式登记的信息条目），不允许改字、合并或截断。
++ * 3. 留白分两类：设计要求（需写明理由与区间）和意外静音（按阈值判失败）。
++ * 4. 本模块不生成音频文件，也不调用服务，全部是纯函数，便于单测和复算。
++ */
++
++export const SCHEMA = 'audio-plan/1';
++
++export const DEFAULTS = {
++  fps: 30,
++  minGap: 0.2,          // 两句台词之间至少留 0.2s，与 assembleVoice 的固定间隔一致
++  maxLead: 0.6,         // 台词最多提前锚点 0.6s，超过即判"旁白早于动作"
++  lead: { press: 0.35, signal: 0.3, contact: 0.35, state: 0.25, move: -0.05 },
++  nonDesignSilence: 1.5, // 非设计静音上限（秒），低于评审系统 RULE-SILENCE 的 2s 触发线
++  silenceDb: -45,
++  coverage: 0.999,
++  stepSeconds: 0.55,
++  maxSfx: 28,
++};
++
++const KEYWORDS = {
++  press: ['按', '按下', '按动', '按钮', '触碰', '接触', '按到'],
++  signal: ['亮', '亮了', '亮起', '点亮', '信号', '灯', '指示'],
++  contact: ['碰', '触', '接触'],
++  move: ['走', '走到', '迈步', '移动', '退', '后退', '转身', '离开', '回到', '靠近', '上前'],
++  state: ['停', '站', '稳定', '确认', '观察', '等'],
++  idle: ['停', '站', '稳定', '确认', '观察', '等'],
++};
++
++function classify(event) {
++  if (event.type === 'interact') {
++    const probe = `${event.point ?? ''} ${event.kind ?? ''}`.toLowerCase();
++    return /press|push|tap|touch/.test(probe) ? 'press' : 'contact';
++  }
++  if (event.type === 'set_state') {
++    const values = Object.values(event.state ?? {}).map(value => String(value).toLowerCase());
++    if (values.some(value => ['on', 'lit', 'bright', 'true', '1', '亮'].includes(value))) return 'signal';
++    return 'state';
++  }
++  if (event.type === 'move') return 'move';
++  return event.type ?? 'event';
++}
++
++export function describe(anchor) {
++  const text = `${anchor.subject ?? ''} ${anchor.target ?? ''}`;
++  const words = KEYWORDS[anchor.kind] ?? [];
++  return `${text} ${words.join(' ')}`;
++}
++
++/**
++ * 从导演 DSL 提取镜头与事件时间锚点（帧）并换算成秒。
++ * 帧数以下游编译结果为准（frames），缺失时用最后镜头终点。
++ */
++export function timelineAnchors(dsl, { fps = DEFAULTS.fps, frames } = {}) {
++  if (!dsl || !Array.isArray(dsl.timeline) || !dsl.timeline.length) throw new Error('方案缺少 timeline，无法排配音');
++  const shots = dsl.timeline.map((shot, index) => ({
++    id: shot.id ?? `shot-${index + 1}`, index,
++    startFrame: shot.start, endFrame: shot.end, start: shot.start / fps, end: shot.end / fps,
++    intent: shot.intent ?? '',
++  }));
++  for (let index = 1; index < shots.length; index += 1) {
++    if (shots[index].startFrame !== shots[index - 1].endFrame) {
++      throw new Error(`镜头 ${shots[index].id} 起点 ${shots[index].startFrame} 与上一镜头终点 ${shots[index - 1].endFrame} 不连续`);
++    }
++  }
++  const total = Number.isFinite(frames) ? frames : Math.max(...shots.map(shot => shot.endFrame));
++  const events = [];
++  dsl.timeline.forEach((shot, shotIndex) => {
++    for (const [eventIndex, event] of (shot.events ?? []).entries()) {
++      const startFrame = Math.max(shot.start, Math.min(shot.end, event.start ?? shot.start));
++      const endFrame = Math.min(shot.end, startFrame + Math.max(0, event.duration ?? 0));
++      events.push({
++        id: event.id ?? `${shots[shotIndex].id}-event-${eventIndex + 1}`, shotId: shots[shotIndex].id,
++        shotIndex, type: event.type, subject: event.subject ?? null, target: event.target ?? null,
++        point: event.point ?? null, kind: classify(event), state: event.state ?? null,
++        startFrame, endFrame, start: startFrame / fps, end: endFrame / fps,
++      });
++    }
++  });
++  return { schema: SCHEMA, fps, frames: total, duration: total / fps, shots, events };
++}
++
++function score(text, anchor) {
++  const haystack = describe(anchor);
++  let value = 0;
++  for (const word of KEYWORDS[anchor.kind] ?? []) {
++    if (!text.includes(word)) continue;
++    value += 1;
++    if (haystack.includes(word)) value += 0.5;
++  }
++  return value;
++}
++
++/**
++ * 台词 → 锚点。
++ * explicit 优先（来自确认方案或人工指定），否则按台词关键词在事件里就近匹配，最后按顺序落到下一个事件。
++ * 返回值写明来源，方便复核时区分"人工指定"与"机器推断"。
++ */
++export function inferLineAnchors(lines, timeline, { explicit } = {}) {
++  const anchors = timeline.events;
++  const byId = new Map(anchors.map(anchor => [anchor.id, anchor]));
++  for (const shot of timeline.shots) byId.set(shot.id, { ...shot, kind: 'shot' });
++  if (explicit) {
++    if (!Array.isArray(explicit) || explicit.length > lines.length) throw new Error('lineAnchors 数量不能多于台词句数');
++    return lines.map((text, index) => {
++      const item = explicit[index];
++      if (!item) return { text, anchor: null, source: 'none', score: 0 };
++      const key = typeof item === 'string' ? item : item.anchor;
++      const anchor = byId.get(key);
++      if (!anchor) throw new Error(`第 ${index + 1} 句指定的锚点 ${key} 不在方案里`);
++      const lead = typeof item === 'object' && Number.isFinite(item.lead) ? item.lead : undefined;
++      return { text, anchor, source: 'explicit', score: null, lead };
++    });
++  }
++  const used = new Set();
++  let cursor = -1;
++  return lines.map(text => {
++    const hits = anchors
++      .filter(anchor => anchor.startFrame > cursor && !used.has(anchor.id))
++      .map(anchor => ({ anchor, score: score(text, anchor) }))
++      .filter(hit => hit.score > 0)
++      .sort((left, right) => right.score - left.score || left.anchor.startFrame - right.anchor.startFrame);
++    const hit = hits[0];
++    if (hit) { used.add(hit.anchor.id); cursor = hit.anchor.startFrame; return { text, anchor: hit.anchor, source: 'keyword', score: hit.score }; }
++    const next = anchors.find(anchor => anchor.startFrame > cursor);
++    if (next) { used.add(next.id); cursor = next.startFrame; return { text, anchor: next, source: 'sequence', score: 0 }; }
++    return { text, anchor: null, source: 'none', score: 0 };
++  });
++}
++
++function round(value) { return Math.round(value * 1000) / 1000; }
++
++/**
++ * 用真实音频长度把台词排到锚点上。
++ * - starts 显式给出时照用，但早于锚点超过 maxLead 直接拒绝（D-04 的回归点）。
++ * - 无显式起点时按锚点类型给固定提前量（press/signal 提前 ~0.3s，move 起始后略延）。
++ * - 超片长、句间重叠、锚点后越位（越过下一句锚点或镜头终点）都写成结构化 issue。
++ */
++export function scheduleDialogue({
++  lines, takes, timeline, starts = [], mapping = [], duration,
++  minGap = DEFAULTS.minGap, maxLead = DEFAULTS.maxLead,
++}) {
++  if (!Array.isArray(lines) || lines.length !== takes.length) throw new Error('台词数量与配音条数不一致');
++  const rate = takes[0]?.rate;
++  if (!Number.isFinite(rate)) throw new Error('配音缺少采样率');
++  const span = Number.isFinite(duration) && duration > 0 ? duration : timeline.duration;
++  const cues = [];
++  const issues = [];
++  let previousEnd = -Infinity;
++  for (let index = 0; index < lines.length; index += 1) {
++    const take = takes[index];
++    if (take.rate !== rate) throw new Error('配音采样率不一致');
++    const seconds = take.samples.length / 2 / rate;
++    if (seconds <= 0) throw new Error(`第 ${index + 1} 句配音为空`);
++    const mapped = mapping[index] ?? {};
++    const anchor = mapped.anchor ?? null;
++    let start;
++    if (starts[index] !== undefined) {
++      start = starts[index];
++      if (!Number.isFinite(start) || start < 0) throw new Error(`第 ${index + 1} 句起点无效`);
++      if (anchor && anchor.start - start > maxLead) {
++        throw new Error(`第 ${index + 1} 句台词比锚点「${anchor.id}」早 ${(anchor.start - start).toFixed(2)} 秒，` +
++          `超过允许的 ${maxLead} 秒：旁白会先于画面动作，请把起点移到 ${round(anchor.start - maxLead)} 秒之后`);
++      }
++    } else {
++      const lead = mapped.lead ?? (anchor ? (DEFAULTS.lead[anchor.kind] ?? 0.25) : 0.25);
++      start = anchor ? anchor.start - lead : previousEnd === -Infinity ? 0 : previousEnd + minGap;
++    }
++    start = Math.max(start, 0, previousEnd === -Infinity ? 0 : previousEnd + minGap);
++    if (start + seconds > span) {
++      throw new Error(`第 ${index + 1} 句需要 ${seconds.toFixed(2)} 秒，但 ${span.toFixed(2)} 秒片长里只剩 ${(span - start).toFixed(2)} 秒：` +
++        '请缩短台词、调后起点或减少句数');
++    }
++    const end = start + seconds;
++    const nextAnchor = mapping[index + 1]?.anchor ?? null;
++    if (anchor && nextAnchor && end + minGap > nextAnchor.start) {
++      issues.push({ line: index, code: 'ANCHOR_OVERRUN', anchor: nextAnchor.id,
++        message: `第 ${index + 1} 句停在 ${round(end)} 秒，越过下一句锚点 ${round(nextAnchor.start)} 秒`, severity: 'warning' });
++    }
++    const shot = anchor ? timeline.shots.find(item => item.id === (anchor.shotId ?? anchor.id)) ?? null : null;
++    if (shot && (start < shot.start - 0.001 || end > shot.end + 0.05)) {
++      issues.push({ line: index, code: 'CROSS_SHOT', shot: shot.id,
++        message: `第 ${index + 1} 句 ${round(start)}–${round(end)} 秒跨出镜头 ${shot.id} 的 ${round(shot.start)}–${round(shot.end)} 秒`, severity: 'note' });
++    }
++    if (!anchor) issues.push({ line: index, code: 'NO_ANCHOR', message: `第 ${index + 1} 句没有可用锚点，按上一句顺排`, severity: 'warning' });
++    if (mapped.source === 'sequence') issues.push({ line: index, code: 'SEQUENCE_ANCHOR',
++      anchor: anchor?.id ?? null, message: `第 ${index + 1} 句的锚点由顺序推断（${anchor?.id ?? '无'}），语义是否对上需人工复核`, severity: 'warning' });
++    cues.push({
++      line: index, text: lines[index], start: round(start), end: round(end),
++      duration: round(seconds), anchor: anchor?.id ?? null, anchorKind: anchor?.kind ?? null,
++      anchorStart: anchor ? round(anchor.start) : null,
++      lead: anchor ? round(anchor.start - start) : null,
++      shot: shot?.id ?? null, source: mapped.source ?? 'none', crossShot: Boolean(shot && (start < shot.start || end > shot.end)),
++    });
++    previousEnd = end;
++  }
++  return { cues, issues };
++}
++
++export function timecode(seconds) {
++  const total = Math.max(0, Math.round(seconds * 1000));
++  const hh = String(Math.floor(total / 3600000)).padStart(2, '0');
++  const mm = String(Math.floor(total / 60000) % 60).padStart(2, '0');
++  const ss = String(Math.floor(total / 1000) % 60).padStart(2, '0');
++  const ms = String(total % 1000).padStart(3, '0');
++  return `${hh}:${mm}:${ss},${ms}`;
++}
++
++/** 字幕只用台词原文；每个 cue 一条，不做合并、改写或截断。 */
++export function formatSrt(cues) {
++  return cues.map((cue, index) => {
++    if (!String(cue.text ?? '').trim()) throw new Error(`第 ${index + 1} 条字幕没有文本`);
++    return `${index + 1}\n${timecode(cue.start)} --> ${timecode(cue.end)}\n${cue.text}\n`;
++  }).join('\n');
++}
++
++/** 有源音频按样本活动量算出真实发声区间，用于核对字幕是否漏盖台词。 */
++export function speechSpans(takes, rate, { level = 0.004 } = {}) {
++  return takes.map(take => {
++    const samples = take.samples;
++    let first = -1;
++    let last = -1;
++    for (let index = 0; index < samples.length / 2; index += 1) {
++      if (Math.abs(samples.readInt16LE(index * 2)) / 32768 <= level) continue;
++      if (first < 0) first = index;
++      last = index;
++    }
++    if (first < 0) return null;
++    return { start: first / rate, end: (last + 1) / rate };
++  });
++}
++
++/**
++ * 字幕覆盖：逐句核对"应出现"的台词与信息都有 cue，且 cue 覆盖真实发声区间。
++ * spanRatio 只作参考——短片允许稀疏对白，判定以 lineRatio 与 speechRatio 为准。
++ */
++export function dialogueCoverage({ lines, cues, takes, rate, captions = [] }) {
++  const spans = speechSpans(takes, rate);
++  const missing = [];
++  const gaps = [];
++  lines.forEach((text, index) => {
++    const cue = cues.find(item => item.line === index);
++    const span = spans[index];
++    if (!cue) { missing.push({ line: index, reason: '没有字幕条目' }); return; }
++    if (cue.text !== text) missing.push({ line: index, reason: `字幕文本与台词不一致：${cue.text}` });
++    if (!span) return;
++    const start = cue.start + span.start;
++    const end = cue.start + span.end;
++    if (start > cue.start + 0.02 || end < cue.end - 0.02) gaps.push({ line: index, start: round(start), end: round(end) });
++  });
++  const captionsReport = captions.map((caption, index) => {
++    const cue = cues.find(item => item.caption === index);
++    return { index, text: caption.text, covered: Boolean(cue), start: cue?.start ?? null, end: cue?.end ?? null };
++  });
++  const speechSeconds = spans.reduce((sum, span) => sum + (span ? span.end - span.start : 0), 0);
++  const cueSeconds = cues.filter(cue => cue.caption === undefined).reduce((sum, cue) => sum + (cue.end - cue.start), 0);
++  const first = cues.length ? Math.min(...cues.map(cue => cue.start)) : 0;
++  const last = cues.length ? Math.max(...cues.map(cue => cue.end)) : 0;
++  return {
++    lines: lines.length, cues: cues.length,
++    lineRatio: lines.length ? (lines.length - missing.length) / lines.length : 1,
++    speechSeconds: round(speechSeconds), cueSeconds: round(cueSeconds),
++    speechRatio: speechSeconds > 0 ? round(Math.min(1, cueSeconds / speechSeconds)) : 1,
++    span: { start: round(first), end: round(last) },
++    spanRatio: last > first ? round(cueSeconds / (last - first)) : 0,
++    missing, gaps, captions: captionsReport,
++  };
++}
++
++/** 信息字幕：只允许在缺失台词覆盖的关键事件上出现，文本由调用方登记，本模块不改写。 */
++export function planInfoCues({ captions = [], timeline }) {
++  const byId = new Map(timeline.events.map(anchor => [anchor.id, anchor]));
++  for (const shot of timeline.shots) byId.set(shot.id, shot);
++  return captions.map((caption, index) => {
++    const anchor = byId.get(caption.anchor);
++    if (!anchor) throw new Error(`信息字幕「${caption.text}」的锚点 ${caption.anchor} 不在方案里`);
++    if (!String(caption.text ?? '').trim()) throw new Error('信息字幕缺少文本');
++    const start = round(Number.isFinite(caption.start) ? caption.start : anchor.start);
++    const end = round(start + Math.max(0.5, Number(caption.duration ?? 1.4)));
++    return { caption: index, text: caption.text, start, end, anchor: anchor.id, source: 'caption' };
++  });
++}
++
++/** 设计留白：必须写明理由、在片长内、互不重叠，且不能压在台词上。 */
++export function validateDesignSilence(intervals = [], { duration, cues = [] }) {
++  const normalized = intervals.map((interval, index) => {
++    const start = Number(interval.start);
++    const end = Number(interval.end);
++    if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || end <= start) throw new Error(`第 ${index + 1} 个设计留白区间无效`);
++    if (end > duration + 0.001) throw new Error(`第 ${index + 1} 个设计留白超出片长 ${duration} 秒`);
++    const reason = String(interval.reason ?? '').trim();
++    if (!reason) throw new Error(`第 ${index + 1} 个设计留白缺少理由`);
++    for (const cue of cues) {
++      if (start < cue.end - 0.05 && end > cue.start + 0.05) throw new Error(`设计留白 ${start}–${end} 与第 ${cue.line + 1} 句台词重叠`);
++    }
++    return { start: round(start), end: round(end), duration: round(end - start), reason };
++  }).sort((left, right) => left.start - right.start);
++  for (let index = 1; index < normalized.length; index += 1) {
++    if (normalized[index].start < normalized[index - 1].end) throw new Error('设计留白区间互相重叠');
++  }
++  return { intervals: normalized, totalSeconds: round(normalized.reduce((sum, item) => sum + item.duration, 0)) };
++}
++
++/**
++ * 音效编排：事件触发，按键/亮灯各一条，迈步按步频铺满移动区间；环境底噪由整片留白参数生成。
++ * 触发时刻直接取事件起始帧，不经人手猜测。
++ */
++export function planSound({ timeline, duration, library, designedSilence = [], stepSeconds = DEFAULTS.stepSeconds, maxSfx = DEFAULTS.maxSfx }) {
++  if (!library?.['sfx/button-press@1'] || !library?.['sfx/signal-on@1'] || !library?.['sfx/step@1']) throw new Error('音效库缺少必备条目');
++  const layers = [];
++  for (const anchor of timeline.events) {
++    if (anchor.kind === 'press' || anchor.kind === 'contact') {
++      layers.push({ role: 'sfx', asset: 'sfx/button-press@1', at: round(anchor.start), volume: 1,
++        purpose: `${anchor.kind === 'press' ? '按键' : '接触'}：${anchor.id}`, trigger: anchor.id, kind: 'impact' });
++    } else if (anchor.kind === 'signal') {
++      layers.push({ role: 'sfx', asset: 'sfx/signal-on@1', at: round(anchor.start), volume: 0.9,
++        purpose: `状态变化：${anchor.id}`, trigger: anchor.id, kind: 'cue' });
++    } else if (anchor.kind === 'move' && anchor.end > anchor.start) {
++      for (let at = anchor.start + 0.12; at < anchor.end - 0.05; at += stepSeconds) {
++        layers.push({ role: 'sfx', asset: 'sfx/step@1', at: round(at), volume: 0.55,
++          purpose: `迈步：${anchor.id}`, trigger: anchor.id, kind: 'footstep' });
++      }
++    }
++  }
++  if (layers.length > maxSfx) {
++    const keep = Math.ceil(layers.length / maxSfx);
++    const thinned = layers.filter((layer, index) => index % keep === 0);
++    layers.length = 0;
++    layers.push(...thinned);
++  }
++  const ambience = {
++    role: 'ambience', asset: 'ambience/platform-dusk', at: 0, volume: 1.0,
++    fadeIn: duration > 3 ? 0.8 : 0.3, fadeOut: duration > 3 ? 1.2 : 0.3,
++    purpose: '黄昏检修平台环境底噪（原创合成），按设计留白切段', designedSilence,
++  };
++  return {
++    layers, ambience,
++    counts: {
++      total: layers.length, press: layers.filter(layer => layer.asset === 'sfx/button-press@1').length,
++      signal: layers.filter(layer => layer.asset === 'sfx/signal-on@1').length,
++      step: layers.filter(layer => layer.asset === 'sfx/step@1').length,
++    },
++  };
++}
++
++/** 把服务返回的静音区间与设计留白比对，得到"非设计静音"。 */
++export function classifySilence(intervals = [], designed = [], tolerance = 0.15) {
++  const within = (start, end) => designed.some(item => start >= item.start - tolerance && end <= item.end + tolerance);
++  const unexpected = intervals.filter(item => !within(item.start, item.end))
++    .map(item => ({ start: round(item.start), end: round(item.end), duration: round(item.end - item.start) }));
++  return {
++    detected: intervals.map(item => ({ start: round(item.start), end: round(item.end), duration: round(item.end - item.start) })),
++    designed: designed.map(item => ({ start: item.start, end: item.end, duration: item.duration, reason: item.reason })),
++    unexpected,
++    unexpectedSeconds: round(unexpected.reduce((sum, item) => sum + item.duration, 0)),
++  };
++}
++
++/**
++ * 音频验收：台词覆盖、字幕与真实发声的对应、锚点提前量、非设计静音、设计留白说明。
++ * 只有本任务带音频方案（新任务）才作为门禁；旧任务只出报告，不改变既有结论。
++ */
++export function auditAudio({
++  mode = 'plan', lines = [], cues = [], takes = [], rate, timestamp, duration,
++  silence = [], designedSilence = [], coverage, issues = [], thresholds = {},
++}) {
++  const limit = { ...DEFAULTS, ...thresholds };
++  const checks = [];
++  if (mode !== 'plan') {
++    return { schema: SCHEMA, mode, checks: [{ name: 'audio_plan', status: 'skipped', detail: '旧任务没有音频方案，仅记录现状' }], verdict: 'skipped' };
++  }
++  const lineRatio = coverage?.lineRatio ?? (lines.length ? 0 : 1);
++  checks.push({ name: 'dialogue_coverage', status: lineRatio >= limit.coverage ? 'pass' : 'fail',
++    detail: `${coverage?.cues ?? cues.length}/${lines.length} 句有字幕，缺 ${coverage?.missing?.length ?? 0} 句`,
++    metrics: { lineRatio, missing: coverage?.missing ?? [] } });
++  const speechRatio = coverage?.speechRatio ?? 0;
++  checks.push({ name: 'speech_subtitle_fit', status: speechRatio >= limit.coverage ? 'pass' : 'fail',
++    detail: `字幕时长/发声时长 ${speechRatio}`, metrics: { speechRatio, gaps: coverage?.gaps ?? [] } });
++  const early = issues.filter(issue => issue.code === 'EARLY_ANCHOR');
++  const overrun = issues.filter(issue => issue.code === 'ANCHOR_OVERRUN');
++  const earlyCues = cues.filter(cue => cue.anchorStart !== null && cue.anchorStart - cue.start > limit.maxLead);
++  const status = early.length || earlyCues.length ? 'fail' : overrun.length ? 'warn' : 'pass';
++  checks.push({ name: 'anchor_alignment', status,
++    detail: `${cues.length} 句台词最大提前量 ${Math.max(0, ...cues.map(cue => round((cue.anchorStart ?? cue.start) - cue.start)))} 秒（上限 ${limit.maxLead}）`,
++    metrics: { early: early.length + earlyCues.length, overrun: overrun.length, maxLead: limit.maxLead } });
++  const classified = Array.isArray(silence) ? classifySilence(silence, designedSilence) : null;
++  const over = classified ? classified.unexpected.filter(item => item.duration >= limit.nonDesignSilence) : [];
++  checks.push({ name: 'non_design_silence', status: classified ? (over.length ? 'fail' : 'pass') : 'pending',
++    detail: classified
++      ? (over.length ? `${over.length} 段非设计静音 ≥ ${limit.nonDesignSilence}s，最长 ${Math.max(...over.map(item => item.duration))}s`
++        : `无 ≥ ${limit.nonDesignSilence}s 的非设计静音（检出 ${classified.detected.length} 段，均在设计留白内）`)
++      : '混音轨不直接做静音分析（视频服务只接受视频容器），改在成片阶段用同一服务复检',
++    metrics: { threshold: limit.nonDesignSilence, unexpected: classified?.unexpected ?? null } });
++  checks.push({ name: 'designed_silence', status: designedSilence.length ? 'pass' : 'skipped',
++    detail: designedSilence.length ? `${designedSilence.length} 段设计留白，共 ${round(designedSilence.reduce((sum, item) => sum + item.duration, 0))} 秒，理由已记录` : '本任务没有声明的设计留白',
++    metrics: { intervals: designedSilence } });
++  const last = cues.length ? Math.max(...cues.map(cue => cue.end)) : 0;
++  checks.push({ name: 'subtitle_within_video', status: last <= duration + 0.05 ? 'pass' : 'fail',
++    detail: `最后一条字幕结束于 ${round(last)} 秒，片长 ${round(duration)} 秒`, metrics: { last, duration } });
++  const verdict = checks.some(check => check.status === 'fail') ? 'fail'
++    : checks.some(check => check.status === 'warn') ? 'warn' : 'pass';
++  return { schema: SCHEMA, mode, timestamp: timestamp ?? null, checks, verdict,
++    silence: classified, coverage, issues };}
++
++/** 关键时间对照：帧 / 锚点 / 音效 / 台词 / 实测发声，供复核逐点比对。 */
++export function keyTimes({ timeline, cues, library, sound, voiceSpans = [] }) {
++  const rows = [];
++  for (const anchor of timeline.events) {
++    if (!['press', 'signal', 'contact'].includes(anchor.kind) && anchor.kind !== 'move') continue;
++    const sfx = sound.layers.filter(layer => layer.trigger === anchor.id).map(layer => ({ asset: layer.asset, at: layer.at }));
++    const near = cues.filter(cue => cue.anchor === anchor.id).map(cue => ({ line: cue.line, start: cue.start, end: cue.end, delta: round(cue.start - anchor.start) }));
++    rows.push({ event: anchor.id, kind: anchor.kind, frame: anchor.startFrame, time: round(anchor.start),
++      shot: anchor.shotId, sfx, lines: near });
++  }
++  return { fps: timeline.fps, rows, library: Object.values(library).map(entry => ({ id: entry.id, path: entry.path, sha256: entry.sha256 })) };
++}
+diff --git a/studio/pipeline.mjs b/studio/pipeline.mjs
+index 83f0098..5a384a6 100644
+--- a/studio/pipeline.mjs
++++ b/studio/pipeline.mjs
+@@ -1,6 +1,11 @@
+ import { mkdir, readFile, writeFile, copyFile, unlink } from 'node:fs/promises';
+ import { join } from 'node:path';
+ import { setTimeout as sleep } from 'node:timers/promises';
++import {
++  timelineAnchors, inferLineAnchors, scheduleDialogue, formatSrt, dialogueCoverage,
++  planInfoCues, validateDesignSilence, planSound, auditAudio, keyTimes, classifySilence, DEFAULTS,
++} from './audio.mjs';
++import { ensureAudioAssets, hash as digest } from './audio-sfx.mjs';
+ 
+ export async function request(url, { data, headers, timeout = 30000, signal, method } = {}) {
+   const deadline = AbortSignal.timeout(timeout);
+@@ -97,12 +102,22 @@ export function createPipeline({ runtime, project, urls, key, lookup }) {
+   const pathFor = (id, name) => join(runtime, 'jobs', id, name);
+   const save = (id, name, value) => writeFile(pathFor(id, name), JSON.stringify(value, null, 2));
+   const read = async (id, name) => JSON.parse(await readFile(pathFor(id, name), 'utf8'));
++
++  /** 已确认方案的 DSL：正常由 direct 阶段落盘，重跑时也接受任务输入里的原样副本。 */
++  const timelineFor = async (job, plan) => {
++    const dsl = await read(job.id, 'dsl.json').catch(error => {
++      if (error.code !== 'ENOENT') throw error;
++      return job.input.dsl ?? null;
++    });
++    if (!dsl) throw new Error('缺少 dsl.json：没有已确认方案就无法把台词排到动作锚点上');
++    return timelineAnchors(dsl, { fps: plan.fps, frames: plan.frames });
++  };
+   const bridge = async (stage, id, signal) => (await request(`${urls.render}/${stage}/${id}`, {
+     method: 'POST', headers: { 'x-studio-key': key }, timeout: 660000, signal })).json();
+   const fixture = join(project, '03_证据', 'I2_I3_集成验收_2026-12-07', 'inputs', 'dsl.json');
+ 
+-  async function video(workId, endpoint, data, signal) {
+-    const receipt = `${endpoint.replaceAll('/', '-')}.receipt.json`;
++  async function video(workId, endpoint, data, signal, receiptName) {
++    const receipt = receiptName ?? `${endpoint.replaceAll('/', '-')}.receipt.json`;
+     const recorded = await read(workId, receipt).catch(error => {
+       if (error.code !== 'ENOENT') throw error;
+       return null;
+@@ -172,13 +187,19 @@ export function createPipeline({ runtime, project, urls, key, lookup }) {
+     async render(job, signal) { return bridge('render', job.id, signal); },
+     async voice(job, signal) {
+       const lines = job.input.lines;
+-      if (!lines.length) return { cues: [], source: '无台词' };
+       const plan = job.stages.compile.result;
+       const duration = plan.frames / plan.fps;
+       const audioFolder = join(runtime, 'video', 'audio');
+       const subtitleFolder = join(runtime, 'video', 'subtitles');
+       await Promise.all([mkdir(audioFolder, { recursive: true }), mkdir(subtitleFolder, { recursive: true })]);
++
++      // 时间锚点一律取自已确认方案的镜头边界与关键事件帧，不接受人工口头时刻。
++      const timeline = await timelineFor(job, plan);
++      const designed = validateDesignSilence(job.input.designSilence ?? [], { duration });
++      const library = await ensureAudioAssets({ directory: join(runtime, 'video'), duration, gaps: designed.intervals });
++
+       const takes = [];
++      const takesReport = [];
+       let calls = 0;
+       let model = '';
+       const config = lookup(job, 'voice');
+@@ -206,15 +227,79 @@ export function createPipeline({ runtime, project, urls, key, lookup }) {
+           model ||= response.headers.get('x-tts-model') ?? '';
+         }
+         const buffer = cached ?? Buffer.from(await response.arrayBuffer());
+-        takes.push(wav(buffer));
++        const take = wav(buffer);
++        takes.push(take);
+         await writeFile(pathFor(job.id, name), buffer);
++        takesReport.push({ line: index, file: name, origin: cached ? 'cache' : 'generated', parent: cached ? job.parent.id : null,
++          sha256: digest(buffer), duration: Number((take.samples.length / 2 / take.rate).toFixed(3)), rate: take.rate });
++      }
++
++      const mapping = lines.length ? inferLineAnchors(lines, timeline, { explicit: job.input.lineAnchors }) : [];
++      const scheduled = lines.length
++        ? scheduleDialogue({ lines, takes, timeline, starts: job.input.starts ?? [], mapping, duration })
++        : { cues: [], issues: [{ code: 'NO_DIALOGUE', message: '本任务没有台词，字幕按信息条目与音效编排', severity: 'note' }] };
++      const infoCues = planInfoCues({ timeline, captions: job.input.captions ?? [] });
++      const cues = [...scheduled.cues, ...infoCues].sort((left, right) => left.start - right.start);
++      const srt = formatSrt(cues);
++      let voiceTrack = null;
++      if (lines.length) {
++        voiceTrack = assembleVoice(lines, takes, duration, scheduled.cues.map(cue => cue.start)).audio;
++        await writeFile(join(audioFolder, `${job.id}.wav`), voiceTrack);
++      }
++
++      const sound = planSound({ timeline, duration, library, designedSilence: designed.intervals,
++        stepSeconds: job.input.soundDesign?.stepSeconds ?? DEFAULTS.stepSeconds });
++      const inputs = [];
++      if (voiceTrack) inputs.push({ path: `audio/${job.id}.wav`, volume: 1, offset: 0 });
++      for (const layer of sound.layers) {
++        const asset = library[layer.asset];
++        if (!asset) throw new Error(`音效库缺少 ${layer.asset}`);
++        inputs.push({ path: asset.path, volume: layer.volume, offset: layer.at });
+       }
+-      const result = assembleVoice(lines, takes, duration, job.input.starts);
+-      await writeFile(join(audioFolder, `${job.id}.wav`), result.audio);
+-      await writeFile(join(subtitleFolder, `${job.id}.srt`), result.srt);
+-      await writeFile(pathFor(job.id, 'subtitles.srt'), result.srt);
+-      return { cues: result.cues, audio: `audio/${job.id}.wav`, subtitle: `subtitles/${job.id}.srt`,
+-        model: model || config.model || undefined, calls };
++      if (job.input.soundDesign?.ambience !== false) {
++        inputs.push({ path: library['ambience/platform-dusk'].path, volume: sound.ambience.volume, offset: 0,
++          fade_in: sound.ambience.fadeIn, fade_out: sound.ambience.fadeOut });
++      }
++      if (inputs.length > 32) throw new Error(`混音层数 ${inputs.length} 超过视频服务的 32 层上限`);
++
++      let mixPath = null;
++      const silence = null;
++      if (inputs.length) {
++        mixPath = `audio/${job.id}-mix.wav`;
++        await video(job.id, '/audio/mix', { inputs, output: mixPath, duration, sample_rate: 48000,
++          normalize: true, target_lufs: -16, overwrite: true }, signal);
++      }
++
++      const coverage = dialogueCoverage({ lines, cues, takes, rate: takes[0]?.rate, captions: job.input.captions ?? [] });
++      const thresholds = { nonDesignSilence: job.input.audioThresholds?.nonDesignSilence ?? DEFAULTS.nonDesignSilence };
++      const audit = auditAudio({ mode: 'plan', lines, cues, takes, rate: takes[0]?.rate, timestamp: new Date().toISOString(),
++        duration, silence, designedSilence: designed.intervals, coverage, issues: scheduled.issues, thresholds });
++      const planReport = {
++        schema: 'audio-plan/1', job: job.id, duration, fps: plan.fps, frames: plan.frames,
++        anchors: timeline.events.map(anchor => ({ id: anchor.id, kind: anchor.kind, shot: anchor.shotId, frame: anchor.startFrame, time: anchor.start })),
++        mapping: mapping.map((item, index) => ({ line: index, text: item.text, anchor: item.anchor?.id ?? null, source: item.source })),
++        takes: takesReport, cues, infoCues, designedSilence: designed,
++        mix: { path: mixPath, layers: inputs, library: Object.fromEntries(Object.entries(library).map(([id, entry]) =>
++          [id, { path: entry.path, sha256: entry.sha256, source: entry.source, license: entry.license, duration: entry.duration }])) },
++        keyTimes: keyTimes({ timeline, cues, library, sound }),
++        issues: scheduled.issues, coverage, audit,
++      };
++      await save(job.id, 'audio-plan.json', planReport);
++      await save(job.id, 'audio-audit.json', audit);
++      await writeFile(join(subtitleFolder, `${job.id}.srt`), srt);
++      await writeFile(pathFor(job.id, 'subtitles.srt'), srt);
++
++      if (job.input.audioPolicy !== 'report' && audit.verdict === 'fail') {
++        const failed = audit.checks.filter(check => check.status === 'fail').map(check => `${check.name}：${check.detail}`);
++        throw new Error(`音频自检未通过（${failed.length} 项）：${failed.join('；')}`);
++      }
++      return { cues, audio: mixPath ?? (voiceTrack ? `audio/${job.id}.wav` : null),
++        voiceTrack: voiceTrack ? `audio/${job.id}.wav` : null, subtitle: cues.length ? `subtitles/${job.id}.srt` : null,
++        model: model || config.model || undefined, calls,
++        cache: { hits: takesReport.filter(item => item.origin === 'cache').length, calls },
++        mix: mixPath ? { path: mixPath, layers: inputs.length, library: keyTimes({ timeline, cues, library, sound }).library } : null,
++        designedSilence: designed.intervals, audit: { verdict: audit.verdict, report: 'audio-audit.json', coverage, issues: scheduled.issues },
++        anchors: timeline.events.map(anchor => ({ id: anchor.id, kind: anchor.kind, frame: anchor.startFrame, time: anchor.start })) };
+     },
+     async compose(job, signal) {
+       const plan = job.stages.compile.result;
+@@ -223,17 +308,38 @@ export function createPipeline({ runtime, project, urls, key, lookup }) {
+       if (plan.frames !== render.frames) throw new Error(`渲染输出 ${render.frames} 帧，预期 ${plan.frames} 帧`);
+       const output = `videos/${job.id}.mp4`;
+       const portrait = job.input.outputLayout === 'portrait';
++      const audio = voice.mix?.path ?? voice.audio;
+       const rough = portrait || voice.subtitle ? `videos/${job.id}-native.mp4` : output;
+       const { width, height } = plan.canvas;
+       await video(job.id, '/video/encode', { frames_dir: render.directory, pattern: 'frame*.png', input_fps: plan.fps,
+         frame_count: plan.frames, output: rough, canvas: { width, height, fps: plan.fps },
+-        ...(voice.audio ? { audio: { path: voice.audio } } : {}), overwrite: true }, signal);
++        ...(audio ? { audio: { path: audio } } : {}), overwrite: true }, signal);
+       const input = portrait ? (await (await request(`${urls.portrait}/portrait/${job.id}`, {
+         method: 'POST', headers: { 'x-studio-key': key }, timeout: 510000, signal })).json()).output : rough;
+       if (voice.subtitle) await video(job.id, '/subtitle/burn', { video: input, subtitle: voice.subtitle, output,
+         style: { font_name: 'Noto Sans CJK SC', font_size: portrait ? 22 : 20, margin_v: portrait ? 42 : 18 }, overwrite: true }, signal);
+       else if (input !== output) await copyFile(join(runtime, 'video', input), join(runtime, 'video', output));
+-      return { output };
++
++      let report = null;
++      let verdict = 'skipped';
++      if (audio) {
++        const duration = plan.frames / plan.fps;
++        const measured = await video(job.id, '/analysis/audio', { input: output, output_dir: `analysis/${job.id}-final`,
++          overwrite: true, silence_db: DEFAULTS.silenceDb, min_silence_seconds: 0.4 }, signal, 'analysis-audio-film.receipt.json');
++        const silence = measured.result?.silence?.intervals ?? [];
++        const designed = voice.designedSilence ?? [];
++        const over = classifySilence(silence, designed).unexpected
++          .filter(item => item.duration >= (job.input.audioThresholds?.nonDesignSilence ?? DEFAULTS.nonDesignSilence));
++        verdict = over.length ? 'fail' : 'pass';
++        report = { schema: 'audio-film-audit/1', output, duration, silence, designedSilence: designed,
++          nonDesign: over, threshold: job.input.audioThresholds?.nonDesignSilence ?? DEFAULTS.nonDesignSilence,
++          verdict, at: new Date().toISOString() };
++        await save(job.id, 'audio-film-audit.json', report);
++        if (job.input.audioPolicy !== 'report' && verdict === 'fail') {
++          throw new Error(`成片仍有 ${over.length} 段非设计静音（最长 ${Math.max(...over.map(item => item.duration))} 秒）：${over.map(item => `${item.start}–${item.end}s`).join('，')}`);
++        }
++      }
++      return { output, audio: { mix: audio ?? null, verdict, report: report ? 'audio-film-audit.json' : null, subtitle: voice.subtitle ?? null } };
+     },
+     async quality(job, signal) {
+       const plan = job.stages.compile.result;
+diff --git a/studio/verify-audio.test.mjs b/studio/verify-audio.test.mjs
+new file mode 100644
+index 0000000..8cc6e00
+--- /dev/null
++++ b/studio/verify-audio.test.mjs
+@@ -0,0 +1,261 @@
++import assert from 'node:assert/strict';
++import { test } from 'node:test';
++import { join } from 'node:path';
++import { readFile } from 'node:fs/promises';
++import {
++  timelineAnchors, inferLineAnchors, scheduleDialogue, formatSrt, timecode,
++  dialogueCoverage, speechSpans, planInfoCues, validateDesignSilence,
++  planSound, classifySilence, auditAudio, keyTimes, DEFAULTS,
++} from './audio.mjs';
++import { ensureAudioAssets, hash, RATE } from './audio-sfx.mjs';
++
++const dsl = {
++  dsl: 'director-dsl', schemaVersion: '0.1',
++  project: { fps: 30, width: 320, height: 180 },
++  scenes: [{ id: 'platform_dusk', bounds: { left: 8, right: 306 } }],
++  timeline: [
++    { id: 'shot-01', start: 0, end: 150, intent: '走近', events: [
++      { id: 'shot-01-move', type: 'move', subject: 'scout', start: 5, duration: 125, to: { x: 140, y: 139 } }] },
++    { id: 'shot-02', start: 150, end: 390, intent: '按压 8s', events: [
++      { id: 'shot-02-move', type: 'move', subject: 'scout', start: 155, duration: 155, to: { x: 189, y: 139 } },
++      { id: 'shot-02-press', type: 'interact', subject: 'scout', start: 315, duration: 45, target: 'button', point: 'press' },
++      { id: 'shot-02-signal', type: 'set_state', subject: 'button', start: 323, duration: 0, state: { signal: 'on' } }] },
++    { id: 'shot-03', start: 390, end: 540, intent: '离开', events: [
++      { id: 'shot-03-move', type: 'move', subject: 'scout', start: 395, duration: 125, to: { x: 140, y: 139 } }] },
++  ],
++};
++
++/** 生成一段"真实"PCM16：只在 [activeFrom, activeTo) 有正弦，其余为数字静音。 */
++function take(duration, activeFrom = 0, activeTo = duration, rate = RATE) {
++  const samples = Buffer.alloc(Math.round(duration * rate) * 2);
++  for (let index = Math.round(activeFrom * rate); index < Math.round(activeTo * rate); index += 1) {
++    samples.writeInt16LE(Math.round(Math.sin(2 * Math.PI * 220 * index / rate) * 8000), index * 2);
++  }
++  return { rate, samples };
++}
++
++const library = {
++  'sfx/button-press@1': { id: 'sfx/button-press@1', path: 'audio/sfx/button-press@1.wav', sha256: 'a'.repeat(64) },
++  'sfx/signal-on@1': { id: 'sfx/signal-on@1', path: 'audio/sfx/signal-on@1.wav', sha256: 'b'.repeat(64) },
++  'sfx/step@1': { id: 'sfx/step@1', path: 'audio/sfx/step@1.wav', sha256: 'c'.repeat(64) },
++  'ambience/platform-dusk': { id: 'ambience/platform-dusk', path: 'audio/sfx/ambience.wav', sha256: 'd'.repeat(64) },
++};
++
++test('从已确认方案提取镜头与关键事件帧', () => {
++  const timeline = timelineAnchors(dsl, { fps: 30 });
++  assert.equal(timeline.frames, 540);
++  assert.equal(timeline.duration, 18);
++  assert.deepEqual(timeline.shots.map(shot => shot.id), ['shot-01', 'shot-02', 'shot-03']);
++  const press = timeline.events.find(event => event.id === 'shot-02-press');
++  assert.equal(press.startFrame, 315);
++  assert.equal(press.start, 10.5);
++  assert.equal(press.kind, 'press');
++  assert.equal(timeline.events.find(event => event.id === 'shot-02-signal').kind, 'signal');
++  assert.equal(timeline.events.find(event => event.id === 'shot-01-move').kind, 'move');
++});
++
++test('镜头不连续时拒绝排程', () => {
++  const broken = structuredClone(dsl);
++  broken.timeline[1].start = 160;
++  assert.throws(() => timelineAnchors(broken), /不连续/);
++});
++
++test('台词按语义找到按键、亮灯与离开锚点，找不到时标注无锚点', () => {
++  const timeline = timelineAnchors(dsl);
++  const mapping = inferLineAnchors(['检修员按下按钮，信号亮了。', '他退后一步，确认灯稳定。', '然后转身离开。'], timeline);
++  assert.equal(mapping[0].anchor.id, 'shot-02-press');
++  assert.equal(mapping[0].source, 'keyword');
++  assert.equal(mapping[1].anchor.id, 'shot-02-signal');
++  assert.equal(mapping[2].anchor.id, 'shot-03-move');
++  assert.equal(mapping[2].source, 'keyword');
++  const extra = inferLineAnchors(['检修员按下按钮，信号亮了。', '他退后一步，确认灯稳定。', '然后转身离开。', '画面收黑。'], timeline);
++  assert.equal(extra[3].anchor, null);
++  assert.equal(extra[3].source, 'none');
++});
++
++test('没有显式起点时用真实音频长度排到锚点上，旁白不再早于按键', () => {
++  const timeline = timelineAnchors(dsl);
++  const takes = [take(1.2, 0.05, 1.15), take(1.0, 0.1, 0.9), take(0.8, 0.05, 0.7)];
++  const mapping = [
++    { anchor: timeline.events.find(event => event.id === 'shot-02-press'), source: 'explicit' },
++    { anchor: timeline.events.find(event => event.id === 'shot-03-move'), source: 'explicit' },
++    { anchor: null, source: 'none' },
++  ];
++  const { cues, issues } = scheduleDialogue({ lines: ['按下按钮，信号灯亮了。', '灯稳了，转身离开。', '收工。'], takes, timeline, mapping, duration: 18 });
++  assert.equal(cues[0].text, '按下按钮，信号灯亮了。');
++  assert.equal(cues[0].start, 10.15);
++  assert.equal(cues[0].end, 11.35);
++  assert.equal(cues[0].anchor, 'shot-02-press');
++  assert(cues[0].lead > 0 && cues[0].lead <= DEFAULTS.maxLead);
++  assert.equal(cues[1].anchor, 'shot-03-move');
++  assert.equal(cues[1].start, 13.217);
++  assert(cues[2].start, 14.417);
++  assert(issues.some(issue => issue.code === 'NO_ANCHOR'));
++});
++
++test('显式起点早于锚点超过上限时拒绝（D-04 回归）', () => {
++  const timeline = timelineAnchors(dsl);
++  const takes = [take(2.04, 0.05, 2.0), take(2.12, 0.05, 2.1), take(1.4, 0.05, 1.3)];
++  const mapping = [
++    { anchor: timeline.events.find(event => event.id === 'shot-02-press'), source: 'explicit' },
++    { anchor: timeline.events.find(event => event.id === 'shot-03-move'), source: 'explicit' },
++    { anchor: null, source: 'none' },
++  ];
++  assert.throws(() => scheduleDialogue({ lines: ['检修员按下按钮，信号亮了。', '他退后一步，确认灯稳定。', '然后转身离开。'],
++    takes, timeline, mapping, starts: [0, 2.24, 4.56], duration: 18 }), /旁白会先于画面动作/);
++});
++
++test('句间自动让位、超片长与跨镜头分别留记录', () => {
++  const timeline = timelineAnchors(dsl);
++  const takes = [take(0.8), take(0.8), take(0.8)];
++  const mapping = [
++    { anchor: timeline.events.find(event => event.id === 'shot-02-press'), source: 'explicit' },
++    { anchor: timeline.events.find(event => event.id === 'shot-03-move'), source: 'explicit' },
++    { anchor: null, source: 'none' },
++  ];
++  const { cues, issues } = scheduleDialogue({ lines: ['甲', '乙', '丙'], takes, timeline, mapping, duration: 18 });
++  assert.equal(cues[1].start, 13.217);
++  assert.equal(cues[2].start, 14.217);
++  assert.throws(() => scheduleDialogue({ lines: ['长'], takes: [take(3)], timeline, mapping: [mapping[1]], duration: 16 }),
++    /只剩/);
++  const late = scheduleDialogue({ lines: ['甲'], takes: [take(1)], timeline,
++    mapping: [{ anchor: { ...timeline.shots[2], kind: 'shot' } }], starts: [13.2], duration: 18 });
++  assert.equal(late.cues[0].crossShot, false);
++  const shifted = scheduleDialogue({ lines: ['甲'], takes: [take(1)], timeline,
++    mapping: [{ anchor: { ...timeline.shots[0], kind: 'shot' } }], starts: [4.8], duration: 18 });
++  assert.equal(shifted.cues[0].crossShot, true);
++  assert(shifted.issues.some(issue => issue.code === 'CROSS_SHOT'));
++  assert(issues.some(issue => issue.code === 'NO_ANCHOR'));
++});
++
++test('SRT 只用台词原文并给出毫秒时间码', () => {
++  const srt = formatSrt([{ line: 0, text: '按下按钮，信号灯亮了。', start: 10.15, end: 11.35 }]);
++  assert.equal(srt, '1\n00:00:10,150 --> 00:00:11,350\n按下按钮，信号灯亮了。\n');
++  assert.equal(timecode(2.24), '00:00:02,240');
++  assert.throws(() => formatSrt([{ line: 0, text: '  ', start: 0, end: 1 }]), /没有文本/);
++});
++
++test('字幕覆盖逐句核对，文本被改写会被发现', () => {
++  const lines = ['第一句。', '第二句。'];
++  const takes = [take(1.0, 0.1, 0.95), take(0.8, 0.05, 0.75)];
++  const timeline = timelineAnchors(dsl);
++  const { cues } = scheduleDialogue({ lines, takes, timeline, mapping: [{ anchor: null }, { anchor: null }], starts: [0, 1.2], duration: 18 });
++  const coverage = dialogueCoverage({ lines, cues, takes, rate: RATE });
++  assert.equal(coverage.lineRatio, 1);
++  assert.equal(coverage.speechRatio, 1);
++  assert.equal(coverage.missing.length, 0);
++  const tampered = [{ ...cues[0], text: '第一句' }, cues[1]];
++  assert.equal(dialogueCoverage({ lines, cues: tampered, takes, rate: RATE }).lineRatio, 0.5);
++  const span = speechSpans([take(1, 0.25, 0.5)], RATE)[0];
++  assert(Math.abs(span.start - 0.25) < 0.01);
++  assert(Math.abs(span.end - 0.5) < 0.01);
++  const noCue = dialogueCoverage({ lines, cues: [cues[0]], takes, rate: RATE });
++  assert.equal(noCue.lineRatio, 0.5);
++  assert.equal(noCue.cues, 1);
++});
++
++test('信息字幕只认登记过的锚点，不改写文本', () => {
++  const timeline = timelineAnchors(dsl);
++  const cues = planInfoCues({ timeline, captions: [{ anchor: 'shot-02-signal', text: '【指示灯亮起】', duration: 1.2 }] });
++  assert.equal(cues[0].start, 10.767);
++  assert.equal(cues[0].end, 11.967);
++  assert.equal(cues[0].caption, 0);
++  assert.throws(() => planInfoCues({ timeline, captions: [{ anchor: 'no-such', text: 'X' }] }), /不在方案里/);
++});
++
++test('设计留白必须写理由、在片长内且不压台词', () => {
++  const cues = [{ line: 0, start: 0.4, end: 2.6 }];
++  const ok = validateDesignSilence([{ start: 4.5, end: 5.5, reason: '走位结束后的停顿，留给画面' }], { duration: 18, cues });
++  assert.equal(ok.intervals[0].duration, 1);
++  assert.equal(ok.totalSeconds, 1);
++  assert.throws(() => validateDesignSilence([{ start: 4.5, end: 5.5 }], { duration: 18, cues }), /缺少理由/);
++  assert.throws(() => validateDesignSilence([{ start: 0.5, end: 1.5, reason: '压台词' }], { duration: 18, cues }), /与第 1 句台词重叠/);
++  assert.throws(() => validateDesignSilence([{ start: 17.5, end: 19, reason: '超片长' }], { duration: 18 }), /超出片长/);
++});
++
++test('音效由关键事件帧触发：按键、亮灯、迈步各按事件起点排', () => {
++  const timeline = timelineAnchors(dsl);
++  const designed = validateDesignSilence([{ start: 4.5, end: 5.5, reason: '停顿' }], { duration: 18 }).intervals;
++  const sound = planSound({ timeline, duration: 18, library, designedSilence: designed });
++  const press = sound.layers.filter(layer => layer.trigger === 'shot-02-press');
++  assert.equal(press.length, 1);
++  assert.equal(press[0].asset, 'sfx/button-press@1');
++  assert.equal(press[0].at, 10.5);
++  const chime = sound.layers.filter(layer => layer.trigger === 'shot-02-signal');
++  assert.equal(chime.length, 1);
++  assert.equal(chime[0].at, 10.767);
++  const steps = sound.layers.filter(layer => layer.trigger === 'shot-03-move');
++  assert(steps.length >= 3);
++  assert(steps.every(layer => layer.at >= 13.167 && layer.at <= 17.167));
++  assert.equal(sound.layers.length, sound.counts.total);
++  assert(sound.layers.length <= DEFAULTS.maxSfx);
++  assert.equal(sound.ambience.asset, 'ambience/platform-dusk');
++  assert.equal(sound.ambience.designedSilence[0].start, 4.5);
++});
++
++test('非设计静音与设计留白分开判定', () => {
++  const designed = [{ start: 4.5, end: 5.5, duration: 1, reason: '停顿' }];
++  const unexpected = classifySilence([{ start: 5.85, end: 18, duration: 12.15 }], designed);
++  assert.equal(unexpected.unexpected.length, 1);
++  assert.equal(unexpected.unexpected[0].duration, 12.15);
++  const declared = classifySilence([{ start: 4.6, end: 5.4, duration: 0.8 }], designed);
++  assert.equal(declared.unexpected.length, 0);
++});
++
++test('音频验收：旧样片的 12.15s 静音与旁白错位会判失败，修好后通过', () => {
++  const timeline = timelineAnchors(dsl);
++  const lines = ['检修员按下按钮，信号亮了。', '他退后一步，确认灯稳定。', '然后转身离开。'];
++  const takes = [take(2.04, 0.05, 2.0), take(2.12, 0.05, 2.1), take(1.4, 0.05, 1.3)];
++  const baseline = auditAudio({ mode: 'plan', lines, cues: [], takes, rate: RATE, duration: 18,
++    silence: [{ start: 5.85, end: 18, duration: 12.15 }], designedSilence: [],
++    coverage: { lineRatio: 0, speechRatio: 0, missing: [{ line: 0 }], gaps: [] }, issues: [] });
++  assert.equal(baseline.verdict, 'fail');
++  assert(baseline.checks.some(check => check.name === 'non_design_silence' && check.status === 'fail'));
++
++  const mapping = [
++    { anchor: timeline.events.find(event => event.id === 'shot-02-press'), source: 'explicit' },
++    { anchor: timeline.events.find(event => event.id === 'shot-03-move'), source: 'explicit' },
++    { anchor: null, source: 'none' },
++  ];
++  const scheduled = scheduleDialogue({ lines, takes, timeline, mapping, duration: 18 });
++  const designed = validateDesignSilence([{ start: 4.5, end: 5.5, reason: '走位结束后的停顿' }], { duration: 18, cues: scheduled.cues }).intervals;
++  const coverage = dialogueCoverage({ lines, cues: scheduled.cues, takes, rate: RATE });
++  const fixed = auditAudio({ mode: 'plan', lines, cues: scheduled.cues, takes, rate: RATE, duration: 18,
++    silence: [{ start: 4.6, end: 5.4, duration: 0.8 }], designedSilence: designed, coverage, issues: scheduled.issues });
++  assert.equal(fixed.verdict, 'pass');
++  assert(fixed.checks.every(check => check.status !== 'fail'));
++
++  const legacy = auditAudio({ mode: 'legacy', lines, cues: [], takes: [], duration: 18 });
++  assert.equal(legacy.verdict, 'skipped');
++});
++
++test('关键时间对照把帧、音效、台词放在一行', () => {
++  const timeline = timelineAnchors(dsl);
++  const { cues } = scheduleDialogue({ lines: ['按下按钮，信号灯亮了。'], takes: [take(1.2)], timeline,
++    mapping: [{ anchor: timeline.events.find(event => event.id === 'shot-02-press'), source: 'explicit' }], duration: 18 });
++  const sound = planSound({ timeline, duration: 18, library });
++  const table = keyTimes({ timeline, cues, library, sound });
++  const press = table.rows.find(row => row.event === 'shot-02-press');
++  assert.equal(press.frame, 315);
++  assert.equal(press.time, 10.5);
++  assert.equal(press.sfx[0].at, 10.5);
++  assert.equal(press.lines[0].line, 0);
++  assert.equal(table.rows.find(row => row.event === 'shot-02-signal').sfx[0].at, 10.767);
++});
++
++test('音效库确定性合成：同参数两次生成哈希一致，并记录来源、许可与时长', async () => {
++  const directory = join('.studio-runtime', 'dev-scratch', 'audio-test');
++  const first = await ensureAudioAssets({ directory, duration: 18, gaps: [{ start: 4.5, end: 5.5 }] });
++  const second = await ensureAudioAssets({ directory, duration: 18, gaps: [{ start: 4.5, end: 5.5 }] });
++  assert.equal(first['sfx/button-press@1'].sha256, second['sfx/button-press@1'].sha256);
++  assert.equal(first['ambience/platform-dusk'].sha256, second['ambience/platform-dusk'].sha256);
++  assert.match(first['sfx/button-press@1'].license, /原创/);
++  assert.equal(first['sfx/button-press@1'].source, 'synthetic:studio/audio-sfx.mjs@1');
++  assert(Math.abs(first['ambience/platform-dusk'].duration - 18) < 0.01);
++  const wav = await readFile(join(directory, first['sfx/button-press@1'].path));
++  assert.equal(hash(wav), first['sfx/button-press@1'].sha256);
++  assert.equal(wav.toString('ascii', 0, 4), 'RIFF');
++  const index = JSON.parse(await readFile(join(directory, 'audio', 'audio-index.json'), 'utf8'));
++  assert.equal(index.schema, 'audio-index/1');
++  assert.equal(Object.keys(index.entries).length, 4);
++});
+diff --git a/studio/verify-pipeline-audio.test.mjs b/studio/verify-pipeline-audio.test.mjs
+new file mode 100644
+index 0000000..8a38dbc
+--- /dev/null
++++ b/studio/verify-pipeline-audio.test.mjs
+@@ -0,0 +1,205 @@
++import assert from 'node:assert/strict';
++import http from 'node:http';
++import { once } from 'node:events';
++import { test, after } from 'node:test';
++import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
++import { join } from 'node:path';
++import { createPipeline } from './pipeline.mjs';
++
++// 本文件的配音、混音、编码、字幕烧录、音频分析全部由本进程内的测试替身应答，
++// 只验证 pipeline 的接线与时间编排；真实 CosyVoice 与真实成片在独立取证目录留证。
++
++const dsl = {
++  dsl: 'director-dsl', schemaVersion: '0.1', project: { fps: 30, width: 320, height: 180 },
++  scenes: [{ id: 'platform_dusk', bounds: { left: 8, right: 306 } }],
++  timeline: [
++    { id: 'shot-01', start: 0, end: 150, intent: '走近', events: [
++      { id: 'shot-01-move', type: 'move', subject: 'scout', start: 5, duration: 125, to: { x: 140, y: 139 } }] },
++    { id: 'shot-02', start: 150, end: 390, intent: '按压', events: [
++      { id: 'shot-02-move', type: 'move', subject: 'scout', start: 155, duration: 155, to: { x: 189, y: 139 } },
++      { id: 'shot-02-press', type: 'interact', subject: 'scout', start: 315, duration: 45, target: 'button', point: 'press' },
++      { id: 'shot-02-signal', type: 'set_state', subject: 'button', start: 323, duration: 0, state: { signal: 'on' } }] },
++    { id: 'shot-03', start: 390, end: 540, intent: '离开', events: [
++      { id: 'shot-03-move', type: 'move', subject: 'scout', start: 395, duration: 125, to: { x: 140, y: 139 } }] },
++  ],
++};
++
++function speechWave(seconds = 1.5, rate = 24000) {
++  const header = Buffer.alloc(44);
++  const length = Math.round(seconds * rate) * 2;
++  header.write('RIFF', 0); header.writeUInt32LE(36 + length, 4); header.write('WAVEfmt ', 8);
++  header.writeUInt32LE(16, 16); header.writeUInt16LE(1, 20); header.writeUInt16LE(1, 22);
++  header.writeUInt32LE(rate, 24); header.writeUInt32LE(rate * 2, 28); header.writeUInt16LE(2, 32);
++  header.writeUInt16LE(16, 34); header.write('data', 36); header.writeUInt32LE(length, 40);
++  const pcm = Buffer.alloc(length);
++  for (let index = 0; index < length / 2; index += 1) {
++    pcm.writeInt16LE(Math.round(Math.sin(2 * Math.PI * 240 * index / rate) * 6000), index * 2);
++  }
++  return Buffer.concat([header, pcm]);
++}
++
++const live = [];
++after(() => { for (const server of live) { server.closeAllConnections?.(); server.close(); } });
++
++async function stub({ silence = [{ start: 4.6, end: 5.4, duration: 0.8 }], filmSilence = null } = {}) {
++  const seen = { speech: [], mix: [], encode: [], burn: [], analysis: [] };
++  const jobs = new Map();
++  let counter = 0;
++  const server = http.createServer(async (request, response) => {
++    const chunks = [];
++    for await (const chunk of request) chunks.push(chunk);
++    const text = Buffer.concat(chunks).toString('utf8');
++    const send = payload => { response.writeHead(200, { 'content-type': 'application/json' }); response.end(JSON.stringify(payload)); };
++    if (request.url === '/speech') {
++      seen.speech.push(JSON.parse(text));
++      response.writeHead(200, { 'content-type': 'audio/wav', 'x-tts-model': 'stub-cosyvoice', 'x-audio-duration': '1.5' });
++      return response.end(speechWave());
++    }
++    if (request.url.startsWith('/jobs/')) {
++      const id = request.url.split('/')[2];
++      return send(jobs.get(id) ?? { status: 'failed', error: 'unknown' });
++    }
++    if (request.url === '/audio/mix') {
++      seen.mix.push(JSON.parse(text));
++      const id = `mix-${counter += 1}`;
++      jobs.set(id, { job_id: id, status: 'succeeded', result: {} });
++      return send({ job_id: id });
++    }
++    if (request.url === '/analysis/audio') {
++      const body = JSON.parse(text);
++      seen.analysis.push(body);
++      const id = `an-${counter += 1}`;
++      const intervals = String(body.output_dir ?? '').includes('-final') ? (filmSilence ?? silence) : silence;
++      jobs.set(id, { job_id: id, status: 'succeeded', result: { silence: { intervals, threshold_dbfs: -45 } } });
++      return send({ job_id: id });
++    }
++    if (request.url === '/video/encode' || request.url === '/subtitle/burn') {
++      seen[request.url === '/video/encode' ? 'encode' : 'burn'].push(JSON.parse(text));
++      const id = `job-${counter += 1}`;
++      jobs.set(id, { job_id: id, status: 'succeeded' });
++      return send({ job_id: id });
++    }
++    if (request.url.startsWith('/portrait/')) {
++      const id = `job-${counter += 1}`;
++      jobs.set(id, { job_id: id, status: 'succeeded' });
++      return send({ job_id: id, output: 'videos/native.mp4' });
++    }
++    response.writeHead(404); response.end('{}');
++  });
++  server.listen(0, '127.0.0.1');
++  await once(server, 'listening');
++  live.push(server);
++  return { server, seen, base: `http://127.0.0.1:${server.address().port}` };
++}
++
++async function jobFor(root, id, input) {
++  const folder = join(root, 'jobs', id);  await mkdir(folder, { recursive: true });
++  await writeFile(join(folder, 'dsl.json'), JSON.stringify(dsl));
++  return {
++    id, input: { lines: [], starts: [], tones: [], outputLayout: 'native', voice: '平稳克制', soundDesign: {},
++      designSilence: [{ start: 4.5, end: 5.5, reason: '走位结束后的停顿，留给画面' }], ...input },
++    config: {}, stages: {
++      compile: { result: { fps: 30, frames: 540, canvas: { width: 320, height: 180 } } },
++      render: { result: { frames: 540, directory: `renders/${id}/frames` } },
++    },
++  };
++}
++
++test('配音阶段：真实音频长度排字幕、按事件触发音效、混音并自检', async () => {
++  const { server, seen, base } = await stub();
++  const root = join('.studio-runtime', 'dev-scratch', 'pipeline-audio', 'ok');
++  await rm(root, { recursive: true, force: true });
++  try {
++    const pipeline = createPipeline({ runtime: root, project: '.', urls: { tts: base, video: base, portrait: base, render: '' },
++      key: 'test', lookup: () => ({}) });
++    const job = await jobFor(root, 'job-ok', {
++      lines: ['按下按钮，信号灯亮了。', '灯稳了，转身离开。', '收工走人。'],
++      lineAnchors: ['shot-02-press', { anchor: 'shot-03-move' }],
++    });
++    const result = await pipeline.voice(job);
++    assert.equal(result.calls, 3);
++    assert.equal(seen.speech.length, 3);
++    assert.equal(result.cues[0].anchor, 'shot-02-press');
++    assert.equal(result.cues[0].start, 10.15);
++    assert.equal(result.cues[0].text, '按下按钮，信号灯亮了。');
++    assert.equal(result.cues[1].start, 13.217);
++    const mix = seen.mix[0];
++    assert.equal(mix.duration, 18);
++    assert(mix.inputs.length >= 3);
++    const press = mix.inputs.filter(layer => layer.path.includes('button-press'));
++    assert.equal(press.length, 1);
++    assert.equal(press[0].offset, 10.5);
++    const chime = mix.inputs.filter(layer => layer.path.includes('signal-on'));
++    assert.equal(chime[0].offset, 10.767);
++    assert(mix.inputs.some(layer => layer.path.includes('ambience')));
++    const srt = await readFile(join(root, 'video', 'subtitles', 'job-ok.srt'), 'utf8');
++    assert.match(srt, /00:00:10,150 --> 00:00:11,650/);
++    const plan = JSON.parse(await readFile(join(root, 'jobs', 'job-ok', 'audio-plan.json'), 'utf8'));
++    assert.equal(plan.mix.library['sfx/button-press@1'].license.includes('原创'), true);
++    assert.equal(plan.audit.verdict, 'pass');
++    assert.equal(result.audit.verdict, 'pass');
++    assert.equal(result.designedSilence[0].start, 4.5);
++    const key = plan.keyTimes.rows.find(row => row.event === 'shot-02-press');
++    assert.equal(key.frame, 315);
++    assert.equal(key.sfx[0].at, 10.5);
++  } finally { server.close(); }
++});
++
++test('成片合成：混音轨送到编码与字幕烧录，成片静音自检不过则阻断', async () => {
++  const { server, seen, base } = await stub({ filmSilence: [{ start: 5.85, end: 18, duration: 12.15 }] });
++  const root = join('.studio-runtime', 'dev-scratch', 'pipeline-audio', 'compose');
++  await rm(root, { recursive: true, force: true });
++  try {
++    const pipeline = createPipeline({ runtime: root, project: '.', urls: { tts: base, video: base, portrait: base, render: '' },
++      key: 'test', lookup: () => ({}) });
++    const job = await jobFor(root, 'job-compose', { lines: ['按下按钮，信号灯亮了。'], lineAnchors: ['shot-02-press'] });
++    const voice = await pipeline.voice(job);
++    job.stages.voice = { status: 'succeeded', result: voice };
++    await assert.rejects(pipeline.compose(job), /非设计静音/);
++    assert.equal(seen.encode.at(-1).audio.path, 'audio/job-compose-mix.wav');
++    assert.equal(seen.burn.at(-1).subtitle, 'subtitles/job-compose.srt');
++
++    const clean = await stub();
++    const pipeline2 = createPipeline({ runtime: join(root, 'clean'), project: '.',
++      urls: { tts: clean.base, video: clean.base, portrait: clean.base, render: '' }, key: 'test', lookup: () => ({}) });
++    const job2 = await jobFor(join(root, 'clean'), 'job-clean', { lines: ['按下按钮，信号灯亮了。'], lineAnchors: ['shot-02-press'] });
++    job2.stages.voice = { status: 'succeeded', result: await pipeline2.voice(job2) };
++    const composed = await pipeline2.compose(job2);
++    assert.equal(composed.output, 'videos/job-clean.mp4');
++    assert.equal(composed.audio.verdict, 'pass');
++    assert.equal(clean.seen.encode.at(-1).output, 'videos/job-clean-native.mp4');
++    assert.equal(clean.seen.burn.at(-1).video, 'videos/job-clean-native.mp4');
++    clean.server.close();
++  } finally { server.close(); }
++});
++
++test('显式起点把旁白放到动作之前会被配音阶段拒绝（D-04 回归）', async () => {
++  const { server, base } = await stub();
++  const root = join('.studio-runtime', 'dev-scratch', 'pipeline-audio', 'early');
++  await rm(root, { recursive: true, force: true });
++  try {
++    const pipeline = createPipeline({ runtime: root, project: '.', urls: { tts: base, video: base, portrait: base, render: '' },
++      key: 'test', lookup: () => ({}) });
++    const job = await jobFor(root, 'job-early', { lines: ['检修员按下按钮，信号亮了。'], starts: [0], lineAnchors: ['shot-02-press'] });
++    await assert.rejects(pipeline.voice(job), /旁白会先于画面动作/);
++  } finally { server.close(); }
++});
++
++test('无台词任务也产出环境音与混音，字幕为空但不报错', async () => {
++  const { server, seen, base } = await stub();
++  const root = join('.studio-runtime', 'dev-scratch', 'pipeline-audio', 'silent');
++  await rm(root, { recursive: true, force: true });
++  try {
++    const pipeline = createPipeline({ runtime: root, project: '.', urls: { tts: base, video: base, portrait: base, render: '' },
++      key: 'test', lookup: () => ({}) });
++    const job = await jobFor(root, 'job-silent', { lines: [] });
++    const result = await pipeline.voice(job);
++    assert.equal(result.cues.length, 0);
++    assert.equal(result.subtitle, null);
++    assert.equal(result.calls, 0);
++    assert.equal(seen.speech.length, 0);
++    assert(seen.mix[0].inputs.length >= 1);
++    assert(seen.mix[0].inputs.some(layer => layer.path.includes('ambience')));
++    assert(!seen.mix[0].inputs.some(layer => layer.path.includes('job-silent.wav')));
++  } finally { server.close(); }
++});
+-- 
+2.54.0.windows.1
+

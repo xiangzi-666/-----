@@ -1,0 +1,18 @@
+FFmpeg silencedetect 复检（同一容器镜像 video-service:1.0.0，不占用运行中服务的端口）
+阈值：noise=-45dB, d=0.4s；判定线：非设计静音 >= 1.5s 即不合格
+
+## 本轮混音轨 audio/a0d10a01-0000-4000-8000-0000000000b2-mix.wav
+命令：docker run --rm --entrypoint ffmpeg -v <repo>/.studio-runtime/video:/data video-service:1.0.0 -hide_banner -i /data/audio/a0d10a01-0000-4000-8000-0000000000b2-mix.wav -af silencedetect=noise=-45dB:d=0.4 -f null -
+  Duration: 00:00:18.00, bitrate: 1536 kb/s
+[silencedetect @ 0x7596300047c0] silence_start: 4.494271
+[silencedetect @ 0x7596300047c0] silence_end: 5.28725 | silence_duration: 0.792979
+
+## 本轮成片 videos/a0d10a01-0000-4000-8000-0000000000b2.mp4
+  Duration: 00:00:18.00, start: 0.000000, bitrate: 354 kb/s
+[silencedetect @ 0x764cc40047c0] silence_start: 4.494187
+[silencedetect @ 0x764cc40047c0] silence_end: 5.28725 | silence_duration: 0.793063
+
+## 旧样片 videos/71aed8b2-5669-498e-9aeb-80af68af49e6.mp4（对照）
+  Duration: 00:00:18.00, start: 0.000000, bitrate: 272 kb/s
+[silencedetect @ 0x7b8e600047c0] silence_start: 5.853021
+[silencedetect @ 0x7b8e600047c0] silence_end: 18.005333 | silence_duration: 12.152312

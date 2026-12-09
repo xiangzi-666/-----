@@ -41,8 +41,13 @@ async function agentRequest(agentPath, options = {}) {
 export async function directorApi(method, path, body) {
   try {
     if (method === 'POST' && path === '/api/director/tasks') {
-      const payload = await agentRequest('/v1/tasks', { method: 'POST', body });
-      return { status: 202, body: { available: true, task: payload.task } };
+      const idempotencyKey = body?.idempotencyKey;
+      const payload = await agentRequest('/v1/tasks', {
+        method: 'POST',
+        body,
+        headers: idempotencyKey ? { 'idempotency-key': String(idempotencyKey) } : {},
+      });
+      return { status: 202, body: { available: true, task: payload.task, lineage: payload.lineage ?? null } };
     }
     const taskMatch = /^\/api\/director\/tasks\/([a-z0-9-]+)(?:\/(result|events|review|rework|cancel))?$/.exec(path);
     if (taskMatch) {
@@ -65,19 +70,41 @@ export async function directorApi(method, path, body) {
       }
       if (method === 'POST' && action === 'cancel') {
         const payload = await agentRequest(`/v1/tasks/${encodeURIComponent(taskId)}/cancel`, { method: 'POST', body: {} });
-        return { status: 200, body: { available: true, task: payload.task } };
+        return {
+          status: 200,
+          body: {
+            available: true,
+            task: payload.task,
+            cancelRequested: payload.cancelRequested === true,
+            release: payload.release ?? null,
+          },
+        };
       }
       if (method === 'POST' && action === 'rework') {
         // 镜头级返工：自然语言意见 + 选中镜头写进 instruction，由导演服务建新任务。
+        // shotId 同时单独透传，导演服务用它锁定目标镜头（不再从文本猜）。
         const instruction = String(body?.instruction ?? '').trim();
         const shotId = String(body?.shotId ?? '').trim();
         if (instruction.length < 4) throw fail(400, '返工意见至少 4 个字');
         const text = shotId ? `镜头 ${shotId}：${instruction}` : instruction;
+        const idempotencyKey = body?.idempotencyKey;
         const payload = await agentRequest(`/v1/tasks/${encodeURIComponent(taskId)}/rework`, {
           method: 'POST',
-          body: { instruction: text, title: body?.title ?? null },
+          body: { instruction: text, title: body?.title ?? null, shotId: shotId || null, idempotencyKey: idempotencyKey ?? null },
+          headers: idempotencyKey ? { 'idempotency-key': String(idempotencyKey) } : {},
         });
-        return { status: 202, body: { available: true, task: payload.task, parentTaskId: taskId, shotId: shotId || null } };
+        return {
+          status: 202,
+          body: {
+            available: true,
+            task: payload.task,
+            replayed: payload.replayed === true,
+            parentTaskId: taskId,
+            parentPlanVersion: payload.lineage?.parentPlanVersion ?? payload.task?.parentPlanVersion ?? null,
+            shotId: shotId || null,
+            lineage: payload.lineage ?? null,
+          },
+        };
       }
     }
     return null;
