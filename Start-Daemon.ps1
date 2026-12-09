@@ -4,6 +4,7 @@
     [string[]]$Arguments = @(),
     [Parameter(Mandatory)][string]$WorkingDirectory,
     [hashtable]$Environment = @{},
+    [hashtable]$EnvironmentRefs = @{},
     [Parameter(Mandatory)][string]$Stdout,
     [Parameter(Mandatory)][string]$Stderr,
     [Parameter(Mandatory)][string]$PidFile,
@@ -13,6 +14,11 @@
 # 以脱离当前控制台/进程树的方式启动宿主常驻进程（WMI Win32_Process）。
 # 用途：Start-Stack / Start-Renderer / 启动调度适配器。普通终端直接 Start-Process 时，
 # 关闭窗口或自动化会话回收进程树会带走子进程；WMI 启动的进程挂到 WmiPrvSE 下，不随调用方退出。
+#
+# 环境变量分两类：
+#   -Environment      普通值，直接写进 launcher（如 RUNNER_PORT、ANIMATION_LAB）。
+#   -EnvironmentRefs  密钥引用，launcher 只写 <envfile:path#KEY> / <keyfile:path>，
+#                     真实值由 launcher 在启动瞬间读取，绝不落盘、不进命令行与日志。
 $ErrorActionPreference = 'Stop'
 if (-not $LauncherDirectory) {
     $runtimeLike = Split-Path -Parent $PidFile
@@ -22,6 +28,50 @@ $null = New-Item -ItemType Directory -Force -Path $LauncherDirectory
 $null = New-Item -ItemType Directory -Force -Path (Split-Path -Parent $PidFile)
 
 function Quote([string]$Value) { return "'" + $Value.Replace("'", "''") + "'" }
+
+$launcher = Join-Path $LauncherDirectory ($Name + '.ps1')
+$launcherErr = Join-Path $LauncherDirectory ($Name + '.launcher.err.log')
+
+# 密钥类环境变量（REVIEW_RUNNER_TOKEN / DIRECTOR_API_TOKEN）不写进 launcher。
+# launcher 只保存「配置文件引用」，真实值在进程启动瞬间由 Read-EnvRef 从原始配置读取，
+# 因此 launcher 文件、命令行与日志里都不会出现明文密钥。
+$readEnvRef = @'
+$ErrorActionPreference = 'Stop'
+function Read-EnvRef([string]$Spec) {
+  if ($Spec.StartsWith('envfile:')) {
+    $rest = $Spec.Substring(8)
+    $hash = $rest.LastIndexOf('#')
+    if ($hash -lt 1) { throw ('envfile 引用缺少 #KEY：' + $Spec) }
+    $path = $rest.Substring(0, $hash)
+    $key = $rest.Substring($hash + 1)
+    $pattern = '^\s*' + [regex]::Escape($key) + '\s*=(.*)$'
+    $line = Get-Content -LiteralPath $path -Encoding UTF8 -ErrorAction Stop | Where-Object { $_ -match $pattern } | Select-Object -First 1
+    if (-not $line) { throw ('配置缺少键 ' + $key + '：' + $path) }
+    $value = ($line -replace ('^\s*' + [regex]::Escape($key) + '\s*=\s*'), '').Trim()
+    if ($value.Length -ge 2) {
+      $first = $value[0]
+      $last = $value[$value.Length - 1]
+      if (($first -eq [char]34 -and $last -eq [char]34) -or ($first -eq [char]39 -and $last -eq [char]39)) {
+        $value = $value.Substring(1, $value.Length - 2)
+      }
+    }
+    return $value
+  }
+  if ($Spec.StartsWith('keyfile:')) {
+    return (Get-Content -LiteralPath $Spec.Substring(8) -Raw -Encoding UTF8 -ErrorAction Stop).Trim()
+  }
+  throw ('未知环境引用：' + $Spec)
+}
+'@
+
+$refLines = @()
+foreach ($key in $EnvironmentRefs.Keys) {
+    $spec = [string]$EnvironmentRefs[$key]
+    $refLines += ('$__value = Read-EnvRef ' + (Quote $spec))
+    $refLines += ('if (-not $__value) { throw ' + (Quote ('环境变量 ' + $key + ' 为空：检查 ' + $spec)) + ' }')
+    $refLines += ('$env:' + $key + ' = $__value')
+    $refLines += 'Remove-Variable -Name __value -ErrorAction SilentlyContinue'
+}
 
 $body = @()
 foreach ($key in $Environment.Keys) {
@@ -33,14 +83,13 @@ $body += ('$p = Start-Process -FilePath ' + (Quote $FilePath) + ' -ArgumentList 
     ' -WindowStyle Hidden -PassThru -RedirectStandardOutput ' + (Quote $Stdout) + ' -RedirectStandardError ' + (Quote $Stderr))
 $body += ('Set-Content -LiteralPath ' + (Quote $PidFile) + ' -Value $p.Id')
 $body += 'Start-Sleep -Milliseconds 200'
-$launcher = Join-Path $LauncherDirectory ($Name + '.ps1')
-$launcherErr = Join-Path $LauncherDirectory ($Name + '.launcher.err.log')
 # launcher 自身没有可观测输出，失败时静默等待超时；这里把异常落盘，便于定位。
 $lines = @(
     '$ErrorActionPreference = ''Stop'''
     ('$__launcherErrorLog = ' + (Quote $launcherErr))
+    $readEnvRef
     'try {'
-) + $body + @(
+) + $refLines + $body + @(
     '} catch {'
     '  ($_ | Out-String) | Out-File -LiteralPath $__launcherErrorLog -Encoding utf8 -Append'
     '  exit 1'
@@ -49,6 +98,47 @@ $lines = @(
 # 必须带 BOM：Windows PowerShell 5.1 会把无 BOM 的 UTF-8 脚本按 ANSI 解码，
 # 导致中文路径（E:\抖音流水线\...）乱码并让 Set-Location 失败。
 [System.IO.File]::WriteAllText($launcher, ($lines -join "`r`n"), [System.Text.UTF8Encoding]::new($true))
+
+# 写盘后自检：launcher 里不允许出现任何被引用密钥的真实值。
+# 只做包含判断，不打印值；命中即失败，避免把明文留到磁盘。
+function Read-RefValue([string]$Spec) {
+    if ($Spec.StartsWith('envfile:')) {
+        $rest = $Spec.Substring(8)
+        $hash = $rest.LastIndexOf('#')
+        if ($hash -lt 1) { return '' }
+        $path = $rest.Substring(0, $hash)
+        $key = $rest.Substring($hash + 1)
+        $pattern = '^\s*' + [regex]::Escape($key) + '\s*=(.*)$'
+        $line = Get-Content -LiteralPath $path -Encoding UTF8 | Where-Object { $_ -match $pattern } | Select-Object -First 1
+        if (-not $line) { return '' }
+        $value = ($line -replace ('^\s*' + [regex]::Escape($key) + '\s*=\s*'), '').Trim()
+        if ($value.Length -ge 2) {
+            $first = $value[0]; $last = $value[$value.Length - 1]
+            if (($first -eq [char]34 -and $last -eq [char]34) -or ($first -eq [char]39 -and $last -eq [char]39)) {
+                $value = $value.Substring(1, $value.Length - 2)
+            }
+        }
+        return $value
+    }
+    if ($Spec.StartsWith('keyfile:')) {
+        return (Get-Content -LiteralPath $Spec.Substring(8) -Raw -Encoding UTF8).Trim()
+    }
+    return ''
+}
+
+foreach ($key in $EnvironmentRefs.Keys) {
+    $spec = [string]$EnvironmentRefs[$key]
+    $secret = ''
+    try { $secret = Read-RefValue $spec } catch { $secret = '' }
+    if ($secret -and $secret.Length -ge 6) {
+        $content = [System.IO.File]::ReadAllText($launcher, [System.Text.Encoding]::UTF8)
+        if ($content.Contains($secret)) {
+            Remove-Item -LiteralPath $launcher -Force -ErrorAction SilentlyContinue
+            throw "launcher 含明文密钥（$key）：已删除 $launcher，请检查启动器实现"
+        }
+    }
+}
+
 
 function Resolve-LauncherExe {
     # WMI Win32_Process.Create 无法执行 App Execution Alias（WindowsApps 下 0 字节占位符），
