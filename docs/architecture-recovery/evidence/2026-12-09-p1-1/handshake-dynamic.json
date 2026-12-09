@@ -1,0 +1,11 @@
+﻿{
+  "at": "2026-12-09T14:14:30.0643909Z",
+  "command": "pwsh -File stack.ps1 up",
+  "result": "BLOCKED",
+  "t0": null,
+  "t1": null,
+  "unchanged": null,
+  "up_exit": 1,
+  "reason": "Docker Desktop engine became unavailable during the check; docker inspect and stack.ps1 up both failed with npipe dockerDesktopLinuxEngine missing. Empty StartedAt values are NOT a pass.",
+  "observed_error": "failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running"
+}

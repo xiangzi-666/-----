@@ -131,3 +131,15 @@ Remove-Item -LiteralPath E:\抖音流水线\stack.ps1 -Force
 Remove-Item -LiteralPath E:\抖音流水线\stack -Recurse -Force
 Remove-Item -LiteralPath E:\抖音流水线\06_n8n调度\verify\verify-startup-table.mjs -Force
 ```
+
+## 7. 2026-12-09 21:14 后重试记录（仍 BLOCKED）
+
+用户反馈 Docker 已恢复后实测：
+
+- `docker info` 曾返回 ServerVersion `29.10.1`；`pwsh.exe` 可用，版本 `7.7.1`。
+- 当时容器 `video-service`、`studio-integ-20261209` 均为 running，且 T1-0 的 `8790-stop.md` / `legacy-video-service.md` 明确标注 **WAITING_HANDSHAKE，未执行停机**。
+- 官方 `studio/.env` 缺 `REVIEW_RUNNER_TOKEN`；已从既有 P0 备份 `container-8790.before-reswitch.json` 恢复同名原值（未打印、未轮换），并移除 `.env` 首行 BOM。
+- 再次尝试采集 T0 并执行 `pwsh -File stack.ps1 up` 时，Docker Desktop 引擎再次掉线，`docker inspect` 与 `stack.ps1 up` 均失败：`npipe:////./pipe/dockerDesktopLinuxEngine` 不存在。`up` 退出码 1。
+- `docker desktop start` 由官方 CLI 发起后调用 `wsl.exe`，被当前安全策略黑名单阻止；本会话未绕过该策略，未再次重试。
+
+因此 `handshake-dynamic.json` 与 `handshake-prestate.json` 已标记为 **BLOCKED**，其中空的 `StartedAt` 值不是 PASS。**T1-0 仍不得停止 legacy 或 8790。** 需在 Docker Desktop 持续运行、且 `pwsh.exe` 可用的会话中重新执行 §5 的复跑步骤。

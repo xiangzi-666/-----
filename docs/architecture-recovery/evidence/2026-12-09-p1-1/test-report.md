@@ -68,3 +68,7 @@
 ## 5. 回滚
 
 只回滚本任务新增/修改文件；不得递归删除共享目录、删除 C 盘证据、删除 worktree/分支/提交，不得 `git reset --hard` 或强制推送。具体命令见 `startup-table-ready.md` §6 与 `docs/runbook/stack.md` §11。
+
+## 6. Docker 恢复后的重试结果（2026-12-09 21:14+）
+
+Docker 曾短暂恢复（`docker info` = 29.10.1），`pwsh.exe` 也可用（7.7.1）。T1-0 证据显示 legacy/8790 仍未停机（WAITING_HANDSHAKE）。已补齐 `REVIEW_RUNNER_TOKEN` 配置（从 P0 既有备份恢复原值，未打印/未轮换）。但在采集 T0 与执行 `stack.ps1 up` 时 Docker Desktop 再次掉线，`up` 退出码 1，`StartedAt` 未取得；`docker desktop start` 又被安全策略拦截的 `wsl.exe` 阻断。故 `handshake-dynamic.json` 标记为 BLOCKED，动态握手仍未通过。

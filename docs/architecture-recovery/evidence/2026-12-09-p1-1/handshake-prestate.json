@@ -1,0 +1,14 @@
+﻿{
+  "at": "2026-12-09T14:14:26.9801864Z",
+  "result": "BLOCKED",
+  "legacy_started_at": null,
+  "active_jobs": 0,
+  "containers": null,
+  "pids": {
+    "director": "35088",
+    "model": "15680",
+    "renderer": "27764",
+    "ops": "11156"
+  },
+  "reason": "Docker Desktop engine was unavailable when this snapshot was captured. Container state and legacy StartedAt could not be recorded."
+}
