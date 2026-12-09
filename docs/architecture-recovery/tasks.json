@@ -1,5 +1,8 @@
 {
   "generated_at": "2026-12-09T07:20:00Z",
+  "snapshot_status": "historical_audit",
+  "p0_status": "completed",
+  "note": "T0-1/T0-2/T0-3 已由 P0 完成；P1 起的执行顺序见 13_架构计划修订_2026-12-09.md。",
   "tasks": [
     {"id": "T0-1", "phase": "P0", "title": "基线合并与发布", "model": "Codex", "effort": "最高", "depends_on": ["human_approval"], "files": ["git"], "owner": "架构负责人", "parallel_group": 0, "acceptance": "main 含 e9b9273 全部内容；远程同步；8787/8790 同提交"},
     {"id": "T0-2", "phase": "P0", "title": "8787 切换与外部服务纳管", "model": "CodeBuddy HY 4 Flash", "effort": "300K", "depends_on": ["T0-1"], "files": ["compose.yaml", "containers", "external repos"], "owner": "集成", "parallel_group": 1, "acceptance": "8787 health/layers 正常；外部服务可从 tag 重建"},

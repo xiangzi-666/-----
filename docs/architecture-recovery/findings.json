@@ -1,5 +1,7 @@
 {
   "generated_at": "2026-12-09T07:20:00Z",
+  "snapshot_status": "historical_audit",
+  "note": "F-01 基线分裂已由 P0 收敛；F-02/F-03/F-04/F-05/F-06/F-07/F-08 等仍需 P1/P2/P3。当前状态见 11/13。",
   "findings": [
     {
       "id": "F-01",

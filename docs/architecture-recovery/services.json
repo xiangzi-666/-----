@@ -1,5 +1,11 @@
 {
   "generated_at": "2026-12-09T07:20:00Z",
+  "snapshot_status": "historical_audit",
+  "superseded_by": [
+    "docs/architecture-recovery/11_P0_正式基线收敛验收_2026-12-09.md",
+    "docs/architecture-recovery/13_架构计划修订_2026-12-09.md"
+  ],
+  "note": "本文件是 P0 前服务拓扑快照；8787/8790 挂载与 review runner 状态已过时，当前见 service-source.json。",
   "ports": [
     {"port": 5678, "service": "n8n", "kind": "container", "bind": "0.0.0.0", "required": true},
     {"port": 5432, "service": "pg-local", "kind": "container", "bind": "127.0.0.1", "required": true},
