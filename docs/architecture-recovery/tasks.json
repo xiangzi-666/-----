@@ -116,9 +116,10 @@
         "compose-change-request"
       ],
       "must_not_block_wholly": true,
+      "verification_workdir": "E:/抖音流水线/.worktrees/T1-1",
       "verification_commands": [
-        "pwsh -File E:/抖音流水线/stack.ps1 ports --json",
-        "node E:/抖音流水线/06_n8n调度/verify/verify-startup-table.mjs --json",
+        "pwsh -File ./stack.ps1 ports --json",
+        "node ./06_n8n调度/verify/verify-startup-table.mjs --json",
         "docker inspect -f '{{.State.StartedAt}}' video-service"
       ]
     }
@@ -356,6 +357,7 @@
         "up_order": ["studio-video", "studio", "studio-renderer", "review-runner-8791", "model", "director", "ops"],
         "must_not_include": ["8790", "studio-integ-20261209", "video-service"],
         "verify_script": "06_n8n调度/verify/verify-startup-table.mjs",
+        "verify_workdir": "E:/抖音流水线/.worktrees/T1-1",
         "verify_commands": [
           "node 06_n8n调度/verify/verify-startup-table.mjs --json",
           "docker inspect -f '{{.State.StartedAt}}' video-service"

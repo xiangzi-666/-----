@@ -23,6 +23,7 @@
 - `tasks.json` 新增 `handshakes`：producer `T1-1`，consumer `T1-0`；交付物 `startup-table-ready` 包含 `stack/ports.json`、`verify-startup-table.mjs`、`evidence/2026-12-09-p1-1/startup-table-ready.md` 和 4 条验收条件。
 - 受控操作 3 条：`stop-legacy-video-service`、`stop-8790`、`mark-8790-disabled`；T1-0 的 `operations.parallel_allowed` 另列 6 件可立即并行的工作（C 盘证据冻结、六仓备份、恢复演练、8787 盘点、评审根切换、compose 变更申请）。
 - `must_not_block_wholly: true`；校验器强制 T1-0 的 `depends_on` 不得包含 T1-1，也不得通过传递依赖整体阻塞。
+- 握手验证绑定 `verification_workdir: E:/抖音流水线/.worktrees/T1-1`：合并前 `stack.ps1` 与 `verify-startup-table.mjs` 只存在于 T1-1 worktree，T1-0 只读复跑，不得假设主工作区已有脚本，也不得复制脚本。
 - `08` §8.3、T1-0/T1-1 卡与 `15` §2.4/§3.1.1 写明：T1-1 未交付握手前，T1-0 只能做并行清单；握手交付后才允许停机。
 
 ### 1.3 统一 T3-2 / T5-1 阶段豁免

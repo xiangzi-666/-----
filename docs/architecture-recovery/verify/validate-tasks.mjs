@@ -502,6 +502,14 @@ for (const handshake of handshakes) {
     fail('handshake.gated', `${id} 必须声明 consumer 可并行的工作，避免整体阻塞`);
   }
   if (handshake.must_not_block_wholly !== true) fail('handshake.block', `${id} 必须显式声明 must_not_block_wholly=true`);
+  if (!Array.isArray(handshake.verification_commands) || !handshake.verification_commands.length) {
+    fail('handshake.workdir', `${id} 缺少 verification_commands`);
+  }
+  const verifyDir = norm(handshake.verification_workdir);
+  if (!verifyDir) fail('handshake.workdir', `${id} 缺少 verification_workdir`);
+  else if (producer.worktree && !verifyDir.endsWith(norm(producer.worktree))) {
+    fail('handshake.workdir', `${id} 的 verification_workdir 必须位于 producer worktree ${producer.worktree}`);
+  }
 
   if (!(producer.handshake_delivers ?? []).includes(id)) fail('handshake.declare', `${producer.id} 未声明 handshake_delivers=${id}`);
   if (!(consumer.handshake_waits ?? []).includes(id)) fail('handshake.declare', `${consumer.id} 未声明 handshake_waits=${id}`);
@@ -548,6 +556,7 @@ if (!t11) {
     if (table.video_service_managed !== false) fail('handshake.startup_table', 'startup_table 必须把 video-service 标为 managed:false');
     if (!String(table.file ?? '').trim()) fail('handshake.startup_table', 'startup_table 缺少 file');
     if (!String(table.verify_script ?? '').trim()) fail('handshake.startup_table', 'startup_table 缺少 verify_script');
+    if (!String(table.verify_workdir ?? '').trim()) fail('handshake.startup_table', 'startup_table 缺少 verify_workdir');
     if (!Array.isArray(table.verify_commands) || !table.verify_commands.length) fail('handshake.startup_table', 'startup_table 缺少 verify_commands');
     if (!String(table.dynamic_check ?? '').trim()) fail('handshake.startup_table', 'startup_table 缺少动态验证说明');
     const runtime = [...(table.production_services ?? []), ...(table.up_order ?? [])].map(norm);

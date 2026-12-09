@@ -2,121 +2,121 @@ TAP version 13
 # Subtest: 正常任务计划：普通校验与 strict-docs 均通过
 ok 1 - 正常任务计划：普通校验与 strict-docs 均通过
   ---
-  duration_ms: 143.4826
+  duration_ms: 161.5691
   type: 'test'
   ...
 # Subtest: 两个任务循环依赖：失败并报 dep.cycle
 ok 2 - 两个任务循环依赖：失败并报 dep.cycle
   ---
-  duration_ms: 74.8479
+  duration_ms: 75.8827
   type: 'test'
   ...
 # Subtest: 依赖不存在：失败并报 dep.missing
 ok 3 - 依赖不存在：失败并报 dep.missing
   ---
-  duration_ms: 72.5071
+  duration_ms: 73.5002
   type: 'test'
   ...
 # Subtest: P2 任务绕过 G2-1：失败并报 phase.gate
 ok 4 - P2 任务绕过 G2-1：失败并报 phase.gate
   ---
-  duration_ms: 71.4348
+  duration_ms: 70.8699
   type: 'test'
   ...
 # Subtest: T3-2 缺少豁免理由：失败并报 phase.exempt
 ok 5 - T3-2 缺少豁免理由：失败并报 phase.exempt
   ---
-  duration_ms: 74.4919
+  duration_ms: 77.6094
   type: 'test'
   ...
 # Subtest: 未授权任务添加豁免：失败并报 phase.exempt.unknown
 ok 6 - 未授权任务添加豁免：失败并报 phase.exempt.unknown
   ---
-  duration_ms: 72.2056
+  duration_ms: 72.1537
   type: 'test'
   ...
 # Subtest: T5-2 不依赖 T4-3：失败并报 gate.t52
 ok 7 - T5-2 不依赖 T4-3：失败并报 gate.t52
   ---
-  duration_ms: 73.0903
+  duration_ms: 68.4807
   type: 'test'
   ...
 # Subtest: 两个任务共享独占文件：失败并报 shared.conflict
 ok 8 - 两个任务共享独占文件：失败并报 shared.conflict
   ---
-  duration_ms: 77.6722
+  duration_ms: 72.4649
   type: 'test'
   ...
 # Subtest: 两个通配符目录重叠：失败并报 parallel.conflict
 ok 9 - 两个通配符目录重叠：失败并报 parallel.conflict
   ---
-  duration_ms: 78.3888
+  duration_ms: 80.6012
   type: 'test'
   ...
 # Subtest: 允许文件与禁止文件冲突：失败并报 files.conflict
 ok 10 - 允许文件与禁止文件冲突：失败并报 files.conflict
   ---
-  duration_ms: 99.4695
+  duration_ms: 72.1483
   type: 'test'
   ...
 # Subtest: T1-0 提前停止 legacy：失败并报 handshake.premature
 ok 11 - T1-0 提前停止 legacy：失败并报 handshake.premature
   ---
-  duration_ms: 76.2467
+  duration_ms: 71.6795
   type: 'test'
   ...
 # Subtest: T1-1 启动表错误包含 8790：失败并报 handshake.startup_table
 ok 12 - T1-1 启动表错误包含 8790：失败并报 handshake.startup_table
   ---
-  duration_ms: 79.9711
+  duration_ms: 70.85
   type: 'test'
   ...
 # Subtest: T1-0 被整体设为 T1-1 前置：失败并报 handshake.block
 ok 13 - T1-0 被整体设为 T1-1 前置：失败并报 handshake.block
   ---
-  duration_ms: 75.4405
+  duration_ms: 69.5633
   type: 'test'
   ...
 # Subtest: 文档负责人与任务数据不一致：strict-docs 失败并报 docs.task.owner
 ok 14 - 文档负责人与任务数据不一致：strict-docs 失败并报 docs.task.owner
   ---
-  duration_ms: 84.6569
+  duration_ms: 70.3613
   type: 'test'
   ...
 # Subtest: 文档模型与任务数据不一致：strict-docs 失败并报 docs.task.model
 ok 15 - 文档模型与任务数据不一致：strict-docs 失败并报 docs.task.model
   ---
-  duration_ms: 89.436
+  duration_ms: 90.401
   type: 'test'
   ...
 # Subtest: 文档门禁与 tasks.json 不一致：strict-docs 失败并报 docs.gate.depends_on
 ok 16 - 文档门禁与 tasks.json 不一致：strict-docs 失败并报 docs.gate.depends_on
   ---
-  duration_ms: 84.2859
+  duration_ms: 108.67
   type: 'test'
   ...
 # Subtest: 删除必要的回滚信息：失败并报 schema.rollback
 ok 17 - 删除必要的回滚信息：失败并报 schema.rollback
   ---
-  duration_ms: 75.6072
+  duration_ms: 85.6584
   type: 'test'
   ...
 # Subtest: 删除必要的证据路径：失败并报 schema.evidence
 ok 18 - 删除必要的证据路径：失败并报 schema.evidence
   ---
-  duration_ms: 70.0559
+  duration_ms: 83.3338
   type: 'test'
   ...
 # Subtest: 危险回滚：递归删除共享导出目录，失败并报 rollback.unsafe
 ok 19 - 危险回滚：递归删除共享导出目录，失败并报 rollback.unsafe
   ---
-  duration_ms: 71.1551
+  duration_ms: 92.4809
   type: 'test'
   ...
 # Subtest: 通配符重叠表：六组路径按预期判冲突/不冲突
 ok 20 - 通配符重叠表：六组路径按预期判冲突/不冲突
   ---
-  duration_ms: 432.2295
+  duration_ms: 480.4022
   type: 'test'
   ...
 1..20
@@ -127,4 +127,4 @@ ok 20 - 通配符重叠表：六组路径按预期判冲突/不冲突
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 2069.6565
+# duration_ms 2138.5892
