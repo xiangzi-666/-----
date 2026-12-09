@@ -24,13 +24,19 @@ import { reviewProduction } from './index.mjs';
 const PORT = Number(process.env.REVIEW_RUNNER_PORT ?? 8791);
 const BIND = process.env.REVIEW_RUNNER_BIND ?? '127.0.0.1';
 const RUNTIME = resolve(process.env.RUNNER_RUNTIME ?? '.studio-runtime');
+const VIDEO = process.env.RUNNER_VIDEO ? resolve(process.env.RUNNER_VIDEO) : null;
 const PROJECT = resolve(process.env.RUNNER_PROJECT ?? '.');
 const TOKEN = (process.env.REVIEW_RUNNER_TOKEN ?? '').trim();
 
 function mapPath(value) {
   if (typeof value !== 'string' || !value) return value;
-  if (value.startsWith('/runtime')) return resolve(RUNTIME, value.slice('/runtime'.length));
-  if (value.startsWith('/project')) return resolve(PROJECT, value.slice('/project'.length));
+  // 注意：不能把剩下的 "/video/..." 直接交给 path.resolve（Windows 会解析成盘符根），要先去掉前导分隔符。
+  const strip = text => text.replace(/^[/\\]+/, '');
+  // 制作台容器里的 /runtime/video 挂的是视频服务共享卷，和宿主运行目录下的 video 不是同一路径，
+  // 配置了 RUNNER_VIDEO 时必须优先按它映射。
+  if (VIDEO && value.startsWith('/runtime/video')) return resolve(VIDEO, strip(value.slice('/runtime/video'.length)));
+  if (value.startsWith('/runtime')) return resolve(RUNTIME, strip(value.slice('/runtime'.length)));
+  if (value.startsWith('/project')) return resolve(PROJECT, strip(value.slice('/project'.length)));
   return value;
 }
 
