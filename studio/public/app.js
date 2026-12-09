@@ -4,32 +4,135 @@ const steps = { direct: '导演', review: '独立复核', compile: '编译', ren
 const statusLabel = { queued: '已排队', running: '运行中', failed: '失败', succeeded: '完成', cancelled: '已取消', interrupted: '已中断' };
 const titles = {
   projects: '项目管理', script: '剧本工作台', director: '导演工作台', resources: '素材工作台',
-  review: '审片工作台', training: '导演训练与优化', models: '模型与 Agent 管理', runs: '生产记录',
+  review: '审片工作台', training: '导演训练与优化', models: '模型与 Agent 管理', runs: '任务中心',
   settings: '系统管理', git: 'Git 版本',
 };
 const AGENT_LABELS = {
   director: '导演 Agent', reviewer: '导演方案复核 Agent', script_writer: '剧本创作 Agent',
   asset_generator: '素材生成 Agent', video_reviewer: '视频内容评审 Agent', optimizer: '导演优化 Agent', voice_tts: '配音 TTS Agent',
 };
-const runLink = /^#run\/([a-f0-9-]{36})$/.exec(location.hash);
-let selected = runLink?.[1] ?? null;
-const queryView = new URLSearchParams(location.search).get('view');
-let view = selected ? 'runs' : (queryView || 'projects');
+const STATUS_TEXT = {
+  queued: '排队', running: '运行中', waiting_approval: '等待人工确认', succeeded: '已完成',
+  failed: '失败', blocked: '被阻断', interrupted: '已中断', cancelled: '已取消',
+};
+
+/* ---------------- 路由：项目 / 方案 / 镜头 / 任务 / 路由标识统一绑定地址栏 ---------------- */
+// 地址栏是唯一状态源：刷新、切页、关页重开、同一任务跨页都以 URL 中的标识恢复。
+// 不再把项目/方案放到全局缓存，避免页面读到另一个项目的旧响应。
+
+const ROUTE_PARAMS = ['project', 'script', 'plan', 'shot', 'task', 'job', 'flow', 'at', 'media', 'status'];
+// 每个页面只保留自己需要的标识，切页时清掉上一页的镜头/播放位置等残留。
+const VIEW_PARAMS = {
+  projects: ['project'], script: ['project', 'script'],
+  director: ['project', 'script', 'plan', 'shot', 'task', 'job', 'flow', 'at', 'media'],
+  resources: ['project', 'plan', 'shot'], models: ['project', 'plan', 'shot'],
+  review: ['project', 'plan', 'shot', 'job', 'at'], training: ['project'],
+  runs: ['project', 'plan', 'job', 'status'], settings: [], git: [],
+};
+
+function parseRoute() {
+  let raw = String(location.hash || '').replace(/^#\/?/, '');
+  // 关页再开：没有显式路由时回到上次离开的项目/方案/任务，地址栏会同步补全。
+  if (!raw) {
+    try { raw = String(localStorage.getItem('studio:last-route') ?? '').replace(/^#\/?/, ''); } catch { raw = ''; }
+  }
+  const legacy = /^run\/([a-f0-9-]{36})$/.exec(raw);
+  if (legacy) return { view: 'runs', job: legacy[1] };
+  const [pathPart = '', query = ''] = raw.split('?');
+  const queryView = new URLSearchParams(location.search).get('view');
+  const view = titles[pathPart] ? pathPart : (titles[queryView] ? queryView : 'projects');
+  const params = new URLSearchParams(query);
+  const result = { view };
+  for (const key of ROUTE_PARAMS) {
+    const value = params.get(key);
+    if (value) result[key] = value;
+  }
+  return result;
+}
+
+function hashFor(value) {
+  const params = new URLSearchParams();
+  for (const key of ROUTE_PARAMS) {
+    if (value[key] != null && value[key] !== '') params.set(key, String(value[key]));
+  }
+  const query = params.toString();
+  return `#/${value.view}${query ? `?${query}` : ''}`;
+}
+
+let route = parseRoute();
 let pageVersion = 0;
 let busy = false;
-let draft;
-try { draft = JSON.parse(sessionStorage.getItem('studio-production-draft') || 'null'); } catch { draft = null; }
-let runRefresh = null;
-let directorRefresh = null;
+let activeController = null;
+const timers = new Set();
 
-const state = { projectId: null, scriptId: null, planId: null, selectedShot: null, taskId: null, result: null };
+function schedule(callback, ms) {
+  const id = setTimeout(() => { timers.delete(id); callback(); }, ms);
+  timers.add(id);
+  return id;
+}
+
+function clearTimers() {
+  for (const id of timers) clearTimeout(id);
+  timers.clear();
+}
+
+function remember(value) {
+  if (!value.project) return;
+  try {
+    localStorage.setItem(`studio:last-route:${value.project}`, hashFor(value));
+    localStorage.setItem('studio:last-route', hashFor(value));
+  } catch { /* 私密模式忽略 */ }
+}
+
+function navigate(patch, { push = true } = {}) {
+  const next = { ...route, ...patch };
+  for (const key of ROUTE_PARAMS) {
+    if (next[key] == null || next[key] === '') delete next[key];
+  }
+  // 换项目时清掉旧项目下的方案/镜头/任务，避免地址里残留另一个项目的标识。
+  if (patch.project && patch.project !== route.project) {
+    for (const key of ['script', 'plan', 'shot', 'task', 'job', 'flow', 'at', 'media']) {
+      if (!(key in patch)) delete next[key];
+    }
+  }
+  const allowed = VIEW_PARAMS[next.view] ?? ROUTE_PARAMS;
+  for (const key of ROUTE_PARAMS) {
+    if (next[key] != null && !allowed.includes(key)) delete next[key];
+  }
+  const target = hashFor(next);
+  route = next;
+  if (push) history.pushState(null, '', target);
+  else history.replaceState(null, '', target);
+  remember(next);
+  return draw();
+}
+
+/** 仅更新地址栏，不重新渲染（用于选中镜头后保持播放器连续）。 */
+function setRouteSilently(patch) {
+  const next = { ...route, ...patch };
+  for (const key of ROUTE_PARAMS) {
+    if (next[key] == null || next[key] === '') delete next[key];
+  }
+  route = next;
+  history.replaceState(null, '', hashFor(next));
+  remember(next);
+}
+
+function syncFromLocation() {
+  const next = parseRoute();
+  if (hashFor(next) === hashFor(route)) return;
+  route = next;
+  return draw();
+}
+
+/* ---------------- 基础组件 ---------------- */
 
 function element(tag, attributes = {}, ...children) {
   const node = document.createElement(tag);
   for (const [name, value] of Object.entries(attributes)) {
     if (value !== false && value != null) node.setAttribute(name, value === true ? '' : value);
   }
-  node.append(...children.flat().filter(child => child != null));
+  node.append(...children.flat().filter(child => child != null && child !== false));
   return node;
 }
 
@@ -44,28 +147,50 @@ function card(...children) { return element('section', { class: 'card stack' }, 
 function group(...children) { return element('div', { class: 'actions' }, ...children); }
 function input(name, attrs = {}) { return element('input', { name, ...attrs }); }
 function area(name, value, rows = 4) { return element('textarea', { name, rows }, value); }
-function form(submit, ...children) {
+function submit(text) { return element('button', { class: 'primary', type: 'submit' }, text); }
+function pill(text, tone) { return element('span', { class: tone ? `pill pill-${tone}` : 'pill' }, text); }
+function muted(...children) { return element('p', { class: 'muted' }, ...children); }
+function shortId(value, size = 8) { return value ? String(value).slice(0, size) : '—'; }
+function textValue(value) {
+  if (value == null) return '—';
+  if (typeof value === 'string' || typeof value === 'number') return String(value);
+  try { return JSON.stringify(value); } catch { return String(value); }
+}
+function fmtTime(seconds) {
+  const value = Number(seconds);
+  if (!Number.isFinite(value)) return '—';
+  const minute = Math.floor(value / 60);
+  const second = Math.floor(value % 60);
+  const tenth = Math.floor((value % 1) * 10);
+  return `${minute}:${String(second).padStart(2, '0')}.${tenth}`;
+}
+function fmtDate(value) {
+  if (!value) return '—';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return String(value);
+  return date.toLocaleString('zh-CN', { hour12: false });
+}
+
+function form(submitControl, submitHandler, ...children) {
   const result = element('form', { class: 'stack' }, ...children);
   result.addEventListener('submit', event => {
     event.preventDefault();
+    if (busy) return;
+    const control = result.querySelector('button[type=submit]');
+    if (control) control.disabled = true;
     const data = new FormData(result);
-    act(() => submit(data));
+    act(() => submitHandler(data)).finally(() => { if (control) control.disabled = false; });
   });
-  return result;
-}
-function submit(text) { return element('button', { class: 'primary', type: 'submit' }, text); }
-
-async function api(path, data) {
-  const response = await fetch(path, data === undefined ? {} : { method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'X-Studio-Request': '1' }, body: JSON.stringify(data) });
-  const result = await response.json();
-  if (!response.ok) throw new Error(result.error ?? `HTTP ${response.status}`);
+  if (submitControl) result.append(element('div', { class: 'actions' }, submitControl));
   return result;
 }
 
-async function get(path) {
-  const response = await fetch(path, { headers: { 'X-Studio-Request': '1' } });
-  const result = await response.json();
+async function api(path, data, signal) {
+  const options = data === undefined
+    ? { headers: { 'X-Studio-Request': '1' }, signal }
+    : { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Studio-Request': '1' }, body: JSON.stringify(data), signal };
+  const response = await fetch(path, options);
+  const result = await response.json().catch(() => ({ error: `HTTP ${response.status}` }));
   if (!response.ok) throw new Error(result.error ?? `HTTP ${response.status}`);
   return result;
 }
@@ -76,499 +201,1293 @@ async function act(callback) {
   if (busy) return;
   busy = true;
   tell('');
-  try { await callback(); } catch (error) { tell(error.message); } finally { busy = false; }
+  try { await callback(); } catch (error) {
+    if (error?.name !== 'AbortError') tell(error.message ?? String(error));
+  } finally { busy = false; }
 }
 
-async function openRun(id) { selected = id; await show('runs'); }
+/** 稳定幂等键：同一方案、同一镜头、同一意见文本在重复点击时得到同一个键。 */
+function hashText(text) {
+  let hash = 0x811c9dc5;
+  for (const char of String(text)) {
+    hash ^= char.codePointAt(0);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return (hash >>> 0).toString(16).padStart(8, '0');
+}
+
+/* ---------------- 项目上下文 ---------------- */
+
+async function resolveProject(ctx) {
+  const projects = await api('/api/projects', undefined, ctx.signal);
+  if (!projects.length) return { projects: [], project: null, detail: null };
+  const project = projects.find(item => item.id === route.project) ?? projects[0];
+  if (route.project !== project.id) setRouteSilently({ project: project.id, script: null, plan: null, shot: null, task: null, job: null, flow: null, at: null, media: null });
+  const detail = await api(`/api/projects/${project.id}`, undefined, ctx.signal);
+  return { projects, project, detail };
+}
+
+function projectJobMap(jobs) { return new Map(jobs.map(job => [job.id, job])); }
+
+function finalJobFor(jobs, planId) {
+  return jobs.find(job => job.input?.planVersionId === planId && job.stages?.compose?.status === 'succeeded') ?? null;
+}
+
+function jobStage(job) {
+  if (!job) return '—';
+  if (['queued', 'running'].includes(job.status)) {
+    const running = Object.keys(steps).find(name => job.stages?.[name]?.status === 'running');
+    return running ? steps[running] : (job.status === 'queued' ? '排队' : '准备');
+  }
+  if (['failed', 'interrupted'].includes(job.status)) {
+    const failed = Object.keys(steps).find(name => ['failed', 'interrupted'].includes(job.stages?.[name]?.status));
+    return failed ? `${steps[failed]}失败` : statusLabel[job.status];
+  }
+  if (job.status === 'succeeded') return job.stages?.compose?.status === 'succeeded' ? '成片完成' : '已完成';
+  return statusLabel[job.status] ?? job.status;
+}
+
+/** 项目阶段：从剧本 / 方案状态 / 最新任务推导“卡在哪一步 + 下一步能做什么”。 */
+function deriveProjectStage(detail, jobs) {
+  const ownJobs = detail.jobs ?? [];
+  const latestJob = ownJobs[0] ? jobs.get(ownJobs[0].id) ?? ownJobs[0] : null;
+  const plans = detail.plans ?? [];
+  const latestPlan = plans[0] ?? null;
+  const approved = plans.find(plan => plan.status === 'approved') ?? null;
+  const finished = ownJobs.find(item => {
+    const job = jobs.get(item.id);
+    return job?.status === 'succeeded' && job.stages?.compose?.status === 'succeeded';
+  });
+  const finishedJob = finished ? (jobs.get(finished.id) ?? finished) : null;
+  if (!detail.scripts?.length) {
+    return { key: 'script', label: '等待剧本', hint: '先新建一版原创剧本，再进入导演创作。', tone: 'warn' };
+  }
+  if (!plans.length) {
+    return { key: 'director', label: '等待导演方案', hint: '剧本已有，下一步发起导演创作或从 W2 生成方案。', tone: 'warn' };
+  }
+  if (latestJob && ['failed', 'interrupted'].includes(latestJob.status)) {
+    return { key: 'failed', label: '任务失败待处理', hint: `最新任务 ${shortId(latestJob.id)} ${jobStage(latestJob)}，先查看失败原因再重试或续跑。`, tone: 'danger', job: latestJob };
+  }
+  if (latestJob && ['queued', 'running'].includes(latestJob.status)) {
+    return { key: 'running', label: '生产中', hint: `任务 ${shortId(latestJob.id)} 正在 ${jobStage(latestJob)}。`, tone: 'info', job: latestJob };
+  }
+  if (latestPlan && latestPlan.status !== 'approved') {
+    return { key: 'confirm', label: '等待确认方案', hint: `最新方案 v${latestPlan.versionNo} 为 ${latestPlan.status}，确认后才允许正式生产。${finishedJob ? `已有成片 ${shortId(finishedJob.id)} 仍可播放与审片。` : ''}`, tone: 'warn', plan: latestPlan, finished: finishedJob };
+  }
+  if (!approved) {
+    return { key: 'confirm', label: '等待确认方案', hint: '没有已确认的方案版本，正式生产会被门禁拦截。', tone: 'warn', finished: finishedJob };
+  }
+  if (!finished) {
+    return { key: 'produce', label: '等待正式生产', hint: `方案 v${approved.versionNo} 已确认，下一步按该版本进入正式生产。`, tone: 'info', plan: approved };
+  }
+  return { key: 'review', label: '等待人工审片', hint: '已有成片，下一步播放成片、记录带时间点的审片意见。', tone: 'ok', job: jobs.get(finished.id) ?? finished };
+}
+
+function artifactRows(detail, jobs) {
+  const rows = [];
+  const latestScript = detail.scripts?.[0];
+  if (latestScript) rows.push({
+    label: `剧本 v${latestScript.versionNo}`, detail: `${latestScript.lines.length} 句台词 · ${latestScript.status}`,
+    action: '打开剧本', run: () => navigate({ view: 'script', project: detail.id, script: latestScript.id }),
+  });
+  const latestPlan = detail.plans?.[0];
+  if (latestPlan) rows.push({
+    label: `方案 v${latestPlan.versionNo}`, detail: `${(latestPlan.dsl?.timeline ?? []).length} 镜头 · ${latestPlan.status}`,
+    action: '打开方案', run: () => navigate({ view: 'director', project: detail.id, plan: latestPlan.id, shot: null, at: null }),
+  });
+  const finished = (detail.jobs ?? []).map(item => jobs.get(item.id)).find(job => job?.stages?.compose?.status === 'succeeded');
+  if (finished) rows.push({
+    label: `成片 ${shortId(finished.id)}`, detail: `${jobStage(finished)} · ${fmtDate(finished.updated)}`,
+    action: '播放成片', run: () => navigate({ view: 'runs', project: detail.id, plan: finished.input?.planVersionId ?? null, job: finished.id }),
+  });
+  const preview = detail.plans?.find(plan => plan.preview?.job_id);
+  if (preview) rows.push({
+    label: `Godot 预演 ${preview.preview.frames ?? '?'} 帧`, detail: `方案 v${preview.versionNo} · 真实帧`,
+    action: '播放预演', run: () => navigate({ view: 'director', project: detail.id, plan: preview.id, media: 'preview', shot: null, at: null }),
+  });
+  if (!rows.length) rows.push({ label: '尚无产物', detail: '从剧本开始，依次生成方案与成片。', action: null });
+  return rows;
+}
+
+/* ---------------- 上下文条（所有页面复用） ---------------- */
+
+function contextBar({ projects, project, detail, activeView }) {
+  const projectSelect = element('select', { 'aria-label': '切换项目' },
+    ...projects.map(item => element('option', { value: item.id, selected: item.id === project?.id }, item.name)));
+  projectSelect.addEventListener('change', () => navigate({ view: activeView, project: projectSelect.value, script: null, plan: null, shot: null, task: null, job: null, flow: null, at: null, media: null }));
+  const plans = detail?.plans ?? [];
+  const currentPlan = plans.find(plan => plan.id === route.plan) ?? plans.find(plan => plan.status === 'approved') ?? plans[0] ?? null;
+  const planSelect = element('select', { 'aria-label': '切换方案版本', disabled: !plans.length },
+    element('option', { value: '' }, plans.length ? '选择方案版本' : '暂无方案版本'),
+    ...plans.map(plan => element('option', { value: plan.id, selected: plan.id === currentPlan?.id },
+      `方案 v${plan.versionNo} · ${plan.status}${plan.parentId ? ' · 子版本' : ''}`)));
+  planSelect.addEventListener('change', () => navigate({ view: activeView, project: project?.id, plan: planSelect.value || null, shot: null, task: null, at: null, media: null }));
+  const links = [
+    ['director', '导演台'], ['resources', '素材'], ['models', '模型'], ['review', '审片'], ['runs', '任务中心'],
+  ];
+  const navGroups = links.map(([view, label]) => element('a', {
+    class: 'context-link', href: hashFor({ view, project: project?.id, script: route.script, plan: currentPlan?.id, shot: null, job: view === 'review' ? route.job : null }),
+    'aria-current': view === activeView ? 'page' : null,
+  }, label));
+  return element('section', { class: 'context-bar', 'aria-label': '当前项目与版本上下文' },
+    element('div', { class: 'context-fields' },
+      field('项目', projectSelect),
+      field('方案版本', planSelect)),
+    element('div', { class: 'context-state' },
+      element('strong', {}, project?.name ?? '未选择项目'),
+      currentPlan ? pill(`方案 v${currentPlan.versionNo} · ${currentPlan.status}`, currentPlan.status === 'approved' ? 'ok' : 'warn') : pill('未选择方案', 'warn'),
+      route.task ? pill(`子任务 ${shortId(route.task, 14)}`, 'info') : null,
+      route.job ? pill(`任务 ${shortId(route.job, 14)}`, 'info') : null,
+      route.flow ? pill(`W2 ${shortId(route.flow, 14)}`, 'info') : null,
+      element('nav', { class: 'context-links', 'aria-label': '带上下文的页面切换' }, ...navGroups)));
+}
 
 /* ---------------- 项目管理 ---------------- */
 
-async function projects() {
-  const records = await api('/api/projects');
-  const create = card(element('h2', {}, '新建动画项目'), form(async data => {
+async function projectsPage(ctx) {
+  const records = await api('/api/projects', undefined, ctx.signal);
+  const jobs = await api('/api/jobs', undefined, ctx.signal);
+  const jobMap = projectJobMap(jobs);
+  const details = await Promise.all(records.map(async item => {
+    try { return await api(`/api/projects/${item.id}`, undefined, ctx.signal); } catch (error) {
+      if (error.name === 'AbortError') throw error;
+      return { ...item, scripts: [], plans: [], jobs: item.jobs ?? [] };
+    }
+  }));
+
+  const create = card(element('h2', {}, '新建动画项目'), form(submit('创建项目'), async data => {
     await api('/api/projects', { name: data.get('name'), brief: data.get('brief') });
-    await show('projects');
+    navigate({ view: 'projects', project: null, script: null, plan: null, shot: null, task: null, job: null, flow: null }, { push: false });
     tell('项目已创建');
   }, field('项目名称', input('name', { required: true, maxlength: '120' })),
-    field('项目简介与创作要求', area('brief', '', 4)), group(submit('创建项目'))));
+    field('项目简介与创作要求', area('brief', '', 4))));
 
   const list = element('div', { class: 'table-list' });
-  for (const p of records) {
-    const recent = (p.jobs ?? []).slice(0, 5);
+  for (const [index, project] of records.entries()) {
+    const detail = details[index] ?? { ...project, scripts: [], plans: [], jobs: [] };
+    const stage = deriveProjectStage(detail, jobMap);
+    const artifacts = artifactRows(detail, jobMap, stage);
+    let lastRoute = null;
+    try { lastRoute = localStorage.getItem(`studio:last-route:${project.id}`); } catch { lastRoute = null; }
+    const recent = (detail.jobs ?? []).slice(0, 3).map(item => jobMap.get(item.id) ?? item);
     list.append(card(
-      element('div', { class: 'actions' }, element('h3', {}, p.name),
-        element('span', { class: 'pill' }, `剧本 ${p.scriptCount} · 方案 ${p.planCount}`)),
-      p.brief ? element('p', { class: 'muted' }, p.brief) : null,
-      recent.length ? element('div', { class: 'table-list' }, ...recent.map(job =>
-        button(`${statusLabel[job.status] ?? job.status} · ${(job.brief || '生产任务').slice(0, 28)}`, () => openRun(job.id), 'item'))) : null,
-      group(
-        button('剧本工作台', () => { state.projectId = p.id; show('script'); }),
-        button('导演工作台', () => { state.projectId = p.id; show('director'); }),
-        button('生产记录', () => show('runs')))));
+      element('div', { class: 'project-head' },
+        element('div', { class: 'stack' },
+          element('div', { class: 'actions' }, element('h3', {}, project.name),
+            pill(`剧本 ${detail.scripts?.length ?? 0} · 方案 ${detail.plans?.length ?? 0}`, 'neutral'),
+            pill(stage.label, stage.tone)),
+          project.brief ? muted(project.brief) : null),
+        lastRoute ? element('a', { class: 'context-link', href: lastRoute }, '继续上次位置') : null),
+      element('div', { class: 'stage-summary' },
+        element('div', { class: 'stage-block' }, element('small', {}, '当前阶段'), element('strong', {}, stage.label), muted(stage.hint)),
+        element('div', { class: 'stage-block' }, element('small', {}, '下一步动作'), stageActions(stage, detail)),
+        element('div', { class: 'stage-block wide' }, element('small', {}, '最新产物'), artifactList(artifacts))),
+      recent.length ? element('details', { class: 'records' }, element('summary', {}, `最近 ${recent.length} 条任务`),
+        element('div', { class: 'table-list' }, ...recent.map(job => button(
+          `${statusLabel[job.status] ?? job.status} · ${jobStage(job)} · ${shortId(job.id)} · ${fmtDate(job.created)}`,
+          () => navigate({ view: 'runs', project: project.id, plan: job.input?.planVersionId ?? null, job: job.id }), 'item')))) : null));
   }
-  if (!records.length) list.append(element('p', { class: 'muted' }, '还没有项目。先创建一个动画项目，再进入剧本与导演工作台。'));
+  if (!records.length) list.append(card(muted('还没有项目。先创建一个动画项目，再进入剧本与导演工作台。')));
   return element('div', { class: 'stack' }, create, list);
+}
+
+function stageActions(stage, detail) {
+  const actions = [];
+  const projectId = detail.id;
+  if (stage.key === 'script') actions.push(button('新建剧本版本', () => navigate({ view: 'script', project: projectId }), 'primary'));
+  if (stage.key === 'director') actions.push(button('发起导演创作', () => navigate({ view: 'director', project: projectId, plan: null, shot: null }), 'primary'));
+  if (stage.plan) actions.push(button(`打开方案 v${stage.plan.versionNo}`, () => navigate({ view: 'director', project: projectId, plan: stage.plan.id, shot: null, at: null }), 'primary'));
+  if (stage.job) actions.push(button(stage.key === 'failed' ? '查看失败原因' : '打开任务详情', () => navigate({ view: 'runs', project: projectId, plan: stage.job.input?.planVersionId ?? null, job: stage.job.id }), stage.key === 'failed' ? 'primary' : 'secondary'));
+  if (stage.key === 'produce') actions.push(button('按已确认方案生产', () => navigate({ view: 'director', project: projectId, plan: stage.plan?.id, shot: null }), 'primary'));
+  if (stage.key === 'review') actions.push(button('播放并审片', () => navigate({ view: 'review', project: projectId, plan: stage.job?.input?.planVersionId ?? null, job: stage.job?.id }), 'primary'));
+  if (stage.key !== 'review' && stage.finished) actions.push(button('播放已有成片', () => navigate({ view: 'review', project: projectId, plan: stage.finished.input?.planVersionId ?? null, job: stage.finished.id })));
+  actions.push(button('剧本工作台', () => navigate({ view: 'script', project: projectId })));
+  return group(...actions);
+}
+
+function artifactList(rows) {
+  return element('ul', { class: 'artifact-list' }, ...rows.map(row => element('li', {},
+    row.action ? button(`${row.label} · ${row.action}`, row.run, 'artifact-button') : element('strong', {}, row.label),
+    element('small', { class: 'muted' }, row.detail))));
 }
 
 /* ---------------- 剧本工作台 ---------------- */
 
-async function scriptPage() {
-  const projectsList = await api('/api/projects');
-  if (!projectsList.length) return card(element('h2', {}, '暂无项目'), element('p', { class: 'muted' }, '请先在项目管理中创建项目。'),
-    group(button('前往项目管理', () => show('projects'))));
-  if (!state.projectId || !projectsList.some(p => p.id === state.projectId)) state.projectId = projectsList[0].id;
-  const projectSelect = element('select', { 'aria-label': '选择项目' },
-    ...projectsList.map(p => element('option', { value: p.id, selected: p.id === state.projectId }, p.name)));
-  projectSelect.addEventListener('change', () => { state.projectId = projectSelect.value; state.scriptId = null; show('script'); });
-
-  const detail = await api(`/api/projects/${state.projectId}`);
-  state.scriptId = detail.scripts.some(s => s.id === state.scriptId) ? state.scriptId : detail.scripts[0]?.id ?? null;
+async function scriptPage(ctx) {
+  const { projects, project, detail } = await resolveProject(ctx);
+  if (!detail) return card(element('h2', {}, '暂无项目'), muted('请先在项目管理中创建项目。'), group(button('前往项目管理', () => navigate({ view: 'projects' }))));
+  const scriptId = detail.scripts.some(item => item.id === route.script) ? route.script : detail.scripts[0]?.id ?? null;
+  if (scriptId !== route.script) setRouteSilently({ script: scriptId });
 
   const versionList = element('div', { class: 'table-list' });
-  for (const s of detail.scripts) {
+  for (const item of detail.scripts) {
     versionList.append(card(
-      element('div', { class: 'actions' }, element('h3', {}, `剧本 v${s.versionNo} · ${s.title}`),
-        element('span', { class: 'pill' }, `${s.lines.length} 句台词 · ${s.status}`)),
-      element('pre', {}, s.body),
-      group(button('在导演工作台使用', () => { state.scriptId = s.id; show('director'); }),
-        s.id === state.scriptId ? element('span', { class: 'pill' }, '当前选中') : null)));
+      element('div', { class: 'actions' }, element('h3', {}, `剧本 v${item.versionNo} · ${item.title}`),
+        pill(`${item.lines.length} 句台词 · ${item.status}`, item.status === 'draft' ? 'warn' : 'neutral'),
+        item.id === scriptId ? pill('当前选中', 'info') : null),
+      element('pre', {}, item.body),
+      group(button('在导演工作台使用', () => navigate({ view: 'director', project: project.id, script: item.id, plan: null, shot: null }), 'primary'),
+        button('复制正文', () => { navigator.clipboard?.writeText(item.body); tell('剧本正文已复制'); }))));
   }
-  if (!detail.scripts.length) versionList.append(element('p', { class: 'muted' }, '该项目还没有剧本版本。在下方新建第一版剧本。'));
+  if (!detail.scripts.length) versionList.append(muted('该项目还没有剧本版本。在下方新建第一版剧本。'));
 
-  const create = card(element('h2', {}, '新建剧本版本'), form(async data => {
-    const saved = await api(`/api/projects/${state.projectId}/scripts`, {
-      title: data.get('title'), body: data.get('body'), source: 'manual', parentId: state.scriptId,
+  const create = card(element('h2', {}, '新建剧本版本'), form(submit('保存剧本版本'), async data => {
+    const saved = await api(`/api/projects/${project.id}/scripts`, {
+      title: data.get('title'), body: data.get('body'), source: 'manual', parentId: scriptId,
     });
-    state.scriptId = saved.id;
-    await show('script');
+    navigate({ view: 'script', project: project.id, script: saved.id }, { push: false });
     tell('剧本版本已保存');
   }, field('剧本标题', input('title', { maxlength: '200' })),
-    field('剧本正文 / 创作要求（每行一句台词可留空）', area('body', '', 6)), group(submit('保存剧本版本'))));
+    field('剧本正文 / 创作要求（每行一句台词可留空）', area('body', '', 6))));
 
-  return element('div', { class: 'stack' },
-    card(element('h2', {}, '选择项目'), projectSelect), create, versionList);
+  return element('div', { class: 'stack' }, contextBar({ projects, project, detail, activeView: 'script' }), create, versionList);
 }
 
 /* ---------------- 导演工作台 ---------------- */
 
-async function loadDirectorContext() {
-  const projectsList = await api('/api/projects');
-  if (!projectsList.length) throw new Error('请先在项目管理中创建项目');
-  if (!state.projectId || !projectsList.some(p => p.id === state.projectId)) state.projectId = projectsList[0].id;
-  const detail = await api(`/api/projects/${state.projectId}`);
-  state.scriptId = detail.scripts.some(s => s.id === state.scriptId) ? state.scriptId : detail.scripts[0]?.id ?? null;
-  state.planId = detail.plans.some(p => p.id === state.planId) ? state.planId : detail.plans[0]?.id ?? null;
-  return { detail, projectsList };
+function shotsFromPlan(planRecord) {
+  const plan = planRecord.plan ?? {};
+  const dsl = planRecord.dsl ?? {};
+  const fps = Number(dsl.project?.fps) || 30;
+  const timeline = Array.isArray(dsl.timeline) ? dsl.timeline : [];
+  const planShots = Array.isArray(plan.shots) ? plan.shots : [];
+  if (timeline.length) {
+    return timeline.map((entry, index) => {
+      const info = planShots.find(shot => shot.id === entry.id) ?? {};
+      const start = Number(entry.start) || 0;
+      const end = Number(entry.end) || start;
+      return {
+        id: entry.id ?? `shot-${String(index + 1).padStart(2, '0')}`,
+        start, end, startSeconds: start / fps, endSeconds: end / fps,
+        durationSeconds: (end - start) / fps || Number(info.durationSeconds) || 0,
+        description: info.description ?? entry.intent ?? '（导演未提供画面描述）',
+        shotSize: info.shotSize ?? '—', angle: info.angle ?? '—', lensMm: info.lensMm ?? '—',
+        movement: info.movement ?? entry.camera?.[0]?.action ?? '—',
+        action: info.action ?? (Array.isArray(entry.events) ? entry.events.map(event => `${event.subject}:${event.type}`).join('；') : '—'),
+        cameraMotivation: info.cameraMotivation ?? '—', transition: info.transition ?? '—',
+        intent: entry.intent ?? '', events: entry.events ?? [],
+      };
+    });
+  }
+  let cursor = 0;
+  return planShots.map((shot, index) => {
+    const duration = Number(shot.durationSeconds) || 0;
+    const result = {
+      ...shot, id: shot.id ?? `shot-${String(index + 1).padStart(2, '0')}`,
+      start: cursor, end: cursor + duration * fps, startSeconds: cursor / fps, endSeconds: cursor / fps + duration,
+      durationSeconds: duration, description: shot.description ?? '（无描述）', intent: '',
+      events: shot.events ?? [],
+    };
+    cursor += duration * fps;
+    return result;
+  });
 }
 
-function planPanel(plan, planRecord = null) {
-  const shots = plan?.shots ?? [];
-  const scenes = plan?.scenes ?? [];
-  state.selectedShot = shots.some(s => s.id === state.selectedShot) ? state.selectedShot : shots[0]?.id ?? null;
-  const selectedShot = shots.find(s => s.id === state.selectedShot);
+function buildPlayer({ finalJob, preview, fps, at = 0, positionLabel, onTime = () => {} }) {
+  const wrap = element('div', { class: 'player' });
+  let mode = finalJob ? 'final' : (preview ? 'preview' : 'none');
+  let video = null;
+  let image = null;
+  let range = null;
+  let frameLabel = null;
+  let playButton = null;
+  const frames = Number(preview?.frames) || 0;
+  let frame = 0;
+  let previewTimer = null;
+  let lastSeconds = Number(at) || 0;
+  let finalFailed = false;
+  let decodeTimer = null;
+  const toggles = [];
+  let showPreview = null;
 
-  const shotButtons = shots.map(shot => button(
-    element('div', {}, element('h3', {}, `${shot.id} · ${shot.shotSize}`),
-      element('small', { class: 'muted' }, `${shot.durationSeconds}s · ${shot.movement}`)),
-    () => { state.selectedShot = shot.id; show('director'); },
-    shot.id === state.selectedShot ? 'shot-row selected' : 'shot-row'));
+  const finalBox = element('div', { class: 'player-media' });
+  const previewBox = element('div', { class: 'player-media' });
+  const fallback = element('div', { class: 'notice', hidden: true });
 
-  const sceneList = scenes.map(scene => card(
-    element('h3', {}, scene.name),
-    element('p', { class: 'muted' }, scene.dramaticPurpose),
-    element('dl', { class: 'kv' }, element('dt', {}, '角色'), element('dd', {}, (scene.characters ?? []).join('、') || '—'),
-      element('dt', {}, '道具'), element('dd', {}, (scene.props ?? []).join('、') || '—'))));
+  if (finalJob) {
+    video = element('video', { id: 'studio-player', class: 'media', controls: true, preload: 'metadata', playsinline: true, src: `/api/jobs/${finalJob.id}/files/final.mp4` });
+    const finalLink = element('a', { class: 'muted', href: `/api/jobs/${finalJob.id}/files/final.mp4`, target: '_blank', rel: 'noopener' }, '在新标签打开成片文件');
+    video.addEventListener('loadedmetadata', () => {
+      if (decodeTimer) { clearTimeout(decodeTimer); decodeTimer = null; }
+      if (Number(at) > 0) video.currentTime = Math.min(Number(at), Math.max(0, video.duration - 0.05));
+      if (mode === 'final' && positionLabel) positionLabel.textContent = `${fmtTime(video.currentTime)} · ${finalJob.input?.outputLayout === 'portrait' ? '竖屏成片' : '成片'}`;
+    }, { once: true });
+    video.addEventListener('error', () => {
+      finalFailed = true;
+      if (frames) switchMode('preview', { notice: '本机 Chrome 无法解码该成片，已切换到 Godot 预演帧；成片文件仍可直接打开。' });
+    });
+    video.addEventListener('timeupdate', () => {
+      lastSeconds = video.currentTime;
+      if (mode !== 'final') return;
+      if (positionLabel) positionLabel.textContent = `${fmtTime(video.currentTime)} · ${finalJob.input?.outputLayout === 'portrait' ? '竖屏成片' : '成片'}`;
+      onTime(video.currentTime);
+    });
+    finalBox.append(video, finalLink);
+    wrap.append(finalBox);
+    if (frames) {
+      decodeTimer = setTimeout(() => {
+        decodeTimer = null;
+        if (mode !== 'final' || video.readyState >= 1 || document.visibilityState !== 'visible') return;
+        finalFailed = true;
+        switchMode('preview', { notice: '本机 Chrome 暂未解码成片（video.readyState=0），已切换到 Godot 预演帧；可点“成片”重试，或直接打开成片文件。' });
+      }, 5000);
+    }
+  }
+
+  if (preview && frames) {
+    image = element('img', { id: 'preview-frame', class: 'media preview-frame', alt: 'Godot 真实预演帧', loading: 'eager' });
+    const showFrame = () => {
+      frame = Math.max(0, Math.min(frames - 1, Math.round(frame)));
+      image.src = `/api/preview/${preview.job_id}/frame/${frame}`;
+      if (range) range.value = String(frame);
+      const seconds = frame / fps;
+      if (mode === 'preview') {
+        lastSeconds = seconds;
+        if (positionLabel) positionLabel.textContent = `${fmtTime(seconds)} · Godot 预演`;
+        onTime(seconds);
+      }
+      if (frameLabel) frameLabel.textContent = `帧 ${frame} / ${frames} · ${fmtTime(seconds)} / ${fmtTime(frames / fps)}`;
+    };
+    showPreview = () => {
+      if (previewTimer) { clearInterval(previewTimer); previewTimer = null; if (playButton) playButton.textContent = '播放预演'; }
+      frame = Math.round(lastSeconds * fps);
+      showFrame();
+    };
+    playButton = element('button', { type: 'button', class: 'primary' }, '播放预演');
+    const playPreview = () => {
+      if (previewTimer) {
+        clearInterval(previewTimer); previewTimer = null; playButton.textContent = '播放预演'; return;
+      }
+      playButton.textContent = '暂停预演';
+      previewTimer = setInterval(() => {
+        frame += 1;
+        if (frame >= frames) frame = 0;
+        showFrame();
+      }, 1000 / fps);
+    };
+    playButton.addEventListener('click', playPreview);
+    range = element('input', { type: 'range', min: '0', max: String(Math.max(0, frames - 1)), value: '0', step: '1', 'aria-label': '预演帧位置' });
+    range.addEventListener('input', () => {
+      if (previewTimer) { clearInterval(previewTimer); previewTimer = null; playButton.textContent = '播放预演'; }
+      frame = Number(range.value); showFrame();
+    });
+    frameLabel = element('small', { class: 'muted' }, '');
+    previewBox.append(image, element('div', { class: 'player-controls' }, playButton, range), frameLabel);
+    wrap.append(previewBox);
+    frame = Math.round((Number(at) || 0) * fps);
+    showFrame();
+  }
+
+  const switchMode = (target, { notice = '' } = {}) => {
+    mode = target;
+    finalBox.hidden = target !== 'final';
+    previewBox.hidden = target !== 'preview';
+    fallback.hidden = !notice;
+    if (notice) fallback.textContent = notice;
+    if (target !== 'final' && video) video.pause();
+    if (target === 'preview' && showPreview) showPreview();
+    if (target === 'final' && video) {
+      finalFailed = false;
+      video.currentTime = lastSeconds;
+      video.play().catch(() => {});
+    }
+    for (const item of toggles) item.setAttribute('aria-pressed', String(item.dataset.mode === target));
+  };
+
+  if (finalJob && preview && frames) {
+    const makeToggle = (target, text) => {
+      const control = element('button', { type: 'button', class: 'secondary', 'aria-pressed': mode === target }, text);
+      control.dataset.mode = target;
+      control.addEventListener('click', () => switchMode(target));
+      toggles.push(control);
+      return control;
+    };
+    wrap.prepend(element('div', { class: 'player-tabs' }, makeToggle('final', '成片'), makeToggle('preview', 'Godot 预演帧')));
+    previewBox.hidden = mode !== 'preview';
+    wrap.append(fallback);
+  }
+  const position = element('div', { class: 'player-position', role: 'status' }, positionLabel ?? '');
+  wrap.append(position);
+
+  if (!finalJob && !(preview && frames)) {
+    wrap.append(element('div', { class: 'placeholder' }, '该方案还没有可播放的成片或预演。可先正式生产，或在方案版本里查看 Godot 预演帧。'));
+  }
+
+  const seek = seconds => {
+    const value = Math.max(0, Number(seconds) || 0);
+    lastSeconds = value;
+    if (mode === 'final' && video) {
+      video.currentTime = Math.max(0, Math.min(value, video.duration || value));
+      if (positionLabel) positionLabel.textContent = `${fmtTime(value)} · 成片`;
+      onTime(value);
+      return;
+    }
+    if (preview && frames && showPreview) {
+      if (mode !== 'preview') switchMode('preview');
+      frame = Math.round(value * fps);
+      showPreview();
+    }
+  };
+  const play = () => {
+    if (mode === 'final' && video) return video.play().catch(() => {});
+    if (preview && frames && playButton && !previewTimer) playButton.click();
+    return null;
+  };
+  const pause = () => {
+    if (video) video.pause();
+    if (previewTimer) { clearInterval(previewTimer); previewTimer = null; if (playButton) playButton.textContent = '播放预演'; }
+  };
+  const currentTime = () => (mode === 'final' && video ? video.currentTime : lastSeconds);
+  return { node: wrap, seek, play, pause, currentTime, mode: () => mode };
+}
+
+function shotDetailNode(shot) {
+  if (!shot) return muted('方案载入后可选择镜头。');
+  return element('dl', { class: 'kv' },
+    element('dt', {}, '镜头'), element('dd', {}, `${shot.id} · ${fmtTime(shot.startSeconds)}–${fmtTime(shot.endSeconds)}`),
+    element('dt', {}, '景别 / 角度'), element('dd', {}, `${shot.shotSize} · ${shot.angle}`),
+    element('dt', {}, '焦段 / 运动'), element('dd', {}, `${shot.lensMm}mm · ${shot.movement}`),
+    element('dt', {}, '时长'), element('dd', {}, `${Number(shot.durationSeconds).toFixed(1)} 秒`),
+    element('dt', {}, '动作'), element('dd', {}, shot.action),
+    element('dt', {}, '机位动机'), element('dd', {}, shot.cameraMotivation),
+    element('dt', {}, '转场'), element('dd', {}, shot.transition),
+    shot.events?.length ? element('dt', {}, '事件') : null,
+    shot.events?.length ? element('dd', {}, ...shot.events.map(event => element('div', {}, `${event.id ?? event.type} · ${event.type}${event.target ? ` → ${event.target}` : ''}`))) : null);
+}
+
+async function directorPage(ctx) {
+  const { projects, project, detail } = await resolveProject(ctx);
+  if (!detail) return card(element('h2', {}, '暂无项目'), muted('请先在项目管理中创建项目。'), group(button('前往项目管理', () => navigate({ view: 'projects' }))));
+  const jobs = await api('/api/jobs', undefined, ctx.signal);
+  const plans = detail.plans ?? [];
+  const planId = plans.some(plan => plan.id === route.plan) ? route.plan : (plans.find(plan => plan.status === 'approved')?.id ?? plans[0]?.id ?? null);
+  if (planId !== route.plan && planId) setRouteSilently({ plan: planId, shot: null, task: null, at: null, media: null });
+
+  const context = contextBar({ projects, project, detail, activeView: 'director' });
+  const flow = await flowPanel(ctx, { project, detail });
+  if (!planId) {
+    return element('div', { class: 'stack' }, context,
+      card(element('h2', {}, '还没有导演方案'),
+        muted('剧本已就绪后，可从 W2 制作流程发起导演创作，或直接使用导演服务做一次方案试验。'),
+        group(button('前往剧本工作台', () => navigate({ view: 'script', project: project.id })))),
+      flow,
+      directTaskCard(ctx, { project, detail, planRecord: null }));
+  }
+
+  const planRecord = await api(`/api/plans/${planId}`, undefined, ctx.signal);
+  const shots = shotsFromPlan(planRecord);
+  let selectedShot = shots.find(shot => shot.id === route.shot) ?? shots[0] ?? null;
+  if (selectedShot && selectedShot.id !== route.shot) setRouteSilently({ shot: selectedShot.id, at: selectedShot.startSeconds.toFixed(2) });
+
+  const finalJob = finalJobFor(jobs, planId) ?? (route.job ? jobs.find(job => job.id === route.job && job.input?.planVersionId === planId) ?? null : null);
+  const preview = planRecord.preview?.job_id && Number(planRecord.preview.frames) > 0 ? planRecord.preview : null;
+  const fps = Number(planRecord.dsl?.project?.fps) || 30;
+
+  const positionLabel = element('span', { class: 'player-position-text' }, '选择镜头或拖动播放器定位');
+  let timelineItems = [];
+  const player = buildPlayer({
+    finalJob, preview, fps,
+    at: Number(route.at) > 0 ? Number(route.at) : (selectedShot?.startSeconds ?? 0),
+    positionLabel,
+    onTime: seconds => {
+      for (const item of timelineItems) {
+        item.node.classList.toggle('active', seconds >= item.shot.startSeconds && seconds < Math.max(item.shot.endSeconds, item.shot.startSeconds + 0.01));
+      }
+    },
+  });
+
+  const shotList = element('div', { class: 'shot-list' });
+  const shotRows = new Map();
+  for (const shot of shots) {
+    const row = button(element('div', { class: 'stack' },
+      element('h3', {}, `${shot.id} · ${shot.shotSize}`),
+      element('small', { class: 'muted' }, `${Number(shot.durationSeconds).toFixed(1)}s · ${shot.movement}`),
+      element('small', {}, shot.description)),
+    () => selectShot(shot, { play: true }), 'shot-row');
+    row.dataset.shot = shot.id;
+    shotRows.set(shot.id, row);
+    shotList.append(row);
+  }
+
+  const detailBox = element('div', { id: 'shot-detail', class: 'stack' }, shotDetailNode(selectedShot));
+  const reworkShotLabel = element('strong', {}, selectedShot?.id ?? '—');
+  const reworkShotInput = element('input', { type: 'hidden', name: 'shotId', value: selectedShot?.id ?? '' });
+  const reworkCard = buildReworkCard({ planRecord, shotLabel: reworkShotLabel, shotInput: reworkShotInput });
+  const productionCard = buildProductionCard({ project, detail, planRecord });
 
   const timeline = element('div', { class: 'timeline' },
-    element('div', { class: 'muted' }, '底部时间轴（只读展示与定位；返工以选中镜头为准）'),
-    element('div', { class: 'timeline-track' }, ...shots.map(shot =>
-      element('div', { class: 'timeline-item', 'data-shot': shot.id },
-        element('strong', {}, `${shot.durationSeconds}s`),
-        element('span', {}, `${shot.id} · ${shot.description}`)))));
+    element('div', { class: 'timeline-head' },
+      element('strong', {}, '时间轴 · 点击镜头定位播放位置'),
+      positionLabel),
+    element('div', { class: 'timeline-track' }, ...shots.map(shot => {
+      const item = element('button', { type: 'button', class: 'timeline-item', 'data-shot': shot.id },
+        element('strong', {}, fmtTime(shot.startSeconds)),
+        element('span', { class: 'timeline-label' }, `${shot.id} · ${Number(shot.durationSeconds).toFixed(1)}s · ${shot.shotSize}`),
+        element('small', {}, shot.description));
+      item.addEventListener('click', () => selectShot(shot, { play: true }));
+      timelineItems.push({ shot, node: item });
+      return item;
+    })));
 
-  const dsl = planRecord?.dsl;
-  const dslInfo = dsl ? element('dl', { class: 'kv' },
-    element('dt', {}, '可编译 DSL'), element('dd', {}, `director-dsl · ${dsl.timeline?.length ?? 0} 段 · ${(planRecord.dslSha256 ?? '').slice(0, 12)}`),
-    element('dt', {}, '方案版本'), element('dd', {}, `v${planRecord.versionNo} · ${planRecord.status}`),
-    element('dt', {}, '导演任务'), element('dd', {}, planRecord.directorTaskId ?? '—'),
-    element('dt', {}, '父版本'), element('dd', {}, planRecord.parentId ? `v${planRecord.parentId}` : '首个版本')) : element('p', { class: 'muted' }, '该版本没有保存可编译 DSL。');
+  function selectShot(shot, { play = false } = {}) {
+    selectedShot = shot;
+    for (const [id, row] of shotRows) row.classList.toggle('selected', id === shot.id);
+    for (const item of timelineItems) item.node.classList.toggle('selected', item.shot.id === shot.id);
+    detailBox.replaceChildren(shotDetailNode(shot));
+    reworkShotLabel.textContent = shot.id;
+    reworkShotInput.value = shot.id;
+    player.seek(shot.startSeconds);
+    if (play) player.play();
+    setRouteSilently({ shot: shot.id, at: shot.startSeconds.toFixed(2) });
+    tell(`已定位 ${shot.id} · ${fmtTime(shot.startSeconds)}`);
+  }
+  for (const [id, row] of shotRows) row.classList.toggle('selected', id === selectedShot?.id);
+  for (const item of timelineItems) item.node.classList.toggle('selected', item.shot.id === selectedShot?.id);
 
-  const preview = planRecord?.preview;
-  const previewBlock = preview?.job_id ? element('div', { class: 'stack' },
-    element('p', { class: 'muted' }, `Godot 预演：${preview.frames ?? '?'} 帧 · root ${String(preview.hash ?? preview.frames_sha256_root ?? '').slice(0, 12)}`),
-    element('div', { class: 'media-grid' }, ...[0, Math.floor((preview.frames ?? 1) / 2), (preview.frames ?? 1) - 1].filter((v, i, a) => a.indexOf(v) === i).map(index =>
-      element('img', { src: `/api/preview/${preview.job_id}/frame/${index}`, alt: `预演帧 ${index}`, loading: 'lazy', class: 'media' })))) : null;
+  const versionPanel = await buildVersionPanel(ctx, { planRecord, plans, project, selectedShotId: selectedShot?.id });
+  const subtask = await buildSubtaskPanel(ctx, { planRecord, project, plans });
 
-  const middle = element('div', { class: 'preview-stage' },
-    selectedShot ? element('div', { class: 'stack' },
-      element('h3', {}, `${selectedShot.id} · ${selectedShot.angle} / ${selectedShot.lensMm}mm`),
-      element('p', {}, selectedShot.description),
-      element('p', { class: 'muted' }, `动作：${selectedShot.action}；机位动机：${selectedShot.cameraMotivation}；转场：${selectedShot.transition}`)
-    ) : element('span', {}, '导演方案生成后，分镜与预演信息将显示在这里。'),
-    previewBlock);
-
-  const shotDetail = selectedShot ? element('dl', { class: 'kv' },
-    element('dt', {}, '镜头景别'), element('dd', {}, selectedShot.shotSize),
-    element('dt', {}, '角度 / 焦段'), element('dd', {}, `${selectedShot.angle} · ${selectedShot.lensMm}mm`),
-    element('dt', {}, '运动'), element('dd', {}, selectedShot.movement),
-    element('dt', {}, '时长'), element('dd', {}, `${selectedShot.durationSeconds} 秒`),
-    element('dt', {}, '动作'), element('dd', {}, selectedShot.action)) : null;
-
-  const left = element('div', { class: 'bench-col' },
-    card(element('h2', {}, '分镜列表'), ...shotButtons),
-    card(element('h2', {}, '场景与资产'), ...sceneList));
-  const right = element('div', { class: 'bench-col' },
-    card(element('h2', {}, '方案概要'),
-      element('p', {}, plan?.logline ?? '（没有展示方案）'), element('p', { class: 'muted' }, plan?.visualThesis ?? ''),
-      plan?.risks?.length ? element('p', { class: 'muted' }, `风险：${plan.risks.join('；')}`) : null),
-    card(element('h2', {}, '版本与 DSL'), dslInfo),
-    card(element('h2', {}, '选中镜头属性'), shotDetail));
+  const mediaTitle = finalJob ? `成片 ${shortId(finalJob.id)}` : preview ? `Godot 预演 · ${preview.frames} 帧` : '无可播放产物';
+  const bench = element('div', { class: 'bench' },
+    element('div', { class: 'bench-col' }, card(element('h2', {}, `分镜 · ${shots.length} 个镜头`), shotList)),
+    element('div', { class: 'bench-col' },
+      card(element('h2', {}, mediaTitle), player.node,
+        finalJob ? group(button('打开成片任务与审片', () => navigate({ view: 'review', project: project.id, plan: planId, job: finalJob.id }))) : null),
+      timeline),
+    element('div', { class: 'bench-col' },
+      card(element('h2', {}, '选中镜头'), detailBox),
+      reworkCard,
+      productionCard,
+      subtask));
 
   return element('div', { class: 'stack' },
-    element('div', { class: 'bench' }, left, middle, right), timeline);
+    context,
+    planSummary({ planRecord, plan: planRecord.plan, project, finalJob, preview }),
+    bench,
+    versionPanel,
+    flow,
+    directTaskCard(ctx, { project, detail, planRecord }));
 }
 
-const STATUS_TEXT = { queued: '排队', running: '运行中', waiting_approval: '等待人工确认', succeeded: '已完成', failed: '失败', blocked: '被阻断', interrupted: '已中断', cancelled: '已取消' };
+function planSummary({ planRecord, plan, project, finalJob, preview }) {
+  return card(element('div', { class: 'stack' },
+    element('div', { class: 'actions' },
+      element('h2', {}, `方案 v${planRecord.versionNo}`),
+      pill(planRecord.status, planRecord.status === 'approved' ? 'ok' : 'warn'),
+      pill(`来源 ${planRecord.source}`, 'neutral'),
+      planRecord.parentId ? pill('子方案', 'info') : null,
+      finalJob ? pill('已有成片', 'ok') : pill('无成片', 'warn')),
+    element('p', {}, plan?.logline ?? '（该版本只有可编译 DSL，没有导演展示方案）'),
+    plan?.visualThesis ? muted(plan.visualThesis) : null,
+    element('dl', { class: 'kv' },
+      element('dt', {}, '导演任务'), element('dd', {}, planRecord.directorTaskId ?? '—'),
+      element('dt', {}, 'DSL'), element('dd', {}, `${planRecord.dsl?.timeline?.length ?? 0} 段 · ${shortId(planRecord.dslSha256 ?? '', 12)}`),
+      element('dt', {}, '预演'), element('dd', {}, preview ? `${preview.frames} 帧 · 真实 Godot · ${shortId(preview.hash ?? '', 12)}` : '无预演记录'),
+      element('dt', {}, '成片'), element('dd', {}, finalJob ? `${shortId(finalJob.id)} · ${jobStage(finalJob)}` : '尚未生成成片'))));
+}
 
-function flowPanel(detail) {
-  const job = state.flow?.task;
-  const stages = job?.stages ?? {};
-  const gate = job?.status === 'waiting_approval' ? job : null;
-  const planVersionId = stages.plan_save?.data?.plan_version_id ?? null;
-  const directorTaskId = stages.director_plan?.data?.director_task_id ?? null;
-  const chainTaskId = state.chainTaskId ?? null;
-  const startForm = form(async data => {
+function buildProductionCard({ project, detail, planRecord }) {
+  if (planRecord.status !== 'approved') {
+    return card(element('h2', {}, '正式生产'),
+      element('p', { class: 'notice' }, '该方案尚未确认。正式生产门禁会拒绝草稿方案；请先在 W2 人工确认处通过方案。'));
+  }
+  return card(element('h2', {}, '正式生产'),
+    muted('使用当前已确认方案版本的 DSL 生产；后端会再次校验方案归属与 DSL 一致性。'),
+    group(button('按当前方案正式生产', async () => {
+      const plan = await api(`/api/plans/${planRecord.id}`);
+      if (!plan.dsl?.timeline?.length) throw new Error('当前版本没有可编译 DSL');
+      const scriptBody = detail.scripts.find(script => script.id === plan.scriptVersionId)?.body ?? '';
+      const job = await api('/api/jobs', {
+        id: crypto.randomUUID(), mode: 'import', dsl: plan.dsl,
+        projectId: plan.projectId, scriptVersionId: plan.scriptVersionId, planVersionId: plan.id,
+        directorTaskId: plan.directorTaskId, outputLayout: 'portrait',
+        brief: plan.plan?.logline ?? '方案生产', script: scriptBody,
+        voice: '自然的普通话，语速适中。',
+      });
+      navigate({ view: 'runs', project: project.id, plan: plan.id, job: job.id });
+      tell(`生产任务 ${job.id} 已提交`);
+    }, 'primary')));
+}
+
+function buildReworkCard({ planRecord, shotLabel, shotInput }) {
+  const parentTask = planRecord.directorTaskId;
+  const note = parentTask
+    ? muted(`父任务 ${parentTask}。提交后生成子任务，再从子任务保存子方案；父方案 v${planRecord.versionNo} 保留可切回。`)
+    : element('p', { class: 'notice' }, '该方案没有关联导演任务，无法从工作台提交镜头返工。请先发起导演任务或 W2 制作流程。');
+  return card(element('h2', {}, '镜头级返工'),
+    element('p', {}, '选中镜头：', shotLabel, element('span', { class: 'muted' }, '（点击左侧分镜或时间轴切换）')),
+    note,
+    form(submit('提交镜头返工'), async data => {
+      if (!parentTask) throw new Error('该方案没有关联导演任务');
+      const shotId = String(data.get('shotId') ?? '').trim();
+      const feedback = String(data.get('feedback') ?? '').trim();
+      if (shotId.length < 4) throw new Error('请先选择一个镜头');
+      if (feedback.length < 4) throw new Error('返工意见至少 4 个字');
+      const idempotencyKey = `rework:${planRecord.id}:${shotId}:${hashText(feedback)}`;
+      const started = await api(`/api/director/tasks/${parentTask}/rework`, {
+        shotId, instruction: feedback, idempotencyKey, parentPlanId: planRecord.id, title: `返工 ${shotId}`,
+      });
+      if (started.available === false) throw new Error(started.error);
+      const childTaskId = started.task.id;
+      navigate({ view: 'director', project: planRecord.projectId, plan: planRecord.id, shot: shotId, task: childTaskId });
+      tell(`返工子任务 ${childTaskId} 已创建（父任务 ${parentTask}）`);
+    }, shotInput,
+      field('返工意见（自然语言，可指定时长 / 景别 / 动作）', area('feedback', '', 4)),
+      element('small', { class: 'muted' }, '重复点击会用同一个幂等键提交；后端按幂等键复用同一子任务（待 H 落地后验收）。')));
+}
+
+async function buildSubtaskPanel(ctx, { planRecord, project, plans }) {
+  const taskId = route.task;
+  if (!taskId) {
+    const children = (plans ?? []).filter(plan => plan.parentId === planRecord.id);
+    if (!children.length) return null;
+    return card(element('h2', {}, '子方案'),
+      muted('由返工产生，父方案仍保留。'),
+      element('div', { class: 'table-list' }, ...children.map(child => button(
+        `子方案 v${child.versionNo} · ${child.status} · 父任务 ${shortId(child.directorTaskId ?? '')}`,
+        () => navigate({ view: 'director', project: planRecord.projectId, plan: child.id, shot: null, at: null, task: null }), 'item'))));
+  }
+  const stateLabel = element('strong', {}, '加载中…');
+  const stateDetail = element('small', { class: 'muted' }, taskId);
+  const saveButton = button('保存为子方案', async () => {
+    const saved = await api('/api/plans/from-director', {
+      directorTaskId: taskId, projectId: planRecord.projectId, scriptVersionId: planRecord.scriptVersionId ?? null, parentPlanId: planRecord.id,
+    });
+    navigate({ view: 'director', project: planRecord.projectId, plan: saved.id, shot: route.shot, task: null, at: route.at });
+    tell(`子方案 v${saved.versionNo} 已保存；父方案 v${planRecord.versionNo} 仍可切回`);
+  }, 'primary');
+  saveButton.disabled = true;
+  const cancelButton = button('取消子任务', async () => {
+    await api(`/api/director/tasks/${taskId}/cancel`, {});
+    tell('子任务取消请求已提交');
+  });
+  let approved = false;
+  async function refresh() {
+    try {
+      const current = await api(`/api/director/tasks/${taskId}`, undefined, ctx.signal);
+      if (current.available === false) {
+        stateLabel.textContent = '导演服务不可用';
+        stateDetail.textContent = current.error ?? '导演 Agent 未启动';
+        return true;
+      }
+      const task = current.task;
+      stateLabel.textContent = `${task.state} · ${task.phase ?? ''}`;
+      stateDetail.textContent = `父任务 ${task.parentTaskId ?? '—'} · 方案 v${task.planVersion ?? '—'} · 更新 ${fmtDate(task.updatedAt)}`;
+      if (task.state === 'awaiting_review' && !approved) {
+        await api(`/api/director/tasks/${taskId}/review`, { decision: 'approve', notes: '工作台确认返工方案', reviewer: 'workbench' });
+        approved = true;
+        tell('返工方案已提交导演复核通过，等待结果产物');
+      }
+      saveButton.disabled = !['succeeded', 'awaiting_review'].includes(task.state);
+      return !['queued', 'running', 'awaiting_review'].includes(task.state);
+    } catch (error) {
+      if (error.name === 'AbortError') return true;
+      stateLabel.textContent = '读取失败';
+      stateDetail.textContent = error.message;
+      return true;
+    }
+  }
+  const finished = await refresh();
+  if (!finished) {
+    const tick = async () => {
+      if (ctx.version !== pageVersion) return;
+      const done = await refresh();
+      if (!done) schedule(tick, 3000);
+    };
+    schedule(tick, 3000);
+  }
+  return card(element('h2', {}, '返工子任务跟踪'),
+    element('div', { class: 'subtask-line' }, element('span', {}, '状态'), stateLabel),
+    stateDetail,
+    group(button('刷新子任务', () => refresh()), saveButton, cancelButton));
+}
+
+async function buildVersionPanel(ctx, { planRecord, plans, project, selectedShotId }) {
+  let parent = planRecord.parentId ? plans.find(plan => plan.id === planRecord.parentId) : null;
+  if (planRecord.parentId && !parent) parent = await api(`/api/plans/${planRecord.parentId}`, undefined, ctx.signal).catch(() => null);
+  const children = plans.filter(plan => plan.parentId === planRecord.id);
+  const diff = planRecord.parentId ? await api(`/api/plans/${planRecord.id}/diff`, undefined, ctx.signal).catch(() => null) : null;
+  const noteShots = [...new Set(String(planRecord.reviewNotes ?? '').match(/shot-[0-9a-z-]+/g) ?? [])];
+
+  return card(element('h2', {}, '方案版本、父子关系与复核意见'),
+    element('dl', { class: 'kv' },
+      element('dt', {}, '当前版本'), element('dd', {}, `v${planRecord.versionNo} · ${planRecord.status} · ${planRecord.source}`),
+      element('dt', {}, '父方案'), element('dd', {}, parent ? `v${parent.versionNo} · ${parent.status}` : '首个版本'),
+      element('dt', {}, '子方案'), element('dd', {}, children.length ? children.map(child => `v${child.versionNo}(${child.status})`).join('、') : '无')),
+    group(parent ? button(`查看父方案 v${parent.versionNo}`, () => navigate({ view: 'director', project: project.id, plan: parent.id, shot: null, at: null, task: null }), 'primary') : null,
+      ...children.map(child => button(`查看子方案 v${child.versionNo}`, () => navigate({ view: 'director', project: project.id, plan: child.id, shot: null, at: null, task: null }))),
+      button('按当前方案重新出片', () => navigate({ view: 'director', project: project.id, plan: planRecord.id, shot: null, at: null, job: null }))),
+    diff ? element('div', { class: 'diff-list' },
+      element('strong', {}, '与父版本的差异'),
+      element('p', { class: 'muted' }, `新增 ${diff.added.length} · 删除 ${diff.removed.length} · 修改 ${diff.changed.length}。${diff.note ?? ''}`),
+      diff.changed.length ? element('p', {}, `修改条目：${diff.changed.join('、')}`) : null,
+      selectedShotId && diff.changed.includes(selectedShotId) ? pill(`当前选中 ${selectedShotId} 已变化`, 'info') : null) : null,
+    planRecord.reviewNotes ? element('div', { class: 'stack' },
+      element('strong', {}, '独立复核意见'),
+      element('pre', {}, planRecord.reviewNotes),
+      noteShots.length ? group(...noteShots.map(shotId => button(`定位 ${shotId}`, () => {
+        const target = shotsFromPlan(planRecord).find(shot => shot.id === shotId);
+        if (!target) { tell(`当前 DSL 中没有 ${shotId}`); return; }
+        navigate({ view: 'director', project: project.id, plan: planRecord.id, shot: shotId, at: target.startSeconds.toFixed(2) });
+      }))) : null) : muted('该版本没有保存复核意见。'));
+}
+
+async function flowPanel(ctx, { project, detail }) {
+  const flowTaskId = route.flow ?? null;
+  const startForm = form(submit('提交到 n8n 导演创作（W2）'), async data => {
     const script = data.get('script') ?? '';
     const lines = script.split('\n').map(line => line.trim()).filter(Boolean);
     if (!data.get('brief').trim() && !lines.length) throw new Error('请填写创作需求或台词');
     const started = await api('/api/ops/tasks', {
-      workflow_id: 'W2', project_id: state.projectId,
+      workflow_id: 'W2', project_id: project.id,
       input: {
-        title: data.get('title') || detail.name,
-        brief: data.get('brief'), script, lines,
-        script_version_id: state.scriptId, assets: [],
+        title: data.get('title') || detail.name, brief: data.get('brief'), script, lines,
+        script_version_id: route.script ?? detail.scripts[0]?.id ?? null, assets: [],
         output_layout: 'portrait', voice: data.get('voice'),
       },
     });
-    state.flowTaskId = started.task.task_id;
-    state.chainTaskId = null;
-    state.flow = { task: started.task };
+    navigate({ view: 'director', project: project.id, plan: null, shot: null, flow: started.task.task_id });
     tell(`W2 已提交：${started.task.task_id}（n8n ${started.n8n}）`);
-    await show('director');
-    watchFlow();
   },
     field('方案标题', input('title', { value: detail.name, maxlength: '200' })),
     field('创作需求（15–30 秒竖屏）', area('brief', detail.brief ?? '', 5)),
-    field('台词（每行一句，可留空）', area('script', detail.scripts.find(s => s.id === state.scriptId)?.body ?? '', 4)),
-    field('配音指导', input('voice', { value: '自然的普通话，语速适中，情绪克制。' })),
-    group(submit('提交到 n8n 导演创作（W2）')));
+    field('台词（每行一句，可留空）', area('script', detail.scripts.find(item => item.id === (route.script ?? detail.scripts[0]?.id))?.body ?? '', 4)),
+    field('配音指导', input('voice', { value: '自然的普通话，语速适中，情绪克制。' })));
 
-  const stageStrip = job ? element('div', { class: 'stage-strip' }, ...Object.entries(stages).map(([name, stage]) =>
-    element('div', { class: 'stage', 'data-state': stage.status }, name, element('small', {}, STATUS_TEXT[stage.status] ?? stage.status)))) : null;
+  if (!flowTaskId) {
+    return card(element('h2', {}, '从剧本发起导演创作（n8n W2）'),
+      muted('工作台只提交需求；W2 由 n8n 调调度适配器，再调独立导演服务的异步任务。'),
+      element('details', {}, element('summary', {}, '展开 W2 提交表单'), startForm));
+  }
 
-  const gateBlock = gate ? card(element('h3', {}, '人工确认方案'),
+  let flow = null;
+  try { flow = await api(`/api/ops/tasks/${flowTaskId}`, undefined, ctx.signal); } catch (error) {
+    if (error.name === 'AbortError') throw error;
+    return card(element('h2', {}, 'W2 制作流程'), element('p', { class: 'notice' }, `调度适配器不可用：${error.message}`), group(button('重试读取', () => draw())));
+  }
+  const task = flow.task;
+  const stageStrip = element('div', { class: 'stage-strip' }, ...Object.entries(task.stages ?? {}).map(([name, stage]) =>
+    element('div', { class: 'stage', 'data-state': stage.status }, name, element('small', {}, STATUS_TEXT[stage.status] ?? stage.status))));
+  const planVersionId = task.stages?.plan_save?.data?.plan_version_id ?? null;
+  const directorTaskId = task.stages?.director_plan?.data?.director_task_id ?? null;
+  const gate = task.status === 'waiting_approval' ? task : null;
+  const chainTaskId = task.stages?.confirm?.data?.chain_task_id ?? task.side_effect?.chain_task_id ?? null;
+  const studioJobId = task.stages?.prepare?.data?.job_id ?? null;
+
+  const confirmBlock = gate ? card(element('h3', {}, '人工确认方案'),
     element('p', {}, gate.confirm?.prompt ?? '请确认导演方案与 Godot 预演帧。'),
-    planVersionId ? element('p', { class: 'muted' }, `方案版本 ${planVersionId} · 导演任务 ${directorTaskId ?? '—'}`) : null,
-    form(async data => {
-      const result = await api(`/api/ops/tasks/${state.flowTaskId}/confirm`, { approve: true, notes: data.get('notes') ?? '' });
-      state.chainTaskId = result.side_effect?.chain_task_id ?? null;
-      if (state.chainTaskId) state.flowTaskId = state.chainTaskId;
-      tell(`方案已确认，生产任务 ${state.chainTaskId ?? '未创建'}`);
-      await show('director');
-      watchFlow();
-    }, field('确认备注', input('notes', { placeholder: '例如：预演帧通过，按此版本生产' })), group(submit('确认并进入生产'))),
-    form(async data => {
-      await api(`/api/ops/tasks/${job.task_id}/confirm`, { approve: false, notes: data.get('notes') || '方案未通过' });
-      await show('director');
-    }, field('驳回意见', input('notes', { required: true })), submit('驳回方案'))) : null;
+    planVersionId ? muted(`方案版本 ${planVersionId}${directorTaskId ? ` · 导演任务 ${directorTaskId}` : ''}`) : null,
+    form(submit('确认并进入生产'), async data => {
+      const result = await api(`/api/ops/tasks/${flowTaskId}/confirm`, { approve: true, notes: data.get('notes') ?? '' });
+      const chain = result.side_effect?.chain_task_id ?? null;
+      navigate({ view: 'director', project: project.id, plan: planVersionId, shot: null, flow: chain ?? flowTaskId });
+      tell(`方案已确认${chain ? `，生产任务 ${chain}` : ''}`);
+    }, field('确认备注', input('notes', { placeholder: '例如：预演帧通过，按此版本生产' }))),
+    form(submit('驳回方案'), async data => {
+      await api(`/api/ops/tasks/${flowTaskId}/confirm`, { approve: false, notes: data.get('notes') || '方案未通过' });
+      navigate({ view: 'director', project: project.id, plan: planVersionId, shot: null, flow: flowTaskId });
+    }, field('驳回意见', input('notes', { required: true })))) : null;
 
-  const chainInfo = chainTaskId && state.flow?.task?.task_id === chainTaskId ? state.flow.task : null;
-  const studioJobId = chainInfo?.stages?.prepare?.data?.job_id ?? null;
-  const chainBlock = chainInfo ? card(element('h3', {}, '生产任务'),
-    element('p', { class: 'muted' }, `W4 ${chainTaskId} · ${STATUS_TEXT[chainInfo.status] ?? chainInfo.status}`),
-    studioJobId ? group(button('打开生产记录与成片', () => openRun(studioJobId))) : null) : null;
+  const errorBlock = ['failed', 'blocked', 'interrupted'].includes(task.status) ? element('div', { class: 'stack' },
+    element('p', { class: 'notice' }, `${task.error_code ?? ''} ${task.error ?? ''}`),
+    group(button('从失败阶段重试', async () => {
+      await api(`/api/ops/tasks/${flowTaskId}/retry`, {});
+      await api(`/api/ops/tasks/${flowTaskId}/run`, {});
+      draw();
+    }))) : null;
 
-  const errorBlock = job && ['failed', 'blocked', 'interrupted'].includes(job.status) ? element('div', { class: 'stack' },
-    element('p', { class: 'notice' }, `${job.error_code ?? ''} ${job.error ?? ''}`),
-    group(button('从失败阶段重试', async () => { await api(`/api/ops/tasks/${job.task_id}/retry`, {}); await api(`/api/ops/tasks/${job.task_id}/run`, {}); await show('director'); watchFlow(); }))) : null;
-
-  return card(element('h2', {}, '制作流程（n8n · 真实导演 Agent）'),
-    element('p', { class: 'muted' }, '工作台只提交需求；W2 由 n8n 调调度适配器，再调独立导演服务的异步任务。导演任务号会保存，重试沿原任务续查。'),
-    startForm,
-    job ? element('div', { class: 'stack' },
-      element('p', {}, `W2 ${job.task_id} · ${STATUS_TEXT[job.status] ?? job.status} · 当前阶段 ${job.current_stage ?? '—'}`), stageStrip,
-      directorTaskId ? element('p', { class: 'muted' }, `导演任务 ${directorTaskId}`) : null,
-      planVersionId ? group(button('载入已保存方案', async () => { state.planId = planVersionId; state.result = null; await show('director'); })) : null,
-      gateBlock, chainBlock, errorBlock,
-      group(button('刷新流程状态', () => show('director')))) : null);
-}
-
-async function watchFlow() {
-  const version = pageVersion;
-  for (;;) {
-    await new Promise(resolve => setTimeout(resolve, 3000));
-    if (pageVersion !== version || !state.flowTaskId) return;
+  const tick = async () => {
+    if (ctx.version !== pageVersion) return;
     try {
-      const current = await api(`/api/ops/tasks/${state.flowTaskId}`);
-      state.flow = current;
-      await show('director');
-      if (['succeeded', 'failed', 'blocked', 'interrupted', 'cancelled', 'waiting_approval'].includes(current.task.status)) return;
-    } catch (error) { tell(error.message); return; }
-  }
+      const current = await api(`/api/ops/tasks/${flowTaskId}`, undefined, ctx.signal);
+      if (current.task.status !== task.status || current.task.current_stage !== task.current_stage) { draw(); return; }
+    } catch { /* 保留手动刷新 */ }
+    schedule(tick, 4000);
+  };
+  schedule(tick, 4000);
+
+  return card(element('h2', {}, 'W2 制作流程'),
+    element('p', {}, `W2 ${task.task_id} · ${STATUS_TEXT[task.status] ?? task.status} · 当前阶段 ${task.current_stage ?? '—'}`),
+    stageStrip,
+    directorTaskId ? muted(`导演任务 ${directorTaskId}`) : null,
+    planVersionId ? group(button('载入已保存方案', () => navigate({ view: 'director', project: project.id, plan: planVersionId, shot: null, flow: null }))) : null,
+    chainTaskId ? group(button('打开生产任务', () => navigate({ view: 'runs', project: project.id, plan: planVersionId, job: studioJobId }))) : null,
+    confirmBlock, errorBlock,
+    group(button('刷新流程状态', () => draw())));
 }
 
-async function savePlanFromDirector(directorTaskId, parentPlanId) {
-  const saved = await api('/api/plans/from-director', {
-    directorTaskId, projectId: state.projectId, scriptVersionId: state.scriptId, parentPlanId: parentPlanId ?? null,
-  });
-  state.planId = saved.id;
-  return saved;
-}
-
-async function director() {
-  const { detail, projectsList } = await loadDirectorContext();
-  const projectSelect = element('select', { 'aria-label': '选择项目' },
-    ...projectsList.map(p => element('option', { value: p.id, selected: p.id === state.projectId }, p.name)));
-  projectSelect.addEventListener('change', () => { state.projectId = projectSelect.value; state.scriptId = null; state.planId = null; state.result = null; state.flow = null; state.flowTaskId = null; show('director'); });
-
-  const scriptOptions = detail.scripts.map(s => element('option', { value: s.id, selected: s.id === state.scriptId }, `剧本 v${s.versionNo} · ${s.title}`));
-  const scriptSelect = element('select', { 'aria-label': '选择剧本版本' }, ...scriptOptions);
-  scriptSelect.addEventListener('change', () => { state.scriptId = scriptSelect.value || null; show('director'); });
-
-  const planOptions = detail.plans.map(p => element('option', { value: p.id, selected: p.id === state.planId }, `方案 v${p.versionNo} · ${p.source}${p.status === 'approved' ? ' · 已确认' : ''}`));
-  const planSelect = element('select', { 'aria-label': '选择导演方案版本' }, ...planOptions);
-  planSelect.addEventListener('change', () => { state.planId = planSelect.value || null; state.result = null; show('director'); });
-
-  const contextCard = card(element('h2', {}, '项目与版本'),
-    element('div', { class: 'asset-fields' },
-      field('项目', projectSelect), field('剧本版本', scriptSelect), field('方案版本', planSelect)));
-
-  // 已持久化方案版本载入：展示方案取 plan，编译文档取 dsl，两者分开。
-  if (!state.result && state.planId) {
-    const planRecord = await api(`/api/plans/${state.planId}`);
-    state.result = { plan: planRecord.plan, planRecord };
-  }
-
-  const agentCard = card(element('h2', {}, '单次导演任务（工作台直连导演服务）'),
-    element('p', { class: 'muted' }, '用于快速试验一条方案；正式生产请用下方 n8n 制作流程。模型绑定来自“模型与 Agent 管理”，未绑定会如实报错。'),
-    form(async data => {
+function directTaskCard(ctx, { project, detail, planRecord }) {
+  const taskId = route.task && !planRecord ? route.task : null;
+  const cardNode = card(element('h2', {}, '单次导演任务（直连导演服务）'),
+    muted(taskId ? `任务 ${taskId} 运行中；成功后会保存为方案版本。` : '用于快速试验一条方案；正式生产请用 W2 制作流程或方案版本。'),
+    form(submit('发起导演方案'), async data => {
       const payload = {
         title: data.get('title') || detail.name, brief: data.get('brief'), script: data.get('script') || null,
-        mode: 'api', reviewRequired: false, productionId: state.projectId,
-        tags: ['workbench', state.projectId], idempotencyKey: `studio:${state.projectId}:${crypto.randomUUID()}`,
+        mode: 'api', reviewRequired: false, productionId: project.id,
+        tags: ['workbench', project.id], idempotencyKey: `studio:${project.id}:${hashText(`${data.get('brief')}|${data.get('script')}`)}`,
       };
       const started = await api('/api/director/tasks', payload);
-      if (started.available === false) { tell(started.error ?? '导演 Agent 暂不可用'); return; }
-      state.taskId = started.task.id;
-      state.basePlanId = state.planId;
-      await pollDirectorTask();
-    },
-      field('方案标题', input('title', { maxlength: '200' })),
-      field('创作需求 / 剧本要点', area('brief', detail.brief ?? '', 5)),
-      field('台词（每行一句，可留空）', area('script', detail.scripts.find(s => s.id === state.scriptId)?.body ?? '', 4)),
-      group(submit('发起导演方案'))));
-
-  const revisionCard = card(element('h2', {}, '镜头级返工（导演服务 /rework）'),
-    element('p', { class: 'muted' }, `选中镜头：${state.selectedShot ?? '（方案载入后可选）'}。意见会作为新任务提交，保留父版本，不覆盖旧画面。`),
-    form(async data => {
-      if (!state.taskId) throw new Error('请先发起一次导演方案任务，或在制作流程中等待方案产出');
-      if (!state.selectedShot) throw new Error('请先在左侧分镜列表选中一个镜头');
-      const started = await api(`/api/director/tasks/${state.taskId}/rework`, { shotId: state.selectedShot, instruction: data.get('feedback') });
       if (started.available === false) throw new Error(started.error);
-      state.basePlanId = state.planId;
-      state.taskId = started.task.id;
-      tell(`返工任务 ${state.taskId} 已创建（父任务 ${started.parentTaskId}）`);
-      await pollDirectorTask();
-    }, field('针对选中镜头的修改意见', area('feedback', '', 4)), group(submit('提交镜头返工'))));
+      navigate({ view: 'director', project: project.id, plan: null, shot: null, task: started.task.id });
+      tell(`导演任务 ${started.task.id} 已提交`);
+    },
+      field('方案标题', input('title', { value: detail.name, maxlength: '200' })),
+      field('创作需求 / 剧本要点', area('brief', detail.brief ?? '', 5)),
+      field('台词（每行一句，可留空）', area('script', detail.scripts.find(item => item.id === (route.script ?? detail.scripts[0]?.id))?.body ?? '', 4))));
 
-  const newCut = state.result?.planRecord?.dsl ? button('按当前方案重新出片', async () => {
-    const plan = await api(`/api/plans/${state.planId}`);
-    if (!plan.dsl?.timeline?.length) throw new Error('当前版本没有可编译 DSL');
-    const scriptBody = detail.scripts.find(s => s.id === plan.scriptVersionId)?.body ?? '';
-    const job = await api('/api/jobs', {
-      id: crypto.randomUUID(), mode: 'import', dsl: plan.dsl,
-      projectId: plan.projectId, scriptVersionId: plan.scriptVersionId, planVersionId: plan.id,
-      directorTaskId: plan.directorTaskId, outputLayout: 'portrait',
-      brief: plan.plan?.logline ?? '镜头返工版本', script: scriptBody,
-      voice: '自然的普通话，语速适中。',
-    });
-    await openRun(job.id);
-  }, 'primary') : null;
-
-  const planBody = state.result?.plan || state.result?.planRecord
-    ? planPanel(state.result.plan, state.result.planRecord)
-    : element('div', { class: 'placeholder' }, state.taskId ? '导演任务运行中，请稍候刷新。' : '当前没有载入方案版本。发起导演方案，或选择上方已保存的方案版本。');
-
-  return element('div', { class: 'stack' }, contextCard, flowPanel(detail), planBody, agentCard, revisionCard, newCut ? group(newCut) : null);
-}
-
-async function pollDirectorTask() {
-  clearInterval(directorRefresh);
-  await new Promise(resolve => {
-    const version = pageVersion;
-    directorRefresh = setInterval(async () => {
-      if (pageVersion !== version || !state.taskId) return resolve();
+  if (taskId) {
+    const state = element('strong', {}, '加载中…');
+    const detailLine = element('small', { class: 'muted' }, '');
+    const poll = async () => {
       try {
-        const current = await api(`/api/director/tasks/${state.taskId}`);
-        if (current.available === false) { clearInterval(directorRefresh); tell(current.error); return resolve(); }
+        const current = await api(`/api/director/tasks/${taskId}`, undefined, ctx.signal);
+        if (current.available === false) { state.textContent = '导演服务不可用'; detailLine.textContent = current.error ?? ''; return true; }
         const task = current.task;
+        state.textContent = `${task.state} · ${task.phase ?? ''}`;
+        detailLine.textContent = `父任务 ${task.parentTaskId ?? '—'} · 方案 v${task.planVersion ?? '—'} · ${fmtDate(task.updatedAt)}`;
         if (['awaiting_review', 'succeeded'].includes(task.state)) {
-          const result = await api(`/api/director/tasks/${state.taskId}/result`);
-          const plan = result.result?.plan ?? null;
-          if (task.state === 'awaiting_review') {
-            // 导演服务要求人工评审时，工作台显式通过，避免任务长期悬空。
-            await api(`/api/director/tasks/${state.taskId}/review`, { decision: 'approve', notes: '工作台确认方案', reviewer: 'workbench' });
-          }
-          const saved = await savePlanFromDirector(state.taskId, state.basePlanId ?? null);
-          state.result = { plan, planRecord: saved, director: result.result ?? null };
-          clearInterval(directorRefresh);
-          await show('director');
-          resolve();
-        } else if (['failed', 'cancelled', 'timed_out'].includes(task.state)) {
-          clearInterval(directorRefresh);
-          tell(`导演任务 ${task.id} ${task.state}：${task.failure?.message ?? '未返回原因'}${task.failure?.retryable ? '（可重新提交）' : ''}`);
-          resolve();
+          await api(`/api/director/tasks/${taskId}/result`, undefined, ctx.signal);
+          const saved = await api('/api/plans/from-director', {
+            directorTaskId: taskId, projectId: project.id, scriptVersionId: route.script ?? detail.scripts[0]?.id ?? null,
+            parentPlanId: planRecord?.id ?? null,
+          });
+          navigate({ view: 'director', project: project.id, plan: saved.id, shot: null, task: null });
+          tell(`方案 v${saved.versionNo} 已保存`);
+          return true;
         }
-      } catch (error) { clearInterval(directorRefresh); tell(error.message); resolve(); }
-    }, 2000);
-  });
+        if (['failed', 'cancelled', 'timed_out'].includes(task.state)) {
+          tell(`导演任务 ${task.id} ${task.state}：${task.failure?.message ?? '未返回原因'}`);
+          return true;
+        }
+      } catch (error) {
+        if (error.name === 'AbortError') return true;
+        state.textContent = '读取失败'; detailLine.textContent = error.message; return true;
+      }
+      schedule(poll, 2500);
+      return false;
+    };
+    cardNode.append(element('div', { class: 'stack' }, element('div', { class: 'subtask-line' }, element('span', {}, '状态'), state),
+      detailLine, group(button('刷新导演任务', () => poll()), button('取消任务', async () => { await api(`/api/director/tasks/${taskId}/cancel`, {}); tell('取消请求已提交'); }))));
+    poll();
+  }
+  return cardNode;
 }
 
-/* ---------------- 素材工作台（沿用现有实现） ---------------- */
+/* ---------------- 素材工作台 ---------------- */
 
-async function resourceLibrary() {
-  const records = await api('/api/resources');
+function assetMetaRows(item) {
+  const source = item.source ?? item.origin ?? item.provenance ?? null;
+  const license = item.license ?? item.rights ?? null;
+  const actions = item.actions ?? item.descriptor?.actions ?? item.capabilities?.actions ?? null;
+  const rows = [
+    ['来源', source != null ? textValue(source) : '未登记（待 G 素材字段合入 /api/resources）'],
+    ['许可', license != null ? textValue(license) : '未登记（待 G 素材字段合入）'],
+    ['可用动作', Array.isArray(actions) ? (actions.join('、') || '—') : (actions != null ? textValue(actions) : '未登记（待 G 合入）')],
+  ];
+  if (item.descriptorStatus || item.descriptor_status) rows.push(['描述符', item.descriptorStatus ?? item.descriptor_status]);
+  if (item.blockReason || item.production_block_reason) rows.push(['阻断原因', item.production_block_reason]);
+  if (item.sha256) rows.push(['哈希', shortId(item.sha256, 16)]);
+  if (item.frames != null) rows.push(['帧数', String(item.frames)]);
+  return rows;
+}
+
+async function resourcesPage(ctx) {
+  const { projects, project, detail } = await resolveProject(ctx);
+  const records = await api('/api/resources', undefined, ctx.signal);
   const search = input('keyword', { placeholder: '搜索名称、类别或资产 ID', type: 'search', 'aria-label': '搜索素材' });
   const kind = element('select', { 'aria-label': '筛选素材类别' }, element('option', { value: '' }, '全部类别'),
     ...Object.entries({ character: '角色', prop: '道具', scene: '场景', action: '动作', 参考文件: '参考文件' }).map(([value, label]) => element('option', { value }, label)));
   const list = element('div', { class: 'media-grid' });
   function renderList() {
-    const value = search.value.trim().toLowerCase();
-    const filtered = records.filter(item => (!kind.value || item.kind === kind.value) && `${item.name} ${item.id} ${item.kind}`.toLowerCase().includes(value));
+    const keyword = search.value.trim().toLowerCase();
+    const filtered = records.filter(item => (!kind.value || item.kind === kind.value) && `${item.name} ${item.id} ${item.kind}`.toLowerCase().includes(keyword));
     list.replaceChildren(...filtered.map(item => {
       const url = '/api/resources/' + encodeURIComponent(item.id);
-      let media;
+      const meta = assetMetaRows(item);
+      let media = null;
       if (item.thumbnail) media = element('img', { src: item.thumbnail, alt: item.name, class: 'media asset-preview', loading: 'lazy' });
       if (/^\.(png|jpe?g|gif|webp)$/.test(item.suffix)) media = element('img', { src: url, alt: item.name, class: 'media', loading: 'lazy' });
       if (/^\.(wav|mp3)$/.test(item.suffix)) media = element('audio', { src: url, controls: true, preload: 'none' });
       if (item.suffix === '.mp4') media = element('video', { src: url, controls: true, preload: 'none', class: 'media' });
       return card(media, element('h3', {}, item.name), element('small', { class: 'muted' }, item.id),
-        element('span', { class: 'pill' }, item.archived ? '已归档' : item.production ? '可用版本' : '参考文件'),
-        form(async data => {
+        element('div', { class: 'actions' }, pill(item.archived ? '已归档' : item.production ? '可用版本' : '参考文件', item.archived ? 'neutral' : item.production ? 'ok' : 'warn'),
+          item.kind ? pill(item.kind, 'neutral') : null),
+        element('dl', { class: 'kv' }, ...meta.map(([label, value]) => [element('dt', {}, label), element('dd', {}, value)])),
+        form(submit('保存'), async data => {
           const result = await api(url, { ...Object.fromEntries(data), archived: data.has('archived'), voiceAllowed: data.has('voiceAllowed') });
           Object.assign(item, result);
           renderList();
+          tell('素材信息已保存');
         }, field('名称', input('name', { value: item.name, required: true })), field('标签与备注', input('notes', { value: item.notes ?? '' })),
         field('归档', input('archived', { type: 'checkbox', checked: item.archived })),
-        item.suffix === '.wav' ? field('我有权将此录音用于生成音色', input('voiceAllowed', { type: 'checkbox', checked: item.voiceAllowed })) : null,
-        submit('保存')));
+        item.suffix === '.wav' ? field('我有权将此录音用于生成音色', input('voiceAllowed', { type: 'checkbox', checked: item.voiceAllowed })) : null));
     }));
-    if (!filtered.length) list.append(element('p', { class: 'muted' }, '没有匹配的素材。'));
+    if (!filtered.length) list.append(muted('没有匹配的素材。'));
   }
   search.addEventListener('input', renderList);
   kind.addEventListener('change', renderList);
   renderList();
-  return element('div', { class: 'stack' }, card(form(async data => {
-    const file = data.get('file');
-    if (!file.size || file.size > 8 * 1024 * 1024) throw new Error('请选择 8 MiB 以内的文件');
-    const base64 = await new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result.split(',')[1]);
-      reader.onerror = reject;
-      reader.readAsDataURL(file);
-    });
-    records.unshift(await api('/api/resources', { filename: file.name, base64 }));
-    renderList();
-    tell('参考文件已保存');
-  }, group(input('file', { type: 'file', required: true, accept: 'image/png,image/jpeg,image/gif,image/webp,audio/wav,audio/mpeg,video/mp4' }), submit('上传参考文件')))),
-  element('div', { class: 'asset-fields' }, search, kind), list);
+  return element('div', { class: 'stack' },
+    contextBar({ projects, project, detail, activeView: 'resources' }),
+    card(element('h2', {}, '上传参考文件'), form(submit('上传参考文件'), async data => {
+      const file = data.get('file');
+      if (!file.size || file.size > 8 * 1024 * 1024) throw new Error('请选择 8 MiB 以内的文件');
+      const base64 = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.split(',')[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+      records.unshift(await api('/api/resources', { filename: file.name, base64 }));
+      renderList();
+      tell('参考文件已保存');
+    }, group(input('file', { type: 'file', required: true, accept: 'image/png,image/jpeg,image/gif,image/webp,audio/wav,audio/mpeg,audio/mp4,image/png' })))),
+    element('div', { class: 'asset-fields' }, search, kind), list);
 }
 
 /* ---------------- 审片工作台 ---------------- */
 
-async function reviewPage() {
-  const jobs = await api('/api/jobs');
-  const list = element('div', { class: 'table-list' });
-  for (const job of jobs) {
-    list.append(card(
-      element('div', { class: 'actions' }, element('h3', {}, (job.input.brief || '生产任务').slice(0, 32)),
-        element('span', { class: 'pill' }, statusLabel[job.status] ?? job.status),
-        element('span', { class: 'pill' }, `${(job.notes ?? []).length} 条意见`)),
-      group(button('打开任务与审片记录', () => openRun(job.id)))));
+function parseSeconds(value) {
+  const text = String(value ?? '').trim();
+  if (!text) return NaN;
+  if (text.includes(':')) {
+    const parts = text.split(':').map(Number);
+    if (parts.some(part => !Number.isFinite(part))) return NaN;
+    return parts.reduce((total, part) => total * 60 + part, 0);
   }
-  return element('div', { class: 'stack' },
-    card(element('h2', {}, '人工审片'),
-      element('p', {}, '选中生产任务后，可在任务详情中查看画面、配音与字幕，保存时间段审片意见。'),
-      element('p', { class: 'muted' }, '多模态艺术评审 Agent 属于后续阶段；当前工作台不展示为已实现。')),
-    list.length ? list : element('p', { class: 'muted' }, '暂无生产任务记录。'));
+  return Number.parseFloat(text);
 }
 
-/* ---------------- 训练与优化（规划占位） ---------------- */
+async function reviewPage(ctx) {
+  const projects = await api('/api/projects', undefined, ctx.signal);
+  const jobs = await api('/api/jobs', undefined, ctx.signal);
+  if (!projects.length) return card(muted('暂无项目。'));
+  const planJobs = jobs.filter(job => job.input?.planVersionId === route.plan);
+  let jobId = jobs.some(job => job.id === route.job) ? route.job
+    : (planJobs.find(job => job.stages?.compose?.status === 'succeeded')?.id ?? planJobs[0]?.id ?? jobs[0]?.id ?? null);
+  const job = jobs.find(item => item.id === jobId) ?? null;
+  const projectId = job?.input?.projectId ?? route.project ?? projects[0].id;
+  const project = projects.find(item => item.id === projectId) ?? projects[0];
+  if (route.project !== project.id) setRouteSilently({ project: project.id });
+  const detail = await api(`/api/projects/${project.id}`, undefined, ctx.signal).catch(() => null);
+  if (jobId !== route.job) setRouteSilently({ job: jobId });
+  const context = contextBar({ projects, project, detail, activeView: 'review' });
+  const projectName = new Map(projects.map(item => [item.id, item.name]));
 
-function trainingPage() {
-  return element('div', { class: 'stack' },
-    card(element('h2', {}, '导演训练与优化（规划中 · 第一阶段未实现）'),
-      element('p', { class: 'muted' }, '规划内容：导演优化 Agent、评审结论回写、案例库沉淀与独立优化工作流。'),
-      element('ul', {},
-        element('li', {}, '导演优化工作流与日常视频生产工作流相互独立，不混入生产流水线。'),
-        element('li', {}, '素材生成 Agent、视频内容评审 Agent 在本阶段仅保留扩展接口，未接入工作台。'),
-        element('li', {}, '自动发布、复杂时间轴拖拽编辑不在第一阶段范围内。'))));
+  const list = element('div', { class: 'table-list' });
+  for (const item of jobs) {
+    list.append(card(
+      element('div', { class: 'actions' }, element('h3', {}, (item.input?.brief || '生产任务').slice(0, 40)),
+        pill(statusLabel[item.status] ?? item.status, item.status === 'succeeded' ? 'ok' : item.status === 'failed' ? 'danger' : 'neutral'),
+        pill(`${(item.notes ?? []).length} 条意见`, 'neutral')),
+      muted(`${projectName.get(item.input?.projectId) ?? '未关联项目'} · ${shortId(item.id)} · ${fmtDate(item.created)}`),
+      group(button('打开任务与审片', () => navigate({ view: 'review', project: item.input?.projectId ?? project.id, plan: item.input?.planVersionId ?? null, job: item.id }), 'primary'))));
+  }
+
+  if (!job) {
+    return element('div', { class: 'stack' }, context,
+      card(element('h2', {}, '人工审片'), muted('暂无生产任务。')),
+      list);
+  }
+
+  const plan = job.input?.planVersionId && detail ? detail.plans.find(item => item.id === job.input.planVersionId) : null;
+  const player = jobMedia(job, { timeline: true });
+  const notesBox = element('div', { class: 'table-list' });
+  for (const note of job.notes ?? []) {
+    const seconds = parseSeconds(note.at);
+    notesBox.append(element('div', { class: 'note-row' },
+      element('div', { class: 'actions' }, pill(note.at || '整片', 'neutral'), element('small', { class: 'muted' }, fmtDate(note.created)),
+        note.severity ? pill(`严重度 ${note.severity}`, note.severity === 'critical' ? 'danger' : 'warn') : null,
+        note.status ? pill(note.status, 'neutral') : null,
+        note.shot ? pill(`镜头 ${note.shot}`, 'info') : null),
+      element('p', {}, note.text),
+      element('div', { class: 'actions' },
+        Number.isFinite(seconds) && player ? button(`定位 ${note.at} 秒`, () => { player.seek(seconds); player.play(); }) : null)));
+  }
+  if (!(job.notes ?? []).length) notesBox.append(muted('还没有审片意见。播放成片后按时间点记录。'));
+
+  return element('div', { class: 'grid' },
+    element('div', { class: 'stack' }, context,
+      card(element('h2', {}, '人工审片'),
+        element('p', {}, '选中生产任务后，可在任务详情中查看画面、配音与字幕，保存带时间点的审片意见。'),
+        muted('多模态艺术评审 Agent 属于后续阶段；当前工作台不展示为已实现。')),
+      list),
+    card(element('h2', {}, `审片 · ${(job.input?.brief || '生产任务').slice(0, 32)}`),
+      element('div', { class: 'actions' }, pill(statusLabel[job.status] ?? job.status, 'neutral'),
+        plan ? pill(`方案 v${plan.versionNo} · ${plan.status}`, plan.status === 'approved' ? 'ok' : 'warn') : null,
+        element('small', { class: 'muted' }, `${projectName.get(job.input?.projectId) ?? project.name} · ${job.id}`)),
+      player?.node ?? muted('该任务还没有可播放的成片。'),
+      group(button('返回任务中心', () => navigate({ view: 'runs', project: project.id, plan: job.input?.planVersionId, job: job.id })),
+        job.input?.planVersionId ? button('回到对应方案版本', () => navigate({ view: 'director', project: project.id, plan: job.input.planVersionId, job: job.id, shot: null, at: null })) : null),
+      form(submit('保存审片意见'), async data => {
+        const text = String(data.get('text') ?? '').trim();
+        if (!text) throw new Error('请填写审片意见');
+        await api(`/api/jobs/${job.id}/notes`, { at: data.get('at'), text, shot: data.get('shot') || undefined });
+        navigate({ view: 'review', project: project.id, plan: job.input?.planVersionId, job: job.id }, { push: false });
+        tell('审片意见已保存');
+      }, group(field('时间段', input('at', { placeholder: '00:04.5' })), player ? button('使用播放位置', () => {
+        const at = page.querySelector('input[name=at]');
+        if (at) at.value = player.currentTime().toFixed(2);
+      }) : null),
+        field('关联镜头（可选）', input('shot', { placeholder: 'shot-02' })),
+        field('审片意见', area('text', '', 3))),
+      notesBox));
+}
+
+/** 任务的成片 + 镜头时间轴（任务中心与审片共用）。 */
+function jobMedia(job, { timeline = false } = {}) {
+  if (!job || job.stages?.compose?.status !== 'succeeded') return null;
+  const video = element('video', { class: 'media', controls: true, preload: 'metadata', playsinline: true, src: `/api/jobs/${job.id}/files/final.mp4` });
+  const shots = job.input?.dsl?.timeline ? shotsFromPlan({ dsl: job.input.dsl, plan: {} }) : [];
+  const position = element('div', { class: 'player-position', role: 'status' }, '—');
+  const items = [];
+  const player = {
+    node: element('div', { class: 'player' }, video),
+    seek: seconds => { video.currentTime = Math.max(0, Number(seconds) || 0); },
+    play: () => video.play().catch(() => {}),
+    currentTime: () => video.currentTime,
+  };
+  video.addEventListener('timeupdate', () => {
+    position.textContent = `${fmtTime(video.currentTime)} · ${video.duration ? fmtTime(video.duration) : '—'}`;
+    for (const item of items) item.node.classList.toggle('active', video.currentTime >= item.shot.startSeconds && video.currentTime < item.shot.endSeconds);
+  });
+  player.node.append(position);
+  if (timeline && shots.length) {
+    const track = element('div', { class: 'timeline-track compact' }, ...shots.map(shot => {
+      const item = element('button', { type: 'button', class: 'timeline-item', 'data-shot': shot.id },
+        element('strong', {}, fmtTime(shot.startSeconds)), element('span', {}, `${shot.id} · ${Number(shot.durationSeconds).toFixed(1)}s`));
+      item.addEventListener('click', () => { player.seek(shot.startSeconds); player.play(); tell(`已定位 ${shot.id}`); });
+      items.push({ shot, node: item });
+      return item;
+    }));
+    player.node.append(element('div', { class: 'timeline' }, element('strong', {}, '镜头时间轴'), track));
+  }
+  return player;
+}
+
+/* ---------------- 任务中心 ---------------- */
+
+function failedStageOf(job) {
+  const explicit = Object.keys(steps).find(name => ['failed', 'interrupted'].includes(job.stages?.[name]?.status));
+  if (explicit) return explicit;
+  if (job.status === 'interrupted') {
+    return Object.keys(steps).find(name => job.stages?.[name]?.status === 'running') ?? null;
+  }
+  return null;
+}
+
+function nextActionText(job) {
+  const running = Object.keys(steps).find(name => job.stages?.[name]?.status === 'running');
+  if (job.status === 'queued') return '排队中，等待 n8n 推进；可取消或等待。';
+  if (job.status === 'running') return `正在${steps[running] ?? '执行'}，可取消。`;
+  if (job.status === 'interrupted') return '任务长时间没有推进，已完成阶段已保留；可从中断处续跑，或先取消再排查 n8n。';
+  const failed = failedStageOf(job);
+  if (failed === 'voice') return '画面已保留。可修复配音服务后重试，或改台词后续跑。';
+  if (failed === 'quality') return '合成结果已保留，可先查看技术日志。';
+  if (['direct', 'review'].includes(failed)) return '检查模型连接，或更换模型后继续。';
+  if (failed === 'render') return '可查看渲染日志，修复后从中断处续跑。';
+  if (failed === 'compile') return '可查看编译日志，或回到方案版本修改 DSL。';
+  if (job.status === 'cancelled') return '任务已取消；已完成阶段与旧成片仍保留。';
+  return '—';
+}
+
+async function runsPage(ctx) {
+  const [jobs, projects] = await Promise.all([api('/api/jobs', undefined, ctx.signal), api('/api/projects', undefined, ctx.signal)]);
+  const projectName = new Map(projects.map(item => [item.id, item.name]));
+  const projectsById = new Map(projects.map(item => [item.id, item]));
+  const status = element('select', { 'aria-label': '筛选运行状态' }, element('option', { value: '' }, '全部状态'),
+    ...Object.entries(statusLabel).map(([value, label]) => element('option', { value, selected: route.status === value }, label)));
+  const projectFilter = element('select', { 'aria-label': '筛选项目' }, element('option', { value: '' }, '全部项目'),
+    ...projects.map(item => element('option', { value: item.id, selected: route.project === item.id }, item.name)));
+  const keyword = input('keyword', { type: 'search', placeholder: '搜索任务号或需求', 'aria-label': '搜索任务' });
+
+  const queue = jobs.filter(job => job.status === 'queued');
+  const failed = jobs.filter(job => ['failed', 'interrupted'].includes(job.status));
+  const queueRows = queue.map((job, index) => {
+    const cancel = button('取消排队', async () => { await api(`/api/jobs/${job.id}/cancel`, {}); tell(`任务 ${shortId(job.id)} 已取消`); draw(); });
+    return element('div', { class: 'queue-row' },
+      element('strong', {}, `第 ${index + 1} 位 · ${shortId(job.id)}`),
+      element('span', { class: 'muted' }, `${projectName.get(job.input?.projectId) ?? '未关联项目'} · ${jobStage(job)} · ${fmtDate(job.created)}`),
+      group(cancel));
+  });
+  const queueCard = card(element('h2', {}, '排队与待处理'),
+    element('div', { class: 'queue-summary' },
+      pill(`排队 ${queue.length}`, queue.length ? 'warn' : 'neutral'),
+      pill(`失败/中断 ${failed.length}`, failed.length ? 'danger' : 'neutral'),
+      pill(`运行中 ${jobs.filter(job => job.status === 'running').length}`, 'info')),
+    queue.length ? element('div', { class: 'table-list' }, ...queueRows) : muted('当前没有排队任务。'));
+
+  const list = element('div', { class: 'stack' });
+  const filtered = () => jobs.filter(job =>
+    (!status.value || job.status === status.value)
+    && (!projectFilter.value || job.input?.projectId === projectFilter.value)
+    && (!keyword.value.trim() || `${job.id} ${job.input?.brief ?? ''}`.toLowerCase().includes(keyword.value.trim().toLowerCase())));
+  function renderList() {
+    const rows = filtered();
+    list.replaceChildren(...rows.map(job => {
+      const failedStage = failedStageOf(job);
+      return card(
+        element('div', { class: 'actions' }, element('h3', {}, (job.input?.brief || '项目试镜').slice(0, 36)),
+          pill(statusLabel[job.status] ?? job.status, job.status === 'succeeded' ? 'ok' : job.status === 'failed' ? 'danger' : 'warn'),
+          element('small', { class: 'muted' }, shortId(job.id))),
+        muted(`${projectName.get(job.input?.projectId) ?? '未关联项目'} · ${jobStage(job)} · ${fmtDate(job.created)}`),
+        job.error ? element('p', { class: 'notice' }, `${failedStage ? steps[failedStage] + '阶段 · ' : ''}${job.error}`) : null,
+        muted(nextActionText(job)),
+        group(button('打开详情与产物', () => navigate({ view: 'runs', project: job.input?.projectId ?? null, plan: job.input?.planVersionId ?? null, job: job.id }), 'primary'),
+          job.stages?.compose?.status === 'succeeded' ? button('播放成片', () => navigate({ view: 'runs', project: job.input?.projectId ?? null, plan: job.input?.planVersionId ?? null, job: job.id })) : null,
+          ['queued', 'running'].includes(job.status) ? button('取消', async () => { await api(`/api/jobs/${job.id}/cancel`, {}); tell(`任务 ${shortId(job.id)} 已取消`); draw(); }) : null,
+          ['failed', 'interrupted'].includes(job.status) ? button(job.status === 'interrupted' ? '从中断处续跑' : '重试', async () => {
+            await api(`/api/jobs/${job.id}/retry`, {});
+            tell(`任务 ${shortId(job.id)} 已重新排队`);
+            draw();
+          }, 'primary') : null));
+    }));
+    if (!rows.length) list.append(muted('没有符合条件的任务。'));
+  }
+  status.addEventListener('change', () => { setRouteSilently({ status: status.value || null }); renderList(); });
+  projectFilter.addEventListener('change', () => { setRouteSilently({ project: projectFilter.value || null }); renderList(); });
+  keyword.addEventListener('input', renderList);
+  renderList();
+
+  if (!route.job) {
+    return element('div', { class: 'stack' }, queueCard,
+      card(element('h2', {}, '任务列表'), element('div', { class: 'asset-fields' }, status, projectFilter, keyword), list));
+  }
+
+  const job = jobs.find(item => item.id === route.job);
+  if (!job) return element('div', { class: 'stack' }, queueCard, card(element('h2', {}, '任务不存在'), muted(`没有找到任务 ${route.job}。`), group(button('返回任务列表', () => navigate({ view: 'runs', job: null })))));
+  const project = projectsById.get(job.input?.projectId) ?? null;
+  const detail = project ? await api(`/api/projects/${project.id}`, undefined, ctx.signal).catch(() => null) : null;
+  const plan = job.input?.planVersionId && detail ? detail.plans.find(item => item.id === job.input.planVersionId) : null;
+  const stagePanel = element('div', { class: 'stage-strip' }, ...Object.entries(steps).map(([name, label]) => {
+    const stage = job.stages?.[name];
+    return element('div', { class: 'stage', 'data-state': stage?.status }, label, element('small', {}, statusLabel[stage?.status] ?? '待运行'),
+      stage?.result?.model ? element('small', {}, stage.result.model) : null,
+      stage?.result?.tokens != null ? element('small', {}, `${stage.result.tokens} tokens`) : null);
+  }));
+
+  const files = await api(`/api/jobs/${job.id}/files`, undefined, ctx.signal).catch(() => []);
+  const player = jobMedia(job, { timeline: true });
+  if (['queued', 'running'].includes(job.status)) schedule(() => draw(), 3000);
+
+  const detailCard = card(
+    element('div', { class: 'actions' }, element('h2', {}, (job.input?.brief || '项目试镜').slice(0, 40)),
+      pill(statusLabel[job.status] ?? job.status, job.status === 'succeeded' ? 'ok' : job.status === 'failed' ? 'danger' : 'warn')),
+    element('dl', { class: 'kv' },
+      element('dt', {}, '任务'), element('dd', {}, job.id),
+      element('dt', {}, '项目'), element('dd', {}, project ? project.name : '未关联项目'),
+      element('dt', {}, '方案版本'), element('dd', {}, plan ? `v${plan.versionNo} · ${plan.status}` : '未关联方案'),
+      element('dt', {}, '剧本版本'), element('dd', {}, job.input?.scriptVersionId ? shortId(job.input.scriptVersionId, 12) : '—'),
+      element('dt', {}, '创建 / 更新'), element('dd', {}, `${fmtDate(job.created)} / ${fmtDate(job.updated)}`)),
+    stagePanel,
+    job.error ? element('p', { class: 'notice' }, `${failedStageOf(job) ? steps[failedStageOf(job)] + '阶段 · ' : ''}${job.error}`) : null,
+    job.review ? element('p', { class: 'notice' }, `成片终审：${job.review.technical_pass ? '技术检查通过' : '技术检查未通过'} · `
+      + `${job.review.status === 'fail' ? '命中硬失败，阻止通过' : '待人工终审'}`
+      + `${job.review.semantic ? `（语义评审：${job.review.semantic}）` : ''}`
+      + `${(job.review.blocking ?? []).length ? `｜拦截项 ${job.review.blocking.join('、')}` : ''}`) : null,
+    muted(nextActionText(job)),
+    player?.node ?? null,
+    group(
+      ['queued', 'running'].includes(job.status) ? button('取消任务', async () => { await api(`/api/jobs/${job.id}/cancel`, {}); tell('已取消；旧任务与成片仍可打开'); draw(); }) : null,
+      ['failed', 'interrupted', 'cancelled'].includes(job.status) ? button(job.status === 'interrupted' ? '从中断处续跑' : '重试', async () => { await api(`/api/jobs/${job.id}/retry`, {}); tell('已重新排队'); draw(); }, 'primary') : null,
+      ['failed', 'interrupted', 'cancelled'].includes(job.status) ? element('details', {}, element('summary', {}, '更换模型后继续'),
+        button('对未完成阶段使用最新模型设置', async () => { await api(`/api/jobs/${job.id}/retry`, { latest: true }); tell('已用最新模型设置重新排队'); draw(); })) : null,
+      job.parent ? button('查看上一版', () => navigate({ view: 'runs', project: job.input?.projectId ?? null, job: job.parent.id })) : null,
+      button('回到对应方案版本', () => navigate({ view: 'director', project: job.input?.projectId ?? null, plan: job.input?.planVersionId ?? null, job: job.id, shot: null }))),
+    files.length ? element('details', {}, element('summary', {}, '产物与技术日志'), element('div', { class: 'files' }, ...files.map(name => element('a', { href: `/api/jobs/${job.id}/files/${name}`, download: name }, name)))) : null,
+    (job.notes ?? []).length ? element('details', {}, element('summary', {}, '审片意见'), ...(job.notes ?? []).map(note => element('p', {}, `${note.at || '整片'} · ${note.text}`))) : null,
+    form(submit('保存审片意见'), async data => {
+      const text = String(data.get('text') ?? '').trim();
+      if (!text) throw new Error('请填写审片意见');
+      await api(`/api/jobs/${job.id}/notes`, { at: data.get('at'), text });
+      navigate({ view: 'runs', project: job.input?.projectId ?? null, job: job.id }, { push: false });
+      tell('审片意见已保存');
+    }, group(field('时间段', input('at', { placeholder: '00:04.5' })), player ? button('使用播放位置', () => {
+      const at = page.querySelector('input[name=at]');
+      if (at) at.value = player.currentTime().toFixed(2);
+    }) : null),
+      field('审片意见', area('text', '', 2))),
+    job.stages?.render?.status === 'succeeded' ? form(submit('保留画面并重新合成'), async data => {
+      const next = await api(`/api/jobs/${job.id}/revise`, { ...Object.fromEntries(data), id: crypto.randomUUID() });
+      navigate({ view: 'runs', project: job.input?.projectId ?? null, job: next.id });
+    }, field('台词局部返工', area('script', (job.input?.lines ?? []).join('\n')))) : null);
+
+  return element('div', { class: 'grid' }, element('div', { class: 'stack' }, queueCard, card(element('h2', {}, '任务列表'), list)), detailCard);
 }
 
 /* ---------------- 模型与 Agent 管理 ---------------- */
 
 const PROVIDER_KINDS = [['language', '通用语言模型'], ['vision', '视觉模型'], ['image', '图像生成模型'], ['tts', 'TTS 模型']];
 const PROVIDER_PROTOCOLS = [['openai-compatible', 'OpenAI Compatible'], ['cosyvoice-local', 'CosyVoice 本地'], ['image-generic', '图像生成通用']];
+const CAP_LABELS = { text: '文本', image: '图片输入', multimodal: '多模态', tools: '工具调用', toolResult: '工具结果', structuredOutput: '结构化输出', streaming: '流式' };
 
-async function modelsPage() {
+function probeBadge(model) {
+  const probe = model.probe;
+  if (!probe || probe.ok == null) return pill('未探测', 'warn');
+  return pill(probe.ok ? '探测通过' : '探测未通过', probe.ok ? 'ok' : 'danger');
+}
+
+function capabilityDiff(model) {
+  const declared = model.capabilities ?? {};
+  const probed = model.probe?.capabilities ?? null;
+  if (!probed) return null;
+  const differences = [];
+  for (const key of ['text', 'image', 'multimodal', 'tools', 'toolResult', 'structuredOutput', 'streaming']) {
+    const declaredValue = key === 'image' ? (declared.image ?? declared.imageInput) : declared[key];
+    const probedValue = key === 'image' ? (probed.image ?? probed.imageInput) : probed[key];
+    if (declaredValue === undefined || probedValue === undefined) continue;
+    if (Boolean(declaredValue) !== Boolean(probedValue)) {
+      differences.push(`${CAP_LABELS[key] ?? key}：声明 ${declaredValue ? '支持' : '不支持'} / 实测 ${probedValue ? '支持' : '不支持'}`);
+    }
+  }
+  return differences;
+}
+
+async function modelsPage(ctx) {
+  const { projects, project, detail } = await resolveProject(ctx);
   const [providers, models, bindings, usage] = await Promise.all([
-    api('/api/providers'), api('/api/models'), api('/api/agent-bindings'), api('/api/usage'),
+    api('/api/providers', undefined, ctx.signal), api('/api/models', undefined, ctx.signal),
+    api('/api/agent-bindings', undefined, ctx.signal), api('/api/usage', undefined, ctx.signal),
   ]);
-  const modelsByProvider = new Map(providers.map(p => [p.id, models.filter(m => m.providerId === p.id)]));
+  const modelsByProvider = new Map(providers.map(item => [item.id, models.filter(model => model.providerId === item.id)]));
 
   const providerCards = element('div', { class: 'table-list' });
   for (const provider of providers) {
     const bound = modelsByProvider.get(provider.id) ?? [];
     const testResult = element('div', { class: 'muted' });
-    const editForm = form(async data => {
-      await api(`/api/providers/${provider.id}`, {
-        name: data.get('name'), baseUrl: data.get('baseUrl'), enabled: data.has('enabled'),
-        note: data.get('note'), apiKey: data.get('apiKey') || undefined, clearKey: data.has('clearKey'),
-      });
-      await show('models');
-    },
-      field('名称', input('name', { value: provider.name, required: true })),
-      field('Base URL', input('baseUrl', { type: 'url', value: provider.baseUrl, required: true })),
-      field('API Key（留空保留已保存密钥）', input('apiKey', { type: 'password', autocomplete: 'new-password' })),
-      field('清除已保存密钥', input('clearKey', { type: 'checkbox' })),
-      field('备注', input('note', { value: provider.note ?? '' })),
-      field('启用', input('enabled', { type: 'checkbox', checked: provider.enabled })),
-      group(button('删除供应商', async () => {
-        await api(`/api/providers/${provider.id}`, {});
-        await show('models');
-      }, 'secondary'), submit('保存供应商')));
     providerCards.append(card(
       element('div', { class: 'actions' }, element('h3', {}, provider.name),
-        element('span', { class: 'pill' }, PROVIDER_KINDS.find(k => k[0] === provider.kind)?.[1] ?? provider.kind),
-        element('span', { class: 'pill' }, provider.enabled ? '启用' : '停用'),
-        element('span', { class: 'pill' }, provider.configured ? `密钥尾号 ${provider.keyLast4}` : '未配置密钥')),
+        pill(PROVIDER_KINDS.find(kind => kind[0] === provider.kind)?.[1] ?? provider.kind, 'neutral'),
+        pill(provider.enabled ? '启用' : '停用', provider.enabled ? 'ok' : 'warn'),
+        pill(provider.configured ? `密钥尾号 ${provider.keyLast4}` : '未配置密钥', 'neutral')),
       element('dl', { class: 'kv' },
-        element('dt', {}, '协议'), element('dd', {}, PROVIDER_PROTOCOLS.find(k => k[0] === provider.protocol)?.[1] ?? provider.protocol),
+        element('dt', {}, '协议'), element('dd', {}, PROVIDER_PROTOCOLS.find(kind => kind[0] === provider.protocol)?.[1] ?? provider.protocol),
         element('dt', {}, 'Base URL'), element('dd', {}, provider.baseUrl),
         element('dt', {}, '模型数'), element('dd', {}, String(bound.length))),
       group(button('测试连接', async () => {
         const report = await api(`/api/providers/${provider.id}/test`, {});
         testResult.textContent = `延迟 ${report.latencyMs}ms · ${report.ok ? '探测成功' : '探测未通过'}${report.modelsError ? ` · ${report.modelsError}` : ''}`;
       }), button('拉取模型列表', async () => {
-        const list = await get(`/api/providers/${provider.id}/models`);
+        const list = await api(`/api/providers/${provider.id}/models`);
         tell(list.available ? `可用模型：${(list.models ?? []).join('、') || '（空）'}` : list.note ?? '模型列表接口不可用');
-      })), testResult, editForm));
+      })), testResult,
+      form(submit('保存供应商'), async data => {
+        await api(`/api/providers/${provider.id}`, {
+          name: data.get('name'), baseUrl: data.get('baseUrl'), enabled: data.has('enabled'),
+          note: data.get('note'), apiKey: data.get('apiKey') || undefined, clearKey: data.has('clearKey'),
+        });
+        draw();
+      }, field('名称', input('name', { value: provider.name, required: true })),
+        field('Base URL', input('baseUrl', { type: 'url', value: provider.baseUrl, required: true })),
+        field('API Key（留空保留已保存密钥）', input('apiKey', { type: 'password', autocomplete: 'new-password' })),
+        field('清除已保存密钥', input('clearKey', { type: 'checkbox' })),
+        field('备注', input('note', { value: provider.note ?? '' })),
+        field('启用', input('enabled', { type: 'checkbox', checked: provider.enabled })))));
   }
-  if (!providers.length) providerCards.append(element('p', { class: 'muted' }, '尚未配置自定义 API 供应商。'));
+  if (!providers.length) providerCards.append(muted('尚未配置自定义 API 供应商。'));
 
-  const providerSelect = element('select', { name: 'providerId' },
-    ...providers.map(p => element('option', { value: p.id }, p.name)));
-  const addModel = card(element('h2', {}, '添加模型（支持手工录入模型名称）'), form(async data => {
+  const providerSelect = element('select', { name: 'providerId' }, ...providers.map(item => element('option', { value: item.id }, item.name)));
+  const addModel = card(element('h2', {}, '添加模型（支持手工录入模型名称）'), form(submit('添加模型'), async data => {
     const capabilities = {
       text: data.has('cap_text'), image: data.has('cap_image'), multimodal: data.has('cap_multi'),
       tools: data.has('cap_tools'), structuredOutput: data.has('cap_structured'),
@@ -582,12 +1501,11 @@ async function modelsPage() {
         retries: Number(data.get('retries') || 1),
       },
     });
-    await show('models');
+    draw();
   },
     field('所属供应商', providerSelect),
     field('模型名称（手工录入）', input('modelName', { required: true, maxlength: '160' })),
-    field('模型角色 / 绑定 Agent', element('select', { name: 'role' },
-      ...Object.entries(AGENT_LABELS).map(([key, label]) => element('option', { value: key }, label)))),
+    field('模型角色 / 绑定 Agent', element('select', { name: 'role' }, ...Object.entries(AGENT_LABELS).map(([key, label]) => element('option', { value: key }, label)))),
     element('div', { class: 'cap-row' },
       labelCap('cap_text', '文本'), labelCap('cap_image', '图片输入'), labelCap('cap_multi', '多模态'),
       labelCap('cap_tools', '工具调用'), labelCap('cap_structured', '结构化输出')),
@@ -597,287 +1515,182 @@ async function modelsPage() {
       field('最大输出长度', input('maxTokens', { type: 'number', value: '2048', min: '64' })),
       field('超时 ms', input('timeoutMs', { type: 'number', value: '30000', min: '1000' })),
       field('重试次数', input('retries', { type: 'number', value: '1', min: '0' }))),
-    field('启用', input('enabled', { type: 'checkbox', checked: true })),
-    group(submit('添加模型'))));
-
-  function labelCap(name, text) {
-    return element('label', {}, input(name, { type: 'checkbox', name, checked: name === 'cap_text' || name === 'cap_structured' }), text);
-  }
+    field('启用', input('enabled', { type: 'checkbox', checked: true }))));
 
   const modelList = element('div', { class: 'table-list' });
   for (const model of models) {
-    const provider = providers.find(p => p.id === model.providerId);
+    const provider = providers.find(item => item.id === model.providerId);
+    const differences = capabilityDiff(model);
     modelList.append(card(
       element('div', { class: 'actions' }, element('h3', {}, model.modelName),
-        element('span', { class: 'pill' }, AGENT_LABELS[model.role] ?? model.role),
-        element('span', { class: 'pill' }, model.enabled ? '启用' : '停用')),
-      element('p', { class: 'muted' }, `供应商：${provider?.name ?? '—'}`),
-      element('p', { class: 'muted' }, `参数：temperature ${model.params.temperature} · top_p ${model.params.topP} · 最大 ${model.params.maxTokens} tokens · 超时 ${model.params.timeoutMs}ms · 重试 ${model.params.retries}`),
-      element('p', { class: 'muted' }, `能力：文本 ${cap(model.capabilities.text)} · 图片 ${cap(model.capabilities.image)} · 多模态 ${cap(model.capabilities.multimodal)} · 工具 ${cap(model.capabilities.tools)} · 结构化 ${cap(model.capabilities.structuredOutput)}`),
-      group(button('删除模型', async () => { await api(`/api/models/${model.id}`, {}); await show('models'); }))));
+        pill(AGENT_LABELS[model.role] ?? model.role, 'neutral'),
+        pill(model.enabled ? '启用' : '停用', model.enabled ? 'ok' : 'warn'),
+        probeBadge(model)),
+      muted(`供应商：${provider?.name ?? '—'}`),
+      muted(`参数：temperature ${model.params.temperature} · top_p ${model.params.topP} · 最大 ${model.params.maxTokens} tokens · 超时 ${model.params.timeoutMs}ms · 重试 ${model.params.retries}`),
+      muted(`声明能力：文本 ${cap(model.capabilities.text)} · 图片 ${cap(model.capabilities.image)} · 多模态 ${cap(model.capabilities.multimodal)} · 工具 ${cap(model.capabilities.tools)} · 结构化 ${cap(model.capabilities.structuredOutput)}`),
+      model.probe ? element('dl', { class: 'kv' },
+        element('dt', {}, '探测时间'), element('dd', {}, fmtDate(model.probe.testedAt)),
+        element('dt', {}, '延迟 / 结论'), element('dd', {}, `${model.probe.latencyMs ?? '—'} ms · ${model.probe.detail ?? '—'}`),
+        element('dt', {}, '实测能力'), element('dd', {}, model.probe.capabilities ? (Object.entries(model.probe.capabilities).filter(([, value]) => value).map(([key]) => CAP_LABELS[key] ?? key).join('、') || '无') : '—')) : null,
+      differences?.length ? element('p', { class: 'notice' }, `声明与实测不一致，以实测为准：${differences.join('；')}`) : null,
+      group(button('重新探测能力', async () => {
+        await api(`/api/models/${model.id}/test`, {});
+        tell('模型能力已重新探测');
+        draw();
+      }), button('删除模型', async () => { await api(`/api/models/${model.id}`, {}); draw(); }))));
   }
+  if (!models.length) modelList.append(muted('暂无模型。'));
 
   const bindingCards = element('div', { class: 'table-list' });
   for (const [agentKey, binding] of Object.entries(bindings)) {
-    const roleModels = models.filter(m => m.role === agentKey && m.enabled);
+    const roleModels = models.filter(model => model.role === agentKey && model.enabled);
     const select = element('select', { 'aria-label': `绑定 ${AGENT_LABELS[agentKey]}` },
       element('option', { value: '' }, '未绑定模型'),
-      ...roleModels.map(m => element('option', { value: m.id, selected: m.id === binding.modelId }, `${m.modelName}（${providers.find(p => p.id === m.providerId)?.name ?? '—'}）`)));
+      ...roleModels.map(model => element('option', { value: model.id, selected: model.id === binding.modelId }, `${model.modelName}（${providers.find(item => item.id === model.providerId)?.name ?? '—'}）`)));
     bindingCards.append(card(
       element('h3', {}, AGENT_LABELS[agentKey]),
-      element('p', { class: 'muted' }, binding.modelId ? `当前：${binding.modelName ?? binding.modelId}` : '未绑定；该 Agent 将无法调用模型。'),
-      group(select, button('保存绑定', async () => {
-        await api(`/api/agent-bindings/${agentKey}`, { modelId: select.value || null });
-        await show('models');
-        tell('Agent 模型绑定已保存');
-      }))));
+      muted(binding.modelId ? `当前：${binding.modelName ?? binding.modelId}` : '未绑定；该 Agent 将无法调用模型。'),
+      group(select, button('保存绑定', async () => { await api(`/api/agent-bindings/${agentKey}`, { modelId: select.value || null }); tell('Agent 模型绑定已保存'); draw(); }))));
   }
 
-  const usageRows = usage.rows.slice(0, 50).map(row => card(
-    element('dl', { class: 'kv' },
-      element('dt', {}, 'Agent'), element('dd', {}, AGENT_LABELS[row.agentKey] ?? row.agentKey),
-      element('dt', {}, '调用次数'), element('dd', {}, String(row.calls)),
-      element('dt', {}, 'Token'), element('dd', {}, String(row.totalTokens)),
-      element('dt', {}, '耗时'), element('dd', {}, `${row.durationMs} ms`),
-      element('dt', {}, '状态'), element('dd', {}, row.status),
-      element('dt', {}, '记录时间'), element('dd', {}, row.recordedAt))));
+  const usageRows = usage.rows.slice(0, 50).map(row => card(element('dl', { class: 'kv' },
+    element('dt', {}, 'Agent'), element('dd', {}, AGENT_LABELS[row.agentKey] ?? row.agentKey),
+    element('dt', {}, '调用次数'), element('dd', {}, String(row.calls)),
+    element('dt', {}, 'Token'), element('dd', {}, String(row.totalTokens)),
+    element('dt', {}, '耗时'), element('dd', {}, `${row.durationMs} ms`),
+    element('dt', {}, '状态'), element('dd', {}, row.status),
+    element('dt', {}, '记录时间'), element('dd', {}, row.recordedAt))));
 
   return element('div', { class: 'stack' },
-    card(element('h2', {}, '自定义 API 供应商'), addProviderForm(providers)),
+    contextBar({ projects, project, detail, activeView: 'models' }),
+    card(element('h2', {}, '自定义 API 供应商'), addProviderForm()),
     providerCards, addModel,
-    card(element('h2', {}, '模型清单'), modelList.length ? modelList : element('p', { class: 'muted' }, '暂无模型。')),
+    card(element('h2', {}, '模型清单与探测状态'), modelList),
     card(element('h2', {}, 'Agent 模型绑定'), bindingCards),
     card(element('h2', {}, '调用台账与预算用量'),
-      element('p', { class: 'muted' }, `累计调用 ${usage.aggregate.calls} 次 · ${usage.aggregate.totalTokens} tokens · ${usage.aggregate.durationMs} ms`),
-      usageRows.length ? element('div', { class: 'table-list' }, ...usageRows) : element('p', { class: 'muted' }, '暂无模型调用记录。')));
+      muted(`累计调用 ${usage.aggregate.calls} 次 · ${usage.aggregate.totalTokens} tokens · ${usage.aggregate.durationMs} ms`),
+      usageRows.length ? element('div', { class: 'table-list' }, ...usageRows) : muted('暂无模型调用记录。')));
 }
 
 function cap(value) { return value ? '支持' : '—'; }
 
-function addProviderForm(providers) {
-  return form(async data => {
+function labelCap(name, text) {
+  return element('label', {}, input(name, { type: 'checkbox', name, checked: name === 'cap_text' || name === 'cap_structured' }), text);
+}
+
+function addProviderForm() {
+  return form(submit('添加供应商'), async data => {
     await api('/api/providers', {
       name: data.get('name'), kind: data.get('kind'), protocol: data.get('protocol'),
       baseUrl: data.get('baseUrl'), apiKey: data.get('apiKey'), enabled: data.has('enabled'), note: data.get('note'),
     });
-    await show('models');
+    draw();
   },
     field('供应商名称', input('name', { required: true, maxlength: '120' })),
     element('div', { class: 'asset-fields' },
-      field('类别', element('select', { name: 'kind' }, ...PROVIDER_KINDS.map(([v, l]) => element('option', { value: v }, l)))),
-      field('协议', element('select', { name: 'protocol' }, ...PROVIDER_PROTOCOLS.map(([v, l]) => element('option', { value: v }, l))))),
+      field('类别', element('select', { name: 'kind' }, ...PROVIDER_KINDS.map(([value, label]) => element('option', { value }, label)))),
+      field('协议', element('select', { name: 'protocol' }, ...PROVIDER_PROTOCOLS.map(([value, label]) => element('option', { value }, label))))),
     field('Base URL', input('baseUrl', { type: 'url', required: true })),
     field('API Key', input('apiKey', { type: 'password', autocomplete: 'new-password' })),
     field('备注', input('note', { maxlength: '500' })),
-    field('启用', input('enabled', { type: 'checkbox', checked: true })),
-    group(submit('添加供应商')));
+    field('启用', input('enabled', { type: 'checkbox', checked: true })));
 }
 
-/* ---------------- 生产记录（沿用现有实现） ---------------- */
+/* ---------------- 训练 / 系统 / Git ---------------- */
 
-async function runs() {
-  const jobs = await api('/api/jobs');
-  const filter = element('select', { 'aria-label': '筛选运行状态' }, element('option', { value: '' }, '全部状态'),
-    ...Object.entries(statusLabel).map(([value, label]) => element('option', { value }, label)));
-  const jobList = element('div', { class: 'stack' });
-  const filterJobs = () => jobList.replaceChildren(...jobs.filter(job => !filter.value || job.status === filter.value).map(job => button(
-    `${statusLabel[job.status] ?? job.status} · ${(job.input.brief || '项目试镜').slice(0, 28)}`, () => openRun(job.id),
-    job.id === selected ? 'item selected' : 'item')));
-  filter.addEventListener('change', filterJobs);
-  filterJobs();
-  const list = card(element('h2', {}, '最近运行'), filter, jobList,
-    jobs.length ? null : element('p', { class: 'muted' }, '提交第一条制作任务后，进度和成片会出现在这里。'));
-  if (!selected) return list;
-  const job = await api(`/api/jobs/${selected}`);
-  const root = `/api/jobs/${job.id}`;
-  const fileRoot = `${root}/files`;
-  const files = await api(fileRoot).catch(() => []);
-  const video = job.stages.compose?.status === 'succeeded' ? element('video', { controls: true, class: 'media', src: `${fileRoot}/final.mp4` }) : null;
-  const savedTime = input('at', { placeholder: '00:04–00:05' });
-  const navigation = [...(job.stages.voice?.result?.cues ?? [])].map((cue, index) => {
-    const lineIndex = Number.isInteger(cue.line) ? cue.line : index;
-    const player = element('audio', { controls: true, preload: 'none', src: `${fileRoot}/voice-${lineIndex + 1}.wav` });
-    return element('div', { class: 'take' }, element('p', {}, `${index + 1}. ${cue.text}`),
-      group(video ? button(`${cue.start.toFixed(2)} 秒`, () => { video.currentTime = cue.start; }) : null, player),
-      job.input.lines[lineIndex] === cue.text ? element('details', {}, element('summary', {}, '改这句'), form(async data => {
-          const text = data.get('line').trim();
-          if (!text) throw new Error('请填写台词');
-          const script = job.input.lines.map((line, cursor) => cursor === lineIndex ? text.trim() : line).join('\n');
-          const next = await api(`${root}/revise`, { script, regenerate: [lineIndex], id: crypto.randomUUID() });
-          await openRun(next.id);
-        }, field('新台词', input('line', { value: cue.text, maxlength: '250', required: true })), submit('重新生成这一句'))) : null);
-  });
-  const status = element('div', { class: 'stack', 'aria-live': 'polite' });
-  function drawStatus(current) {
-    const stopped = ['failed', 'interrupted'].includes(current.status);
-    const failedStep = stopped && Object.keys(steps).find(name => ['failed', 'interrupted'].includes(current.stages[name]?.status));
-    let nextAction;
-    if (failedStep === 'quality' && current.stages.compose?.status === 'succeeded') {
-      nextAction = '合成结果已保留，可先查看技术日志。';
-    } else if (failedStep === 'voice' && current.stages.render?.status === 'succeeded') {
-      nextAction = '画面已保留。可修改台词，或修复配音服务后继续。';
-    } else if (['direct', 'review'].includes(failedStep)) {
-      nextAction = '可检查模型连接，或复制输入修改后重新提交。';
-    } else if (failedStep === 'compile') {
-      nextAction = '可查看编译日志，或复制输入修改后重新提交。';
-    }
-    status.replaceChildren(...[element('div', { class: 'stage-strip' }, ...Object.entries(steps).map(([name, label]) => {
-      const stage = current.stages[name];
-      const value = stage?.status;
-      return element('div', { class: 'stage', 'data-state': value }, label, element('small', {}, statusLabel[value] ?? '待运行'),
-        stage?.result?.model ? element('small', {}, stage.result.model) : null,
-        stage?.result?.tokens != null ? element('small', {}, `${stage.result.tokens} tokens`) : null,
-        stage?.result?.calls != null ? element('small', {}, `${stage.result.calls} 句重新生成`) : null);
-    })), stopped ? element('strong', {}, `${failedStep ? steps[failedStep] + '阶段' : '任务'}${statusLabel[current.status]}`) : null,
-    current.error ? element('p', { class: 'notice' }, current.error) : null,
-    nextAction ? element('small', { class: 'muted' }, nextAction) : null].filter(Boolean));
-  }
-  drawStatus(job);
-  if (['queued', 'running'].includes(job.status)) {
-    const version = pageVersion;
-    runRefresh = setInterval(async () => {
-      if (pageVersion !== version || busy) return;
-      try {
-        const current = await api(root);
-        if (pageVersion !== version) return;
-        if (['queued', 'running'].includes(current.status)) drawStatus(current);
-        else if (!['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) show('runs');
-        else drawStatus(current);
-      } catch { /* The manual refresh remains available during service restarts. */ }
-    }, 2500);
-  }
-  const detail = card(element('h2', {}, job.input.brief || '项目试镜'), element('small', { class: 'muted' }, job.id),
-    status, video,
-    job.parent ? button('查看上一版', () => openRun(job.parent.id)) : null,
-    group(button('刷新状态', () => show('runs')),
-      button('复制输入到制作', () => { draft = job.input; return show('director'); }),
-      ...(['queued', 'running'].includes(job.status) ? [button('取消', async () => { await api(`${root}/cancel`, {}); await show('runs'); })] : []),
-      ...(['failed', 'interrupted', 'cancelled'].includes(job.status) ? [button('沿用原模型设置继续', async () => { await api(`${root}/retry`, {}); await show('runs'); }, 'primary'),
-        element('details', {}, element('summary', {}, '更换模型后继续'),
-          button('对未完成阶段使用最新模型设置', async () => { await api(`${root}/retry`, { latest: true }); await show('runs'); }))] : [])),
-    ...navigation,
-    files.length ? element('details', {}, element('summary', {}, '产物与技术日志'), element('div', { class: 'files' }, ...files.map(name => element('a', { href: `${fileRoot}/${name}`, download: name }, name)))) : null,
-    ...(job.notes ?? []).map(note => element('p', {}, `${note.at || '整片'} · ${note.text}`)),
-    form(async data => { await api(`${root}/notes`, Object.fromEntries(data)); await show('runs'); },
-      group(field('时间段', savedTime), video ? button('使用播放位置', () => { savedTime.value = `${video.currentTime.toFixed(2)} 秒`; }) : null),
-      field('审片意见', area('text', '', 2)), submit('保存意见')),
-    job.stages.render?.status === 'succeeded' ? form(async data => {
-      const next = await api(`${root}/revise`, { ...Object.fromEntries(data), id: crypto.randomUUID() });
-      await openRun(next.id);
-    }, field('台词局部返工', area('script', job.input.lines.join('\n'))), submit('保留画面并重新合成')) : null);
-  return element('div', { class: 'grid' }, list, detail);
+function trainingPage() {
+  return element('div', { class: 'stack' },
+    card(element('h2', {}, '导演训练与优化（规划中 · 第一阶段未实现）'),
+      muted('规划内容：导演优化 Agent、评审结论回写、案例库沉淀与独立优化工作流。'),
+      element('ul', {},
+        element('li', {}, '导演优化工作流与日常视频生产工作流相互独立，不混入生产流水线。'),
+        element('li', {}, '素材生成 Agent、视频内容评审 Agent 在本阶段仅保留扩展接口，未接入工作台。'),
+        element('li', {}, '自动发布、复杂时间轴拖拽编辑不在第一阶段范围内。'))));
 }
 
-/* ---------------- 系统管理（沿用现有实现） ---------------- */
-
-async function settings() {
-  const [settings, services] = await Promise.all([api('/api/settings'), api('/api/health')]);
+async function settingsPage(ctx) {
+  const [settings, services] = await Promise.all([api('/api/settings', undefined, ctx.signal), api('/api/health', undefined, ctx.signal).catch(() => [])]);
   const names = { director: '导演（旧节点配置）', reviewer: '独立复核（旧节点配置）', voice: '配音服务' };
-  return element('div', { class: 'stack' }, card(element('h2', {}, '服务状态'), group(...services.map(service =>
-    element('span', { class: 'pill' }, `${service.name} · ${service.ready ? '就绪' : '暂不可用'}`)))),
-  ...Object.entries(settings).map(([name, config]) => card(element('h2', {}, names[name]),
-    form(async data => { await api(`/api/settings/${name}`, { ...Object.fromEntries(data), clear: data.has('clear') }); await show('settings'); tell('设置已保存'); },
+  const serviceCard = card(element('h2', {}, '服务状态'), group(...services.map(service =>
+    element('span', { class: 'pill' }, `${service.name} · ${service.ready ? '就绪' : '暂不可用'}`))));
+  const settingCards = Object.entries(settings).map(([name, config]) => {
+    const saveForm = form(submit('保存'), async data => {
+      await api(`/api/settings/${name}`, { ...Object.fromEntries(data), clear: data.has('clear') });
+      tell('设置已保存');
+      draw();
+    },
       field('Base URL', input('url', { type: 'url', value: config.url ?? '', placeholder: name === 'voice' ? '留空使用本地 CosyVoice 服务' : 'https://服务地址/v1' })),
       field('模型', input('model', { value: config.model ?? '', placeholder: name === 'voice' ? '留空使用本地默认配音模型' : '输入提供方模型名' })),
       field('API 密钥', input('key', { type: 'password', autocomplete: 'new-password', placeholder: config.configured ? '已保存，留空保留' : name === 'voice' ? '本地配音无需密钥' : '输入密钥' })),
-      field('清除密钥', input('clear', { type: 'checkbox' })),
-      group(submit('保存'), button('测试当前连接', async () => { await api(`/api/settings/${name}/test`, {}); tell(`${names[name]}连接正常`); }))))),
-  card(element('h2', {}, 'Git 版本'), group(button('查看 Git 状态', () => show('git')))));
+      field('清除密钥', input('clear', { type: 'checkbox' })));
+    return card(element('h2', {}, names[name]), saveForm,
+      group(button('测试当前连接', async () => { await api(`/api/settings/${name}/test`, {}); tell(`${names[name]}连接正常`); })));
+  });
+  const gitCard = card(element('h2', {}, 'Git 版本'), group(button('查看 Git 状态', () => navigate({ view: 'git' }))));
+  return element('div', { class: 'stack' }, serviceCard, ...settingCards, gitCard);
 }
 
-async function gitPage() {
-  const data = await api('/api/git');
+async function gitPage(ctx) {
+  const data = await api('/api/git', undefined, ctx.signal);
   const files = data.status.trimEnd().split('\n').filter(Boolean).map(line => line.slice(3).trim());
   return element('div', { class: 'stack' }, card(element('h2', {}, '本地变更'),
-    group(button('导出模型与素材索引', async () => { await api('/api/git/export', {}); await show('git'); })),
+    group(button('导出模型与素材索引', async () => { await api('/api/git/export', {}); tell('索引已导出'); draw(); })),
     element('pre', {}, data.status || '没有待提交的管理文件。'),
-    ...(files.length ? [form(async data => { await api('/api/git', { ...Object.fromEntries(data), files: data.getAll('files') }); await show('git'); },
-      ...files.map(file => field(file, input('files', { type: 'checkbox', value: file }))),
+    ...(files.length ? [form(submit('提交选定文件'), async data => {
+      await api('/api/git', { ...Object.fromEntries(data), files: data.getAll('files') });
+      tell('已提交选定文件');
+      draw();
+    }, ...files.map(file => field(file, input('files', { type: 'checkbox', value: file }))),
       field('提交说明', input('message', { required: true })),
-      element('details', {}, element('summary', {}, 'Git 作者信息'), field('作者名', input('author')), field('邮箱', input('email', { type: 'email' }))),
-      submit('提交选定文件'))] : []), element('pre', {}, data.diff)),
+      element('details', {}, element('summary', {}, 'Git 作者信息'), field('作者名', input('author')), field('邮箱', input('email', { type: 'email' }))))] : []),
+    element('pre', {}, data.diff)),
   card(element('h2', {}, '提交历史'), element('pre', {}, data.history)));
 }
 
-/* ---------------- 旧流水线提交面板（嵌入导演工作台） ---------------- */
+/* ---------------- 渲染入口 ---------------- */
 
-async function production() {
-  const [resources, configs, services] = await Promise.all([
-    api('/api/resources'), api('/api/settings'), api('/api/health').catch(() => []),
-  ]);
-  const initial = draft;
-  const ready = ['director', 'reviewer'].every(name => configs[name].url && configs[name].model);
-  const localVoiceUnavailable = !configs.voice?.url && services.some(service => service.name === 'tts' && !service.ready);
-  const mode = element('select', { name: 'mode' }, element('option', { value: 'production', disabled: !ready }, '自定义制作'),
-    element('option', { value: 'pilot' }, '项目试镜 · 10 秒按键'), element('option', { value: 'import' }, '导入导演 DSL'));
-  const selectors = Object.entries({ character: '角色', prop: '道具', scene: '场景', action: '动作补充' }).map(([kind, label]) => {
-    const choices = resources.filter(asset => asset.kind === kind && asset.production && !asset.archived);
-    return field(label, element('select', { name: 'assets' }, element('option', { value: '' }, '暂不指定'),
-      ...choices.map(asset => element('option', { value: asset.id, selected: initial?.assets.includes(asset.id) }, `${asset.name} · ${asset.id.split('@').at(-1)} 版`))));
-  });
-  mode.value = initial?.mode === 'production' && !ready ? 'pilot' : initial?.mode ?? (ready ? 'production' : 'pilot');
-  const assetFields = element('div', { class: 'asset-fields' }, selectors);
-  const brief = field('剧本与镜头需求', area('brief', initial?.brief ?? '', 6));
-  const importField = field('director-dsl/0.1 JSON 文件', input('dslFile', { type: 'file', accept: 'application/json,.json' }));
-  const voiceSample = element('select', { name: 'voiceSample' }, element('option', { value: '' }, '默认试听音色'),
-    ...resources.filter(item => item.voiceAllowed && !item.archived).map(item => element('option', { value: item.id,
-      selected: item.id === (initial?.voiceSample?.id ?? initial?.voiceSample) }, item.name)));
-  const layout = element('select', { name: 'outputLayout' }, element('option', { value: 'native' }, '原画幅'),
-    element('option', { value: 'portrait', selected: initial?.outputLayout === 'portrait' }, '竖屏 9:16 · 居中裁切'));
-  const modeHelp = element('p', { class: 'muted' });
-  const updateMode = () => {
-    const pilot = mode.value === 'pilot';
-    const imported = mode.value === 'import';
-    assetFields.hidden = brief.hidden = pilot || imported;
-    importField.hidden = !imported;
-    modeHelp.textContent = pilot ? '复用项目的按键镜头。台词留空可先核对渲染，填写台词后会调用配音。' : imported ? '使用导入文档的镜头和素材，提交后执行编译校验。' : '提交后依次运行导演、复核、渲染与质检。';
-  };
-  mode.addEventListener('change', updateMode);
-  updateMode();
-  const requestId = crypto.randomUUID();
-  const editor = form(async data => {
-    if (data.get('mode') === 'production' && !ready) throw new Error('请先配置导演和复核节点（或在模型与 Agent 管理中绑定模型）');
-    const dslFile = data.get('dslFile');
-    const dsl = data.get('mode') === 'import' ? (dslFile.size ? JSON.parse(await dslFile.text()) : initial?.dsl) : undefined;
-    const result = await api('/api/jobs', {
-      ...Object.fromEntries(data), id: requestId, dsl, assets: data.getAll('assets').filter(Boolean),
-      projectId: state.projectId, scriptVersionId: state.scriptId, planVersionId: state.planId,
-    });
-    draft = null;
-    sessionStorage.removeItem('studio-production-draft');
-    await openRun(result.id);
-  }, field('流程', mode), modeHelp, brief, importField, assetFields, field('输出画幅', layout),
-  field('中文台词（每行一句，可留空）', area('script', initial?.lines.join('\n') ?? '', 4)),
-  localVoiceUnavailable ? group(element('small', { class: 'muted' }, '本地配音暂未就绪。台词留空可先出无声试镜。'),
-    button('查看系统服务', () => show('settings'))) : null,
-  field('音色', voiceSample), field('配音指导', input('voice', { value: initial?.voice ?? '自然的普通话，语速适中。' })),
-  group(submit('提交生产任务')));
-  for (const event of ['input', 'change']) editor.addEventListener(event, () => {
-    const data = new FormData(editor);
-    draft = { id: requestId, mode: data.get('mode'), brief: data.get('brief'), voice: data.get('voice'), voiceSample: data.get('voiceSample'),
-      outputLayout: data.get('outputLayout'),
-      assets: data.getAll('assets').filter(Boolean), lines: data.get('script').split('\n'), dsl: initial?.dsl };
-    sessionStorage.setItem('studio-production-draft', JSON.stringify(draft));
-  });
-  return element('div', { class: 'stack' }, !ready ? card(element('p', {}, '自定义制作需要先配置导演和独立复核。项目试镜可直接运行。'),
-    group(button('配置模型与 Agent', () => show('models')))) : null, editor);
-}
+const pages = {
+  projects: projectsPage, script: scriptPage, director: directorPage, resources: resourcesPage,
+  review: reviewPage, training: trainingPage, models: modelsPage, runs: runsPage,
+  settings: settingsPage, git: gitPage,
+};
 
-const pages = { projects, script: scriptPage, director, resources: resourceLibrary, review: reviewPage, training: trainingPage, models: modelsPage, runs, settings, git: gitPage };
-async function show(name) {
+async function draw() {
   const version = ++pageVersion;
-  clearInterval(runRefresh);
-  clearInterval(directorRefresh);
-  view = name;
-  history.replaceState(null, '', name === 'runs' && selected ? `#run/${selected}` : location.pathname);
-  const header = element('header', { class: 'page-header' }, element('h1', {}, titles[name] ?? name));
+  if (activeController) activeController.abort();
+  const controller = new AbortController();
+  activeController = controller;
+  clearTimers();
+  const view = pages[route.view] ? route.view : 'projects';
+  const title = titles[view] ?? view;
+  const header = element('header', { class: 'page-header' }, element('h1', {}, title));
   page.replaceChildren(header, element('p', { class: 'muted' }, '加载中…'));
-  for (const item of document.querySelectorAll('.nav-button')) item.setAttribute('aria-current', item.dataset.view === name ? 'page' : 'false');
+  for (const item of document.querySelectorAll('.nav-button')) item.setAttribute('aria-current', item.dataset.view === view ? 'page' : 'false');
   try {
-    const content = await pages[name]();
-    if (version === pageVersion) page.replaceChildren(header, content);
-  } catch (error) { if (version === pageVersion) page.replaceChildren(header, element('p', { class: 'notice' }, error.message)); }
+    const content = await pages[view]({ route: { ...route }, signal: controller.signal, version });
+    if (version === pageVersion && !controller.signal.aborted) page.replaceChildren(header, content);
+  } catch (error) {
+    if (controller.signal.aborted || version !== pageVersion) return;
+    page.replaceChildren(header, element('div', { class: 'stack' }, element('p', { class: 'notice' }, error.message),
+      group(button('重试', () => draw()))));
+  }
 }
 
-for (const item of document.querySelectorAll('.nav-button')) item.addEventListener('click', () => { tell(''); show(item.dataset.view); });
-show(pages[view] ? view : 'projects');
+for (const item of document.querySelectorAll('.nav-button')) {
+  item.addEventListener('click', () => {
+    tell('');
+    const view = item.dataset.view;
+    const keep = { view };
+    if (['director', 'resources', 'models', 'review'].includes(view)) {
+      for (const key of ['project', 'script', 'plan', 'shot']) if (route[key]) keep[key] = route[key];
+    }
+    if (view === 'review' && route.job) keep.job = route.job;
+    navigate(keep);
+  });
+}
+window.addEventListener('popstate', syncFromLocation);
+window.addEventListener('hashchange', syncFromLocation);
+remember(route);
+if (!location.hash && route.project) history.replaceState(null, '', hashFor(route));
+draw();

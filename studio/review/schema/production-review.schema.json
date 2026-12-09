@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "production-review/1.0",
+  "title": "生产评审报告",
+  "type": "object",
+  "required": ["schema_version", "report_id", "job_id", "created_at", "artifact", "inputs", "rules_effective", "layers", "issues", "hard_fail", "aesthetic_scores", "verdict", "workbench"],
+  "properties": {
+    "schema_version": { "const": "production-review/1.0" },
+    "report_id": { "type": "string", "minLength": 1 },
+    "job_id": { "type": "string", "minLength": 1 },
+    "project_id": { "type": "string" },
+    "created_at": { "type": "string", "format": "date-time" },
+    "artifact": {
+      "type": "object",
+      "required": ["path", "sha256", "bytes", "duration_ms", "fps", "frames"],
+      "properties": {
+        "path": { "type": "string" },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "bytes": { "type": "integer", "minimum": 1 },
+        "duration_ms": { "type": "number", "minimum": 0 },
+        "width": { "type": ["integer", "null"] },
+        "height": { "type": ["integer", "null"] },
+        "fps": { "type": "number", "exclusiveMinimum": 0 },
+        "frames": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "inputs": { "type": "object" },
+    "rules_effective": { "type": "object" },
+    "layers": {
+      "type": "object",
+      "required": ["l1", "subtitle", "semantic", "human"],
+      "properties": {
+        "l1": { "type": "object" },
+        "subtitle": { "type": "object" },
+        "semantic": {
+          "type": "object",
+          "required": ["status", "counts_as_multimodal"],
+          "properties": {
+            "status": { "enum": ["scored", "blocked", "text_only", "skipped"] },
+            "counts_as_multimodal": { "type": "boolean" }
+          }
+        },
+        "human": { "type": "object" }
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "severity", "category", "layer", "location", "description", "evidence", "basis", "suggestion", "needs_human", "confidence"],
+        "properties": {
+          "id": { "type": "string" },
+          "severity": { "enum": ["blocker", "critical", "major", "minor", "info"] },
+          "category": { "type": "string" },
+          "layer": { "enum": [1, 2, 3, 4] },
+          "location": { "type": "object" },
+          "description": { "type": "string", "minLength": 1 },
+          "evidence": { "type": "object" },
+          "basis": { "type": "string" },
+          "suggestion": { "type": "string" },
+          "needs_human": { "type": "boolean" },
+          "confidence": { "type": "number", "minimum": 0, "maximum": 1 }
+        }
+      }
+    },
+    "hard_fail": {
+      "type": "object",
+      "required": ["failed", "items"],
+      "properties": { "failed": { "type": "boolean" }, "items": { "type": "array" } }
+    },
+    "aesthetic_scores": { "type": "object" },
+    "aesthetic_weighted": { "type": ["number", "null"] },
+    "aesthetic_total": { "type": ["number", "null"] },
+    "verdict": {
+      "type": "object",
+      "required": ["result", "technical_pass", "final_state", "gate_decision", "delivery_blocked", "summary"],
+      "properties": {
+        "result": { "enum": ["pass", "conditional_pass", "fail"] },
+        "technical_pass": { "type": "boolean" },
+        "final_state": { "enum": ["fail", "pending_human_final", "human_approved", "human_rejected"] },
+        "gate_decision": { "enum": ["rework", "hold_for_human", "release"] },
+        "delivery_blocked": { "type": "boolean" },
+        "delivery_blocks": { "type": "array", "items": { "type": "string" } },
+        "summary": { "type": "string" },
+        "next_action": { "type": "string" }
+      }
+    },
+    "workbench": {
+      "type": "object",
+      "required": ["display_status", "status_label", "badge", "technical_pass", "aesthetic_state", "blocking_count", "issue_count", "top_issues", "links"],
+      "properties": {
+        "display_status": { "enum": ["fail", "pending_final_review"] },
+        "status_label": { "type": "string" },
+        "badge": { "enum": ["fail", "pending"] },
+        "technical_pass": { "type": "boolean" },
+        "aesthetic_state": { "type": "string" },
+        "aesthetic_weighted": { "type": ["number", "null"] },
+        "blocking_count": { "type": "integer", "minimum": 0 },
+        "issue_count": { "type": "integer", "minimum": 0 },
+        "top_issues": { "type": "array" },
+        "links": { "type": "object" }
+      }
+    }
+  }
+}
