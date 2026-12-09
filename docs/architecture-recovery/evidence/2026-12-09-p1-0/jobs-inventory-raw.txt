@@ -1,0 +1,5 @@
+TABLES ['jobs', 'settings', 'resources', 'providers', 'models', 'agent_bindings', 'projects', 'script_versions', 'plan_versions', 'usage_log']
+jobs COLS ['id', 'record']
+jobs COUNT 20
+projects COLS ['id', 'record']
+projects COUNT 6

@@ -1,0 +1,24 @@
+=== E:/P0_20261209_backup/container-8790.before-reswitch.json
+Id ef79bf840beb3f9c43de6feb62fdcb1e956c015527dadeca9eaa75687915a5ec
+Name /studio-integ-20261209
+Image sha256:239af82b5092901ccf086942e1312a535faf6e329053ba653dad310eba119d19
+Created 2026-12-09T05:29:30.030985815Z
+State {"Status": "running", "Running": true, "Paused": false, "Restarting": false, "OOMKilled": false, "Dead": false, "Pid": 30482, "ExitCode": 0, "Error": "", "StartedAt": "2026-12-09T05:34:16.795777033Z", "FinishedAt": "2026-12-09T05:34:16.568120792Z"}
+RestartPolicy {"Name": "no", "MaximumRetryCount": 0}
+Binds ["E:\\抖音流水线\\.worktrees\\final-merge\\studio:/app:ro", "E:\\验收_2026-12-09\\runtime:/runtime", "E:\\抖音流水线\\.studio-runtime\\jobs:/runtime/jobs", "E:\\抖音流水线\\.studio-runtime\\renders:/runtime/renders", "E:\\抖音流水线\\.studio-runtime\\video:/runtime/video", "E:\\抖音流水线\\.worktrees\\final-merge:/project", "E:\\AnimationLab\\assets:/assets:ro"]
+PortBindings {"8787/tcp": [{"HostIp": "127.0.0.1", "HostPort": "8790"}]}
+NetworkMode n8n-net
+Networks ['n8n-net']
+Env ["STUDIO_RUNTIME=/runtime", "STUDIO_PROJECT=/project", "STUDIO_N8N=http://n8n:5678/webhook/douyin-studio-v1", "STUDIO_VIDEO=http://studio-video:8102", "STUDIO_RENDER=http://host.docker.internal:18767", "STUDIO_PORTRAIT=http://studio-portrait:8110", "STUDIO_TTS=http://studio-tts:5000", "STUDIO_IN_CONTAINER=1", "REVIEW_RUNNER_TOKEN=[REDACTED]", "STUDIO_ASSET=http://asset-service:8101", "REVIEW_RUNNER_URL=http://host.docker.internal:8791", "STUDIO_OPS=http://host.docker.internal:8788", "STUDIO_OPS_FALLBACK=http://host.docker.internal:8788", "STUDIO_ASSET_ROOT=/assets"]
+=== E:/P0_20261209_backup/container-8787.before.json
+Id 3693f3dafc4211b38716fd5f4c4d25e8b143db4f9c40759f62f659c07d1b8f74
+Name /douyin-studio-studio-1
+Image sha256:239af82b5092901ccf086942e1312a535faf6e329053ba653dad310eba119d19
+Created 2026-12-08T08:47:19.327928558Z
+State {"Status": "running", "Running": true, "Paused": false, "Restarting": false, "OOMKilled": false, "Dead": false, "Pid": 968, "ExitCode": 0, "Error": "", "StartedAt": "2026-12-09T05:00:45.598907282Z", "FinishedAt": "2026-12-09T05:00:43.896995482Z"}
+RestartPolicy {"Name": "unless-stopped", "MaximumRetryCount": 0}
+Binds ["E:\\抖音流水线\\.worktrees\\integration\\studio:/app:ro", "E:\\抖音流水线:/project:rw", "E:\\抖音流水线\\.studio-runtime:/runtime:rw"]
+PortBindings {"8787/tcp": [{"HostIp": "127.0.0.1", "HostPort": "8787"}]}
+NetworkMode n8n-net
+Networks ['n8n-net']
+Env ["STUDIO_ASSET=http://asset-service:8101", "STUDIO_N8N=http://n8n:5678/webhook/douyin-studio-v1", "STUDIO_N8N_W2=http://n8n:5678/webhook/ai3/w2", "STUDIO_N8N_W5=http://n8n:5678/webhook/ai3/w5", "STUDIO_OPS=http://host.docker.internal:8788", "STUDIO_OPS_FALLBACK=http://host.docker.internal:8788", "STUDIO_PORTRAIT=http://studio-portrait:8110", "STUDIO_PROJECT=/project", "STUDIO_RENDER=http://host.docker.internal:18767", "STUDIO_RUNTIME=/runtime", "STUDIO_TTS=http://studio-tts:5000", "STUDIO_VIDEO=http://studio-video:8102"]

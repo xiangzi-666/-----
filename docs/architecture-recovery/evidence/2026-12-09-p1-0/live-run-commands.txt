@@ -1,0 +1,54 @@
+# 评审根真实写盘验证的真实命令（2026-12-10 00:12–00:16 +0800）
+
+缩写：E=`E:\抖音流水线\.worktrees\T1-0\docs\architecture-recovery\evidence\2026-12-09-p1-0`；PY=`E:\AnimationLab\.venv-contracts\Scripts\python.exe`。
+
+## 前置确认
+
+```bash
+docker ps -a --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'
+# studio-video: Up (healthy) 127.0.0.1:8102->8102/tcp（T1-1 已实施 compose 变更）
+# video-service: Exited (143)（legacy 保持停用）
+curl -s -m 5 -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8102/health   # 200
+curl -s -m 5 -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8791/health   # 200
+```
+
+## 配置修正（pathmap 与 studio-video 实际挂载一致）
+
+```bash
+# review.config.json：mounts[1].windows_root 与 staging.windows_dir
+#   review-evidence -> E:\抖音流水线\.studio-runtime\video（容器 /data 的真实宿主目录）
+cd /e/AnimationLab/review-runtime && PYTHONPATH=/e/AnimationLab/review-runtime "$PY" -m review_runtime config > "$E/review-config-effective.txt" 2>&1
+diff -u "$C.bak" "$C" > "$E/review-config.diff"
+```
+
+## 受控样本生成（同时验证 Windows→/data 编码映射）
+
+```bash
+cd /e/AnimationLab/review-runtime && PYTHONPATH=/e/AnimationLab/review-runtime "$PY" tests/make_fixtures.py > "$E/review-fixture-build.txt" 2>&1
+# 6/6 encode job succeeded；manifest data_root=E:\抖音流水线\.studio-runtime\video
+```
+
+## 真实 L1 评审
+
+```bash
+cd /e/AnimationLab/review-runtime && PYTHONPATH=/e/AnimationLab/review-runtime "$PY" -m review_runtime review \
+  --input 'E:\抖音流水线\.studio-runtime\video\videos\review-fixtures\bad_black.mp4' \
+  --profile fixture-320x180-30fps \
+  --work-id t1-0-live-verify \
+  --request-id t1-0-review-root-switch-20261210 \
+  --with-evidence > "$E/review-live-run.txt" 2>&1
+# metadata/quality/scenes/full/keyframes/contact-sheet 6 job 全部 succeeded
+# verdict=fail（样本本身注入 1.5s 黑场，属预期），gate_decision=rework
+```
+
+## 结果核验
+
+```bash
+# 新证据目录（E 盘正式 runtime）
+ls "E:\抖音流水线\.studio-runtime\video\analysis\review\2127f7f0"
+# quality-check.json、contact-sheets/evidence.jpg、keyframes/、full/*
+# sidecar path_mapping：method=mount，windows 路径均指向 E:\抖音流水线\.studio-runtime\video
+# C 盘复核
+find "$C" -type f -printf '%T@ %TY-%Tm-%TdT%TH:%TM:%TS %s %P\n' | sort -k4 > "$E/c-drive-evidence-fingerprint.final.txt"
+# 与 before 的相对路径集合 diff：0 行；文件数 2973
+```

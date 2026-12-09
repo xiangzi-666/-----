@@ -1,0 +1,88 @@
+### SIX-REPO BACKUP + RESTORE DRILL (real commands/output)
+2026-12-09T21:12:56+08:00
+===== director-agent =====
+$ git -C '/e/AnimationLab/director-agent' bundle create '/d/T1-0-backup-20261209/director-agent.bundle' --all
+bundle_exit=0
+b94788db89574ad2a8dcb00f63346ca6281495b21ac115080541f66653f2aa90 */d/T1-0-backup-20261209/director-agent.bundle
+bytes=320998 mtime=2026-12-09 21:12:56.476432300 +0800
+$ git clone '/d/T1-0-backup-20261209/director-agent.bundle' '/d/T1-0-restore-drill-20261209/director-agent'
+Cloning into 'D:/T1-0-restore-drill-20261209/director-agent'...
+clone_exit=0
+SRC_TAG_COMMIT=c4254997b0696cb56696ec114e301717bb460abd
+SRC_TAG_TREE=0050054f1a62e2301de6234214c85d5c06783421
+DST_TAG_COMMIT=c4254997b0696cb56696ec114e301717bb460abd
+DST_TAG_TREE=0050054f1a62e2301de6234214c85d5c06783421
+fsck_exit=0
+RESTORE_COMMIT_MATCH=PASS
+===== dsl-compiler =====
+$ git -C '/e/AnimationLab/dsl-compiler' bundle create '/d/T1-0-backup-20261209/dsl-compiler.bundle' --all
+bundle_exit=0
+d09ca2aec2629bfe08e5e048aed7335fb9954632afef0834d017911bb996e7a6 */d/T1-0-backup-20261209/dsl-compiler.bundle
+bytes=69337 mtime=2026-12-09 21:12:58.260021800 +0800
+$ git clone '/d/T1-0-backup-20261209/dsl-compiler.bundle' '/d/T1-0-restore-drill-20261209/dsl-compiler'
+Cloning into 'D:/T1-0-restore-drill-20261209/dsl-compiler'...
+clone_exit=0
+SRC_TAG_COMMIT=6354566bd6a137fc5cb9add0537f2709e432d68c
+SRC_TAG_TREE=e37251afcebfab773efc852c4993e217f7feff8a
+DST_TAG_COMMIT=6354566bd6a137fc5cb9add0537f2709e432d68c
+DST_TAG_TREE=e37251afcebfab773efc852c4993e217f7feff8a
+fsck_exit=0
+RESTORE_COMMIT_MATCH=PASS
+===== review-runtime =====
+$ git -C '/e/AnimationLab/review-runtime' bundle create '/d/T1-0-backup-20261209/review-runtime.bundle' --all
+bundle_exit=0
+8ec69d95a4e080650ee5122b9509e1ed82d27265297ace9770aa255bddcfbbc3 */d/T1-0-backup-20261209/review-runtime.bundle
+bytes=44623 mtime=2026-12-09 21:12:59.712833900 +0800
+$ git clone '/d/T1-0-backup-20261209/review-runtime.bundle' '/d/T1-0-restore-drill-20261209/review-runtime'
+Cloning into 'D:/T1-0-restore-drill-20261209/review-runtime'...
+clone_exit=0
+SRC_TAG_COMMIT=a24540f7f66d68c4d4b2210145ad2252e5181358
+SRC_TAG_TREE=fe0f5c7bc3067b9c8cc2d8733104c905fbe7626f
+DST_TAG_COMMIT=a24540f7f66d68c4d4b2210145ad2252e5181358
+DST_TAG_TREE=fe0f5c7bc3067b9c8cc2d8733104c905fbe7626f
+fsck_exit=0
+RESTORE_COMMIT_MATCH=PASS
+===== contracts =====
+$ git -C '/e/AnimationLab/contracts' bundle create '/d/T1-0-backup-20261209/contracts.bundle' --all
+bundle_exit=0
+5e7eff3b26fdb7d001000a3733df4066b226d9f23eb7fea392f6a010bcb63301 */d/T1-0-backup-20261209/contracts.bundle
+bytes=127724 mtime=2026-12-09 21:13:01.289173800 +0800
+$ git clone '/d/T1-0-backup-20261209/contracts.bundle' '/d/T1-0-restore-drill-20261209/contracts'
+Cloning into 'D:/T1-0-restore-drill-20261209/contracts'...
+clone_exit=0
+SRC_TAG_COMMIT=bb3ea35f23b08d6498eb39c1c9bd55c78d90a154
+SRC_TAG_TREE=cb56de118639cdf0a3bc056e404950c4e2df353d
+DST_TAG_COMMIT=bb3ea35f23b08d6498eb39c1c9bd55c78d90a154
+DST_TAG_TREE=cb56de118639cdf0a3bc056e404950c4e2df353d
+fsck_exit=0
+RESTORE_COMMIT_MATCH=PASS
+===== assets =====
+$ git -C '/e/AnimationLab/assets' bundle create '/d/T1-0-backup-20261209/assets.bundle' --all
+bundle_exit=0
+572ff8ed1044ea80635e3e3f3c4c3b80d6d2ba02690e40bf477dbf4ab6cf4f6f */d/T1-0-backup-20261209/assets.bundle
+bytes=4183 mtime=2026-12-09 21:13:02.692273300 +0800
+$ git clone '/d/T1-0-backup-20261209/assets.bundle' '/d/T1-0-restore-drill-20261209/assets'
+Cloning into 'D:/T1-0-restore-drill-20261209/assets'...
+clone_exit=0
+SRC_TAG_COMMIT=83e45a84d893e64ac84ec6c120b317391ae3717e
+SRC_TAG_TREE=655673a8f8117c23dfe4a50feab7c3d4fa7498f9
+DST_TAG_COMMIT=83e45a84d893e64ac84ec6c120b317391ae3717e
+DST_TAG_TREE=655673a8f8117c23dfe4a50feab7c3d4fa7498f9
+fsck_exit=0
+RESTORE_COMMIT_MATCH=PASS
+===== tools/ir-runtime =====
+$ git -C '/e/AnimationLab/tools/ir-runtime' bundle create '/d/T1-0-backup-20261209/tools-ir-runtime.bundle' --all
+bundle_exit=0
+251075eda49806011884c63f19bd5f46ab6b526327a0cdaa1bcdadbba9c1e2ad */d/T1-0-backup-20261209/tools-ir-runtime.bundle
+bytes=24567 mtime=2026-12-09 21:13:04.509561100 +0800
+$ git clone '/d/T1-0-backup-20261209/tools-ir-runtime.bundle' '/d/T1-0-restore-drill-20261209/tools-ir-runtime'
+Cloning into 'D:/T1-0-restore-drill-20261209/tools-ir-runtime'...
+clone_exit=0
+SRC_TAG_COMMIT=b008e85d288cf80202aabd4ffaba3ec28c88664e
+SRC_TAG_TREE=9dff6b139082cdc8a4dc2de28bc88bf1f3094bfa
+DST_TAG_COMMIT=b008e85d288cf80202aabd4ffaba3ec28c88664e
+DST_TAG_TREE=9dff6b139082cdc8a4dc2de28bc88bf1f3094bfa
+fsck_exit=0
+RESTORE_COMMIT_MATCH=PASS
+2026-12-09T21:13:05+08:00
+BUNDLE_DIR=/d/T1-0-backup-20261209 RESTORE_DIR=/d/T1-0-restore-drill-20261209

@@ -1,0 +1,18 @@
+# T1-0 新增备份文件登记
+
+Git 工作树内 `tools/backup/` 新增文件数：0（本任务采用非 E 盘 Git bundle，不在 Git 内保存备份）。
+
+非 Git 备份位置（本任务新增，保留）：
+- D:\T1-0-backup-20261209\director-agent.bundle
+- D:\T1-0-backup-20261209\dsl-compiler.bundle
+- D:\T1-0-backup-20261209\review-runtime.bundle
+- D:\T1-0-backup-20261209\contracts.bundle
+- D:\T1-0-backup-20261209\assets.bundle
+- D:\T1-0-backup-20261209\tools-ir-runtime.bundle
+- D:\T1-0-restore-drill-20261209\（六个恢复演练目录）
+
+本机配置备份：
+- E:\AnimationLab\review-runtime\config\review.config.json.bak
+- 脱敏副本：docs/architecture-recovery/evidence/2026-12-09-p1-0/review.config.json.bak
+
+回滚只按上述清单逐项处理；不递归删除共享目录，不删除 C 盘证据。

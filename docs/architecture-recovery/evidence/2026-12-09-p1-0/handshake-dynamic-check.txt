@@ -1,0 +1,30 @@
+﻿### T1-0 dynamic startup-table handshake verification (Windows PowerShell 5.1 retry)
+2026-12-09T22:02:37.2913360+08:00
+T1-1 HEAD: ec9d18b834ef5252f9f3fea8f6df3f5c545c9979
+T0=2026-12-09T13:24:22.205851295Z
+$ powershell -NoProfile -ExecutionPolicy Bypass -File stack.ps1 up
+容器就绪：studio-video
+容器就绪：studio-portrait
+容器就绪：studio
+制作台后端在线：[{"name":"asset","ready":true,"state":"ready","target":"http://asset-service:8101","network":"container","latencyMs":11},{"name":"video","ready":true,"state":"ready","target":"http://studio-video:8102","network":"container","latencyMs":117},{"name":"render","ready":true,"state":"ready","target":"http://host.docker.internal:18767","network":"host","latencyMs":3},{"name":"portrait","ready":true,"state":"ready","target":"http://studio-portrait:8110","network":"container","latencyMs":3},{"name":"tts","ready":true,"state":"ready","target":"http://studio-tts:5000","network":"container","latencyMs":2}]
+已同步生产索引，可预览素材 3 项。
+Windows 渲染进程已就绪。
+http://127.0.0.1:8787
+powershell.exe : WMI 进程创建失败（review-runner-8791，ReturnValue=8）
+所在位置 行:635 字符: 10
++ $upOut = & powershell -NoProfile -ExecutionPolicy Bypass -File (Join- ...
++          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (WMI 进程创建失败（revi...，ReturnValue=8）:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+所在位置 E:\抖音流水线\.worktrees\T1-1\Start-Daemon.ps1:43 字符: 34
++ ... ue -ne 0) { throw "WMI 进程创建失败（$Name，ReturnValue=$($result.ReturnValue ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (WMI 进程创建失败（revi...，ReturnValue=8）:String) [], RuntimeExceptio
+n
+    + FullyQualifiedErrorId : WMI 进程创建失败（review-runner-8791，ReturnValue=8）
+up_exit=1
+T1=2026-12-09T13:24:22.205851295Z
+DYNAMIC_HANDSHAKE=PASS (StartedAt unchanged)
+health_after_up={"ok":true,"ready":true,"studio":{"inContainer":true,"runtime":"/runtime","at":"2026-12-09T14:02:43.183Z"},"layers":{"host":["render"],"container":["asset","video","portrait","tts"],"not_configured":[]},"readyServices":["asset","video","render","portrait","tts"],"blockedServices":[],"services":[{"name":"asset","ready":true,"state":"ready","target":"http://asset-service:8101","network":"container","latencyMs":12},{"name":"video","ready":true,"state":"ready","target":"http://studio-video:8102","network":"container","latencyMs":130},{"name":"render","ready":true,"state":"ready","target":"http://host.docker.internal:18767","network":"host","latencyMs":2},{"name":"portrait","ready":true,"state":"ready","target":"http://studio-portrait:8110","network":"container","latencyMs":2},{"name":"tts","ready":true,"state":"ready","target":"http://studio-tts:5000","network":"container","latencyMs":2}]}
+2026-12-09T22:02:43.1872395+08:00

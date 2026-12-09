@@ -1,0 +1,24 @@
+### startup-table-ready handshake recheck
+2026-12-09T21:14:40+08:00
+$ git -C T1-1 log -5 --format="%H %ci %s"
+81f76b83a89a24cc7ffc84591ee1083f369f8c3b 2026-12-09 20:45:17 +0800 fix(p1): verify startup handshake in producer worktree
+83c9ce1f9c8be09b363bc59bc822efef3880a101 2026-12-09 20:43:08 +0800 fix(p1): normalize CRLF in registry check
+0965c4a4526e1058efed958fd45fb1c4401864f4 2026-12-09 20:39:40 +0800 docs(p1): add plan-hardening verification evidence
+bf7c229f42ba14f64bea6303bf03fa3fe8f9d540 2026-12-09 20:37:38 +0800 docs(p1): harden kickoff plan gates, handshake and rollback
+1a1c0d21d3ea707eb27689ec2caa1a22652847b5 2026-12-09 19:34:51 +0800 docs(plan): P1 开工前任务卡校准（依赖门禁/统一运行管理/版本锁定）
+$ git -C T1-1 status --short --branch
+## task/T1-1-stack-manager
+ M Start-Daemon.ps1
+ M Start-Stack.ps1
+ M studio/Start-Renderer.ps1
+ M studio/Start-Studio.ps1
+?? "06_n8n\350\260\203\345\272\246/verify/verify-startup-table.mjs"
+?? docs/architecture-recovery/evidence/2026-12-09-p1-1/
+?? stack.ps1
+?? stack/
+$ ls ports/verifier/evidence
+ls: cannot access '/e/抖音流水线/.worktrees/T1-1/docs/architecture-recovery/evidence/2026-12-09-p1-1/startup-table-ready.md': No such file or directory
+-rw-r--r-- 1 10839 197609 4680 Dec  9 21:13 /e/抖音流水线/.worktrees/T1-1/06_n8n调度/verify/verify-startup-table.mjs
+-rw-r--r-- 1 10839 197609 9510 Dec  9 21:13 /e/抖音流水线/.worktrees/T1-1/stack/ports.json
+$ ls-remote origin task/T1-1-stack-manager
+fatal: unable to access 'https://github.com/xiangzi-666/-----.git/': Failed to connect to github.com port 443 after 21088 ms: Could not connect to server
