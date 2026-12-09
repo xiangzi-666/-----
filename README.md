@@ -41,7 +41,13 @@
 
 ## 启动方式
 
-见 [制作台说明](studio/README.md)。
+整栈（制作台容器 → 渲染 → 配音预热 → 本地模型 → 导演 Agent → ops 调度）：
+
+```powershell
+pwsh -File Start-Stack.ps1
+```
+
+只做体检不启动：`pwsh -File Start-Stack.ps1 -CheckOnly`。启动顺序、端口与数据归属、恢复工作流和分层验收命令见 [运行与恢复说明](06_n8n调度/docs/运行与恢复说明.md)，制作台细节见 [制作台说明](studio/README.md)。
 
 ## 已归档文档
 

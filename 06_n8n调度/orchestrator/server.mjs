@@ -273,8 +273,10 @@ async function health() {
     try { const response = await fetch(url, { headers, signal: AbortSignal.timeout(3000) }); return { name, ready: response.ok, status: response.status }; }
     catch { return { name, ready: false, status: null }; }
   };
-  const [studioHealth, douyinHealth] = await Promise.all([
+  const [studioHealth, rendererHealth, directorHealth, douyinHealth] = await Promise.all([
     probe('studio', `${config.studio}/api/health`, { 'x-studio-request': '1' }),
+    probe('renderer', `${config.renderer}/health`),
+    probe('director', `${config.director}/healthz`, config.directorKey ? { 'x-director-key': config.directorKey } : undefined),
     probe('douyin', `${config.douyin}/health`),
   ]);
   let detail = [];
@@ -282,11 +284,14 @@ async function health() {
     const response = await fetch(`${config.studio}/api/health`, { headers: { 'x-studio-request': '1' }, signal: AbortSignal.timeout(3000) });
     detail = await response.json();
   } catch { detail = []; }
+  // ready 是启动门禁口径：studio 与 renderer 都在线才允许继续跑生产阶段；douyin 属可选能力。
+  const ready = Boolean(studioHealth.ready && rendererHealth.ready);
   return {
-    ok: true, service: 'ai3-n8n-orchestrator', version: '1.0.0', at: ts(), timezone: config.timezone,
-    ports: { studio: config.studio, renderer: config.renderer, douyin: config.douyin },
-    studio: studioHealth, studio_detail: detail, douyin: douyinHealth,
-    keys: { worker: Boolean(config.workerKey), douyin: Boolean(config.douyinToken) },
+    ok: true, ready, service: 'ai3-n8n-orchestrator', version: '1.0.0', at: ts(), timezone: config.timezone,
+    ports: { studio: config.studio, renderer: config.renderer, director: config.director, douyin: config.douyin },
+    studio: studioHealth, renderer: rendererHealth, director: directorHealth, douyin: douyinHealth,
+    studio_detail: detail,
+    keys: { worker: Boolean(config.workerKey), director: Boolean(config.directorKey), douyin: Boolean(config.douyinToken) },
   };
 }
 
