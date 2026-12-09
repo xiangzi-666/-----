@@ -122,9 +122,42 @@ function Test-PortOwnedBy([int]$Port, [int]$ProcessId) {
     return $false
 }
 
+function Get-ProcessStartTime($Process) {
+    if (-not $Process) { return $null }
+    $value = $Process.CreationDate
+    if ($null -eq $value) { return $null }
+    if ($value -is [datetime]) { return $value }
+    try { return [Management.ManagementDateTimeConverter]::ToDateTime([string]$value) } catch { return $null }
+}
+
+function Read-PidFingerprint([string]$PidFile) {
+    if (-not $PidFile) { return $null }
+    $sidecar = $PidFile + '.json'
+    if (-not (Test-Path -LiteralPath $sidecar)) { return $null }
+    try { return (Get-Content -LiteralPath $sidecar -Raw -Encoding UTF8 | ConvertFrom-Json) } catch { return $null }
+}
+
 function Test-PidIdentity([int]$ProcessId, [object]$Definition) {
     $process = Get-CimInstance Win32_Process -Filter "ProcessId=$ProcessId" -ErrorAction SilentlyContinue
-    if (-not $process) { return [pscustomobject]@{ ok = $false; reason = 'process-missing' } }
+    if (-not $process) { return [pscustomobject]@{ ok = $false; reason = 'process-missing'; fingerprint = 'absent' } }
+    # PID 复用防护：优先用启动器落盘的进程创建时间指纹；老记录没有 sidecar 时退回命令行匹配。
+    $fingerprint = Read-PidFingerprint ([string]$Definition.pid_file)
+    if ($fingerprint) {
+        if ($fingerprint.pid -and [int]$fingerprint.pid -ne $ProcessId) {
+            return [pscustomobject]@{ ok = $false; reason = 'pid-reuse:pid-mismatch'; fingerprint = 'mismatch' }
+        }
+        if ($fingerprint.created_at) {
+            $recorded = $null
+            try { $recorded = [datetime]::Parse([string]$fingerprint.created_at) } catch { $recorded = $null }
+            $actual = Get-ProcessStartTime $process
+            if (-not $recorded -or -not $actual -or [Math]::Abs(($actual - $recorded).TotalSeconds) -gt 5) {
+                return [pscustomobject]@{ ok = $false; reason = 'pid-reuse:start-time'; fingerprint = 'mismatch' }
+            }
+        }
+    } else {
+        $fingerprintStatus = 'absent'
+    }
+    $fingerprintStatus = if ($fingerprint) { 'matched' } else { 'absent' }
     $line = [string]$process.CommandLine
     $lineCmp = ConvertTo-ComparableIdentityText $line
     $exeCmp = ConvertTo-ComparableIdentityText ([string]$process.ExecutablePath)
@@ -137,15 +170,15 @@ function Test-PidIdentity([int]$ProcessId, [object]$Definition) {
         # 工作目录形态的标记无法出现在命令行里（服务以相对参数启动），
         # 此时改用「该 PID 确实持有配置端口」作为等价的所有权校验。
         if ($workCmp -and $needleCmp -eq $workCmp -and $port -gt 0 -and (Test-PortOwnedBy $port $ProcessId)) { continue }
-        return [pscustomobject]@{ ok = $false; reason = "identity-mismatch:$needle" }
+        return [pscustomobject]@{ ok = $false; reason = "identity-mismatch:$needle"; fingerprint = $fingerprintStatus }
     }
     if ($Definition.executable) {
         $exeNeedle = ConvertTo-ComparableIdentityText ([string]$Definition.executable)
         if ($exeNeedle -and -not ($lineCmp.Contains($exeNeedle) -or $exeCmp.Contains($exeNeedle))) {
-            return [pscustomobject]@{ ok = $false; reason = 'identity-mismatch:executable' }
+            return [pscustomobject]@{ ok = $false; reason = 'identity-mismatch:executable'; fingerprint = $fingerprintStatus }
         }
     }
-    return [pscustomobject]@{ ok = $true; reason = 'ok'; command_line = $line }
+    return [pscustomobject]@{ ok = $true; reason = 'ok'; command_line = $line; fingerprint = $fingerprintStatus }
 }
 
 function Stop-ManagedProcess([string]$Name) {

@@ -121,6 +121,28 @@ try {
     Stop-Process -Id $dummy.Id -Force -ErrorAction SilentlyContinue
 }
 
+# --- 场景 C2：命令行匹配但启动时间指纹不匹配（PID 复用）必须判 stale ---
+$dirC2 = Join-Path $WorkDir 'C2-pid-reuse-fingerprint'
+$null = New-Item -ItemType Directory -Force -Path $dirC2
+Write-TestPorts $dirC2 $listenPort $runnerPort
+# 让命令行包含 watch-target.mjs，模拟“同名同参数”的复用 PID；指纹写下 10 分钟前的创建时间。
+$dummy2 = Start-Process -FilePath $NodeExe -ArgumentList @('-e', 'setTimeout(function(){},600000)', 'watch-target.mjs') -PassThru -WindowStyle Hidden
+Start-Sleep -Milliseconds 800
+[System.IO.File]::WriteAllText((Join-Path $dirC2 'watch.pid'), [string]$dummy2.Id)
+$staleStart = (Get-Date).AddMinutes(-10).ToString('o')
+$fingerprint = [ordered]@{ name = 'watch'; pid = $dummy2.Id; image = 'node.exe'; created_at = $staleStart; command_line = 'node -e ... watch-target.mjs'; recorded_at = (Get-Date).ToString('o'); recorded_by = 'test' }
+[System.IO.File]::WriteAllText((Join-Path $dirC2 'watch.pid.json'), ($fingerprint | ConvertTo-Json -Depth 4), [System.Text.UTF8Encoding]::new($false))
+$listenerC2 = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Parse('127.0.0.1'), $listenPort)
+$listenerC2.Start()
+try {
+    $r = Invoke-Stack $dirC2 @('down') @{ FAKE_COMPOSE_STOP_EXIT = '0'; FAKE_STATE = 'exited' }
+    Add-Result 'down-pid-reuse-fingerprint' ($r.exit -ne 0 -and $r.output -match 'pid-reuse:start-time') "exit=$($r.exit)"
+    Add-Result 'down-pid-reuse-no-kill' ([bool](Get-Process -Id $dummy2.Id -ErrorAction SilentlyContinue)) '被复用 PID 未被结束'
+} finally {
+    $listenerC2.Stop()
+    Stop-Process -Id $dummy2.Id -Force -ErrorAction SilentlyContinue
+}
+
 # --- 场景 D：无 PID 文件但目标端口仍被占用 ---
 $dirD = Join-Path $WorkDir 'D-port-still-busy'
 $null = New-Item -ItemType Directory -Force -Path $dirD

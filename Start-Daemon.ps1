@@ -29,6 +29,13 @@ $null = New-Item -ItemType Directory -Force -Path (Split-Path -Parent $PidFile)
 
 function Quote([string]$Value) { return "'" + $Value.Replace("'", "''") + "'" }
 
+function ConvertTo-ProcessStartTime($Value) {
+    # Get-CimInstance 在 PowerShell 7 下已把 CreationDate 转成 DateTime；原始 CIM 值才是 DMTF 字符串。
+    if ($null -eq $Value) { return $null }
+    if ($Value -is [datetime]) { return $Value }
+    try { return [Management.ManagementDateTimeConverter]::ToDateTime([string]$Value) } catch { return $null }
+}
+
 $launcher = Join-Path $LauncherDirectory ($Name + '.ps1')
 $launcherErr = Join-Path $LauncherDirectory ($Name + '.launcher.err.log')
 
@@ -165,6 +172,11 @@ function Resolve-LauncherExe {
 
 $launcherExe = Resolve-LauncherExe
 if (-not $launcherExe) { throw '找不到可用于 WMI 启动的真实 shell 可执行文件（App Execution Alias 不能被 WMI Create 执行）' }
+# 旧 PID 记录不能当作本次启动的证据：重启后旧 PID 可能被其他进程复用。
+# 先删除同名 pid 与指纹，避免轮询立刻把历史进程误读成本次启动。
+foreach ($stalePath in @($PidFile, ($PidFile + '.json'))) {
+    if (Test-Path -LiteralPath $stalePath) { Remove-Item -LiteralPath $stalePath -Force }
+}
 $commandLine = '"' + $launcherExe + '" -NoProfile -NonInteractive -File "' + $launcher + '"'
 $result = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{ CommandLine = $commandLine }
 if ($result.ReturnValue -ne 0) {
@@ -172,15 +184,44 @@ if ($result.ReturnValue -ne 0) {
 }
 
 $deadline = (Get-Date).AddSeconds($WaitSeconds)
+$lastMismatch = ''
 do {
     Start-Sleep -Milliseconds 300
     if (Test-Path -LiteralPath $PidFile) {
         $pidValue = 0
         try { $pidValue = [int](Get-Content -LiteralPath $PidFile -Raw).Trim() } catch { $pidValue = 0 }
         if ($pidValue -gt 0) {
-            $process = Get-Process -Id $pidValue -ErrorAction SilentlyContinue
-            if ($process) { Write-Output $pidValue; return }
+            $process = Get-CimInstance Win32_Process -Filter "ProcessId=$pidValue" -ErrorAction SilentlyContinue
+            if ($process) {
+                $expectedImage = Split-Path -Leaf $FilePath
+                $commandLineActual = [string]$process.CommandLine
+                $imageMatches = ($process.Name -eq $expectedImage)
+                $argumentMatches = $true
+                if ($Arguments.Count -gt 0 -and [string]$Arguments[0]) {
+                    $needle = ([string]$Arguments[0]).Replace('\', '/')
+                    $actual = $commandLineActual.Replace('\', '/')
+                    $argumentMatches = $actual.Contains($needle)
+                }
+                if ($imageMatches -and $argumentMatches) {
+                    # PID + 映像 + 创建时间 + 命令行四元指纹：供 stack.ps1 / HostServices 做 PID 复用校验。
+                    $startedAt = ConvertTo-ProcessStartTime $process.CreationDate
+                    $fingerprint = [ordered]@{
+                        name         = $Name
+                        pid          = $pidValue
+                        image        = $process.Name
+                        created_at   = if ($startedAt) { $startedAt.ToString('o') } else { $null }
+                        command_line = $commandLineActual
+                        launcher     = $launcher
+                        recorded_at  = (Get-Date).ToString('o')
+                        recorded_by  = 'Start-Daemon.ps1'
+                    }
+                    Set-Content -LiteralPath ($PidFile + '.json') -Value ($fingerprint | ConvertTo-Json -Depth 4) -Encoding utf8NoBOM
+                    Write-Output $pidValue
+                    return
+                }
+                $lastMismatch = "PID $pidValue 映像=$($process.Name) 命令行=$commandLineActual"
+            }
         }
     }
 } while ((Get-Date) -lt $deadline)
-throw "启动后 $WaitSeconds 秒内未取得进程 PID（$Name）。启动脚本：$launcher"
+throw "启动后 $WaitSeconds 秒内未取得匹配的进程 PID（$Name）。启动脚本：$launcher；最后观察：$lastMismatch"
