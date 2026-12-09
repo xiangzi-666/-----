@@ -1,4 +1,4 @@
-# stack.ps1 运维手册（T1-1）
+# stack.ps1 运维手册（T1-1 + 2026-12-10 集成收口）
 
 ## 1. 唯一入口与边界
 
@@ -19,6 +19,9 @@ compose_file   = E:/抖音流水线/compose.yaml
 ```
 
 禁止用 worktree 路径替换服务挂载；从 worktree 运行测试或脚本时，PID/日志/数据仍落在正式 runtime。
+
+`stack-versions.mjs` 会核对 `compose_file` 与代码根 `compose.yaml` 内容一致（`official_compose_matches_git`）。本机改了 compose 但没有提交，doctor 直接 FAIL——8102 端口映射当初就是这样漏掉的。
+
 
 ## 2. 命令
 
@@ -65,13 +68,14 @@ pwsh -File .\stack.ps1 test
 
 | 服务 | 端口 | 范围 | 受管 |
 |---|---:|---|---|
-| studio-video | 8102（容器网内） | production | 是 |
+| studio-video（容器内） | 8102 | production | 是 |
+| studio-video（宿主回环发布） | 127.0.0.1:8102 | production | 是（评审运行器入口） |
 | asset-service | 8101 | external-dependency | 否 |
-| legacy video-service | 8102（宿主） | legacy-external | 否 |
+| legacy video-service | 8102（宿主，已停用） | legacy-external | 否 |
 | studio | 8787 | production | 是 |
 | studio-portrait | 8110（容器网内） | production-dependency | 是 |
 | review-runner-8791 | 8791 | production | 是 |
-| 8790 验证实例 | 8790 | legacy-validation-instance | 否 |
+| 8790 验证实例 | 8790（已停用） | legacy-validation-instance | 否 |
 | studio-renderer | 18767 | production | 是 |
 | director | 17861 | production | 是 |
 | model | 18080 | production | 是 |
@@ -79,7 +83,14 @@ pwsh -File .\stack.ps1 test
 | n8n | 5678 | external-dependency | 否 |
 | studio-tts | 5000（容器网内） | profile-voice | 是 |
 
-宿主 8102 属于 legacy，不再作为正式视频服务健康项；正式视频服务只从容器网络探测 `http://studio-video:8102/health`。
+### 4.1 视频服务 8102 契约
+
+- 正式 `studio-video` 在宿主**回环** `127.0.0.1:8102` 发布，供宿主评审运行器（`review-runtime`，`base_url=http://127.0.0.1:8102`）访问；不对外网发布。
+- 容器内部调用固定 `http://studio-video:8102`（studio 的 `STUDIO_VIDEO`），不经过宿主端口。
+- legacy `video-service` 保持 `exited` + `restart=no`；它一旦 running 就会抢占 8102，`stack-health.mjs` 的 `legacy:video-service` 与 `stack-versions.mjs` 的 `legacy_video_service_stopped` 会 FAIL。
+- 校验三件套：`docker port douyin-studio-studio-video-1 8102/tcp` = `127.0.0.1:8102`、`curl http://127.0.0.1:8102/health` 返回 `service=video-service`、`curl http://127.0.0.1:8102/health` 的 `data_root=/data` 指向 `E:\抖音流水线\.studio-runtime\video`。
+- 评审配置的可恢复模板与应用脚本见 `deploy/review-runtime/README.md`（`tools/deploy/Apply-ReviewRuntimeConfig.ps1 -Check`）。
+
 
 ## 5. 停止进程的身份校验
 
@@ -91,15 +102,38 @@ pwsh -File .\stack.ps1 test
 
 进程已不存在（`process-missing`）视为已停止，不告警；只读进程已消失不算身份不匹配。
 
+## 5.1 down/restart 的退出码契约（2026-12-10 收口）
+
+`down` 不再"报错也输出完成"：
+
+- `docker compose stop` 非零 → `down` 退出码 1。
+- 宿主进程 `Stop-Process` 抛错，或 8 秒内未退出 → 退出码 1。
+- PID 文件过期（进程已不存在）但目标端口仍在监听 → 退出码 1（端口被占用即视为未停止）。
+- PID 身份不匹配且目标端口仍被占用 → 退出码 1；身份不匹配但端口已释放 → 记为 stale、不算失败。
+- 停止后逐项核对：受管容器不得 `running`，受管宿主端口不得仍在监听；任一命中 → 退出码 1。
+- `--include-external` 时，`docker stop` 非零或 inspect 状态不是 `exited` → 退出码 1，且不得输出"外部依赖已停止"。
+- 只有全部通过才输出 `down 完成` 并 exit 0。
+- `restart` 同样校验：compose restart 非零、容器重启后不是 running、宿主进程停止失败、停止后端口仍占用，任一命中 → 退出码 1。
+
+**生产任务保护**：`down` / `restart` 执行前调用 `GET /api/jobs`（`x-studio-request: 1`），发现 `queued`/`running` 的 studio 任务就拒绝执行并 exit 1；确认要强制停止时才加 `--force`。
+
+`voice` profile 语义不变：只有 `down --profile voice` 才把 `studio-tts` 纳入停止范围，其它未指定服务不会被误停。
+
+
 ## 6. doctor 检查项
 
 `stack.ps1 doctor` 汇总以下检查器：
 
 - `docs/architecture-recovery/verify/validate-tasks.mjs`（普通与 `--strict-docs`）
 - `06_n8n调度/verify/verify-startup-table.mjs`
-- `06_n8n调度/verify/stack-health.mjs --json`
+- `06_n8n调度/verify/stack-health.mjs --json`（进程/容器/宿主 8102 端口归属 三层）
 - `06_n8n调度/verify/stack-versions.mjs --json`
 - `06_n8n调度/verify/verify-workflow-export.mjs --json`
+
+`stack-health.mjs` 的端口层有三项必需检查：`port:studio-video-host`（`docker port` 必须是 `127.0.0.1:8102`）、`host.studio-video`（宿主 `/health` 返回 `service=video-service`）、`legacy:video-service`（必须不是 running）。
+
+`stack-versions.mjs` 额外核对：`studio-video` 发布端口、legacy `exited` + `restart=no`、8790 `exited` + `restart=no`、`studio-video` 的 `/data` 挂载、`official_compose_matches_git`（运行 compose 与 Git 代码根一致）。
+
 
 版本锁定来自 `stack/versions.json`：宿主 Node `24.16.0`（绝对路径 `C:\Program Files\nodejs\node.exe`）、容器 Node `26.13.0`、n8n `3.4.4` + digest `sha256:239af82b...119d19`、Python `3.13.16`（`E:/AnimationLab/.venv-contracts/Scripts/python.exe`）。doctor 核对实际运行值，不把 JSON 声明当验证结果。
 
@@ -145,6 +179,30 @@ docker start douyin-studio-studio-tts-1   # 模型加载约 60-90 秒后 /health
 
 launcher 自身的异常写入 `E:\抖音流水线\.studio-runtime\launchers\<name>.launcher.err.log`。
 
+### 7.1.1 launcher 不保存明文密钥（2026-12-10 收口）
+
+`Start-Daemon.ps1` 的环境变量分两类：
+
+- `-Environment`：普通值（端口、路径、绑定地址），照旧写进 launcher。
+- `-EnvironmentRefs`：密钥引用，只允许 `envfile:<path>#<KEY>` 或 `keyfile:<path>` 两种形式。
+
+生成的 launcher 里只有引用本身，真实值由 launcher 在进程启动瞬间从 `studio/.env`、`.studio-runtime/director.key` 读取。写盘后 `Start-Daemon` 会把被引用密钥的真实值做一次包含自检：只要 launcher 文本里出现明文，就删除 launcher 并抛错，不再"带病启动"。
+
+因此 `.studio-runtime/launchers/*.ps1` 可以安全地留作排障证据；发现旧的明文 launcher 直接删除即可（下次 `up` 会按新格式重建）。
+
+## 7.2 负向测试（受控环境，不碰生产）
+
+```powershell
+# down/up/restart 的失败语义（docker 替身 + 临时 ports.json）
+pwsh -File stack\test\run-negative.ps1 -OutFile E:\抖音流水线\.studio-runtime\test\p1-wave1-negative\result.json
+
+# launcher 不含明文密钥（一次性测试密钥 + 真实进程 env 注入）
+pwsh -File stack\test\run-launcher-secret.ps1 -OutFile E:\抖音流水线\.studio-runtime\test\p1-wave1-launcher\result.json
+```
+
+两个脚本都用 `STACK_TEST_PORTS_FILE` / `STACK_TEST_DOCKER` 钩子，只在测试子进程内生效；生产运行不设置这些变量，行为不变。测试覆盖：docker stop 非零、PID 文件过期、PID 指向错误进程、目标端口仍被占用、启动依赖失败、外部依赖停止失败、restart 失败，以及 launcher 明文自查（envfile / keyfile 两种引用）。
+
+
 旧 shim（`Start-Stack.ps1`）只做参数翻译，必须**以 native 方式**调用 `stack.ps1`（`& pwsh -NoProfile -File $stack @forward`）：PowerShell 的数组 splatting 对 `.ps1` 脚本不会展开成独立位置参数。另外 `$forward` 必须用数组字面量直接赋值，`$forward = if (...) { @('up') }` 会因 if 输出走管道而摊平成字符串，后续 `+=` 变成字符串拼接。
 
 ## 8. n8n 工作流
@@ -173,7 +231,9 @@ POST http://127.0.0.1:5678/webhook/douyin-studio-v1
 - Docker Desktop 与 PowerShell 7 已恢复可用（`pwsh` 走 WindowsApps 别名；真实 shell 由 `Start-Daemon.ps1` 的 `Resolve-LauncherExe` 挑选）。2026-12-10 的完整 down/up、故障注入、doctor 均已真实跑通。
 - 官方 `E:/抖音流水线/studio/.env` 需包含 `REVIEW_RUNNER_TOKEN`；该键已从既有 P0 备份恢复原值（未打印、未轮换），本任务不读取、不打印、不轮换其值。缺失时 8791 启动会直接失败。
 - `stack.ps1 down` 默认只停托管对象：host 进程（ops、director、model、review-runner-8791、studio-renderer）与 `studio`/`studio-video`/`studio-portrait` 容器。`studio-tts` 属 `voice` profile，外部依赖（`n8n`/`asset-service`/`pg`）与 legacy（`video-service`、8790 验证实例）一律不动，需 `--include-external` 才会停外部依赖。
-- legacy `video-service`（宿主 8102）在 `ports.json` 里 `managed=false`，doctor 运行时应报 `INFO`（容器已 exited）；T1-0 停用它之前不要把它算作生产视频服务。
+- legacy `video-service`（宿主 8102）在 `ports.json` 里 `managed=false`，已 `exited` + `restart=no`；宿主 8102 现在属于正式 `studio-video`。它一旦 running 会让 `legacy:video-service` / `legacy_video_service_stopped` FAIL，这是有意的防回归断言。
+- 8790 验证实例 `studio-integ-20261209` 已在 2026-12-10 集成收口时停用（`exited` + `restart=no`），容器保留可回滚，但不进入任何正式启动表。
+- 生产任务未结束时 `down` 会拒绝执行（exit 1）；确认后加 `--force`。
 
 ## 11. 回滚
 

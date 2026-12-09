@@ -80,29 +80,76 @@ const pythonVersion = String(pythonRaw).trim().replace(/^Python\s*/i, '').split(
 add('python_version', pythonResult.ok && pythonVersion === versions.python.version,
   versions.python.version, pythonResult.ok ? pythonVersion : pythonResult.stderr);
 
-// 5. studio 容器挂载与官方 runtime 一致。
-const mountsResult = run('docker', ['inspect', '--format', '{{json .Mounts}}', studioContainer]);
-let mountOk = mountsResult.ok;
-let mountActual = mountsResult.ok ? mountsResult.stdout : mountsResult.stderr;
-if (mountsResult.ok) {
-  try {
-    const mounts = JSON.parse(mountsResult.stdout);
-    const byDestination = Object.fromEntries(mounts.map(item => [item.Destination, item.Source]));
-    const mismatches = [];
-    for (const [destination, expectedSource] of Object.entries(versions.expected_mounts[studioContainer] ?? {})) {
-      const actualSource = byDestination[destination];
-      if (!actualSource || normalizePath(actualSource) !== normalizePath(expectedSource)) {
-        mismatches.push(`${destination}:${actualSource ?? 'missing'}`);
+// 5. studio/studio-video 容器挂载与官方 runtime 一致。
+for (const [container, expected] of Object.entries(versions.expected_mounts ?? {})) {
+  const mountsResult = run('docker', ['inspect', '--format', '{{json .Mounts}}', container]);
+  let mountOk = mountsResult.ok;
+  let mountActual = mountsResult.ok ? mountsResult.stdout : mountsResult.stderr;
+  if (mountsResult.ok) {
+    try {
+      const mounts = JSON.parse(mountsResult.stdout);
+      const byDestination = Object.fromEntries(mounts.map(item => [item.Destination, item.Source]));
+      const mismatches = [];
+      for (const [destination, expectedSource] of Object.entries(expected)) {
+        const actualSource = byDestination[destination];
+        if (!actualSource || normalizePath(actualSource) !== normalizePath(expectedSource)) {
+          mismatches.push(`${destination}:${actualSource ?? 'missing'}`);
+        }
       }
+      mountOk = mismatches.length === 0;
+      mountActual = mountOk ? byDestination : mismatches.join(', ');
+    } catch (error) {
+      mountOk = false;
+      mountActual = `mount JSON parse failed: ${error.message}`;
     }
-    mountOk = mismatches.length === 0;
-    mountActual = mountOk ? byDestination : mismatches.join(', ');
+  }
+  add(`container_mounts:${container}`, mountOk, expected, mountActual);
+}
+
+// 5.1 宿主 8102 必须由正式 studio-video 发布；legacy 必须停用。
+const videoDefinition = ports.services['studio-video'];
+const binding = `${videoDefinition.host_bind ?? '127.0.0.1'}:${videoDefinition.host_port}`;
+const publishedResult = run('docker', ['port', videoDefinition.container, `${videoDefinition.internal_port}/tcp`]);
+add('studio_video_published_port',
+  publishedResult.ok && publishedResult.stdout.split(/\s+/).includes(binding),
+  binding, publishedResult.ok ? publishedResult.stdout : publishedResult.stderr);
+
+const legacyContainer = ports.services['video-service'].container;
+const legacyStateResult = run('docker', ['inspect', '--format', '{{.State.Status}}', legacyContainer]);
+add('legacy_video_service_stopped', legacyStateResult.ok && legacyStateResult.stdout === 'exited',
+  'exited', legacyStateResult.ok ? legacyStateResult.stdout : legacyStateResult.stderr);
+const legacyRestartResult = run('docker', ['inspect', '--format', '{{.HostConfig.RestartPolicy.Name}}', legacyContainer]);
+add('legacy_video_service_restart_no', legacyRestartResult.ok && legacyRestartResult.stdout === 'no',
+  'no', legacyRestartResult.ok ? legacyRestartResult.stdout : legacyRestartResult.stderr);
+
+// 5.2 8790 验证实例最终停用（exited + restart=no），不得成为第二套生产。
+const validationContainer = ports.services['studio-integ-20261209'].container;
+const validationStateResult = run('docker', ['inspect', '--format', '{{.State.Status}}', validationContainer]);
+add('validation_instance_stopped', validationStateResult.ok && validationStateResult.stdout !== 'running',
+  'exited', validationStateResult.ok ? validationStateResult.stdout : validationStateResult.stderr);
+const validationRestartResult = run('docker', ['inspect', '--format', '{{.HostConfig.RestartPolicy.Name}}', validationContainer]);
+add('validation_instance_restart_no', validationRestartResult.ok && validationRestartResult.stdout === 'no',
+  'no', validationRestartResult.ok ? validationRestartResult.stdout : validationRestartResult.stderr);
+
+// 5.3 运行使用的官方 compose 必须与 Git 代码根中的 compose.yaml 字节语义一致：
+// 防止再次出现"本机改了但没有提交"的配置漂移（8102 端口映射就是这样漏掉的）。
+const officialCompose = ports.official_compose_file;
+const gitCompose = resolve(repoRoot, 'compose.yaml');
+const normalizeCompose = text => String(text).replace(/\r\n/g, '\n').replace(/\s+$/, '');
+let composeConsistent = false;
+let composeActual = 'missing';
+if (existsSync(officialCompose) && existsSync(gitCompose)) {
+  try {
+    const officialText = normalizeCompose(readFileSync(officialCompose, 'utf8'));
+    const gitText = normalizeCompose(readFileSync(gitCompose, 'utf8'));
+    composeConsistent = officialText === gitText;
+    composeActual = composeConsistent ? 'identical' : 'differs';
   } catch (error) {
-    mountOk = false;
-    mountActual = `mount JSON parse failed: ${error.message}`;
+    composeActual = `read failed: ${error.message}`;
   }
 }
-add('studio_mounts', mountOk, versions.expected_mounts[studioContainer], mountActual);
+add('official_compose_matches_git', composeConsistent, 'identical', composeActual);
+
 
 // 6. 8791 运行器 runtime/project 必须指向正式项目，不得是 C 盘或验收目录。
 let runnerOk = false;

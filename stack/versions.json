@@ -41,6 +41,9 @@
       "/runtime": "E:/抖音流水线/.studio-runtime",
       "/project": "E:/抖音流水线",
       "/assets": "E:/AnimationLab/assets"
+    },
+    "douyin-studio-studio-video-1": {
+      "/data": "E:/抖音流水线/.studio-runtime/video"
     }
   },
   "injection_env": [

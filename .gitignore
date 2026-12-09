@@ -18,3 +18,6 @@
 /rd3.log
 /_archive/main-uncommitted-*.patch
 /_archive/merge-backup-*/
+
+# 原型走查的临时 Chrome profile（可重新生成）
+/.browser-flows/

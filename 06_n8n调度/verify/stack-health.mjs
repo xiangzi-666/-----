@@ -149,6 +149,39 @@ const containers = Object.fromEntries(
     .map(([name, def]) => [name, { state: dockerState(def.container), managed: def.managed, group: def.group }])
 );
 
+// ---- 宿主视频端口归属（8102）----
+// 评审运行器在宿主用 http://127.0.0.1:8102；该端口必须由正式 studio-video 发布，
+// legacy video-service 必须处于停用状态，否则会出现第二个写入口并抢端口。
+function dockerPortPublished(definition) {
+  const dockerPort = definition.docker_port ?? `${definition.internal_port}/tcp`;
+  const result = spawnSync('docker', ['port', definition.container, dockerPort], { encoding: 'utf8', timeout: 15000 });
+  if (result.status !== 0) return { ok: false, raw: (result.stderr || result.stdout || `exit ${result.status}`).trim() };
+  return { ok: true, raw: result.stdout.trim() };
+}
+
+const videoDefinition = services['studio-video'];
+const published = dockerPortPublished(videoDefinition);
+const expectedBinding = `${videoDefinition.host_bind ?? '127.0.0.1'}:${videoDefinition.host_port}`;
+const bindingOk = published.ok && published.raw.split(/\s+/).includes(expectedBinding);
+
+const hostVideoCheck = await probeHttp('studio-video-host', videoDefinition.host_health, { expect: [200], timeout: 6000 });
+const hostVideoIdentityOk = hostVideoCheck.ok && hostVideoCheck.body
+  && (typeof hostVideoCheck.body === 'object')
+  && (hostVideoCheck.body.service === 'video-service');
+
+const legacyDefinition = services['video-service'];
+const legacyState = legacyDefinition?.container ? dockerState(legacyDefinition.container) : null;
+const legacyStopped = legacyState !== 'running';
+
+const portChecks = [
+  { name: 'port:studio-video-host', layer: 'port', container: videoDefinition.container,
+    expected: expectedBinding, actual: published.ok ? published.raw : published.raw, ok: bindingOk },
+  { ...hostVideoCheck, name: 'host.studio-video', ok: hostVideoIdentityOk, layer: 'port',
+    actual: hostVideoCheck.status ?? hostVideoCheck.error ?? null },
+  { name: 'legacy:video-service', layer: 'port', container: legacyDefinition?.container ?? 'video-service',
+    expected: 'not-running', actual: legacyState ?? 'missing', ok: legacyStopped },
+];
+
 const requiredHost = new Set(
   Object.entries(services)
     .filter(([, def]) => def.group === 'production' && def.health_layer === 'process' && def.health)
@@ -163,6 +196,8 @@ const failedContainer = containerChecks.filter(item =>
   item.name && requiredContainerNames.has(item.name) && !item.ok && !isTts(item));
 const failedOptional = containerChecks.filter(item => isTts(item) && !item.ok && requireTts);
 
+const failedPort = portChecks.filter(item => !item.ok);
+
 const report = {
   at: new Date().toISOString(),
   projectRoot: projectArg ?? repoRoot,
@@ -172,15 +207,17 @@ const report = {
   layers: {
     process: hostChecks,
     container: containerChecks,
+    port: portChecks,
   },
   containers,
-  required: { host: [...requiredHost], container: [...requiredContainerNames] },
+  required: { host: [...requiredHost], container: [...requiredContainerNames], port: portChecks.map(item => item.name) },
   summary: {
-    ok: failedHost.length === 0 && failedContainer.length === 0 && failedOptional.length === 0,
+    ok: failedHost.length === 0 && failedContainer.length === 0 && failedOptional.length === 0 && failedPort.length === 0,
     failed: [
       ...failedHost.map(item => `process:${item.name}`),
       ...failedContainer.map(item => `container:${item.name ?? item.url}`),
       ...failedOptional.map(item => `container:${item.name ?? item.url}`),
+      ...failedPort.map(item => item.name),
     ],
     warned: containerChecks.filter(item => isTts(item) && !item.ok).map(item => `container:${item.name ?? item.url}`),
     requireTts,
@@ -206,6 +243,8 @@ if (asJson) {
   }
   console.log('\n[容器状态]');
   for (const [name, info] of Object.entries(containers)) console.log(` ${info.state === 'running' ? 'OK  ' : 'INFO'} ${name}: ${info.state ?? 'missing'} (managed=${info.managed}, group=${info.group})`);
+  console.log('\n[宿主视频端口 8102]');
+  for (const item of portChecks) console.log(` ${item.ok ? 'OK  ' : 'FAIL'} ${item.name.padEnd(28)} ${String(item.actual ?? item.expected ?? '')}`);
   if (report.summary.warned.length) console.log(`警告项：${report.summary.warned.join(', ')}`);
   console.log(`\n结论：${report.summary.ok ? '全部必需项通过' : `失败项 ${report.summary.failed.join(', ')}`}`);
 }
