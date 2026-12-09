@@ -1,12 +1,20 @@
 {
-  "generatedAt": "2026-12-09T16:20:00+08:00",
+  "generatedAt": "2026-12-09T16:30:00+08:00",
   "project": {
     "root": "E:\\抖音流水线",
     "remote": "https://github.com/xiangzi-666/-----.git",
     "baselineMerge": "713057af231311b59fd3f2ea6ab3f211f589d3aa",
     "entryConfig": "27faba43e49b3e629d80d75a5860285b26760de6",
     "tag": "p0-20261209",
-    "previousMain": "e2d32d98a871044a23dd3c44035a40169a538d2d"
+    "previousMain": "e2d32d98a871044a23dd3c44035a40169a538d2d",
+    "mirrorInstance": {
+      "name": "studio-integ-20261209",
+      "port": 8790,
+      "appMount": "E:\\抖音流水线\\studio",
+      "projectMount": "E:\\抖音流水线",
+      "runtime": "E:\\验收_2026-12-09\\runtime",
+      "rollbackContainer": "studio-integ-20261209-rollback"
+    }
   },
   "services": [
     {

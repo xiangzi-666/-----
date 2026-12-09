@@ -1,0 +1,26 @@
+﻿HEAD=0f91409ffda1c33af790993f8d089847bd5e3bae
+git_status_empty=True
+
+== Node ==
+# tests 85
+# pass 85
+# fail 0
+
+== Python ==
+----------------------------------------------------------------------
+Ran 6 tests in 0.000s
+
+OK
+
+compose_config_exit=0
+node_check_exit=0
+
+== health ==
+8787 ready=True blocked= inContainer=True
+8790 ready=True blocked= inContainer=True
+
+== app mount ==
+8787=E:\抖音流水线\studio
+8790=E:\抖音流水线\studio
+same_source=True
+studio_tree_diff_27faba4..HEAD=True
