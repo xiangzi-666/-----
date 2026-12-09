@@ -1,0 +1,177 @@
+{
+  "at": "2026-12-09T17:36:45.209Z",
+  "versions_file": "stack/versions.json",
+  "allowDrift": false,
+  "ok": true,
+  "checks": [
+    {
+      "name": "host_node_path",
+      "ok": true,
+      "expected": "C:\\Program Files\\nodejs\\node.exe",
+      "actual": "C:\\Program Files\\nodejs\\node.exe",
+      "error": null
+    },
+    {
+      "name": "host_node_version",
+      "ok": true,
+      "expected": "24.16.0",
+      "actual": "24.16.0",
+      "error": null
+    },
+    {
+      "name": "container_node:douyin-studio-studio-1",
+      "ok": true,
+      "expected": "26.13.0",
+      "actual": "26.13.0",
+      "error": null
+    },
+    {
+      "name": "container_node:n8n",
+      "ok": true,
+      "expected": "26.13.0",
+      "actual": "26.13.0",
+      "error": null
+    },
+    {
+      "name": "n8n_version",
+      "ok": true,
+      "expected": "3.4.4",
+      "actual": "3.4.4",
+      "error": null
+    },
+    {
+      "name": "n8n_image_digest",
+      "ok": true,
+      "expected": "sha256:239af82b5092901ccf086942e1312a535faf6e329053ba653dad310eba119d19",
+      "actual": "docker.n8n.io/n8nio/n8n@sha256:239af82b5092901ccf086942e1312a535faf6e329053ba653dad310eba119d19",
+      "error": null
+    },
+    {
+      "name": "n8n_running_image",
+      "ok": true,
+      "expected": "sha256:239af82b5092901ccf086942e1312a535faf6e329053ba653dad310eba119d19",
+      "actual": "239af82b5092901ccf086942e1312a535faf6e329053ba653dad310eba119d19",
+      "error": null
+    },
+    {
+      "name": "python_version",
+      "ok": true,
+      "expected": "3.13.16",
+      "actual": "3.13.16",
+      "error": null
+    },
+    {
+      "name": "container_mounts:douyin-studio-studio-1",
+      "ok": true,
+      "expected": {
+        "/app": "E:/抖音流水线/studio",
+        "/runtime": "E:/抖音流水线/.studio-runtime",
+        "/project": "E:/抖音流水线",
+        "/assets": "E:/AnimationLab/assets"
+      },
+      "actual": {
+        "/app": "E:\\抖音流水线\\studio",
+        "/assets": "E:/AnimationLab/assets",
+        "/project": "E:\\抖音流水线",
+        "/runtime": "E:\\抖音流水线\\.studio-runtime"
+      },
+      "error": null
+    },
+    {
+      "name": "container_mounts:douyin-studio-studio-video-1",
+      "ok": true,
+      "expected": {
+        "/data": "E:/抖音流水线/.studio-runtime/video"
+      },
+      "actual": {
+        "/data": "E:\\抖音流水线\\.studio-runtime\\video",
+        "/data/renders": "E:\\抖音流水线\\.studio-runtime\\renders"
+      },
+      "error": null
+    },
+    {
+      "name": "studio_video_published_port",
+      "ok": true,
+      "expected": "127.0.0.1:8102",
+      "actual": "127.0.0.1:8102",
+      "error": null
+    },
+    {
+      "name": "legacy_video_service_stopped",
+      "ok": true,
+      "expected": "exited",
+      "actual": "exited",
+      "error": null
+    },
+    {
+      "name": "legacy_video_service_restart_no",
+      "ok": true,
+      "expected": "no",
+      "actual": "no",
+      "error": null
+    },
+    {
+      "name": "validation_instance_stopped",
+      "ok": true,
+      "expected": "exited",
+      "actual": "exited",
+      "error": null
+    },
+    {
+      "name": "validation_instance_restart_no",
+      "ok": true,
+      "expected": "no",
+      "actual": "no",
+      "error": null
+    },
+    {
+      "name": "official_compose_matches_git",
+      "ok": true,
+      "expected": "identical",
+      "actual": "identical",
+      "error": null
+    },
+    {
+      "name": "review_runner_runtime",
+      "ok": true,
+      "expected": {
+        "runtime_root": "E:/抖音流水线",
+        "runtime_dir": "E:/抖音流水线/.studio-runtime",
+        "review_runner": "E:/抖音流水线/.studio-runtime",
+        "forbidden_runtime_prefixes": [
+          "C:/Users/10839/Doubao/chats/",
+          "E:/验收_2026-12-09/runtime"
+        ]
+      },
+      "actual": {
+        "runtime": "E:\\抖音流水线\\.studio-runtime",
+        "project": "E:\\抖音流水线",
+        "hasToken": true
+      },
+      "error": null
+    },
+    {
+      "name": "workflow_count",
+      "ok": true,
+      "expected": 19,
+      "actual": 19,
+      "error": null
+    },
+    {
+      "name": "workflow_fields",
+      "ok": true,
+      "expected": "no drift",
+      "actual": "no drift",
+      "error": null
+    },
+    {
+      "name": "workflow_drift",
+      "ok": true,
+      "expected": "no drift",
+      "actual": "no drift",
+      "error": null
+    }
+  ],
+  "failures": []
+}
+

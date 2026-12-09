@@ -1,0 +1,130 @@
+✔ 正常任务计划：普通校验与 strict-docs 均通过 (416.3402ms)
+✔ 两个任务循环依赖：失败并报 dep.cycle (152.4783ms)
+✔ 依赖不存在：失败并报 dep.missing (115.2008ms)
+✔ P2 任务绕过 G2-1：失败并报 phase.gate (83.272ms)
+✔ T3-2 缺少豁免理由：失败并报 phase.exempt (75.6056ms)
+✔ 未授权任务添加豁免：失败并报 phase.exempt.unknown (74.2042ms)
+✔ T5-2 不依赖 T4-3：失败并报 gate.t52 (81.9145ms)
+✔ 两个任务共享独占文件：失败并报 shared.conflict (80.5764ms)
+✔ 两个通配符目录重叠：失败并报 parallel.conflict (76.5555ms)
+✔ 允许文件与禁止文件冲突：失败并报 files.conflict (86.0328ms)
+✔ T1-0 提前停止 legacy：失败并报 handshake.premature (86.8627ms)
+✔ T1-1 启动表错误包含 8790：失败并报 handshake.startup_table (79.1492ms)
+✔ T1-0 被整体设为 T1-1 前置：失败并报 handshake.block (75.5831ms)
+✔ 文档负责人与任务数据不一致：strict-docs 失败并报 docs.task.owner (80.1848ms)
+✔ 文档模型与任务数据不一致：strict-docs 失败并报 docs.task.model (74.9521ms)
+✔ 文档门禁与 tasks.json 不一致：strict-docs 失败并报 docs.gate.depends_on (81.772ms)
+✔ 删除必要的回滚信息：失败并报 schema.rollback (84.2731ms)
+✔ 删除必要的证据路径：失败并报 schema.evidence (81.6107ms)
+✔ 危险回滚：递归删除共享导出目录，失败并报 rollback.unsafe (86.3104ms)
+✔ 通配符重叠表：六组路径按预期判冲突/不冲突 (461.8387ms)
+✔ 声明 tools=true 但实测未返回 tool_calls：标冲突，不合并成一个布尔 (3.3716ms)
+✔ 声明 streaming=false 但实测可用：同样标冲突并给出方向 (0.5546ms)
+✔ 未探测的图片能力是未知，不是「不支持」 (0.3473ms)
+✔ 旧版探测记录（schema v1）一律标 stale，旧值降级为历史值 (0.853ms)
+✔ 旧记录里真实失败的 evidence 仍能读出「不支持」 (0.3833ms)
+✔ 模型名变更后旧探测失效 (0.3949ms)
+✔ 显式登记 modelVersion 变更后旧探测失效 (0.4135ms)
+✔ loopback 别名归一：host.docker.internal 与 127.0.0.1 指纹相同 (0.2671ms)
+✔ 导演角色要求最新可信的 tools + toolResult，缺一项就不 ready (1.2171ms)
+✔ 失败归因区分限流、超时与上下文超限 (0.724ms)
+✔ 探测引擎：文本模型逐项标记，图片/视频被接口拒绝记「不支持」 (135.4138ms)
+✔ 探测引擎：429 限流记「未知」而不是「不支持」，并标 failure 类型 (19.7425ms)
+✔ 探测引擎：超时记「未知」+ timeout，不冒充不支持 (617.7076ms)
+✔ 供应商测试不再凭空给出模型能力结论 (7.7039ms)
+✔ 导演绑定只接受最新可信探测（stale 拒绝，fresh 通过） (12.66ms)
+✔ 台账保留模型名/档位/上下文/预算，未知费用显式为 unknown (0.7592ms)
+✔ 生产目录只列 approved 且可进生产的资产，并透出来源/许可/哈希/预览/审核 (36.0721ms)
+✔ 描述符哈希被篡改时明确标 false，不假装核对通过 (22.386ms)
+✔ 老资产没有描述符：来源、许可、动作都标缺失，且保留旧字段 (23.8256ms)
+✔ 隔离/测试残留资产带排除原因，include=all 才出现 (20.137ms)
+✔ 道具详情给出可用状态与交互点 (22.1192ms)
+✔ 参考文件记录：来源/许可/审核显式缺失，预览走原始文件 (0.732ms)
+✔ 角色原位替换：锚点时序（事件起点 + contact_frame）落在镜头窗口内 (1.2663ms)
+✔ 接触帧超出镜头窗口时拦截 (0.7744ms)
+✔ 状态切换早于接触帧时拦截 (0.4511ms)
+✔ 未审核资产 / 缺描述符资产不能替换进生产 (0.4699ms)
+✔ 道具未声明交互点时拦截 (0.5052ms)
+✔ 技术通过但语义受阻：不得宣告通过，成片停在待人工终审 (4.2055ms)
+✔ 命中硬失败：阻止通过，final_state=fail，报告保留问题 (0.7904ms)
+✔ 多模态评分完整且过线：评审 pass，但仍需人工终审 (0.5248ms)
+✔ 仅有文本复核：不计入多模态通过 (0.3592ms)
+✔ 九维评分不完整时报告校验拒绝 (2.8462ms)
+✔ 硬失败与 final_state 不一致时校验拒绝 (0.8224ms)
+✔ buildReviewRequest 消费音效组 audio-plan.json 的 mapping/anchors (24.1052ms)
+✔ 多模态计分路径：消费实际帧/字幕，写九维与问题定位 (82.0689ms)
+✔ 模型只有文本能力：执行文本辅助但不计入多模态通过 (44.814ms)
+✔ 模型不可达：blocked，不产生分数 (9.1223ms)
+✔ parseSrt 容忍 BOM/CRLF 并保留正文 (2.2628ms)
+✔ coverage 计算并集覆盖率与最长空档 (0.9994ms)
+✔ 烧录/外挂字幕存在时，预期台词按事件锚点判定错位 (2.1896ms)
+✔ 有台词但没有可核验字幕 → RULE-SUB blocker (0.3479ms)
+✔ 预期台词缺一句 → RULE-SUB critical（区别于字幕整体缺失） (0.9068ms)
+✔ 无对白且不要求字幕时不做字幕缺失判定 (0.2707ms)
+✔ 竖屏窗口：8 倍最近邻放大后居中裁 810×1440，世界可见 x=109.375..210.625 (4.3314ms)
+✔ 相机 zoom=2 时可见窗口按 zoom 收缩（横屏不裁，竖屏裁） (0.5361ms)
+✔ 世界坐标 → 输出像素：画布 x=109.375 映射到输出 0 (0.6204ms)
+✔ 角色边界按朝向镜像，道具使用 prop.body (0.5084ms)
+✔ 仿真走位与真实 IR 一致：旧 DSL 第 30 帧 x=108，新 DSL x=134 (27.3656ms)
+✔ 正样例：重排走位后竖屏安全区通过，540 帧 3 镜头 (10.8239ms)
+✔ 负样例：旧 shot-01 在 0..62 帧裁掉角色左身，1s 帧溢出 10.38 画布像素 (7.7561ms)
+✔ 负样例定位到道具：按钮精灵右边界越界 (11.5419ms)
+✔ 负样例定位到接触点：按压点与手部同时在安全区外 (22.9353ms)
+✔ 负样例：zoom=2 且相机居中时脚部被下边界裁掉 (6.1962ms)
+✔ 横屏基础回归：旧 DSL 在 landscape 档案下不产生裁切报告 (4.3373ms)
+✔ 字幕正样例：13 字自动折两行，落在字幕带内且不遮头部/接触点 (8.7584ms)
+✔ 字幕负样例：超长字幕折 4 行，同时遮头部与按压点 (12.2197ms)
+✔ 字幕负样例：英文不可断词宽度越界被定位 (1.2706ms)
+✔ trace 模式：真实逐帧记录同样定位 shot/frame/object (0.7397ms)
+✔ 从已确认方案提取镜头与关键事件帧 (6.5642ms)
+✔ 镜头不连续时拒绝排程 (3.8721ms)
+✔ 台词按语义找到按键、亮灯与离开锚点，找不到时标注无锚点 (2.6727ms)
+✔ 没有显式起点时用真实音频长度排到锚点上，旁白不再早于按键 (17.4359ms)
+✔ 显式起点早于锚点超过上限时拒绝（D-04 回归） (11.9038ms)
+✔ 句间自动让位、超片长与跨镜头分别留记录 (22.3561ms)
+✔ SRT 只用台词原文并给出毫秒时间码 (0.511ms)
+✔ 字幕覆盖逐句核对，文本被改写会被发现 (14.0885ms)
+✔ 信息字幕只认登记过的锚点，不改写文本 (0.6866ms)
+✔ 设计留白必须写理由、在片长内且不压台词 (0.7698ms)
+✔ 音效由关键事件帧触发：按键、亮灯、迈步各按事件起点排 (0.7529ms)
+✔ 非设计静音与设计留白分开判定 (0.4006ms)
+✔ 音频验收：旧样片的 12.15s 静音与旁白错位会判失败，修好后通过 (21.3229ms)
+✔ 关键时间对照把帧、音效、台词放在一行 (5.2338ms)
+✔ 音效库确定性合成：同参数两次生成哈希一致，并记录来源、许可与时长 (264.1628ms)
+✔ 配音阶段：真实音频长度排字幕、按事件触发音效、混音并自检 (1273.7777ms)
+✔ 成片合成：混音轨送到编码与字幕烧录，成片静音自检不过则阻断 (8314.6836ms)
+✔ 显式起点把旁白放到动作之前会被配音阶段拒绝（D-04 回归） (93.0328ms)
+✔ 无台词任务也产出环境音与混音，字幕为空但不报错 (1104.5323ms)
+✔ draft 方案提交生产返回 409 (4.1847ms)
+✔ approved 方案但 DSL 被篡改返回 400 (2.0424ms)
+✔ approved 方案不带 DSL 使用方案内 DSL 并通过 (3.1754ms)
+✔ 键顺序不同但内容一致的 DSL 通过规范化比较 (1.3098ms)
+✔ 逐句音频按实测时长生成时间轴和字幕 (3.2496ms)
+✔ 拒绝重叠、超长和混合采样率 (1.0552ms)
+✔ 竖屏试片保留项目引擎画布与固定接触点 (0.4261ms)
+✔ 导演和复核请求分别使用自己的端点、模型和认证 (50.7458ms)
+ℹ tests 105
+ℹ suites 0
+ℹ pass 105
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11527.8054
+test_constants_are_frozen_baseline (test_portrait_geometry.PortraitWindowTest.test_constants_are_frozen_baseline) ... ok
+test_rejects_non_baseline_source (test_portrait_geometry.PortraitWindowTest.test_rejects_non_baseline_source) ... ok
+test_window_matches_audit_derivation (test_portrait_geometry.PortraitWindowTest.test_window_matches_audit_derivation) ... ok
+test_parse_and_verify_good_output (test_portrait_geometry.ProbeTest.test_parse_and_verify_good_output) ... ok
+test_rejects_missing_video_stream (test_portrait_geometry.ProbeTest.test_rejects_missing_video_stream) ... ok
+test_verify_rejects_wrong_size_fps_or_frames (test_portrait_geometry.ProbeTest.test_verify_rejects_wrong_size_fps_or_frames) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.001s
+
+OK
+{
+  "node_exit": 0,
+  "python_exit": 0,
+  "node_files": 12,
+  "python_files": 1
+}

@@ -1,0 +1,14 @@
+[
+  {
+    "file": "model.ps1",
+    "bytes": 990,
+    "mtime": "2026-12-10T00:42:56.2630819+08:00",
+    "secret_assignments": 0
+  },
+  {
+    "file": "renderer.ps1",
+    "bytes": 1005,
+    "mtime": "2026-12-10T00:42:49.9966370+08:00",
+    "secret_assignments": 0
+  }
+]

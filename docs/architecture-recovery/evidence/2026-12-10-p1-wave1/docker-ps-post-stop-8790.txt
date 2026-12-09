@@ -1,0 +1,11 @@
+douyin-studio-studio-video-1 Up 44 minutes (healthy) 127.0.0.1:8102->8102/tcp
+douyin-studio-studio-portrait-1 Up 44 minutes (healthy) 8102/tcp
+douyin-studio-studio-1 Up 44 minutes (healthy) 127.0.0.1:8787->8787/tcp
+douyin-studio-studio-tts-1 Up 48 minutes 
+asset-service Up 3 hours (healthy) 127.0.0.1:8101->8101/tcp
+pg-local Up 3 hours (healthy) 127.0.0.1:5432->5432/tcp
+n8n-sandbox-sandbox-runner-1-1 Up 3 hours 2375-2376/tcp, 8080/tcp
+n8n-sandbox-sandbox-api-1 Up 3 hours (healthy) 8080/tcp, 9090/tcp
+searxng-core Up 3 hours 0.0.0.0:8080->8080/tcp, [::]:8080->8080/tcp
+searxng-valkey Up 3 hours 6379/tcp
+n8n Up 2 hours 0.0.0.0:5678->5678/tcp, [::]:5678->5678/tcp

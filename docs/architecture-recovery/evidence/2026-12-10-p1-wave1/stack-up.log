@@ -1,0 +1,60 @@
+ Container douyin-studio-studio-video-1 Starting 
+ Container douyin-studio-studio-video-1 Started 
+容器就绪：studio-video
+ Container douyin-studio-studio-portrait-1 Starting 
+ Container douyin-studio-studio-portrait-1 Started 
+容器就绪：studio-portrait
+ Container douyin-studio-studio-video-1 Running 
+ Container douyin-studio-studio-portrait-1 Running 
+ Container douyin-studio-studio-portrait-1 Waiting 
+ Container douyin-studio-studio-video-1 Waiting 
+ Container douyin-studio-studio-video-1 Healthy 
+ Container douyin-studio-studio-portrait-1 Healthy 
+ Container douyin-studio-studio-1 Starting 
+ Container douyin-studio-studio-1 Started 
+容器就绪：studio
+制作台后端在线：[{"name":"asset","ready":true,"state":"ready","target":"http://asset-service:8101","network":"container","latencyMs":29},{"name":"video","ready":true,"state":"ready","target":"http://studio-video:8102","network":"container","latencyMs":128},{"name":"render","ready":false,"state":"unreachable","target":"http://host.docker.internal:18767","network":"host","latencyMs":12,"detail":"fetch failed"},{"name":"portrait","ready":true,"state":"ready","target":"http://studio-portrait:8110","network":"container","latencyMs":17},{"name":"tts","ready":true,"state":"ready","target":"http://studio-tts:5000","network":"container","latencyMs":17}]
+已同步生产索引，可预览素材 3 项。
+Windows 渲染进程 PID 17792 已就绪（busy=False）。
+http://127.0.0.1:8787
+review-runner-8791 已启动 PID 14632
+model 已启动 PID 20864
+director 已启动 PID 15132
+调度适配器已就绪：http://127.0.0.1:8788/health（ready=True，PID 7872）
+# 健康矩阵 2026-12-09T17:32:05.188Z（runtime=E:/抖音流水线）
+
+[进程/宿主端口]
+ OK   studio                   http://127.0.0.1:8787/api/health 200
+ OK   studio-renderer          http://127.0.0.1:18767/health 200
+ OK   review-runner-8791       http://127.0.0.1:8791/health 200
+ OK   model                    http://127.0.0.1:18080/v1/models 200
+ OK   director                 http://127.0.0.1:17861/healthz 200
+ OK   ops                      http://127.0.0.1:8788/health 200
+
+[容器网络]
+ OK   douyin-studio-studio-1     studio-video                 200
+ OK   douyin-studio-studio-1     studio-portrait              200
+ OK   douyin-studio-studio-1     studio-tts                   200
+ OK   douyin-studio-studio-1     host.studio-renderer         200
+ OK   douyin-studio-studio-1     host.director                200
+ OK   douyin-studio-studio-1     host.ops                     200
+ OK   douyin-studio-studio-1     host.review-runner-8791      200
+ OK   n8n                        host.ops                     200
+
+[容器状态]
+ OK   studio-video: running (managed=true, group=production)
+ OK   studio: running (managed=true, group=production)
+ OK   studio-portrait: running (managed=true, group=production-dependency)
+ OK   studio-tts: running (managed=true, group=profile-voice)
+ OK   n8n: running (managed=false, group=external-dependency)
+ OK   asset-service: running (managed=false, group=external-dependency)
+ OK   pg: running (managed=false, group=external-dependency)
+ INFO video-service: exited (managed=false, group=legacy-external)
+ INFO studio-integ-20261209: exited (managed=false, group=legacy-validation-instance)
+
+[宿主视频端口 8102]
+ OK   port:studio-video-host       127.0.0.1:8102
+ OK   host.studio-video            200
+ OK   legacy:video-service         exited
+
+结论：全部必需项通过
