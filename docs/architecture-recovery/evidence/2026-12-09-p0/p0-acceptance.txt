@@ -1,15 +1,16 @@
-﻿HEAD=0f91409ffda1c33af790993f8d089847bd5e3bae
-git_status_empty=True
+﻿HEAD=59b2ac280dd6d122716d6afee839a86329763a30
+git_status_empty_before_write=True
+origin_main_local_ref=0f91409ffda1c33af790993f8d089847bd5e3bae
 
 == Node ==
+node=v24.16.0
 # tests 85
 # pass 85
 # fail 0
+# duration_ms 12720.862
 
 == Python ==
-----------------------------------------------------------------------
 Ran 6 tests in 0.000s
-
 OK
 
 compose_config_exit=0
@@ -24,3 +25,4 @@ node_check_exit=0
 8790=E:\抖音流水线\studio
 same_source=True
 studio_tree_diff_27faba4..HEAD=True
+pilot_job=b376588a-ac54-af79-9486-76147ad2f43c status=succeeded
