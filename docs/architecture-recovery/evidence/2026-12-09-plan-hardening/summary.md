@@ -43,7 +43,7 @@
 ### 1.5 增强 `validate-tasks.mjs`
 
 - 通配符重叠：新增段级自动机 + 积状态 BFS，支持精确路径、目录前缀、`*` 单层、`**` 多层、反斜杠归一化、大小写不敏感；只有能证明两个模式互不相交才判不冲突。
-- 文档一致性：`08` 的 `AUTO-GENERATED: TASK REGISTRY` 与 `13` 的 `AUTO-GENERATED: GATE REGISTRY` 由 `render-task-registry.mjs` 从 `tasks.json` 生成；`--strict-docs` 逐字段比对任务 ID、标题、负责人、模型、上下文规格、依赖、并行组、文件边界、证据路径，以及门禁阶段、名称、依赖、显式排除、负责人、文件边界；不再用字符串包含代替。
+- 文档一致性：`08` 的 `AUTO-GENERATED: TASK REGISTRY` 与 `13` 的 `AUTO-GENERATED: GATE REGISTRY` 由 `render-task-registry.mjs` 从 `tasks.json` 生成；`--strict-docs` 逐字段比对任务 ID、标题、负责人、模型、上下文规格、依赖、并行组、文件边界、证据路径，以及门禁阶段、名称、依赖、显式排除、负责人、文件边界；不再用字符串包含代替。`--check` 统一 CRLF 后比较，避免工作树换行造成误报。
 - 新增握手校验：producer/consumer 存在、交付物证据与验收条件、受控操作与 command、producer 声明交付、consumer 声明等待、consumer 未整体依赖 producer、传递依赖未整体阻塞、并行清单未混入受控操作、启动表内容（`video-service managed:false`、8790 不在生产/up 列表）。
 - 新增豁免校验：授权清单、理由、范围、限制、仍须满足项、阶段与门禁一致性；未知任务自行添加豁免直接失败；T5-2 必须直接依赖 T4-3。
 - 新增回滚与证据校验：禁止命令、共享目录递归删除、C 盘证据删除、未登记路径、P1 任务缺 `rollback_owned_new_paths`、任务证据目录缺失/重复/不在 `evidence/` 下。

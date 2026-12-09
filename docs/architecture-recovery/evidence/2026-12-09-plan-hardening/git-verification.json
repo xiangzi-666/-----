@@ -5,6 +5,8 @@
   "base_tree": "52fdc7c41baf3e6f69a7935cf531f7ee6ae6f447",
   "content_commit": "bf7c229f42ba14f64bea6303bf03fa3fe8f9d540",
   "content_tree": "446d25122fd0068507b401a9653f9abb71d2c13f",
+  "evidence_commit": "0965c4a4526e1058efed958fd45fb1c4401864f4",
+  "evidence_tree": "3e216fa30245a63eaec4e1626ebf113ecbddd843",
   "remote_branch_head_at_content_push": "bf7c229f42ba14f64bea6303bf03fa3fe8f9d540",
   "remote_tree_at_content_push": "446d25122fd0068507b401a9653f9abb71d2c13f",
   "local_tree_at_content_push": "446d25122fd0068507b401a9653f9abb71d2c13f",

@@ -61,9 +61,10 @@ function replaceBlock(text, name, body, path) {
 
 function sync(path, name, body) {
   if (!existsSync(path)) throw new Error(`文件不存在：${path}`);
-  const before = readFileSync(path, 'utf8');
+  const before = readFileSync(path, 'utf8').replace(/\r\n/g, '\n');
   const after = replaceBlock(before, name, body, path);
   if (mode === 'check') {
+    // 比较时统一换行，避免 Git 的 CRLF 工作树把 --check 误报为 UPDATED。
     return { path, changed: before !== after };
   }
   if (before !== after) writeFileSync(path, after, 'utf8');
