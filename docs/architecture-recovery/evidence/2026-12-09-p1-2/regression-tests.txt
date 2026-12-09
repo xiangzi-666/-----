@@ -1,0 +1,787 @@
+# T1-2 回归测试 2026-12-10T03:04:56.8588984+08:00
+
+===== node --test (studio + review + state.unit + validate-tasks.test) =====
+TAP version 13
+# Subtest: 正常任务计划：普通校验与 strict-docs 均通过
+ok 1 - 正常任务计划：普通校验与 strict-docs 均通过
+  ---
+  duration_ms: 303.1225
+  type: 'test'
+  ...
+# Subtest: 两个任务循环依赖：失败并报 dep.cycle
+ok 2 - 两个任务循环依赖：失败并报 dep.cycle
+  ---
+  duration_ms: 138.7389
+  type: 'test'
+  ...
+# Subtest: 依赖不存在：失败并报 dep.missing
+ok 3 - 依赖不存在：失败并报 dep.missing
+  ---
+  duration_ms: 123.9997
+  type: 'test'
+  ...
+# Subtest: P2 任务绕过 G2-1：失败并报 phase.gate
+ok 4 - P2 任务绕过 G2-1：失败并报 phase.gate
+  ---
+  duration_ms: 112.716
+  type: 'test'
+  ...
+# Subtest: T3-2 缺少豁免理由：失败并报 phase.exempt
+ok 5 - T3-2 缺少豁免理由：失败并报 phase.exempt
+  ---
+  duration_ms: 101.7685
+  type: 'test'
+  ...
+# Subtest: 未授权任务添加豁免：失败并报 phase.exempt.unknown
+ok 6 - 未授权任务添加豁免：失败并报 phase.exempt.unknown
+  ---
+  duration_ms: 89.4247
+  type: 'test'
+  ...
+# Subtest: T5-2 不依赖 T4-3：失败并报 gate.t52
+ok 7 - T5-2 不依赖 T4-3：失败并报 gate.t52
+  ---
+  duration_ms: 104.1676
+  type: 'test'
+  ...
+# Subtest: 两个任务共享独占文件：失败并报 shared.conflict
+ok 8 - 两个任务共享独占文件：失败并报 shared.conflict
+  ---
+  duration_ms: 112.5403
+  type: 'test'
+  ...
+# Subtest: 两个通配符目录重叠：失败并报 parallel.conflict
+ok 9 - 两个通配符目录重叠：失败并报 parallel.conflict
+  ---
+  duration_ms: 110.3839
+  type: 'test'
+  ...
+# Subtest: 允许文件与禁止文件冲突：失败并报 files.conflict
+ok 10 - 允许文件与禁止文件冲突：失败并报 files.conflict
+  ---
+  duration_ms: 84.5427
+  type: 'test'
+  ...
+# Subtest: T1-0 提前停止 legacy：失败并报 handshake.premature
+ok 11 - T1-0 提前停止 legacy：失败并报 handshake.premature
+  ---
+  duration_ms: 85.3018
+  type: 'test'
+  ...
+# Subtest: T1-1 启动表错误包含 8790：失败并报 handshake.startup_table
+ok 12 - T1-1 启动表错误包含 8790：失败并报 handshake.startup_table
+  ---
+  duration_ms: 103.0325
+  type: 'test'
+  ...
+# Subtest: T1-0 被整体设为 T1-1 前置：失败并报 handshake.block
+ok 13 - T1-0 被整体设为 T1-1 前置：失败并报 handshake.block
+  ---
+  duration_ms: 118.5886
+  type: 'test'
+  ...
+# Subtest: 文档负责人与任务数据不一致：strict-docs 失败并报 docs.task.owner
+ok 14 - 文档负责人与任务数据不一致：strict-docs 失败并报 docs.task.owner
+  ---
+  duration_ms: 130.7266
+  type: 'test'
+  ...
+# Subtest: 文档模型与任务数据不一致：strict-docs 失败并报 docs.task.model
+ok 15 - 文档模型与任务数据不一致：strict-docs 失败并报 docs.task.model
+  ---
+  duration_ms: 95.4154
+  type: 'test'
+  ...
+# Subtest: 文档门禁与 tasks.json 不一致：strict-docs 失败并报 docs.gate.depends_on
+ok 16 - 文档门禁与 tasks.json 不一致：strict-docs 失败并报 docs.gate.depends_on
+  ---
+  duration_ms: 129.1661
+  type: 'test'
+  ...
+# Subtest: 删除必要的回滚信息：失败并报 schema.rollback
+ok 17 - 删除必要的回滚信息：失败并报 schema.rollback
+  ---
+  duration_ms: 93.7208
+  type: 'test'
+  ...
+# Subtest: 删除必要的证据路径：失败并报 schema.evidence
+ok 18 - 删除必要的证据路径：失败并报 schema.evidence
+  ---
+  duration_ms: 78.9278
+  type: 'test'
+  ...
+# Subtest: 危险回滚：递归删除共享导出目录，失败并报 rollback.unsafe
+ok 19 - 危险回滚：递归删除共享导出目录，失败并报 rollback.unsafe
+  ---
+  duration_ms: 90.0346
+  type: 'test'
+  ...
+# Subtest: 通配符重叠表：六组路径按预期判冲突/不冲突
+ok 20 - 通配符重叠表：六组路径按预期判冲突/不冲突
+  ---
+  duration_ms: 510.9571
+  type: 'test'
+  ...
+# (node:26792) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: 声明 tools=true 但实测未返回 tool_calls：标冲突，不合并成一个布尔
+ok 21 - 声明 tools=true 但实测未返回 tool_calls：标冲突，不合并成一个布尔
+  ---
+  duration_ms: 3.6419
+  type: 'test'
+  ...
+# Subtest: 声明 streaming=false 但实测可用：同样标冲突并给出方向
+ok 22 - 声明 streaming=false 但实测可用：同样标冲突并给出方向
+  ---
+  duration_ms: 0.5827
+  type: 'test'
+  ...
+# Subtest: 未探测的图片能力是未知，不是「不支持」
+ok 23 - 未探测的图片能力是未知，不是「不支持」
+  ---
+  duration_ms: 0.5277
+  type: 'test'
+  ...
+# Subtest: 旧版探测记录（schema v1）一律标 stale，旧值降级为历史值
+ok 24 - 旧版探测记录（schema v1）一律标 stale，旧值降级为历史值
+  ---
+  duration_ms: 1.0045
+  type: 'test'
+  ...
+# Subtest: 旧记录里真实失败的 evidence 仍能读出「不支持」
+ok 25 - 旧记录里真实失败的 evidence 仍能读出「不支持」
+  ---
+  duration_ms: 0.7518
+  type: 'test'
+  ...
+# Subtest: 模型名变更后旧探测失效
+ok 26 - 模型名变更后旧探测失效
+  ---
+  duration_ms: 0.9653
+  type: 'test'
+  ...
+# Subtest: 显式登记 modelVersion 变更后旧探测失效
+ok 27 - 显式登记 modelVersion 变更后旧探测失效
+  ---
+  duration_ms: 0.6306
+  type: 'test'
+  ...
+# Subtest: loopback 别名归一：host.docker.internal 与 127.0.0.1 指纹相同
+ok 28 - loopback 别名归一：host.docker.internal 与 127.0.0.1 指纹相同
+  ---
+  duration_ms: 0.2839
+  type: 'test'
+  ...
+# Subtest: 导演角色要求最新可信的 tools + toolResult，缺一项就不 ready
+ok 29 - 导演角色要求最新可信的 tools + toolResult，缺一项就不 ready
+  ---
+  duration_ms: 1.8427
+  type: 'test'
+  ...
+# Subtest: 失败归因区分限流、超时与上下文超限
+ok 30 - 失败归因区分限流、超时与上下文超限
+  ---
+  duration_ms: 1.1246
+  type: 'test'
+  ...
+# Subtest: 探测引擎：文本模型逐项标记，图片/视频被接口拒绝记「不支持」
+ok 31 - 探测引擎：文本模型逐项标记，图片/视频被接口拒绝记「不支持」
+  ---
+  duration_ms: 126.4885
+  type: 'test'
+  ...
+# Subtest: 探测引擎：429 限流记「未知」而不是「不支持」，并标 failure 类型
+ok 32 - 探测引擎：429 限流记「未知」而不是「不支持」，并标 failure 类型
+  ---
+  duration_ms: 22.3639
+  type: 'test'
+  ...
+# Subtest: 探测引擎：超时记「未知」+ timeout，不冒充不支持
+ok 33 - 探测引擎：超时记「未知」+ timeout，不冒充不支持
+  ---
+  duration_ms: 610.661
+  type: 'test'
+  ...
+# Subtest: 供应商测试不再凭空给出模型能力结论
+ok 34 - 供应商测试不再凭空给出模型能力结论
+  ---
+  duration_ms: 8.1278
+  type: 'test'
+  ...
+# Subtest: 导演绑定只接受最新可信探测（stale 拒绝，fresh 通过）
+ok 35 - 导演绑定只接受最新可信探测（stale 拒绝，fresh 通过）
+  ---
+  duration_ms: 85.9532
+  type: 'test'
+  ...
+# Subtest: 台账保留模型名/档位/上下文/预算，未知费用显式为 unknown
+ok 36 - 台账保留模型名/档位/上下文/预算，未知费用显式为 unknown
+  ---
+  duration_ms: 1.2903
+  type: 'test'
+  ...
+# Subtest: 生产目录只列 approved 且可进生产的资产，并透出来源/许可/哈希/预览/审核
+ok 37 - 生产目录只列 approved 且可进生产的资产，并透出来源/许可/哈希/预览/审核
+  ---
+  duration_ms: 31.1126
+  type: 'test'
+  ...
+# Subtest: 描述符哈希被篡改时明确标 false，不假装核对通过
+ok 38 - 描述符哈希被篡改时明确标 false，不假装核对通过
+  ---
+  duration_ms: 21.6234
+  type: 'test'
+  ...
+# Subtest: 老资产没有描述符：来源、许可、动作都标缺失，且保留旧字段
+ok 39 - 老资产没有描述符：来源、许可、动作都标缺失，且保留旧字段
+  ---
+  duration_ms: 17.4072
+  type: 'test'
+  ...
+# Subtest: 隔离/测试残留资产带排除原因，include=all 才出现
+ok 40 - 隔离/测试残留资产带排除原因，include=all 才出现
+  ---
+  duration_ms: 20.8705
+  type: 'test'
+  ...
+# Subtest: 道具详情给出可用状态与交互点
+ok 41 - 道具详情给出可用状态与交互点
+  ---
+  duration_ms: 20.0665
+  type: 'test'
+  ...
+# Subtest: 参考文件记录：来源/许可/审核显式缺失，预览走原始文件
+ok 42 - 参考文件记录：来源/许可/审核显式缺失，预览走原始文件
+  ---
+  duration_ms: 0.8711
+  type: 'test'
+  ...
+# Subtest: 角色原位替换：锚点时序（事件起点 + contact_frame）落在镜头窗口内
+ok 43 - 角色原位替换：锚点时序（事件起点 + contact_frame）落在镜头窗口内
+  ---
+  duration_ms: 1.8229
+  type: 'test'
+  ...
+# Subtest: 接触帧超出镜头窗口时拦截
+ok 44 - 接触帧超出镜头窗口时拦截
+  ---
+  duration_ms: 0.5704
+  type: 'test'
+  ...
+# Subtest: 状态切换早于接触帧时拦截
+ok 45 - 状态切换早于接触帧时拦截
+  ---
+  duration_ms: 0.8861
+  type: 'test'
+  ...
+# Subtest: 未审核资产 / 缺描述符资产不能替换进生产
+ok 46 - 未审核资产 / 缺描述符资产不能替换进生产
+  ---
+  duration_ms: 0.7576
+  type: 'test'
+  ...
+# Subtest: 道具未声明交互点时拦截
+ok 47 - 道具未声明交互点时拦截
+  ---
+  duration_ms: 0.5291
+  type: 'test'
+  ...
+# Subtest: 技术通过但语义受阻：不得宣告通过，成片停在待人工终审
+ok 48 - 技术通过但语义受阻：不得宣告通过，成片停在待人工终审
+  ---
+  duration_ms: 2.8636
+  type: 'test'
+  ...
+# Subtest: 命中硬失败：阻止通过，final_state=fail，报告保留问题
+ok 49 - 命中硬失败：阻止通过，final_state=fail，报告保留问题
+  ---
+  duration_ms: 0.81
+  type: 'test'
+  ...
+# Subtest: 多模态评分完整且过线：评审 pass，但仍需人工终审
+ok 50 - 多模态评分完整且过线：评审 pass，但仍需人工终审
+  ---
+  duration_ms: 0.3956
+  type: 'test'
+  ...
+# Subtest: 仅有文本复核：不计入多模态通过
+ok 51 - 仅有文本复核：不计入多模态通过
+  ---
+  duration_ms: 0.3654
+  type: 'test'
+  ...
+# Subtest: 九维评分不完整时报告校验拒绝
+ok 52 - 九维评分不完整时报告校验拒绝
+  ---
+  duration_ms: 1.464
+  type: 'test'
+  ...
+# Subtest: 硬失败与 final_state 不一致时校验拒绝
+ok 53 - 硬失败与 final_state 不一致时校验拒绝
+  ---
+  duration_ms: 0.6285
+  type: 'test'
+  ...
+# Subtest: buildReviewRequest 消费音效组 audio-plan.json 的 mapping/anchors
+ok 54 - buildReviewRequest 消费音效组 audio-plan.json 的 mapping/anchors
+  ---
+  duration_ms: 20.7482
+  type: 'test'
+  ...
+# Subtest: 多模态计分路径：消费实际帧/字幕，写九维与问题定位
+ok 55 - 多模态计分路径：消费实际帧/字幕，写九维与问题定位
+  ---
+  duration_ms: 92.9118
+  type: 'test'
+  ...
+# Subtest: 模型只有文本能力：执行文本辅助但不计入多模态通过
+ok 56 - 模型只有文本能力：执行文本辅助但不计入多模态通过
+  ---
+  duration_ms: 37.7456
+  type: 'test'
+  ...
+# Subtest: 模型不可达：blocked，不产生分数
+ok 57 - 模型不可达：blocked，不产生分数
+  ---
+  duration_ms: 16.2973
+  type: 'test'
+  ...
+# Subtest: parseSrt 容忍 BOM/CRLF 并保留正文
+ok 58 - parseSrt 容忍 BOM/CRLF 并保留正文
+  ---
+  duration_ms: 1.9822
+  type: 'test'
+  ...
+# Subtest: coverage 计算并集覆盖率与最长空档
+ok 59 - coverage 计算并集覆盖率与最长空档
+  ---
+  duration_ms: 2.1616
+  type: 'test'
+  ...
+# Subtest: 烧录/外挂字幕存在时，预期台词按事件锚点判定错位
+ok 60 - 烧录/外挂字幕存在时，预期台词按事件锚点判定错位
+  ---
+  duration_ms: 2.0915
+  type: 'test'
+  ...
+# Subtest: 有台词但没有可核验字幕 → RULE-SUB blocker
+ok 61 - 有台词但没有可核验字幕 → RULE-SUB blocker
+  ---
+  duration_ms: 0.3657
+  type: 'test'
+  ...
+# Subtest: 预期台词缺一句 → RULE-SUB critical（区别于字幕整体缺失）
+ok 62 - 预期台词缺一句 → RULE-SUB critical（区别于字幕整体缺失）
+  ---
+  duration_ms: 2.2315
+  type: 'test'
+  ...
+# Subtest: 无对白且不要求字幕时不做字幕缺失判定
+ok 63 - 无对白且不要求字幕时不做字幕缺失判定
+  ---
+  duration_ms: 0.2765
+  type: 'test'
+  ...
+# Subtest: 竖屏窗口：8 倍最近邻放大后居中裁 810×1440，世界可见 x=109.375..210.625
+ok 64 - 竖屏窗口：8 倍最近邻放大后居中裁 810×1440，世界可见 x=109.375..210.625
+  ---
+  duration_ms: 2.7107
+  type: 'test'
+  ...
+# Subtest: 相机 zoom=2 时可见窗口按 zoom 收缩（横屏不裁，竖屏裁）
+ok 65 - 相机 zoom=2 时可见窗口按 zoom 收缩（横屏不裁，竖屏裁）
+  ---
+  duration_ms: 0.321
+  type: 'test'
+  ...
+# Subtest: 世界坐标 → 输出像素：画布 x=109.375 映射到输出 0
+ok 66 - 世界坐标 → 输出像素：画布 x=109.375 映射到输出 0
+  ---
+  duration_ms: 0.3603
+  type: 'test'
+  ...
+# Subtest: 角色边界按朝向镜像，道具使用 prop.body
+ok 67 - 角色边界按朝向镜像，道具使用 prop.body
+  ---
+  duration_ms: 0.7301
+  type: 'test'
+  ...
+# Subtest: 仿真走位与真实 IR 一致：旧 DSL 第 30 帧 x=108，新 DSL x=134
+ok 68 - 仿真走位与真实 IR 一致：旧 DSL 第 30 帧 x=108，新 DSL x=134
+  ---
+  duration_ms: 17.5022
+  type: 'test'
+  ...
+# Subtest: 正样例：重排走位后竖屏安全区通过，540 帧 3 镜头
+ok 69 - 正样例：重排走位后竖屏安全区通过，540 帧 3 镜头
+  ---
+  duration_ms: 12.8272
+  type: 'test'
+  ...
+# Subtest: 负样例：旧 shot-01 在 0..62 帧裁掉角色左身，1s 帧溢出 10.38 画布像素
+ok 70 - 负样例：旧 shot-01 在 0..62 帧裁掉角色左身，1s 帧溢出 10.38 画布像素
+  ---
+  duration_ms: 7.4735
+  type: 'test'
+  ...
+# Subtest: 负样例定位到道具：按钮精灵右边界越界
+ok 71 - 负样例定位到道具：按钮精灵右边界越界
+  ---
+  duration_ms: 10.2285
+  type: 'test'
+  ...
+# Subtest: 负样例定位到接触点：按压点与手部同时在安全区外
+ok 72 - 负样例定位到接触点：按压点与手部同时在安全区外
+  ---
+  duration_ms: 24.5204
+  type: 'test'
+  ...
+# Subtest: 负样例：zoom=2 且相机居中时脚部被下边界裁掉
+ok 73 - 负样例：zoom=2 且相机居中时脚部被下边界裁掉
+  ---
+  duration_ms: 6.9662
+  type: 'test'
+  ...
+# Subtest: 横屏基础回归：旧 DSL 在 landscape 档案下不产生裁切报告
+ok 74 - 横屏基础回归：旧 DSL 在 landscape 档案下不产生裁切报告
+  ---
+  duration_ms: 5.7503
+  type: 'test'
+  ...
+# Subtest: 字幕正样例：13 字自动折两行，落在字幕带内且不遮头部/接触点
+ok 75 - 字幕正样例：13 字自动折两行，落在字幕带内且不遮头部/接触点
+  ---
+  duration_ms: 8.7568
+  type: 'test'
+  ...
+# Subtest: 字幕负样例：超长字幕折 4 行，同时遮头部与按压点
+ok 76 - 字幕负样例：超长字幕折 4 行，同时遮头部与按压点
+  ---
+  duration_ms: 8.8037
+  type: 'test'
+  ...
+# Subtest: 字幕负样例：英文不可断词宽度越界被定位
+ok 77 - 字幕负样例：英文不可断词宽度越界被定位
+  ---
+  duration_ms: 0.8413
+  type: 'test'
+  ...
+# Subtest: trace 模式：真实逐帧记录同样定位 shot/frame/object
+ok 78 - trace 模式：真实逐帧记录同样定位 shot/frame/object
+  ---
+  duration_ms: 0.893
+  type: 'test'
+  ...
+# (node:26796) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: 方案状态机：合法迁移与回退拦截
+ok 79 - 方案状态机：合法迁移与回退拦截
+  ---
+  duration_ms: 2.4184
+  type: 'test'
+  ...
+# Subtest: 业务状态：技术通过 + 人工待审 = needs_review，不等于完成
+ok 80 - 业务状态：技术通过 + 人工待审 = needs_review，不等于完成
+  ---
+  duration_ms: 1.3048
+  type: 'test'
+  ...
+# Subtest: 业务状态：ops W5 人工通过 = approved
+ok 81 - 业务状态：ops W5 人工通过 = approved
+  ---
+  duration_ms: 0.5491
+  type: 'test'
+  ...
+# Subtest: 业务状态：技术评审失败不能被技术成功掩盖
+ok 82 - 业务状态：技术评审失败不能被技术成功掩盖
+  ---
+  duration_ms: 0.5013
+  type: 'test'
+  ...
+# Subtest: 业务状态：取消但仍保留已成功阶段 = cancelled + partial 提示
+ok 83 - 业务状态：取消但仍保留已成功阶段 = cancelled + partial 提示
+  ---
+  duration_ms: 0.4467
+  type: 'test'
+  ...
+# Subtest: 业务状态：记录成功但成片缺失 = failed
+ok 84 - 业务状态：记录成功但成片缺失 = failed
+  ---
+  duration_ms: 0.257
+  type: 'test'
+  ...
+# Subtest: 业务状态：完成但没有任何评审记录 = done + 明确冲突
+ok 85 - 业务状态：完成但没有任何评审记录 = done + 明确冲突
+  ---
+  duration_ms: 0.4327
+  type: 'test'
+  ...
+# Subtest: 创作版本状态：approved 方案 + queued 任务 = producing
+ok 86 - 创作版本状态：approved 方案 + queued 任务 = producing
+  ---
+  duration_ms: 0.4123
+  type: 'test'
+  ...
+# Subtest: 项目状态：空 / 已写剧本 / 生产中 / 需处理
+ok 87 - 项目状态：空 / 已写剧本 / 生产中 / 需处理
+  ---
+  duration_ms: 0.8498
+  type: 'test'
+  ...
+# Subtest: 镜头投影：从 DSL timeline 派生，不伪造镜头产物
+ok 88 - 镜头投影：从 DSL timeline 派生，不伪造镜头产物
+  ---
+  duration_ms: 2.8174
+  type: 'test'
+  ...
+# Subtest: 关联冲突：剧本/方案跨项目错配必须报错
+ok 89 - 关联冲突：剧本/方案跨项目错配必须报错
+  ---
+  duration_ms: 1.0538
+  type: 'test'
+  ...
+# Subtest: 方案冲突：productionId 不是 jobId 不得当任务关联
+ok 90 - 方案冲突：productionId 不是 jobId 不得当任务关联
+  ---
+  duration_ms: 0.4659
+  type: 'test'
+  ...
+# Subtest: 条件更新：过期 rev 返回 STATE_CONFLICT，不覆盖新写入
+ok 91 - 条件更新：过期 rev 返回 STATE_CONFLICT，不覆盖新写入
+  ---
+  duration_ms: 39.3806
+  type: 'test'
+  ...
+# Subtest: 事件表：追加后可按 jobId 查询，detail 保留 JSON
+ok 92 - 事件表：追加后可按 jobId 查询，detail 保留 JSON
+  ---
+  duration_ms: 39.7716
+  type: 'test'
+  ...
+# Subtest: 评审权威：studio 记录与 quality.json 冲突必须显式报错
+ok 93 - 评审权威：studio 记录与 quality.json 冲突必须显式报错
+  ---
+  duration_ms: 0.3221
+  type: 'test'
+  ...
+# Subtest: 从已确认方案提取镜头与关键事件帧
+ok 94 - 从已确认方案提取镜头与关键事件帧
+  ---
+  duration_ms: 5.2989
+  type: 'test'
+  ...
+# Subtest: 镜头不连续时拒绝排程
+ok 95 - 镜头不连续时拒绝排程
+  ---
+  duration_ms: 1.2903
+  type: 'test'
+  ...
+# Subtest: 台词按语义找到按键、亮灯与离开锚点，找不到时标注无锚点
+ok 96 - 台词按语义找到按键、亮灯与离开锚点，找不到时标注无锚点
+  ---
+  duration_ms: 2.8614
+  type: 'test'
+  ...
+# Subtest: 没有显式起点时用真实音频长度排到锚点上，旁白不再早于按键
+ok 97 - 没有显式起点时用真实音频长度排到锚点上，旁白不再早于按键
+  ---
+  duration_ms: 15.8505
+  type: 'test'
+  ...
+# Subtest: 显式起点早于锚点超过上限时拒绝（D-04 回归）
+ok 98 - 显式起点早于锚点超过上限时拒绝（D-04 回归）
+  ---
+  duration_ms: 13.7637
+  type: 'test'
+  ...
+# Subtest: 句间自动让位、超片长与跨镜头分别留记录
+ok 99 - 句间自动让位、超片长与跨镜头分别留记录
+  ---
+  duration_ms: 18.6778
+  type: 'test'
+  ...
+# Subtest: SRT 只用台词原文并给出毫秒时间码
+ok 100 - SRT 只用台词原文并给出毫秒时间码
+  ---
+  duration_ms: 0.5515
+  type: 'test'
+  ...
+# Subtest: 字幕覆盖逐句核对，文本被改写会被发现
+ok 101 - 字幕覆盖逐句核对，文本被改写会被发现
+  ---
+  duration_ms: 11.7461
+  type: 'test'
+  ...
+# Subtest: 信息字幕只认登记过的锚点，不改写文本
+ok 102 - 信息字幕只认登记过的锚点，不改写文本
+  ---
+  duration_ms: 0.7185
+  type: 'test'
+  ...
+# Subtest: 设计留白必须写理由、在片长内且不压台词
+ok 103 - 设计留白必须写理由、在片长内且不压台词
+  ---
+  duration_ms: 0.7884
+  type: 'test'
+  ...
+# Subtest: 音效由关键事件帧触发：按键、亮灯、迈步各按事件起点排
+ok 104 - 音效由关键事件帧触发：按键、亮灯、迈步各按事件起点排
+  ---
+  duration_ms: 0.789
+  type: 'test'
+  ...
+# Subtest: 非设计静音与设计留白分开判定
+ok 105 - 非设计静音与设计留白分开判定
+  ---
+  duration_ms: 0.4645
+  type: 'test'
+  ...
+# Subtest: 音频验收：旧样片的 12.15s 静音与旁白错位会判失败，修好后通过
+ok 106 - 音频验收：旧样片的 12.15s 静音与旁白错位会判失败，修好后通过
+  ---
+  duration_ms: 12.6017
+  type: 'test'
+  ...
+# Subtest: 关键时间对照把帧、音效、台词放在一行
+ok 107 - 关键时间对照把帧、音效、台词放在一行
+  ---
+  duration_ms: 3.0056
+  type: 'test'
+  ...
+# Subtest: 音效库确定性合成：同参数两次生成哈希一致，并记录来源、许可与时长
+ok 108 - 音效库确定性合成：同参数两次生成哈希一致，并记录来源、许可与时长
+  ---
+  duration_ms: 280.6065
+  type: 'test'
+  ...
+# Subtest: 配音阶段：真实音频长度排字幕、按事件触发音效、混音并自检
+ok 109 - 配音阶段：真实音频长度排字幕、按事件触发音效、混音并自检
+  ---
+  duration_ms: 1399.296
+  type: 'test'
+  ...
+# Subtest: 成片合成：混音轨送到编码与字幕烧录，成片静音自检不过则阻断
+ok 110 - 成片合成：混音轨送到编码与字幕烧录，成片静音自检不过则阻断
+  ---
+  duration_ms: 8640.1737
+  type: 'test'
+  ...
+# Subtest: 显式起点把旁白放到动作之前会被配音阶段拒绝（D-04 回归）
+ok 111 - 显式起点把旁白放到动作之前会被配音阶段拒绝（D-04 回归）
+  ---
+  duration_ms: 151.3419
+  type: 'test'
+  ...
+# Subtest: 无台词任务也产出环境音与混音，字幕为空但不报错
+ok 112 - 无台词任务也产出环境音与混音，字幕为空但不报错
+  ---
+  duration_ms: 1224.3495
+  type: 'test'
+  ...
+# (node:32192) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: draft 方案提交生产返回 409
+ok 113 - draft 方案提交生产返回 409
+  ---
+  duration_ms: 2.786
+  type: 'test'
+  ...
+# Subtest: approved 方案但 DSL 被篡改返回 400
+ok 114 - approved 方案但 DSL 被篡改返回 400
+  ---
+  duration_ms: 2.0974
+  type: 'test'
+  ...
+# Subtest: approved 方案不带 DSL 使用方案内 DSL 并通过
+ok 115 - approved 方案不带 DSL 使用方案内 DSL 并通过
+  ---
+  duration_ms: 2.0192
+  type: 'test'
+  ...
+# Subtest: 键顺序不同但内容一致的 DSL 通过规范化比较
+ok 116 - 键顺序不同但内容一致的 DSL 通过规范化比较
+  ---
+  duration_ms: 0.9498
+  type: 'test'
+  ...
+# Subtest: 逐句音频按实测时长生成时间轴和字幕
+ok 117 - 逐句音频按实测时长生成时间轴和字幕
+  ---
+  duration_ms: 3.9815
+  type: 'test'
+  ...
+# Subtest: 拒绝重叠、超长和混合采样率
+ok 118 - 拒绝重叠、超长和混合采样率
+  ---
+  duration_ms: 1.6088
+  type: 'test'
+  ...
+# Subtest: 竖屏试片保留项目引擎画布与固定接触点
+ok 119 - 竖屏试片保留项目引擎画布与固定接触点
+  ---
+  duration_ms: 0.3787
+  type: 'test'
+  ...
+# Subtest: 导演和复核请求分别使用自己的端点、模型和认证
+ok 120 - 导演和复核请求分别使用自己的端点、模型和认证
+  ---
+  duration_ms: 63.6311
+  type: 'test'
+  ...
+1..120
+# tests 120
+# suites 0
+# pass 120
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11910.4307
+exit=0
+NODE_TEST_EXIT=0
+
+===== python studio/test_portrait_geometry.py =====
+......
+----------------------------------------------------------------------
+Ran 6 tests in 0.000s
+
+OK
+exit=0
+
+===== node docs/architecture-recovery/verify/validate-tasks.mjs --strict-docs =====
+# 任务计划校验 2026-12-09T19:05:10.251Z
+任务 26 / 门禁 2 / 共享文件 45 / 握手 1 / 豁免 2（基线 e9e8000）
+
+结论：通过（0 error）
+exit=0
+
+===== node 06_n8n调度/verify/verify-workflow-export.mjs --expected-count 19 =====
+{
+  "result": "PASS",
+  "at": "2026-12-09T19:05:10.719Z",
+  "exportDir": "E:/抖音流水线/.worktrees/T1-2/06_n8n调度/workflows/export/2026-12-09",
+  "exported_at": "2026-12-09T16:13:00.119Z",
+  "n8n_version": "3.4.4",
+  "image_digest": "docker.n8n.io/n8nio/n8n@sha256:239af82b5092901ccf086942e1312a535faf6e329053ba653dad310eba119d19",
+  "source": "n8n:n8n:/home/node/.n8n/database.sqlite",
+  "count": 19,
+  "expectedCount": 19,
+  "findings": [],
+  "failures": []
+}
+
+exit=0
+
+===== pwsh stack/test/run-launcher-secret.ps1 =====
+PASS launcher-process-started :: PID=20776
+PASS child-received-envfile-secret :: 子进程环境已注入 envfile 引用值
+PASS child-received-keyfile-secret :: 子进程环境已注入 keyfile 引用值
+PASS launcher-no-plaintext-envfile :: launcher 只含 envfile 引用
+PASS launcher-no-plaintext-keyfile :: launcher 只含 keyfile 引用
+PASS launcher-log-no-plaintext :: launcher 未产生错误日志
+PASS process-log-no-plaintext:child.out.log :: 子进程日志无明文
+PASS process-log-no-plaintext:child.err.log :: 子进程日志无明文
+
+launcher 密钥测试合计 8 项，失败 0 项
+exit=0
+SUMMARY node=0 python=0 validate=0 n8n=0 launcher=0

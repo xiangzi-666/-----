@@ -1,0 +1,25 @@
+{
+  "before": {
+    "jobs": 22,
+    "projects": 6,
+    "script_versions": 8,
+    "plan_versions": 6,
+    "resources": 0,
+    "settings": 0,
+    "usage_log": 15
+  },
+  "after": {
+    "jobs": 22,
+    "projects": 6,
+    "script_versions": 8,
+    "plan_versions": 6,
+    "resources": 0,
+    "settings": 0,
+    "usage_log": 15
+  },
+  "countsEqual": true,
+  "jobsBefore": 22,
+  "jobsAfter": 22,
+  "plansBefore": 6,
+  "plansAfter": 6
+}

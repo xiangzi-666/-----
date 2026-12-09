@@ -1,0 +1,13 @@
+{
+  "result": "PASS",
+  "at": "2026-12-09T19:05:10.719Z",
+  "exportDir": "E:/抖音流水线/.worktrees/T1-2/06_n8n调度/workflows/export/2026-12-09",
+  "exported_at": "2026-12-09T16:13:00.119Z",
+  "n8n_version": "3.4.4",
+  "image_digest": "docker.n8n.io/n8nio/n8n@sha256:239af82b5092901ccf086942e1312a535faf6e329053ba653dad310eba119d19",
+  "source": "n8n:n8n:/home/node/.n8n/database.sqlite",
+  "count": 19,
+  "expectedCount": 19,
+  "findings": [],
+  "failures": []
+}

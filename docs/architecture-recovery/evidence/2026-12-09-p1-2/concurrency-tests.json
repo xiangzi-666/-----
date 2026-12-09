@@ -1,0 +1,100 @@
+{
+  "schema": "t1-2-test-evidence/1",
+  "generatedAt": "2026-12-09T19:04:20.425Z",
+  "source": "e2e-result.json",
+  "command": "node studio/test/state.e2e.mjs --out docs/architecture-recovery/evidence/2026-12-09-p1-2",
+  "environment": {
+    "pipeline": "受控 fake pipeline（STUDIO_TEST_PIPELINE=fake）",
+    "note": "真实 HTTP 服务 + 真实 SQLite；阶段执行器为受控结果，不是真实动画生产",
+    "ok": true,
+    "steps": 14
+  },
+  "limitations": [
+    "并发写用两个 HTTP PUT 持同一 rev 竞争，未构造多进程同时写 SQLite",
+    "SQLite 为单进程同步写入，CAS 条件更新是最终防线；多进程部署需换成带事务的数据库或串行写入",
+    "未执行真实动画生产，阶段结果由 fake pipeline 产生"
+  ],
+  "cases": [
+    {
+      "id": "P01-plan-cas",
+      "step": "并发写入同一方案：一个成功、一个 STATE_CONFLICT，旧 rev 不覆盖新状态",
+      "assertions": [
+        "两个写者同 rev 并发更新，恰好 1 个 200",
+        "恰好 1 个 409 且 code=STATE_CONFLICT",
+        "冲突响应 currentRev=base+1",
+        "读模型显示胜者状态，旧快照不覆盖"
+      ],
+      "observed": {
+        "planC": "bf16c633-0831-4d0c-bcfa-a6f402190e92",
+        "winnerStatus": "approved",
+        "conflictRev": 1
+      }
+    },
+    {
+      "id": "P02-duplicate-stage",
+      "step": "同一阶段重复回调 = reused，不重复写、attempt 不增加",
+      "assertions": [
+        "重复 quality 回调 200 且 reused=true",
+        "attempt 仍为 1，不重复写"
+      ],
+      "observed": {
+        "qualityAttempt": 1
+      }
+    },
+    {
+      "id": "P03-retry-history",
+      "step": "失败重试：旧失败记录保留，compile attempt=2，statusHistory + 事件双历史",
+      "assertions": [
+        "compile 首次 422→partial/stage_failed",
+        "retry 后 compile attempt=2",
+        "retryCount=1 且 statusHistory 保留",
+        "job.stage.failed 与 job.retry.requested 事件存在"
+      ],
+      "observed": {
+        "retryCount": 1,
+        "compileAttempt": 2
+      }
+    },
+    {
+      "id": "P04-cancel-late",
+      "step": "取消任务后，运行中的阶段回调被丢弃；不产生 succeeded 记录",
+      "assertions": [
+        "取消后运行中回调 409",
+        "direct 阶段记为 cancelled",
+        "succeededStages 为空",
+        "job.stage.discarded_late 事件存在"
+      ],
+      "observed": {
+        "state": "cancelled",
+        "lateStatus": 409
+      }
+    },
+    {
+      "id": "P05-job-idempotency",
+      "step": "任务幂等与项目隔离：同项目复用、跨项目不串、显式同 ID 409",
+      "assertions": [
+        "同项目同 key 返回同一 jobId",
+        "跨项目同 key 生成不同 jobId",
+        "显式同 ID 跨项目 409"
+      ],
+      "observed": {
+        "jobA": "12f9650c-f3d9-a05d-053e-e9386af0904b",
+        "jobB": "3d68f234-e812-d5ff-264f-1140eaaa2a00",
+        "cross": 409
+      }
+    },
+    {
+      "id": "P06-restart-recovery",
+      "step": "服务重启：queued 任务标记 interrupted，旧接口仍可读",
+      "assertions": [
+        "重启后 queued 任务标记 interrupted",
+        "业务状态 failed 而非 running",
+        "job.interrupted 事件存在",
+        "旧接口仍可读"
+      ],
+      "observed": {
+        "state": "interrupted"
+      }
+    }
+  ]
+}

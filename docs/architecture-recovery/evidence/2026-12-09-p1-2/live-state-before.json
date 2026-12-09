@@ -1,0 +1,384 @@
+{
+  "generatedAt": "2026-12-09T18:22:30.991Z",
+  "studio": "E:\\抖音流水线\\.studio-runtime\\studio.sqlite",
+  "ops": {
+    "tasks": 25,
+    "findings": {
+      "byStatus": {
+        "failed": 3,
+        "succeeded": 18,
+        "cancelled": 2,
+        "blocked": 1,
+        "queued": 1
+      },
+      "withProject": 12,
+      "projectNotInStudio": [],
+      "studioJobIdsInInput": 0,
+      "samples": [
+        {
+          "id": "9902e00e-77ed-406f-b7fe-84ecc7b768c9",
+          "workflow": "W0",
+          "projectId": null,
+          "status": "failed",
+          "stage": "auth_check",
+          "inputKeys": [
+            "source",
+            "count",
+            "target"
+          ],
+          "stages": [
+            "auth_check"
+          ]
+        },
+        {
+          "id": "9215d38c-74d5-42b4-887b-f87a977d0882",
+          "workflow": "W5",
+          "projectId": "2ff1f6b8-8ffb-4b5c-8ad0-a048bccc6703",
+          "status": "succeeded",
+          "stage": null,
+          "inputKeys": [
+            "notes",
+            "job_id"
+          ],
+          "stages": [
+            "tech_gate",
+            "ai_review",
+            "human_gate",
+            "feedback_save",
+            "rework"
+          ]
+        },
+        {
+          "id": "13ec0bd1-7814-45ad-b46c-486ea1678022",
+          "workflow": "W4",
+          "projectId": "2ff1f6b8-8ffb-4b5c-8ad0-a048bccc6703",
+          "status": "succeeded",
+          "stage": null,
+          "inputKeys": [
+            "dsl",
+            "plan_version_id",
+            "script_version_id",
+            "director_task_id",
+            "assets",
+            "lines",
+            "script",
+            "brief",
+            "voice",
+            "output_layout"
+          ],
+          "stages": [
+            "prepare",
+            "monitor"
+          ]
+        },
+        {
+          "id": "f87e259d-6ede-4e3f-ac97-ecb1283eec56",
+          "workflow": "W2",
+          "projectId": "2ff1f6b8-8ffb-4b5c-8ad0-a048bccc6703",
+          "status": "succeeded",
+          "stage": null,
+          "inputKeys": [
+            "script_version_id",
+            "lines",
+            "voice",
+            "script",
+            "assets",
+            "title",
+            "output_layout",
+            "brief"
+          ],
+          "stages": [
+            "asset_query",
+            "director_plan",
+            "plan_review",
+            "plan_save",
+            "dsl_validate",
+            "ir_compile",
+            "godot_preview",
+            "human_confirm"
+          ]
+        },
+        {
+          "id": "7b417258-26ba-4616-beec-189d296f07d0",
+          "workflow": "W1",
+          "projectId": "6d340799-12f4-4b1e-877f-a623cac44b38",
+          "status": "succeeded",
+          "stage": null,
+          "inputKeys": [
+            "script",
+            "title",
+            "project_id"
+          ],
+          "stages": [
+            "script_input",
+            "script_review",
+            "script_save"
+          ]
+        }
+      ],
+      "events": 258
+    }
+  },
+  "director": {
+    "tasks": 35,
+    "findings": {
+      "byState": {
+        "succeeded": 14,
+        "failed": 17,
+        "awaiting_review": 1,
+        "cancelled": 3
+      },
+      "productionIdLinkedToJob": 0,
+      "productionIdUnknown": 35,
+      "studioPlanDirectorTaskIds": 3,
+      "directorTaskIdsSeenInPlans": [
+        "task-mxegktxj-a0a437",
+        "task-mxegq826-86aeaf",
+        "task-mxeg7fwf-7f3261"
+      ],
+      "missingDirectorTasks": [],
+      "samples": [
+        {
+          "id": "task-mxd5eud6-ecea5c",
+          "state": "succeeded",
+          "productionId": "demo-mock",
+          "idempotencyKey": null
+        },
+        {
+          "id": "task-mxd5lw8t-35b415",
+          "state": "failed",
+          "productionId": "codex-verification",
+          "idempotencyKey": null
+        },
+        {
+          "id": "task-mxd5ts5i-9214e9",
+          "state": "failed",
+          "productionId": "codex-verification",
+          "idempotencyKey": null
+        }
+      ]
+    }
+  },
+  "findings": {
+    "jobsTotal": 22,
+    "planVersionsTotal": 6,
+    "projectsTotal": 6,
+    "jobsWithoutProject": [
+      "0dbf74cf-32b8-47ca-a838-f31d4b7cd645",
+      "199bc290-1171-4206-b83b-3de146a02dc4",
+      "9201f632-f909-4e4d-a6e2-c9774f34d60a",
+      "61cbbc4a-b25e-4de4-ba3f-63441dc39c32",
+      "b065085a-b095-447a-ba50-8f0af955a386",
+      "72d1f3be-2e7f-48dd-962c-4068fb22cbfc",
+      "c460eb87-b361-4706-9f70-33a147fab974",
+      "b106bb05-5ae3-45e0-8aa1-9b22b7531fc9",
+      "46e3c655-fcb1-4b6a-b6c3-02cbbc39746b",
+      "7c0273c0-2471-4319-b9c1-eb719177ccd7",
+      "75c06478-288f-4f44-ac72-0cfb6b96f801",
+      "b376588a-ac54-af79-9486-76147ad2f43c",
+      "c9a1289f-1b91-44a9-baff-f07cebb3fb6c",
+      "05a46270-1e71-4937-ad81-bbf13bfd2312"
+    ],
+    "jobsWithUnknownProject": [],
+    "jobsWithUnknownScript": [],
+    "jobsWithUnknownPlan": [],
+    "planProjectMismatch": [],
+    "scriptProjectMismatch": [],
+    "duplicatePlansPerDirectorTask": [],
+    "multipleJobsPerPlan": [
+      {
+        "planId": "25bfd12b-352d-4b40-ae7b-bc64ceceefba",
+        "jobs": [
+          "77145e32-f8db-43e3-be07-f977422444c4",
+          "ea607f3a-0709-4dc6-b0f5-ea77361d7cfc"
+        ]
+      },
+      {
+        "planId": "41edf344-5a26-470d-a181-0784a705ef6c",
+        "jobs": [
+          "e902af04-7e44-40d2-98fa-50c5975fe269",
+          "71aed8b2-5669-498e-9aeb-80af68af49e6"
+        ]
+      }
+    ],
+    "planProductionIdNotJob": [
+      {
+        "planId": "aa79fab5-8dea-48fb-8f66-0a3647b62179",
+        "productionId": "2ff1f6b8-8ffb-4b5c-8ad0-a048bccc6703"
+      },
+      {
+        "planId": "ba6628d4-3409-40b3-9c22-65894859d923",
+        "productionId": "2ff1f6b8-8ffb-4b5c-8ad0-a048bccc6703"
+      },
+      {
+        "planId": "eb514e4a-dc33-461e-b04c-350a1343bf72",
+        "productionId": "qa-independent-20261208"
+      }
+    ],
+    "planJobIdMismatch": [],
+    "succeededButReviewFailed": [],
+    "failedButFinalArtifact": [],
+    "statusWithoutStages": [],
+    "runningWithoutStageRunning": [],
+    "stageOrderAnomaly": [],
+    "reviewMissingOnSucceeded": [
+      "0dbf74cf-32b8-47ca-a838-f31d4b7cd645",
+      "b065085a-b095-447a-ba50-8f0af955a386",
+      "72d1f3be-2e7f-48dd-962c-4068fb22cbfc",
+      "c460eb87-b361-4706-9f70-33a147fab974",
+      "b106bb05-5ae3-45e0-8aa1-9b22b7531fc9",
+      "46e3c655-fcb1-4b6a-b6c3-02cbbc39746b",
+      "7c0273c0-2471-4319-b9c1-eb719177ccd7",
+      "75c06478-288f-4f44-ac72-0cfb6b96f801",
+      "77145e32-f8db-43e3-be07-f977422444c4",
+      "7ba9b664-b4ab-42ad-bd15-1f142afd93b8",
+      "03d7615a-ed11-4330-b302-5ed770e2e6ed",
+      "ea607f3a-0709-4dc6-b0f5-ea77361d7cfc",
+      "e902af04-7e44-40d2-98fa-50c5975fe269",
+      "71aed8b2-5669-498e-9aeb-80af68af49e6",
+      "55b059ca-1329-4bb1-b988-a1bbb4d7cc53"
+    ],
+    "cancelledWithSucceededStage": [
+      {
+        "job": "7fe18100-c00b-4767-91ec-7345cbefb072",
+        "stages": {
+          "direct": "succeeded"
+        }
+      }
+    ],
+    "interrupted": 0,
+    "projectWithoutScript": [
+      "aaf1942f-b195-4a46-974c-e752aa87bee4"
+    ],
+    "projectScriptButNoPlan": [
+      "4302e27b-8bbb-4fa1-a1d5-9b97533bb04a",
+      "1f6bddf4-0973-46e1-863e-6e7c1115f12c"
+    ],
+    "approvedPlanNoJob": [],
+    "reviewQueue": [
+      {
+        "job": "b376588a-ac54-af79-9486-76147ad2f43c",
+        "projectId": null,
+        "review": "pending_human_final"
+      }
+    ],
+    "stageWithoutAttempt": 132,
+    "jobsWithoutRev": 22
+  },
+  "samples": {
+    "job": [
+      {
+        "id": "0dbf74cf-32b8-47ca-a838-f31d4b7cd645",
+        "status": "succeeded",
+        "created": "2026-12-07T19:15:56.113Z",
+        "updated": "2026-12-07T19:20:25.579Z",
+        "input": {
+          "projectId": null,
+          "scriptVersionId": null,
+          "planVersionId": null,
+          "directorTaskId": null,
+          "mode": "pilot"
+        },
+        "stages": {
+          "direct": "succeeded",
+          "review": "succeeded",
+          "compile": "succeeded",
+          "render": "succeeded",
+          "voice": "succeeded",
+          "compose": "succeeded",
+          "quality": "succeeded"
+        },
+        "review": null,
+        "parent": null
+      },
+      {
+        "id": "199bc290-1171-4206-b83b-3de146a02dc4",
+        "status": "failed",
+        "created": "2026-12-07T19:31:02.278Z",
+        "updated": "2026-12-07T19:31:02.556Z",
+        "input": {
+          "projectId": null,
+          "scriptVersionId": null,
+          "planVersionId": null,
+          "directorTaskId": null,
+          "mode": "import"
+        },
+        "stages": {
+          "direct": "succeeded",
+          "review": "succeeded",
+          "compile": "failed"
+        },
+        "review": null,
+        "parent": null
+      },
+      {
+        "id": "9201f632-f909-4e4d-a6e2-c9774f34d60a",
+        "status": "failed",
+        "created": "2026-12-07T19:33:51.306Z",
+        "updated": "2026-12-07T19:34:36.428Z",
+        "input": {
+          "projectId": null,
+          "scriptVersionId": null,
+          "planVersionId": null,
+          "directorTaskId": null,
+          "mode": "import"
+        },
+        "stages": {
+          "direct": "succeeded",
+          "review": "succeeded",
+          "compile": "succeeded",
+          "render": "succeeded",
+          "voice": "succeeded",
+          "compose": "succeeded",
+          "quality": "failed"
+        },
+        "review": null,
+        "parent": null
+      }
+    ],
+    "plan": [
+      {
+        "id": "25bfd12b-352d-4b40-ae7b-bc64ceceefba",
+        "projectId": "6d340799-12f4-4b1e-877f-a623cac44b38",
+        "versionNo": 1,
+        "status": "approved",
+        "parentId": null,
+        "directorTaskId": null,
+        "productionId": null,
+        "jobId": null,
+        "shots": 1
+      },
+      {
+        "id": "3249dc93-e78b-44fc-bf33-35eb7edcb4a9",
+        "projectId": "4c73b9da-fd4f-4262-9aab-e2bab301395e",
+        "versionNo": 1,
+        "status": "draft",
+        "parentId": null,
+        "directorTaskId": null,
+        "productionId": null,
+        "jobId": null,
+        "shots": null
+      },
+      {
+        "id": "41edf344-5a26-470d-a181-0784a705ef6c",
+        "projectId": "4c73b9da-fd4f-4262-9aab-e2bab301395e",
+        "versionNo": 2,
+        "status": "approved",
+        "parentId": "3249dc93-e78b-44fc-bf33-35eb7edcb4a9",
+        "directorTaskId": null,
+        "productionId": null,
+        "jobId": null,
+        "shots": 3
+      }
+    ]
+  },
+  "counts": {
+    "jobs": 22,
+    "projects": 6,
+    "script_versions": 8,
+    "plan_versions": 6,
+    "resources": 0,
+    "settings": 0,
+    "usage_log": 15
+  }
+}
