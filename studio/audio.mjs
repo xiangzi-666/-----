@@ -419,3 +419,404 @@ export function keyTimes({ timeline, cues, library, sound, voiceSpans = [] }) {
   }
   return { fps: timeline.fps, rows, library: Object.values(library).map(entry => ({ id: entry.id, path: entry.path, sha256: entry.sha256 })) };
 }
+
+// ---------------------------------------------------------------------------
+// line-anchor/1：四类台词（dialogue / narration / action_sync / designed_pause）。
+// 规则（D-05 / line-anchor 1 契约）：
+//   - 仅 action_sync 强制绑定 eventId，禁止 sequence 兜底；
+//   - dialogue 锚定 speaker + shot (+ startFrame)；narration 锚定 shot (+ startFrame)；
+//   - designed_pause 记录 durationFrames + reason，不产生语音与字幕，不进字幕分母；
+//   - action_sync 漂移容差 1000ms；dialogue/narration 用镜头/帧容差；
+//   - 不设跨作品统一字幕覆盖率；required 台词必须有且只有一条匹配字幕。
+// 语音时长一律来自真实 WAV（TTS 返回样本数），不按字数估算。
+// ---------------------------------------------------------------------------
+
+export const LINE_ANCHOR_SCHEMA = 'line-anchor/1';
+
+export const LINE_KINDS = ['dialogue', 'narration', 'action_sync', 'designed_pause'];
+
+export const TIMELINE_DEFAULTS = {
+  actionSyncToleranceMs: 1000,   // RULE-SYNC：action_sync 与事件锚点最大漂移
+  shotToleranceMs: 700,          // dialogue/narration 允许越出镜头边界的容差
+  minGap: 0.15,                  // 句间最小间隔
+  maxSubtitleChars: 18,          // 单条字幕最大字符数（超过即拆分）
+  maxSubtitleSeconds: 4.5,       // 单条字幕最大时长
+  maxSpeedUp: 1.15,              // 推荐语速加速上限（TTS 支持区间内，不做无限加速）
+  declaredGapSeconds: 5,         // 超过 5s 的无字幕空档必须声明设计留白
+};
+
+/** 台词与导演时间轴不兼容时的结构化错误：位置、实际时长、可用时间、推荐处理。 */
+export class TimelineOverflowError extends Error {
+  constructor(overflows) {
+    const first = overflows[0];
+    const detail = overflows.map(item =>
+      `第 ${item.line + 1} 句（${item.kind}${item.speaker ? `/${item.speaker}` : ''}）在 ${item.position} 处超时：` +
+      `实际语音 ${item.actualDuration}s，可用 ${item.available}s；推荐：${item.recommendations.join('；')}`).join('\n');
+    super(`台词与导演时间轴不兼容（${overflows.length} 处）：\n${detail}`);
+    this.name = 'TimelineOverflowError';
+    this.code = 'TIMELINE_OVERFLOW';
+    this.overflows = overflows;
+  }
+}
+
+/**
+ * 归一化台词输入。字符串视为 dialogue；对象按 line-anchor/1 校验。
+ * @param {Array<string|object>} lines
+ * @returns {Array} 归一化后的条目，kind ∈ LINE_KINDS
+ */
+export function normalizeLines(lines) {
+  if (!Array.isArray(lines)) throw new Error('lines 必须是数组');
+  return lines.map((raw, index) => {
+    if (typeof raw === 'string') {
+      if (!raw.trim()) throw new Error(`第 ${index + 1} 句台词为空`);
+      return { index, text: raw.trim(), kind: 'dialogue', speaker: null, eventId: null,
+        shotId: null, startFrame: null, required: true, subtitleRequired: null,
+        durationFrames: null, reason: null, speed: null, lead: null };
+    }
+    if (!raw || typeof raw !== 'object') throw new Error(`第 ${index + 1} 条台词输入无效`);
+    const kind = raw.kind ?? 'dialogue';
+    if (!LINE_KINDS.includes(kind)) {
+      throw new Error(`第 ${index + 1} 条台词 kind「${kind}」无效，必须是 ${LINE_KINDS.join('/')}`);
+    }
+    const text = String(raw.text ?? '').trim();
+    if (kind !== 'designed_pause') {
+      if (!text) throw new Error(`第 ${index + 1} 条（${kind}）缺少台词文本`);
+    }
+    if (kind === 'designed_pause') {
+      const durationFrames = Number(raw.durationFrames ?? raw.duration_frames ?? NaN);
+      if (!Number.isFinite(durationFrames) || durationFrames <= 0) {
+        throw new Error(`第 ${index + 1} 条 designed_pause 必须声明正数 durationFrames`);
+      }
+      const reason = String(raw.reason ?? '').trim();
+      if (!reason) throw new Error(`第 ${index + 1} 条 designed_pause 缺少 reason（设计留白必须写明理由）`);
+    }
+    if (kind === 'action_sync' && !raw.eventId) {
+      throw new Error(`第 ${index + 1} 条 action_sync 台词「${text}」必须显式绑定 eventId（禁止 sequence 兜底）`);
+    }
+    return {
+      index, text, kind, speaker: raw.speaker ?? null, eventId: raw.eventId ?? raw.event_id ?? null,
+      shotId: raw.shotId ?? raw.shot_id ?? null, startFrame: Number.isFinite(Number(raw.startFrame)) ? Number(raw.startFrame) : null,
+      required: raw.required !== false, subtitleRequired: raw.subtitleRequired ?? raw.subtitle_required ?? null,
+      durationFrames: Number.isFinite(Number(raw.durationFrames)) ? Number(raw.durationFrames) : null,
+      reason: raw.reason ?? null, speed: Number.isFinite(Number(raw.speed)) ? Number(raw.speed) : null,
+      lead: Number.isFinite(Number(raw.lead)) ? Number(raw.lead) : null,
+    };
+  });
+}
+
+/**
+ * 四类台词的锚点解析。explicit lead 仅允许微调；action_sync 缺事件、事件不存在都直接报错。
+ * @returns {Array<{entry, anchor: {id, kind, start, startFrame, shotId, shotStart, shotEnd}|null, source}>}
+ */
+export function anchorLines({ lines, timeline }) {
+  const eventsById = new Map(timeline.events.map(event => [event.id, event]));
+  const shotsById = new Map(timeline.shots.map(shot => [shot.id, shot]));
+  return normalizeLines(lines).map(entry => {
+    if (entry.kind === 'designed_pause') return { entry, anchor: null, source: 'designed_pause' };
+    if (entry.kind === 'action_sync') {
+      const event = eventsById.get(entry.eventId);
+      if (!event) throw new Error(`第 ${entry.index + 1} 条 action_sync 台词绑定的 eventId「${entry.eventId}」不在方案事件表里`);
+      const shot = timeline.shots[event.shotIndex] ?? null;
+      return { entry, anchor: { id: event.id, kind: event.kind, start: event.start, startFrame: event.startFrame,
+        shotId: event.shotId, shotStart: shot?.start ?? null, shotEnd: shot?.end ?? null }, source: 'event' };
+    }
+    // dialogue / narration：shotId 优先，其次 startFrame 所在镜头；都没有则顺排（记录 source 供复核）。
+    let shot = entry.shotId ? shotsById.get(entry.shotId) : null;
+    if (entry.shotId && !shot) throw new Error(`第 ${entry.index + 1} 条 ${entry.kind} 指定的镜头 ${entry.shotId} 不在方案里`);
+    if (!shot && entry.startFrame != null) {
+      shot = timeline.shots.find(item => entry.startFrame >= item.startFrame && entry.startFrame <= item.endFrame) ?? null;
+      if (!shot) throw new Error(`第 ${entry.index + 1} 条 ${entry.kind} 的 startFrame ${entry.startFrame} 超出所有镜头`);
+    }
+    if (shot) {
+      const preferredFrame = entry.startFrame ?? shot.startFrame;
+      return { entry, anchor: { id: shot.id, kind: 'shot', start: preferredFrame / timeline.fps,
+        startFrame: preferredFrame, shotId: shot.id, shotStart: shot.start, shotEnd: shot.end }, source: 'shot' };
+    }
+    return { entry, anchor: null, source: 'sequence' };
+  });
+}
+
+/**
+ * 用真实音频时长把四类台词排上时间轴（designed_pause 只占位不发声）。
+ * 溢出/漂移不静默修正：写成结构化 overflows / issues，由调用方决定门禁行为。
+ *
+ * @param {object} args
+ * @param {Array<{rate:number, samples:Buffer}>} args.takes 每句真实 WAV（designed_pause 位置传 null）
+ * @returns {{cues, designedSilence, issues, overflows, mapping}}
+ */
+export function scheduleTimeline({ lines, takes, timeline, duration, minGap = TIMELINE_DEFAULTS.minGap,
+  actionSyncToleranceMs = TIMELINE_DEFAULTS.actionSyncToleranceMs, shotToleranceMs = TIMELINE_DEFAULTS.shotToleranceMs }) {
+  const normalized = anchorLines({ lines, timeline });
+  if (normalized.length !== takes.length) throw new Error('台词数量与配音条数不一致');
+  const spoken = normalized.filter(item => item.entry.kind !== 'designed_pause');
+  const rate = spoken.length ? takes[normalized.findIndex(item => item.entry.kind !== 'designed_pause')]?.rate : takes.find(Boolean)?.rate;
+  if (spoken.length && !Number.isFinite(rate)) throw new Error('配音缺少采样率');
+  const span = Number.isFinite(duration) && duration > 0 ? duration : timeline.duration;
+  const tolerance = actionSyncToleranceMs / 1000;
+  const shotTolerance = shotToleranceMs / 1000;
+  const cues = [];
+  const designedSilence = [];
+  const issues = [];
+  const overflows = [];
+  const mapping = [];
+  let cursor = 0;
+  let previousEnd = -Infinity;
+  for (let position = 0; position < normalized.length; position += 1) {
+    const { entry, anchor, source } = normalized[position];
+    const take = takes[position];
+    if (entry.kind === 'designed_pause') {
+      const seconds = entry.durationFrames / timeline.fps;
+      const start = Math.max(cursor, previousEnd === -Infinity ? 0 : previousEnd + minGap);
+      const end = start + seconds;
+      if (end > span + 0.001) {
+        overflows.push({ line: entry.index, position, kind: entry.kind, positionDetail: `设计停顿 ${round(start)}s 起`,
+          actualDuration: round(seconds), available: round(Math.max(0, span - start)),
+          recommendations: [`缩短停顿至 ${round(Math.max(0, span - start))}s 以内`, '延长片长（修改镜头时长）'], speaker: entry.speaker });
+        continue;
+      }
+      designedSilence.push({ start: round(start), end: round(end), duration: round(seconds), reason: entry.reason, line: entry.index });
+      cursor = end;
+      previousEnd = end;
+      mapping.push({ line: entry.index, kind: entry.kind, anchor: null, source });
+      continue;
+    }
+    if (!take || !take.rate || !take.samples?.length) throw new Error(`第 ${entry.index + 1} 句缺少真实配音（${entry.kind}）`);
+    if (spoken.length && take.rate !== rate) throw new Error('配音采样率不一致');
+    const seconds = take.samples.length / 2 / take.rate;
+    if (seconds <= 0) throw new Error(`第 ${entry.index + 1} 句配音为空`);
+    let start;
+    if (anchor) {
+      const lead = entry.lead ?? (entry.kind === 'action_sync' ? 0 : 0.25);
+      start = anchor.start - lead;
+    } else {
+      start = previousEnd === -Infinity ? 0 : previousEnd + minGap;
+    }
+    start = Math.max(start, 0, previousEnd === -Infinity ? 0 : previousEnd + minGap, cursor);
+    const end = start + seconds;
+
+    // 时间兼容性：优先报告，不静默改写。
+    if (end > span + 0.001) {
+      overflows.push({ line: entry.index, position, kind: entry.kind, speaker: entry.speaker,
+        positionDetail: anchor ? `锚点 ${anchor.id}（${round(anchor.start)}s）` : `顺排 ${round(start)}s 起`,
+        actualDuration: round(seconds), available: round(Math.max(0, span - start)),
+        recommendations: overflowAdvice({ seconds, available: span - start, anchor, maxSpeedUp: TIMELINE_DEFAULTS.maxSpeedUp, kind: entry.kind }) });
+    }
+    if (anchor?.shotEnd != null && end > anchor.shotEnd + shotTolerance && end <= span) {
+      issues.push({ line: entry.index, code: 'SHOT_OVERRUN', shot: anchor.shotId, severity: entry.kind === 'action_sync' ? 'fail' : 'warning',
+        message: `第 ${entry.index + 1} 句（${entry.kind}）${round(start)}–${round(end)}s 越出镜头 ${anchor.shotId} 终点 ${round(anchor.shotEnd)}s 超过容差 ${shotTolerance}s` });
+    }
+    if (entry.kind === 'action_sync') {
+      const drift = Math.abs(start - anchor.start);
+      if (drift > tolerance) {
+        issues.push({ line: entry.index, code: 'SYNC_DRIFT', anchor: anchor.id, severity: 'fail',
+          driftMs: Math.round(drift * 1000), toleranceMs: Math.round(tolerance * 1000),
+          message: `第 ${entry.index + 1} 句 action_sync 与事件 ${anchor.id} 漂移 ${round(drift)}s，超过容差 ${tolerance}s（RULE-SYNC）` });
+      }
+    }
+    if (source === 'sequence') {
+      issues.push({ line: entry.index, code: 'SEQUENCE_ANCHOR', anchor: null, severity: 'note',
+        message: `第 ${entry.index + 1} 句 ${entry.kind} 无镜头锚点，按顺序排在 ${round(start)}s（${entry.kind} 允许顺排，但需人工复核语义）` });
+    }
+    cues.push({ line: entry.index, position, text: entry.text, kind: entry.kind, speaker: entry.speaker,
+      required: entry.required, start: round(start), end: round(end), duration: round(seconds),
+      anchor: anchor?.id ?? null, anchorStart: anchor ? round(anchor.start) : null,
+      shot: anchor?.shotId ?? null, source, driftMs: entry.kind === 'action_sync' ? Math.round(Math.abs(start - anchor.start) * 1000) : null });
+    mapping.push({ line: entry.index, kind: entry.kind, anchor: anchor?.id ?? null, source, speaker: entry.speaker });
+    cursor = end;
+    previousEnd = end;
+  }
+  return { cues, designedSilence, issues, overflows, mapping, rate };
+}
+
+function overflowAdvice({ seconds, available, anchor, maxSpeedUp, kind }) {
+  const advice = [];
+  if (available > 0 && seconds / available <= maxSpeedUp) {
+    advice.push(`语速加速至 ${(seconds / available).toFixed(2)}x（≤${maxSpeedUp}x 自然范围）`);
+  } else if (available > 0) {
+    advice.push(`可用时间不足自然加速范围（需 ${(seconds / available).toFixed(2)}x > ${maxSpeedUp}x），不建议无限加速`);
+  }
+  const shift = seconds - Math.max(0, available);
+  if (anchor) advice.push(`把镜头 ${anchor.shotId ?? anchor.id} 终点后移 ≥${round(shift)}s 并同步后移后续镜头`);
+  else advice.push('压缩前文或延长片长后再排这句');
+  advice.push('由导演/人工改写台词（本系统不自动删改台词）');
+  if (kind === 'dialogue' || kind === 'narration') advice.push('可拆分为两句分摊到相邻镜头');
+  return advice;
+}
+
+/**
+ * subtitle_policy 字幕生成。分母只算实际有语音且按策略应出字幕的台词；
+ * designed_pause 永不生成字幕、不进分母。
+ *
+ * @param {'full'|'dialogue_only'|'intent_only'|'off'} policy
+ */
+export function buildSubtitles({ cues, policy = 'full', maxChars = TIMELINE_DEFAULTS.maxSubtitleChars,
+  maxSeconds = TIMELINE_DEFAULTS.maxSubtitleSeconds, duration }) {
+  if (!['full', 'dialogue_only', 'intent_only', 'off'].includes(policy)) {
+    throw new Error(`subtitle_policy「${policy}」无效，必须是 full/dialogue_only/intent_only/off`);
+  }
+  if (policy === 'off') {
+    return { policy, cues: [], parts: [], requiredChecks: [], orphans: [], denominator: 0 };
+  }
+  const eligible = cues.filter(cue => {
+    if (cue.kind === 'designed_pause') return false;
+    if (policy === 'full') return true;
+    if (policy === 'dialogue_only') return cue.kind === 'dialogue' || cue.kind === 'action_sync';
+    if (policy === 'intent_only') {
+      // cue 上没有 subtitleRequired 字段时按 required 兜底（scheduleTimeline 的 cue 形状）。
+      const explicit = cue.subtitleRequired ?? cue.subtitle_required;
+      if (explicit != null) return explicit === true;
+      return cue.required !== false;
+    }
+    return false;
+  });
+  const denominator = eligible.length;
+  const parts = [];
+  const requiredChecks = [];
+  const notes = [];
+  for (const cue of eligible) {
+    const pieces = splitCueText(cue.text, maxChars);
+    const count = pieces.length;
+    const spanSeconds = cue.end - cue.start;
+    // 字幕条数跟随文本拆分：不能为凑单条时长重复文本；音频长、文本短时记 note 供复核。
+    const step = spanSeconds / count;
+    const grouped = pieces.map((textPart, index) => {
+      const start = round(cue.start + index * step);
+      const end = round(index === count - 1 ? cue.end : cue.start + (index + 1) * step);
+      if (!textPart.trim()) throw new Error(`第 ${cue.line + 1} 句字幕拆分出现空文本段`);
+      return { line: cue.line, part: parts.length + index, text: textPart, start, end,
+        kind: cue.kind, speaker: cue.speaker, required: cue.required };
+    });
+    parts.push(...grouped);
+    const rejoined = grouped.map(item => item.text).join('');
+    if (rejoined !== cue.text) throw new Error(`第 ${cue.line + 1} 句字幕拆分改变了原文：「${rejoined}」≠「${cue.text}」`);
+    for (let index = 1; index < grouped.length; index += 1) {
+      if (grouped[index].start < grouped[index - 1].end - 0.02) {
+        throw new Error(`第 ${cue.line + 1} 句字幕拆分出现时间重叠`);
+      }
+    }
+    if (grouped.at(-1).end - grouped[0].start > maxSeconds && count === 1) {
+      notes.push({ line: cue.line, detail: `第 ${cue.line + 1} 句单条字幕 ${round(spanSeconds)}s 超过建议 ${maxSeconds}s，但文本无法再拆分（原文保留）` });
+    }
+    if (cue.required) requiredChecks.push({ line: cue.line, cues: grouped.length,
+      first: grouped[0].start, last: grouped.at(-1).end });
+  }
+  return { policy, cues: eligible, parts, requiredChecks, orphans: [], denominator, notes };
+}
+
+/** 按标点拆分长句；无标点的超长句按字符硬拆，所有拆分拼接后等于原文。 */
+export function splitCueText(text, maxChars = TIMELINE_DEFAULTS.maxSubtitleChars) {
+  const source = String(text ?? '');
+  if ([...source].length <= maxChars) return [source];
+  const clauses = source.split(/(?<=[，。！？；…、：,.!?;:])/).filter(Boolean);
+  const pieces = [];
+  let buffer = '';
+  const flush = () => { if (buffer) { pieces.push(buffer); buffer = ''; } };
+  for (const clause of clauses) {
+    if ([...clause].length > maxChars) {
+      flush();
+      const chars = [...clause];
+      for (let index = 0; index < chars.length; index += maxChars) pieces.push(chars.slice(index, index + maxChars).join(''));
+      continue;
+    }
+    if ([...buffer + clause].length > maxChars) flush();
+    buffer += clause;
+  }
+  flush();
+  if (pieces.join('') !== source) throw new Error('长句拆分改变了原文');
+  return pieces;
+}
+
+/**
+ * 未声明空档检查：成片里 > declaredGapSeconds 的无字幕空档必须落在设计留白内，
+ * 否则要求导演补 designed_pause 或补台词，不允许"看起来像漏字幕"。
+ */
+export function checkUndeclaredGaps({ parts, designedSilence = [], duration, threshold = TIMELINE_DEFAULTS.declaredGapSeconds }) {
+  if (!Number.isFinite(duration) || duration <= 0) return { gaps: [], ok: true };
+  const intervals = parts.map(part => [part.start, part.end]).sort((left, right) => left[0] - right[0]);
+  const gaps = [];
+  let cursor = 0;
+  for (const [start, end] of intervals) {
+    if (start > cursor) gaps.push({ start: round(cursor), end: round(start) });
+    cursor = Math.max(cursor, end);
+  }
+  if (duration > cursor) gaps.push({ start: round(cursor), end: round(duration) });
+  const significant = gaps
+    .filter(gap => gap.end - gap.start >= threshold)
+    .map(gap => ({ ...gap, duration: round(gap.end - gap.start),
+      coveredByDesignedSilence: designedSilence.some(item => gap.start >= item.start - 0.2 && gap.end <= item.end + 0.2) }));
+  return { gaps: significant, ok: significant.every(gap => gap.coveredByDesignedSilence) };
+}
+
+/**
+ * line-anchor/1 音频验收。与旧 auditAudio 的区别：按 kind 分开阈值与判定，
+ * RULE-SYNC 只针对 action_sync；designed_pause 显式记录，不计漏字幕。
+ */
+export function auditTimelineAudio({ lines, takes, timeline, duration, cues = [], designedSilence = [],
+  issues = [], overflows = [], subtitle = null, subtitlePolicy = 'full',
+  actionSyncToleranceMs = TIMELINE_DEFAULTS.actionSyncToleranceMs, shotToleranceMs = TIMELINE_DEFAULTS.shotToleranceMs,
+  timestamp = null }) {
+  const normalized = normalizeLines(lines);
+  const checks = [];
+  const spoken = normalized.filter(item => item.kind !== 'designed_pause');
+  const pauses = normalized.filter(item => item.kind === 'designed_pause');
+
+  checks.push({ name: 'line_kinds', status: 'pass',
+    detail: `${spoken.length} 句语音（dialogue ${normalized.filter(item => item.kind === 'dialogue').length} / narration ${normalized.filter(item => item.kind === 'narration').length} / action_sync ${normalized.filter(item => item.kind === 'action_sync').length}），designed_pause ${pauses.length} 段`,
+    metrics: { kinds: normalized.map(item => item.kind) } });
+
+  const syncBindings = normalized.filter(item => item.kind === 'action_sync');
+  const unbound = syncBindings.filter(item => !item.eventId);
+  checks.push({ name: 'action_sync_binding', status: unbound.length ? 'fail' : 'pass',
+    detail: unbound.length ? `${unbound.length} 条 action_sync 缺少 eventId` : `${syncBindings.length} 条 action_sync 全部显式绑定事件`,
+    metrics: { total: syncBindings.length, unbound: unbound.map(item => item.index) } });
+
+  const drifts = issues.filter(issue => issue.code === 'SYNC_DRIFT');
+  const driftMax = Math.max(0, ...cues.filter(cue => cue.kind === 'action_sync').map(cue => cue.driftMs ?? 0));
+  checks.push({ name: 'action_sync_drift', basis: 'RULE-SYNC',
+    status: drifts.length || driftMax > actionSyncToleranceMs ? 'fail' : 'pass',
+    detail: `action_sync 最大漂移 ${driftMax}ms（容差 ${actionSyncToleranceMs}ms）`,
+    metrics: { driftMaxMs: driftMax, toleranceMs: actionSyncToleranceMs, violations: drifts } });
+
+  const shotOverruns = issues.filter(issue => issue.code === 'SHOT_OVERRUN');
+  checks.push({ name: 'dialogue_narration_anchor',
+    status: shotOverruns.some(issue => issue.severity === 'fail') ? 'fail' : shotOverruns.length ? 'warn' : 'pass',
+    detail: shotOverruns.length
+      ? `${shotOverruns.length} 句越出镜头边界（容差 ${shotToleranceMs}ms）：${shotOverruns.map(issue => issue.message).join('；')}`
+      : `dialogue/narration 按镜头+帧锚定（容差 ${shotToleranceMs}ms），不强制事件绑定`,
+    metrics: { toleranceMs: shotToleranceMs, overruns: shotOverruns } });
+
+  checks.push({ name: 'designed_pause', status: pauses.length ? 'pass' : 'skipped',
+    detail: pauses.length
+      ? `${designedSilence.length} 段设计停顿（共 ${round(designedSilence.reduce((sum, item) => sum + item.duration, 0))}s），理由已记录，不计漏字幕`
+      : '本片没有声明 designed_pause',
+    metrics: { intervals: designedSilence, count: pauses.length } });
+
+  checks.push({ name: 'timeline_overflow', status: overflows.length ? 'fail' : 'pass',
+    detail: overflows.length
+      ? `${overflows.length} 句与时间轴不兼容：${overflows.map(item => `第 ${item.line + 1} 句实际 ${item.actualDuration}s / 可用 ${item.available}s`).join('；')}`
+      : '全部语音按真实时长放进时间轴',
+    metrics: { overflows } });
+
+  const required = normalized.filter(item => item.kind !== 'designed_pause' && item.required);
+  const subtitleChecks = subtitle?.requiredChecks ?? [];
+  const missingRequired = required.filter(item => !subtitleChecks.some(check => check.line === item.index));
+  checks.push({ name: 'required_lines', status: missingRequired.length ? 'fail' : 'pass',
+    detail: `required 台词 ${required.length} 句，缺失字幕 ${missingRequired.length} 句（designed_pause 不进分母）`,
+    metrics: { required: required.map(item => item.index), missing: missingRequired.map(item => item.index),
+      denominator: subtitle?.denominator ?? null } });
+
+  const gaps = subtitle && duration ? checkUndeclaredGaps({ parts: subtitle.parts, designedSilence, duration }) : null;
+  checks.push({ name: 'undeclared_gaps', status: !gaps ? 'skipped' : gaps.ok ? 'pass' : 'fail',
+    detail: gaps
+      ? (gaps.gaps.length
+        ? `${gaps.gaps.length} 个 ≥${TIMELINE_DEFAULTS.declaredGapSeconds}s 空档，未声明为设计留白的 ${gaps.gaps.filter(gap => !gap.coveredByDesignedSilence).length} 个`
+        : `无 ≥${TIMELINE_DEFAULTS.declaredGapSeconds}s 空档`)
+      : '无字幕策略，跳过空档检查',
+    metrics: gaps?.gaps ?? null });
+
+  const fail = checks.some(check => check.status === 'fail');
+  const warn = checks.some(check => check.status === 'warn');
+  return { schema: LINE_ANCHOR_SCHEMA, subtitlePolicy, timestamp: timestamp ?? null, checks,
+    verdict: fail ? 'fail' : warn ? 'warn' : 'pass', overflows, issues,
+    designedSilence, subtitleDenominator: subtitle?.denominator ?? 0 };
+}

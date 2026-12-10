@@ -110,6 +110,48 @@ export function ambience(duration, gaps = [], seed = SEED + 17) {
   return scale(samples, 0.12);
 }
 
+/**
+ * 音乐床（原创合成）：慢速分解和弦（C-G-Am-F），正弦+轻泛音，按片长生成。
+ * gaps 内线性归零（与 ambience 相同的 0.12s 缓坡），人声轨保持独立音量不被压过。
+ */
+export function musicBed(duration, gaps = [], seed = SEED + 29) {
+  const samples = seconds(duration);
+  const random = noise(seed);
+  // C3 大调进行：C (C3 E3 G3) → G (G2 B2 D3) → Am (A2 C3 E3) → F (F2 A2 C3)，每和弦 4s。
+  const chords = [
+    [130.81, 164.81, 196.00],
+    [98.00, 123.47, 146.83],
+    [110.00, 130.81, 164.81],
+    [87.31, 110.00, 130.81],
+  ];
+  const chordLength = 4;
+  const ramp = 0.12;
+  for (let index = 0; index < samples.length; index += 1) {
+    const t = index / RATE;
+    const chord = chords[Math.floor(t / chordLength) % chords.length];
+    const beat = (t % chordLength) / chordLength;
+    let value = 0;
+    for (const [frequency, weight] of chord.map((f, i) => [f, [1, 0.8, 0.65][i]])) {
+      // 分解琶音：每个音在和弦内错峰起音，柔和的攻击-衰减。
+      const notePhase = (beat * 3 + chord.indexOf(frequency) * 0.33) % 1;
+      const attack = Math.min(1, notePhase / 0.08);
+      const decay = Math.exp(-notePhase * 2.2);
+      value += Math.sin(2 * Math.PI * frequency * t) * attack * decay * weight * 0.5;
+    }
+    // 轻微随机呼吸感，避免机械感。
+    value += random() * 0.004;
+    let gain = 1;
+    for (const gap of gaps) {
+      if (t <= gap.start - ramp || t >= gap.end + ramp) continue;
+      if (t < gap.start) gain = Math.min(gain, (gap.start - t) / ramp);
+      else if (t > gap.end) gain = Math.min(gain, (t - gap.end) / ramp);
+      else gain = 0;
+    }
+    samples[index] = value * gain;
+  }
+  return scale(samples, 0.10);
+}
+
 export function wav(samples, rate = RATE) {
   const header = Buffer.alloc(44);
   header.write('RIFF', 0); header.writeUInt32LE(36 + samples.length * 2, 4); header.write('WAVEfmt ', 8);
@@ -158,6 +200,16 @@ export async function ensureAudioAssets({ directory, duration, gaps = [] }) {
   entries['ambience/platform-dusk'] = { id: 'ambience/platform-dusk', path: bedPath, sha256: hash(bedBuffer),
     rate: RATE, channels: 1, duration: Number((bedSamples.length / RATE).toFixed(3)),
     source: `${SOURCE}#ambience`, license: LICENSE, purpose: '黄昏检修平台环境底噪（原创合成）',
+    designSilence: gaps };
+  const bgmSamples = musicBed(duration, gaps);
+  const bgmName = `bgm-${duration.toFixed(2)}-${gaps.map(gap => `${gap.start.toFixed(2)}_${gap.end.toFixed(2)}`).join('_') || 'solid'}.wav`;
+  const bgmBuffer = wav(bgmSamples);
+  const bgmPath = `audio/sfx/${bgmName}`;
+  const existingBgm = await readFile(join(directory, bgmPath)).then(data => hash(data), () => null);
+  if (existingBgm !== hash(bgmBuffer)) await writeFile(join(folder, bgmName), bgmBuffer);
+  entries['bgm/letter-winter'] = { id: 'bgm/letter-winter', path: bgmPath, sha256: hash(bgmBuffer),
+    rate: RATE, channels: 1, duration: Number((bgmSamples.length / RATE).toFixed(3)),
+    source: `${SOURCE}#bgm`, license: LICENSE, purpose: '冬季信件音乐床（原创合成，C-G-Am-F 慢琶音）',
     designSilence: gaps };
   const index = { schema: 'audio-index/1', generator: SOURCE, seed: SEED, rate: RATE, entries };
   await writeFile(join(directory, 'audio', 'audio-index.json'), JSON.stringify(index, null, 2));
