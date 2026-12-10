@@ -328,8 +328,12 @@ try {
       buffer: item.kind === 'designed_pause' ? null : await readFile(join(DATA_ROOT, PREFIX, 'audio', `voice-${index + 1}.wav`)) };
   }
   const t1 = Date.now();
+  // 返工断言必须独立于上一次运行留下的共享 TTS 缓存；否则同一句会在重跑时命中缓存，
+  // 被误判为“没有重新生成”。缓存只作为加速层，不影响复用/重生成的语义。
+  const reworkCacheDir = join(DATA_ROOT, PREFIX, 'audio', 'cache-rework');
+  await rm(reworkCacheDir, { recursive: true, force: true });
   const rework = await synthesizeAll({ entries: normalizeLines(reworkLines), url: TTS_URL || 'http://studio-tts:5000',
-    voiceMap, defaultVoice, cacheDir: join(DATA_ROOT, 'audio', 'cache'), fetchImpl: transport, existing,
+    voiceMap, defaultVoice, cacheDir: reworkCacheDir, fetchImpl: transport, existing,
     retries: 3 });
   const reworkReport = rework.report.map(({ buffer, ...rest }) => rest);
   assert.equal(reworkReport.filter(item => item.origin === 'generated').length, 1, '返工应只重生成被修改的句子');
