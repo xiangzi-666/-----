@@ -16,6 +16,7 @@ import { directorApi } from './directorClient.mjs';
 import { assetCatalog, assetDetail, referenceView } from './resourceMeta.mjs';
 import { createStateModel } from './state.mjs';
 import { createObservability } from './observability/index.mjs';
+import { createExecutionLayer } from './execution/index.mjs';
 import { createFakePipeline } from './test/fakePipeline.mjs';
 
 const runCommand = promisify(execFile);
@@ -228,8 +229,10 @@ const stateModel = createStateModel({ db, runtime, project });
 
 // T1-3 可观测性：调用明细与诊断投影。只读业务状态，不做生产状态权威。
 const observability = createObservability({ db, state: stateModel, runtime });
+// 统一执行层：业务阶段只发 ExecutionRequest，供应商差异在各适配器内消化。
+const execution = createExecutionLayer({ telemetry: observability });
 
-const pipeline = fakePipeline ? createFakePipeline({ runtime }) : createPipeline({ runtime, project, urls, key, telemetry: observability, lookup(job, node) {
+const pipeline = fakePipeline ? createFakePipeline({ runtime }) : createPipeline({ runtime, project, urls, key, telemetry: observability, execution, lookup(job, node) {
   const config = job.config[node] ?? {};
   return { ...config, key: sealer.open(config.key) };
 } });
@@ -1005,6 +1008,22 @@ async function handle(requestIn, response) {
     throw fail(404, '状态接口不存在');
   }
 
+  // ---- 统一执行适配层：适配器清单与动态配置字段（只读；不含密钥） ----
+  if (method === 'GET' && path === '/api/execution/adapters') {
+    return reply({
+      schemaVersion: execution.schemaVersion,
+      adapters: execution.adapters(),
+      status: execution.status(),
+      note: '未实现的适配器状态固定为 not_installed / unavailable，不会被当成可用来源。',
+    });
+  }
+  const adapterMatch = /^\/api\/execution\/adapters\/([a-z0-9-]+)$/.exec(path);
+  if (method === 'GET' && adapterMatch) {
+    const descriptor = execution.describeAdapter(adapterMatch[1]);
+    if (!descriptor) throw fail(404, `执行适配器不存在：${adapterMatch[1]}`);
+    return reply(descriptor);
+  }
+
   // ---- T1-3 可观测性（只读诊断 + 调用明细；不参与业务状态写入） ----
   const observabilityResult = await observability.handleRequest({
     method, pathname: path, searchParams: new URL(requestIn.url, 'http://localhost').searchParams, body: payload,
@@ -1241,3 +1260,4 @@ const server = http.createServer((request, response) => handle(request, response
 }));
 server.requestTimeout = 0;
 server.listen(Number(process.env.PORT ?? 8787), process.env.STUDIO_BIND ?? (process.env.STUDIO_PROJECT ? '0.0.0.0' : '127.0.0.1'));
+

@@ -9,12 +9,16 @@ import {
   probeFingerprint, capabilityMatrix, requestBodyFor,
 } from './modelCapability.mjs';
 import { PROBE_PNG_RED_DATA_URL, PROBE_PNG_BLUE_DATA_URL, PROBE_MP4_DATA_URL } from './probeMedia.mjs';
+import { adapterForProtocol, createExecutionLayer } from './execution/index.mjs';
 
 const VALID_KINDS = ['language', 'vision', 'image', 'tts'];
-const VALID_PROTOCOLS = ['openai-compatible', 'cosyvoice-local', 'image-generic'];
+const VALID_PROTOCOLS = ['openai-compatible', 'llama-cpp', 'custom-endpoint', 'cosyvoice-local', 'image-generic'];
 const VALID_CATEGORIES = ['language', 'vision', 'image', 'tts', 'embedding', 'other'];
 const BILLING = ['free', 'paid', 'unknown'];
 const DEFAULT_PARAMS = { temperature: 0.7, topP: 1.0, maxTokens: 2048, timeoutMs: 30000, retries: 1 };
+
+// 只读注册表（不发起网络请求）：供应商/模型登记时用它校验执行适配器是否真的可用。
+const execution = createExecutionLayer();
 
 function now() { return new Date().toISOString(); }
 
@@ -56,6 +60,7 @@ function publicProvider(record) {
   const configured = Boolean(apiKeySealed);
   return {
     ...rest,
+    adapterId: record.adapterId ?? adapterForProtocol(record.protocol),
     billing: record.billing ?? 'unknown',
     providerType: record.providerType ?? record.kind ?? 'language',
     configured,
@@ -194,6 +199,7 @@ export function resolveAgentConfig(db, sealer, agentKey, overrideModelId, { requ
     providerId: provider.id,
     providerName: provider.name,
     providerProtocol: provider.protocol,
+    adapterId: provider.adapterId ?? adapterForProtocol(provider.protocol),
     providerModelName,
     modelName: model.modelName,
     modelVersion: model.modelVersion ?? null,
@@ -837,6 +843,28 @@ export async function modelApi(method, path, body, deps) {
     const protocol = String(body.protocol ?? (kind === 'tts' ? 'cosyvoice-local' : 'openai-compatible'));
     if (!VALID_KINDS.includes(kind)) throw fail(400, '供应商类别无效');
     if (!VALID_PROTOCOLS.includes(protocol)) throw fail(400, '供应商协议无效');
+    // 执行适配器由注册表裁决：未实现/未安装的适配器不能被登记成生产来源。
+    const adapterId = body.adapterId ? String(body.adapterId) : adapterForProtocol(protocol);
+    let adapterConfig = null;
+    if (adapterId) {
+      const descriptor = execution.describeAdapter(adapterId);
+      if (!descriptor) throw coded(400, 'ADAPTER_UNKNOWN', `未注册的执行适配器：${adapterId}`);
+      if (descriptor.status !== 'available') {
+        throw coded(409, 'ADAPTER_UNAVAILABLE', `执行适配器「${descriptor.label}」当前不可用（${descriptor.status}），不能作为生产来源`);
+      }
+      if (!descriptor.protocols.includes(protocol)) {
+        throw coded(400, 'ADAPTER_PROTOCOL_MISMATCH', `执行适配器「${descriptor.label}」不支持协议 ${protocol}`);
+      }
+      if (body.adapterConfig !== undefined && body.adapterConfig !== null) {
+        const input = body.adapterConfig;
+        if (typeof input !== 'object' || Array.isArray(input)) throw fail(400, '适配器扩展配置必须是 JSON 对象');
+        const allowed = new Set(descriptor.configFields.filter(field => !field.secret).map(field => field.key));
+        for (const key of Object.keys(input)) {
+          if (!allowed.has(key)) throw coded(400, 'ADAPTER_CONFIG_UNKNOWN_FIELD', `适配器「${descriptor.label}」没有配置项 ${key}`);
+        }
+        adapterConfig = Object.fromEntries(Object.entries(input).map(([key, value]) => [key, typeof value === 'string' ? value.slice(0, 500) : value]));
+      }
+    }
     const baseUrl = validateBaseUrl(body.baseUrl);
     const name = String(body.name ?? '').trim().slice(0, 120);
     if (!name) throw fail(400, '请填写供应商名称');
@@ -848,13 +876,13 @@ export async function modelApi(method, path, body, deps) {
     if (!BILLING.includes(billing)) throw fail(400, '计费来源只能是 free、paid 或 unknown');
     const record = {
       id: randomUUID(),
-      name, kind, providerType: kind, protocol, baseUrl,
+      name, kind, providerType: kind, protocol, adapterId, adapterConfig, baseUrl,
       apiKeySealed: apiKey ? sealer.seal(apiKey) : '',
       keyLast4: apiKey ? apiKey.slice(-4) : '',
       billing,
       enabled: body.enabled !== false,
       note: String(body.note ?? '').slice(0, 500),
-      supportedInterfaces: protocol === 'openai-compatible' ? ['openai-chat', 'openai-models'] : [],
+      supportedInterfaces: ['openai-compatible', 'llama-cpp', 'custom-endpoint'].includes(protocol) ? ['openai-chat', 'openai-models'] : [],
       connection: { status: 'unknown', ok: null, checkedAt: null, latencyMs: null, error: null, errorKind: null },
       configVersion: 1,
       createdAt: now(), updatedAt: now(),

@@ -104,7 +104,8 @@ test('真实请求链路：两供应商三角色、请求体参数、任务快�
   const studioPort = await freePort();
   const runtime = await mkdtemp(join(tmpdir(), 't1-4-e2e-'));
   const child = spawn(NODE, ['server.mjs'], {
-    cwd: 'E:\\抖音流水线\\.worktrees\\T1-4\\studio',
+    // 用当前检出目录启动，避免测试锁死到某个历史工作树。
+    cwd: import.meta.dirname,
     env: {
       ...process.env, PORT: String(studioPort), STUDIO_BIND: '127.0.0.1', STUDIO_RUNTIME: runtime,
       STUDIO_PROJECT: 'E:\\抖音流水线', STUDIO_N8N: `http://127.0.0.1:${stubPort}/n8n`,
@@ -145,6 +146,24 @@ test('真实请求链路：两供应商三角色、请求体参数、任务快�
       return Array.isArray(models);
     }, 15000);
     const workerKey = (await readFile(join(runtime, 'worker.key'), 'utf8')).trim();
+
+    // 执行适配器注册表：未实现的 CLI 适配器必须显式不可用，且不能登记成生产来源。
+    const catalog = await api('GET', '/api/execution/adapters');
+    const adapterById = Object.fromEntries(catalog.adapters.map(item => [item.id, item]));
+    assert.equal(adapterById['openai-compatible'].status, 'available');
+    assert.equal(adapterById['llama-cpp'].status, 'available');
+    assert.equal(adapterById.codex.status, 'not_installed');
+    assert.equal(adapterById['agent-cli'].status, 'unavailable');
+    assert.ok(adapterById['llama-cpp'].configFields.some(field => field.key === 'nCtx'));
+    assert.equal(adapterById['openai-compatible'].configFields.find(field => field.key === 'apiKey').default, null);
+    await assert.rejects(() => api('POST', '/api/providers', {
+      name: '未安装的 Codex', kind: 'language', protocol: 'openai-compatible', adapterId: 'codex',
+      baseUrl: `http://127.0.0.1:${stubPort}/a/v1`,
+    }), error => error.status === 409 && /不可用/.test(error.message));
+    await assert.rejects(() => api('POST', '/api/providers', {
+      name: '未知配置项', kind: 'language', protocol: 'llama-cpp', adapterId: 'llama-cpp',
+      adapterConfig: { notAField: 1 }, baseUrl: `http://127.0.0.1:${stubPort}/a/v1`,
+    }), error => error.status === 400);
 
     const providerA = await api('POST', '/api/providers', {
       name: 'A 编剧供应商', kind: 'language', protocol: 'openai-compatible',

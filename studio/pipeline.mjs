@@ -9,42 +9,12 @@ import {
 import { ensureAudioAssets, hash as digest } from './audio-sfx.mjs';
 import { buildReviewRequest, reviewProduction } from './review/index.mjs';
 import { profileFor, validateDsl } from './safe-area.mjs';
+import { createExecutionLayer } from './execution/index.mjs';
+import { request } from './execution/http.mjs';
+import { usageDetail } from './execution/contracts.mjs';
 
-export async function request(url, { data, headers, timeout = 30000, signal, method } = {}) {
-  const deadline = AbortSignal.timeout(timeout);
-  const response = await fetch(url, { method: method ?? (data === undefined ? 'GET' : 'POST'),
-    headers: { ...(data === undefined ? {} : { 'content-type': 'application/json' }), ...headers },
-    body: data === undefined ? undefined : JSON.stringify(data), redirect: 'error',
-    signal: signal ? AbortSignal.any([deadline, signal]) : deadline });
-  if (!response.ok) {
-    const detail = await response.json().catch(() => ({}));
-    let message = typeof detail.error === 'string' ? detail.error : detail.error?.message;
-    if (!message && typeof detail.detail === 'string') message = detail.detail;
-    for (const [name, value] of Object.entries(headers ?? {})) {
-      if (/authorization|key/i.test(name) && value && message) message = message.replaceAll(value.replace(/^Bearer /i, ''), '[密钥已隐藏]');
-    }
-    throw Object.assign(new Error(`${new URL(url).hostname} HTTP ${response.status}${message ? `：${message.slice(0, 1800)}` : ''}`), { upstreamStatus: response.status });
-  }
-  return response;
-}
-
-/** Normalize an OpenAI-compatible usage payload without inventing zeros. */
-export function usageDetail(payloadUsage) {
-  const usage = payloadUsage && typeof payloadUsage === 'object' ? payloadUsage : {};
-  const num = value => (value === undefined || value === null || value === '' ? null : (Number.isFinite(Number(value)) ? Number(value) : null));
-  const input = num(usage.input_tokens ?? usage.prompt_tokens);
-  const output = num(usage.output_tokens ?? usage.completion_tokens);
-  const total = num(usage.total_tokens) ?? (input !== null && output !== null ? input + output : null);
-  const cached = num(usage.prompt_tokens_details?.cached_tokens ?? usage.cached_input_tokens ?? usage.cache_read_input_tokens);
-  const reasoning = num(usage.completion_tokens_details?.reasoning_tokens ?? usage.reasoning_tokens);
-  const any = input !== null || output !== null || total !== null;
-  const complete = input !== null && output !== null && total !== null;
-  return {
-    inputTokens: input, outputTokens: output, totalTokens: total,
-    cachedInputTokens: cached, reasoningTokens: reasoning,
-    usageSource: !any ? 'unknown' : complete ? 'provider' : 'provider_partial',
-  };
-}
+// 兼容旧调用方：HTTP 原语与 usage 归一化都来自执行层，不再有第二份实现。
+export { request, usageDetail };
 
 /**
  * 模型请求的超时只有一个口径：任务快照里的 timeoutMs（T1-4 写入 config.timeoutMs），
@@ -58,88 +28,80 @@ export function modelTimeoutMs(config) {
   }
   return 150000;
 }
+// 业务层不直接依赖供应商协议：一次模型请求统一交给执行适配层，
+// 由适配器决定报文、认证、超时、取消与调用遥测。
+const defaultExecution = createExecutionLayer();
 
 /**
- * 请求体 = OpenAI 兼容最小字段 + 模型层已在白名单里筛过的参数（temperature/top_p/max_tokens/reasoning_effort）。
- * 参数不在模型层拼进 messages，只能从这里下发，否则“配置的推理参数真实生效”不成立。
- */
-export function chatBody(config, messages) {
-  return { model: config.model, messages, stream: false, ...(config.body ?? {}) };
-}
-
-/**
- * One chat completion = one real model request.
+ * One chat completion = one real model execution.
  * `meta` is optional so existing callers keep working; when provided, the call is
  * recorded in the telemetry store with its exact stage/attempt identity.
+ * 返回值保持旧契约：{ text, model, tokens }；带遥测时附加 usage / callId。
  */
 export async function chat(config, messages, signal, meta = null) {
   if (!config?.url || !config?.model) throw new Error('请先为这个节点设置 Base URL 和模型');
-  const recorder = meta?.telemetry?.beginCall
-    ? meta.telemetry.beginCall({ job: meta.job, stage: meta.stage, attempt: meta.attempt, agentRole: meta.agentRole, config })
-    : null;
-  const timeout = modelTimeoutMs(config);
-  try {
-    const url = `${config.url.replace(/\/+$/, '').replace(/\/chat\/completions$/, '')}/chat/completions`;
-    const response = await request(url, { data: chatBody(config, messages),
-      headers: config.key ? { authorization: `Bearer ${config.key}` } : {}, timeout, signal });
-    const payload = await response.json();
-    const detail = usageDetail(payload.usage);
-    const text = payload.choices?.[0]?.message?.content;
-    const model = typeof payload.model === 'string' ? payload.model.slice(0, 160) : config.model;
-    if (typeof text !== 'string' || !text.trim()) {
-      const recorded = recorder ? await recorder.finish({
-        status: 'invalid_output', httpStatus: response.status, model,
-        errorCode: 'MODEL_RESPONSE_INVALID', errorMessage: '模型返回空内容',
-        ...detail,
-      }) : null;
-      const error = Object.assign(new Error('模型返回空内容'), {
-        code: 'MODEL_RESPONSE_INVALID', modelCallId: recorded?.callId ?? null, recorded: Boolean(recorded),
-      });
-      throw error;
-    }
-    const recorded = recorder ? await recorder.finish({
-      status: 'ok', httpStatus: response.status, model,
-      inputTokens: detail.inputTokens, outputTokens: detail.outputTokens, totalTokens: detail.totalTokens,
-      cachedInputTokens: detail.cachedInputTokens, reasoningTokens: detail.reasoningTokens,
-      usageSource: detail.usageSource,
-      finishReason: payload.choices?.[0]?.finish_reason ?? null,
-      toolCalls: Array.isArray(payload.choices?.[0]?.message?.tool_calls) ? payload.choices[0].message.tool_calls.length : 0,
-    }) : null;
-    // Keep the legacy return shape exactly when no recorder is attached; the
-    // extra detail is additive only for instrumented callers.
+  const execution = meta?.execution ?? defaultExecution;
+  const timeoutMs = modelTimeoutMs(config);
+  const result = await execution.executeModel({
+    adapterId: config.adapterId ?? meta?.adapterId ?? null,
+    model: {
+      providerId: config.providerId ?? null,
+      providerName: config.providerName ?? null,
+      modelId: config.modelId ?? null,
+      modelName: config.model,
+      baseUrl: config.url,
+      key: config.key ?? '',
+      params: config.params ?? null,
+      body: config.body ?? null,
+      capabilities: config.capabilities ?? null,
+      contextWindowTokens: config.contextWindowTokens ?? null,
+      maxOutputTokens: config.maxOutputTokens ?? null,
+    },
+    messages,
+    context: {
+      jobId: meta?.job?.id ?? null,
+      projectId: meta?.job?.input?.projectId ?? null,
+      planId: meta?.job?.input?.planVersionId ?? null,
+      versionId: meta?.job?.input?.planVersionId ?? null,
+      directorTaskId: meta?.job?.input?.directorTaskId ?? null,
+      executionId: meta?.job?.execution ?? null,
+      dispatch: meta?.job?.batch != null ? String(meta.job.batch) : null,
+      stage: meta?.stage ?? null,
+      attempt: meta?.attempt ?? null,
+      agentRole: meta?.agentRole ?? null,
+      timeoutMs,
+      configSnapshotId: config.configSnapshotId ?? config.snapshot?.hash ?? null,
+      traceId: meta?.job?.input?.directorTaskId ? `director:${meta.job.input.directorTaskId}` : null,
+    },
+  }, {
+    protocol: config.providerProtocol ?? null,
+    signal,
+    timeoutMs,
+    telemetry: meta?.telemetry ?? null,
+    job: meta?.job ?? null,
+    stage: meta?.stage ?? null,
+    attempt: meta?.attempt ?? null,
+    agentRole: meta?.agentRole ?? null,
+    config,
+  });
+
+  if (result.ok) {
+    const text = result.output.text ?? '';
     return {
-      text, model, tokens: detail.totalTokens,
-      ...(recorder ? { usage: detail, callId: recorded?.callId ?? null } : {}),
+      text,
+      model: result.meta?.serverModel ?? config.model,
+      tokens: result.usage?.totalTokens ?? null,
+      ...(meta?.telemetry ? { usage: result.usage, callId: result.meta?.callId ?? null } : {}),
     };
-  } catch (error) {
-    const classification = meta?.telemetry?.classify
-      ? meta.telemetry.classify({ kind: 'model', status: error.upstreamStatus, message: error.message, cancelled: signal?.aborted })
-      : { code: error.code ?? 'MODEL_ERROR', retryable: null };
-    let recorded = null;
-    if (recorder) {
-      recorded = await recorder.finish({
-        status: signal?.aborted ? 'cancelled' : classification.code === 'MODEL_TIMEOUT' ? 'timeout' : 'error',
-        httpStatus: error.upstreamStatus ?? null,
-        errorCode: signal?.aborted ? 'TASK_CANCELLED' : classification.code,
-        errorMessage: error.message,
-        retryable: classification.retryable,
-      }).catch(() => null);
-    }
-    if (error.recorded) throw error;
-    if (error.code === 'MODEL_RESPONSE_INVALID') throw error;
-    // Keep the original message and upstreamStatus; add a taxonomy code so the
-    // stage can persist a precise error instead of STAGE_FAILED.
-    // DOMException (timeout/abort) has a getter-only `code`, so define an own
-    // property instead of assigning.
-    Object.defineProperty(error, 'code', {
-      value: signal?.aborted ? 'TASK_CANCELLED' : classification.code, configurable: true, writable: true, enumerable: true,
-    });
-    Object.defineProperty(error, 'modelCallId', {
-      value: recorded?.callId ?? null, configurable: true, writable: true, enumerable: false,
-    });
-    throw error;
   }
+  const error = Object.assign(new Error(result.error?.message ?? '模型执行失败'), {
+    code: result.error?.code ?? 'MODEL_ERROR',
+    upstreamStatus: result.error?.httpStatus ?? null,
+    modelCallId: result.meta?.callId ?? null,
+  });
+  throw error;
 }
+
 
 function jsonText(text) {
   return JSON.parse(text.trim().replace(/^```(?:json)?\s*|\s*```$/g, ''));
@@ -220,7 +182,7 @@ async function runReview(reviewRequest, runtime, signal) {
   return payload;
 }
 
-export function createPipeline({ runtime, project, urls, key, lookup, telemetry = null }) {
+export function createPipeline({ runtime, project, urls, key, lookup, telemetry = null, execution = null }) {
   const pathFor = (id, name) => join(runtime, 'jobs', id, name);
   const save = (id, name, value) => writeFile(pathFor(id, name), JSON.stringify(value, null, 2));
   const read = async (id, name) => JSON.parse(await readFile(pathFor(id, name), 'utf8'));
@@ -228,7 +190,8 @@ export function createPipeline({ runtime, project, urls, key, lookup, telemetry 
   /** Mark the exact request whose output was unusable (still an HTTP success). */
   async function invalidOutput(callId, code, message) {
     if (callId && telemetry?.markInvalidOutput) {
-      await telemetry.markInvalidOutput(callId, { errorCode: code, errorMessage: message }).catch(() => null);
+      // 兼容同步/异步两种实现：不能假设返回值一定带 .catch。
+      try { await Promise.resolve(telemetry.markInvalidOutput(callId, { errorCode: code, errorMessage: message })); } catch { /* 标记失败不覆盖原始错误 */ }
     }
   }
 
@@ -313,7 +276,7 @@ export function createPipeline({ runtime, project, urls, key, lookup, telemetry 
         return { source: '导入的导演 DSL' };
       }
       const template = JSON.parse(await readFile(fixture, 'utf8'));
-      const meta = { job, stage: 'direct', attempt: run?.attempt ?? 1, agentRole: 'director', telemetry };
+      const meta = { job, stage: 'direct', attempt: run?.attempt ?? 1, agentRole: 'director', telemetry, execution };
       const result = await chat(lookup(job, 'director'), [
         { role: 'system', content: '你是二维像素动画导演。返回单个 director-dsl/0.1 JSON 对象。给定模板为真实可运行例子。保留 30fps，事件只可引用用户选择的生产素材、已有状态和动作。每个分镜包含有意义的可执行事件。不要输出 Markdown。' },
         { role: 'user', content: JSON.stringify({ brief: job.input.brief, assets: job.input.assets, template }) },
@@ -335,7 +298,7 @@ export function createPipeline({ runtime, project, urls, key, lookup, telemetry 
     async review(job, signal, run = null) {
       if (job.input.mode !== 'production') return { source: '仅运行编译契约校验' };
       const dsl = await read(job.id, 'dsl.json');
-      const meta = { job, stage: 'review', attempt: run?.attempt ?? 1, agentRole: 'reviewer', telemetry };
+      const meta = { job, stage: 'review', attempt: run?.attempt ?? 1, agentRole: 'reviewer', telemetry, execution };
       const evaluation = await chat(lookup(job, 'reviewer'), [
         { role: 'system', content: '独立检查脚本叙事、镜头、资产契合度。严格输出 JSON {"pass":true,"notes":"..."} 或 {"pass":false,"notes":"..."}。' },
         { role: 'user', content: JSON.stringify({ brief: job.input.brief, dsl }) },
@@ -584,3 +547,4 @@ export function createPipeline({ runtime, project, urls, key, lookup, telemetry 
     },
   };
 }
+

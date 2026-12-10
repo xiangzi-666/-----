@@ -1434,7 +1434,8 @@ async function runsPage(ctx) {
 /* ---------------- 模型与 Agent 管理 ---------------- */
 
 const PROVIDER_KINDS = [['language', '通用语言模型'], ['vision', '视觉模型'], ['image', '图像生成模型'], ['tts', 'TTS 模型']];
-const PROVIDER_PROTOCOLS = [['openai-compatible', 'OpenAI Compatible'], ['cosyvoice-local', 'CosyVoice 本地'], ['image-generic', '图像生成通用']];
+const PROVIDER_PROTOCOLS = [['openai-compatible', 'OpenAI Compatible'], ['llama-cpp', 'llama.cpp 本地'], ['custom-endpoint', '自定义第三方兼容端点'], ['cosyvoice-local', 'CosyVoice 本地'], ['image-generic', '图像生成通用']];
+const ADAPTER_STATUS_TEXT = { available: '可用', not_installed: '未安装', unavailable: '不可用' };
 const MODEL_CATEGORIES = [['language', '语言'], ['vision', '视觉理解'], ['image', '图像生成'], ['tts', '语音'], ['embedding', '向量'], ['other', '其他']];
 const CAP_LABELS = {
   text: '文本生成', tools: '工具调用', toolResult: '工具结果回填', structuredOutput: '原生结构化输出',
@@ -1505,11 +1506,13 @@ function modelOptionLabel(model, providers) {
 }
 async function modelsPage(ctx) {
   const { projects, project, detail } = await resolveProject(ctx);
-  const [providers, models, bindings, usage, readiness, migration] = await Promise.all([
+  const [providers, models, bindings, usage, readiness, migration, executionCatalog] = await Promise.all([
     api('/api/providers', undefined, ctx.signal), api('/api/models', undefined, ctx.signal),
     api('/api/agent-bindings', undefined, ctx.signal), api('/api/usage', undefined, ctx.signal),
     api('/api/model-readiness', undefined, ctx.signal), api('/api/model-migration/report', undefined, ctx.signal),
+    api('/api/execution/adapters', undefined, ctx.signal),
   ]);
+  const adapters = executionCatalog.adapters ?? [];
   const modelsByProvider = new Map(providers.map(item => [item.id, models.filter(model => model.providerId === item.id)]));
 
   const readinessCard = card(
@@ -1822,7 +1825,15 @@ async function modelsPage(ctx) {
   return element('div', { class: 'stack' },
     contextBar({ projects, project, detail, activeView: 'models' }),
     readinessCard,
-    card(element('h2', {}, '新增供应商'), addProviderForm()),
+    card(element('h2', {}, '执行适配器'),
+      muted(`已注册 ${adapters.length} 个执行适配器。未实现的适配器显示“未安装 / 不可用”，不会出现在可选来源里。`),
+      element('div', { class: 'table-list' }, ...adapters.map(adapter => card(
+        element('div', { class: 'actions' }, element('h3', {}, adapter.label),
+          pill(ADAPTER_STATUS_TEXT[adapter.status] ?? adapter.status, adapter.status === 'available' ? 'ok' : 'warn'),
+          pill(adapter.semantics === 'agent' ? '智能体任务' : '模型请求', 'neutral')),
+        muted(`${adapter.id} · 协议：${adapter.protocols.join('、') || '—'} · 配置项：${adapter.configFields.map(item => item.label).join('、') || '—'}`),
+        adapter.notes ? muted(adapter.notes) : null)))),
+    card(element('h2', {}, '新增供应商'), addProviderForm(adapters)),
     card(element('h2', {}, '供应商'), providerCards),
     addModel,
     card(element('h2', {}, '模型目录、能力与探测状态'), modelList),
@@ -1850,10 +1861,64 @@ function triState(value) {
   return value === 'true' ? true : value === 'false' ? false : null;
 }
 
-function addProviderForm() {
+function adapterConfigValue(field, raw) {
+  const text = String(raw ?? '').trim();
+  if (!text) return undefined;
+  if (field.type === 'number') {
+    const value = Number(text);
+    if (!Number.isFinite(value)) throw new Error(`${field.label} 必须是数字`);
+    return value;
+  }
+  if (field.type === 'boolean') return text === 'true';
+  if (field.type === 'json') {
+    try { return JSON.parse(text); } catch { throw new Error(`${field.label} 不是合法 JSON`); }
+  }
+  return text;
+}
+
+function addProviderForm(adapters = []) {
+  const available = adapters.filter(adapter => adapter.status === 'available' && adapter.semantics === 'model');
+  const extra = element('div', { class: 'asset-fields' });
+  const adapterOptions = adapters.map(adapter => {
+    const status = adapter.status === 'available' ? '' : `（${ADAPTER_STATUS_TEXT[adapter.status] ?? adapter.status}）`;
+    return element('option', { value: adapter.id, disabled: adapter.status !== 'available' }, `${adapter.label}${status}`);
+  });
+  const adapterSelect = element('select', { name: 'adapterId' },
+    element('option', { value: '' }, '按协议自动选择'),
+    ...adapterOptions);
+
+  // 适配器决定扩展配置项：只渲染服务端声明的、属于该适配器的字段，不在前端硬编码。
+  function renderFields() {
+    extra.replaceChildren();
+    const descriptor = adapters.find(adapter => adapter.id === adapterSelect.value);
+    if (!descriptor) return;
+    const fields = descriptor.configFields.filter(field => !['baseUrl', 'apiKey'].includes(field.key));
+    if (!fields.length) return;
+    extra.append(muted(`${descriptor.label} 扩展配置`));
+    for (const field of fields) {
+      const attrs = { 'data-adapter-field': field.key, placeholder: field.placeholder ?? '' };
+      const control = field.type === 'select'
+        ? element('select', { name: `cfg.${field.key}` }, ...(field.options ?? []).map(option => element('option', { value: option.value ?? option }, option.label ?? option)))
+        : input(`cfg.${field.key}`, { ...attrs, type: field.type === 'password' ? 'password' : field.type === 'number' ? 'number' : 'text', value: field.default ?? '' });
+      extra.append(field(field.label + (field.help ? `（${field.help}）` : ''), control));
+    }
+  }
+  adapterSelect.addEventListener('change', renderFields);
+
   return form(submit('添加供应商'), async data => {
+    const descriptor = adapters.find(adapter => adapter.id === data.get('adapterId'));
+    const adapterConfig = {};
+    if (descriptor) {
+      for (const field of descriptor.configFields) {
+        if (['baseUrl', 'apiKey'].includes(field.key)) continue;
+        const value = adapterConfigValue(field, data.get(`cfg.${field.key}`));
+        if (value !== undefined) adapterConfig[field.key] = value;
+      }
+    }
     await api('/api/providers', {
       name: data.get('name'), kind: data.get('kind'), protocol: data.get('protocol'),
+      adapterId: data.get('adapterId') || undefined,
+      adapterConfig: Object.keys(adapterConfig).length ? adapterConfig : undefined,
       baseUrl: data.get('baseUrl'), apiKey: data.get('apiKey') || '', enabled: data.has('enabled'), note: data.get('note'),
     });
     draw();
@@ -1862,10 +1927,13 @@ function addProviderForm() {
     element('div', { class: 'asset-fields' },
       field('类别', element('select', { name: 'kind' }, ...PROVIDER_KINDS.map(([value, label]) => element('option', { value }, label)))),
       field('协议', element('select', { name: 'protocol' }, ...PROVIDER_PROTOCOLS.map(([value, label]) => element('option', { value }, label))))),
+    field('执行适配器', adapterSelect),
+    extra,
     field('Base URL', input('baseUrl', { type: 'url', required: true, placeholder: 'http://127.0.0.1:18080/v1' })),
     field('API Key（本地无密钥服务可留空）', input('apiKey', { type: 'password', autocomplete: 'new-password' })),
     field('备注', input('note', { maxlength: '500' })),
-    field('启用', input('enabled', { type: 'checkbox', checked: true })));
+    field('启用', input('enabled', { type: 'checkbox', checked: true })),
+    available.length ? null : muted('当前没有可用的模型执行适配器：请先确认本地服务或调整适配器状态。'));
 }
 
 /* ---------------- 训练 / 系统 / Git ---------------- */
