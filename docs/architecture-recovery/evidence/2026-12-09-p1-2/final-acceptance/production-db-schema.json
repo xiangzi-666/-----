@@ -1,0 +1,34 @@
+{
+  "jobs": {
+    "count": 22,
+    "columns": [
+      "id",
+      "record",
+      "rev"
+    ]
+  },
+  "projects": {
+    "count": 6,
+    "columns": [
+      "id",
+      "record",
+      "rev"
+    ]
+  },
+  "plan_versions": {
+    "count": 6,
+    "columns": [
+      "id",
+      "record",
+      "rev"
+    ]
+  },
+  "script_versions": {
+    "count": 8,
+    "columns": [
+      "id",
+      "record",
+      "rev"
+    ]
+  }
+}

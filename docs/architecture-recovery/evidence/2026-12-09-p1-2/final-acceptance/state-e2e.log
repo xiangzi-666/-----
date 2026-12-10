@@ -1,0 +1,25 @@
+[studio] (node:30172) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[PASS] 读模型元数据与权威表可读取 — {"schema":"state-read-model/1","entities":10}
+[PASS] 建立两个独立项目与剧本 — {"projectA":"880c6735-edfa-44e8-8caf-b0387a54fa30","projectB":"37c8c99c-ecff-43ef-ab3c-a64a7e78256e"}
+[PASS] 同一导演任务重复建方案 = 复用，不重复写；不同 DSL = 409 — {"planA":"e22b5fc2-0ecf-49f2-992d-f5546b24047d","duplicate":true}
+[PASS] 方案状态机：submitted/draft → approved 合法，approved → draft 拒绝 — {"planB":"f7b2f703-88d0-42fd-9767-a3add6d6cf8d","illegalStatus":409}
+[PASS] 并发写入同一方案：一个成功、一个 STATE_CONFLICT，旧 rev 不覆盖新状态 — {"planC":"7f68d5ab-2a3f-46b1-831b-5ba521e9f0e8","winnerStatus":"revised","conflictRev":1}
+[PASS] 任务幂等与项目隔离：同项目复用、跨项目不串、显式同 ID 409 — {"jobA":"8db8f1cc-08ee-cc89-be6a-af0982f61b3c","jobB":"f7344701-847b-0049-5d71-424bb93e1756","cross":409}
+[PASS] 真实接口完成 A 项目全阶段：技术通过、人工待审、成片存在 — {"state":"needs_review","shots":2}
+[PASS] 版本/项目/审片队列均从统一读模型可见 — {"project":"needs_review","version":"needs_review","queue":1}
+[PASS] 同一阶段重复回调 = reused，不重复写、attempt 不增加 — {"qualityAttempt":1}
+[PASS] 失败重试：旧失败记录保留，compile attempt=2，statusHistory + 事件双历史 — {"retryCount":1,"compileAttempt":2}
+[PASS] 取消任务后，运行中的阶段回调被丢弃；不产生 succeeded 记录 — {"state":"cancelled","lateStatus":409}
+[PASS] 一致性报告：项目/任务计数正确，无重复方案写入 — {"projects":2,"scripts":2,"plans":3,"jobs":5,"conflicts":2}
+[studio] (node:26536) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[PASS] 服务重启：queued 任务标记 interrupted，旧接口仍可读 — {"state":"interrupted"}
+[studio] (node:29820) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[PASS] STUDIO_STATE_MODEL=legacy：状态接口 503，原 /api/jobs 正常 — {"legacyStatus":503}
+{
+  "ok": true,
+  "steps": 14,
+  "failed": 0
+}

@@ -1,0 +1,37 @@
+{
+  "generatedAt": "2026-12-10T05:13:30.402Z",
+  "preSnapshot": "E:/抖音流水线-backups/deploy-20261210-124957/database/studio.sqlite",
+  "current": "E:/抖音流水线/.studio-runtime/studio.sqlite",
+  "jobs": {
+    "before": 22,
+    "after": 22,
+    "idsEqual": true,
+    "recordsEqual": true,
+    "hashBefore": "88cff225ea97e7e0f26f704f4b899b5e7312ef47d23fba91f996a1c6c0d6440a",
+    "hashAfter": "88cff225ea97e7e0f26f704f4b899b5e7312ef47d23fba91f996a1c6c0d6440a"
+  },
+  "projects": {
+    "before": 6,
+    "after": 6,
+    "idsEqual": true,
+    "recordsEqual": true,
+    "hashBefore": "aa6e0319ebb0ae17392bfbd3a4f5c4d3aec96e1994acf2ba75d4429cf0239117",
+    "hashAfter": "aa6e0319ebb0ae17392bfbd3a4f5c4d3aec96e1994acf2ba75d4429cf0239117"
+  },
+  "plan_versions": {
+    "before": 6,
+    "after": 6,
+    "idsEqual": true,
+    "recordsEqual": true,
+    "hashBefore": "4b3dfe808cc95711368f7c7c3e92b39ce67f5a5e7a7adcfd30388c85a6cbcdc6",
+    "hashAfter": "4b3dfe808cc95711368f7c7c3e92b39ce67f5a5e7a7adcfd30388c85a6cbcdc6"
+  },
+  "script_versions": {
+    "before": 8,
+    "after": 8,
+    "idsEqual": true,
+    "recordsEqual": true,
+    "hashBefore": "e216972532d36c4d913ce870a31873c22214f391c47e42e0b3fed3b1fa87aae5",
+    "hashAfter": "e216972532d36c4d913ce870a31873c22214f391c47e42e0b3fed3b1fa87aae5"
+  }
+}

@@ -509,7 +509,7 @@
       "id": "T1-2",
       "phase": "P1",
       "title": "状态权威与读一致性",
-      "status": "pending",
+      "status": "done",
       "model": "Codex",
       "effort": "极高",
       "owner": "后端负责人（唯一）",
@@ -531,7 +531,17 @@
       "acceptance": "同一 job 在 8787/ops/director 三处 project/plan/status 一致；审片页列出全部待审；无重复写；读镜像可一键回退",
       "rollback": "保留旧读法开关；读模型回退到旧查询；不迁移数据",
       "parallel_group": 3,
-      "parallel_note": "T1-1 端口表与健康契约冻结后启动"
+      "parallel_note": "T1-1 端口表与健康契约冻结后启动",
+      "completed_at": "2026-12-10",
+      "completed_sha": "7eae3b98fe3765e7cfe0c70624cd1749364aa212",
+      "branch": "task/T1-2-state-authority",
+      "integration_branch": "integ/p1-state-ready-20261210",
+      "implementation_status": "done",
+      "integration_status": "done",
+      "deployment_status": "done",
+      "autostart_status": "migrated_manual_trigger_verified_login_not_tested",
+      "acceptance_result": "BUG-01..05 修复通过；state.unit 25/25、HTTP E2E 14/14、consistency 17/17、legacy 4/4、stack node 105/105、Python 6/6、negative 11/11、secret 8/8、n8n 19、doctor pass；正式根 7eae3b9 已切换并验收。",
+      "autostart_note": "计划任务动作/触发器/XML 已迁移并手动触发 result=0；未执行真实注销/登录测试。"
     },
     {
       "id": "T1-3",

@@ -1,0 +1,103 @@
+{
+  "runtime_root": "E:/抖音流水线",
+  "ports": [
+    {
+      "service": "studio-video",
+      "port": 8102,
+      "scope": "production",
+      "managed": true,
+      "owner": ""
+    },
+    {
+      "service": "studio",
+      "port": 8787,
+      "scope": "production",
+      "managed": true,
+      "owner": ""
+    },
+    {
+      "service": "studio-portrait",
+      "port": 8110,
+      "scope": "production-dependency",
+      "managed": true,
+      "owner": ""
+    },
+    {
+      "service": "studio-renderer",
+      "port": 18767,
+      "scope": "production",
+      "managed": true,
+      "owner": ""
+    },
+    {
+      "service": "review-runner-8791",
+      "port": 8791,
+      "scope": "production",
+      "managed": true,
+      "owner": ""
+    },
+    {
+      "service": "model",
+      "port": 18080,
+      "scope": "production",
+      "managed": true,
+      "owner": ""
+    },
+    {
+      "service": "director",
+      "port": 17861,
+      "scope": "production",
+      "managed": true,
+      "owner": ""
+    },
+    {
+      "service": "ops",
+      "port": 8788,
+      "scope": "production",
+      "managed": true,
+      "owner": ""
+    },
+    {
+      "service": "studio-tts",
+      "port": 5000,
+      "scope": "profile-voice",
+      "managed": true,
+      "owner": ""
+    },
+    {
+      "service": "n8n",
+      "port": 5678,
+      "scope": "external-dependency",
+      "managed": false,
+      "owner": ""
+    },
+    {
+      "service": "asset-service",
+      "port": 8101,
+      "scope": "external-dependency",
+      "managed": false,
+      "owner": ""
+    },
+    {
+      "service": "pg",
+      "port": 5432,
+      "scope": "external-dependency",
+      "managed": false,
+      "owner": ""
+    },
+    {
+      "service": "video-service",
+      "port": 8102,
+      "scope": "legacy-external",
+      "managed": false,
+      "owner": ""
+    },
+    {
+      "service": "studio-integ-20261209",
+      "port": 8790,
+      "scope": "legacy-validation-instance",
+      "managed": false,
+      "owner": ""
+    }
+  ]
+}

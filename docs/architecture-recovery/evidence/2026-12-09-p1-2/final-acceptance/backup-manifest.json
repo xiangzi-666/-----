@@ -1,0 +1,46 @@
+{
+  "generatedAt": "2026-12-10T13:13:44.6232468+08:00",
+  "backupRoot": "E:\\抖音流水线-backups\\deploy-20261210-124957",
+  "runtimeSourceFiles": 99629,
+  "runtimeBackupFiles": 99617,
+  "modelsSourceFiles": 54969,
+  "modelsBackupFiles": 54969,
+  "files": [
+    {
+      "path": "<backup>\\database\\studio.sqlite",
+      "bytes": 278528,
+      "sha256": "1C96F1BE53B0421B117F424FBF5D4AAC3E6D535E56AD892D9A96A22C7F0E470B"
+    },
+    {
+      "path": "<backup>\\database\\ops.sqlite",
+      "bytes": 225280,
+      "sha256": "B754DA61ABEDD2180C1F22A0092C20B9793778AA09C9FBBDF0C85FF139E28B82"
+    },
+    {
+      "path": "<backup>\\database-after-switch\\studio.sqlite",
+      "bytes": 299008,
+      "sha256": "FAE401AAD1A3C1CD849A07CE1598C168591E7477E142E6BE46C6A42E1D0969F1"
+    },
+    {
+      "path": "<backup>\\database-after-switch\\ops.sqlite",
+      "bytes": 225280,
+      "sha256": "B754DA61ABEDD2180C1F22A0092C20B9793778AA09C9FBBDF0C85FF139E28B82"
+    },
+    {
+      "path": "<backup>\\main-worktree\\uncommitted.patch",
+      "bytes": 25990,
+      "sha256": "C04067A5C73EBC5C7470AF5F510DF2A141DE00611857867BD9576A75017AEC50"
+    },
+    {
+      "path": "<backup>\\config\\compose.yaml",
+      "bytes": 4597,
+      "sha256": "A4E9935CC3889E30CA30D69CAB92FF3D8132B606A2A8A306273D2E564BA181A2"
+    },
+    {
+      "path": "E:\\抖音流水线\\.studio-runtime\\backups\\autostart-20261210-125516\\task.xml",
+      "bytes": 3386,
+      "sha256": "31CA1F941A7FEA769DECFEC8C8C76BBD339094BBE4A2C1B2BC28837D00EFE10B"
+    }
+  ],
+  "excludedSecrets": ".env/ops.token/worker.key/director.key 未写入本清单内容；配置文件仅保存在本机备份目录"
+}

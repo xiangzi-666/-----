@@ -1,0 +1,904 @@
+{
+  "schemaVersion": "state-read-model/1",
+  "model": "v1",
+  "generatedAt": "2026-12-10T05:07:16.576Z",
+  "ok": false,
+  "counts": {
+    "projects": 6,
+    "scripts": 8,
+    "plans": 6,
+    "jobs": 22,
+    "conflicts": 57
+  },
+  "checks": [
+    {
+      "id": "projects",
+      "status": "pass",
+      "detail": "6 个项目"
+    },
+    {
+      "id": "jobs",
+      "status": "pass",
+      "detail": "22 个任务"
+    },
+    {
+      "id": "plans",
+      "status": "pass",
+      "detail": "6 个创作版本"
+    },
+    {
+      "id": "duplicate-plan-per-director-task",
+      "status": "pass",
+      "detail": "重复 0 组"
+    },
+    {
+      "id": "ops-readable",
+      "status": "pass",
+      "detail": "26 条任务"
+    },
+    {
+      "id": "job-project-unlinked",
+      "status": "pass",
+      "detail": "14 个历史任务 unlinked（保留只读，不归属任何项目）"
+    }
+  ],
+  "conflicts": {
+    "JOB_PROJECT_UNLINKED": {
+      "code": "JOB_PROJECT_UNLINKED",
+      "severity": "warn",
+      "count": 14,
+      "samples": [
+        {
+          "code": "JOB_PROJECT_UNLINKED",
+          "severity": "warn",
+          "message": "历史任务没有 projectId，只能标记 unlinked，不得挂到任何项目",
+          "refs": {
+            "job": "0dbf74cf-32b8-47ca-a838-f31d4b7cd645"
+          }
+        },
+        {
+          "code": "JOB_PROJECT_UNLINKED",
+          "severity": "warn",
+          "message": "历史任务没有 projectId，只能标记 unlinked，不得挂到任何项目",
+          "refs": {
+            "job": "199bc290-1171-4206-b83b-3de146a02dc4"
+          }
+        },
+        {
+          "code": "JOB_PROJECT_UNLINKED",
+          "severity": "warn",
+          "message": "历史任务没有 projectId，只能标记 unlinked，不得挂到任何项目",
+          "refs": {
+            "job": "9201f632-f909-4e4d-a6e2-c9774f34d60a"
+          }
+        },
+        {
+          "code": "JOB_PROJECT_UNLINKED",
+          "severity": "warn",
+          "message": "历史任务没有 projectId，只能标记 unlinked，不得挂到任何项目",
+          "refs": {
+            "job": "61cbbc4a-b25e-4de4-ba3f-63441dc39c32"
+          }
+        },
+        {
+          "code": "JOB_PROJECT_UNLINKED",
+          "severity": "warn",
+          "message": "历史任务没有 projectId，只能标记 unlinked，不得挂到任何项目",
+          "refs": {
+            "job": "b065085a-b095-447a-ba50-8f0af955a386"
+          }
+        }
+      ]
+    },
+    "JOB_STAGE_ATTEMPT_MISSING": {
+      "code": "JOB_STAGE_ATTEMPT_MISSING",
+      "severity": "info",
+      "count": 22,
+      "samples": [
+        {
+          "code": "JOB_STAGE_ATTEMPT_MISSING",
+          "severity": "info",
+          "message": "历史阶段没有 attempt，无法区分重复执行",
+          "refs": {
+            "job": "0dbf74cf-32b8-47ca-a838-f31d4b7cd645",
+            "stages": 7
+          }
+        },
+        {
+          "code": "JOB_STAGE_ATTEMPT_MISSING",
+          "severity": "info",
+          "message": "历史阶段没有 attempt，无法区分重复执行",
+          "refs": {
+            "job": "199bc290-1171-4206-b83b-3de146a02dc4",
+            "stages": 3
+          }
+        },
+        {
+          "code": "JOB_STAGE_ATTEMPT_MISSING",
+          "severity": "info",
+          "message": "历史阶段没有 attempt，无法区分重复执行",
+          "refs": {
+            "job": "9201f632-f909-4e4d-a6e2-c9774f34d60a",
+            "stages": 7
+          }
+        },
+        {
+          "code": "JOB_STAGE_ATTEMPT_MISSING",
+          "severity": "info",
+          "message": "历史阶段没有 attempt，无法区分重复执行",
+          "refs": {
+            "job": "61cbbc4a-b25e-4de4-ba3f-63441dc39c32",
+            "stages": 7
+          }
+        },
+        {
+          "code": "JOB_STAGE_ATTEMPT_MISSING",
+          "severity": "info",
+          "message": "历史阶段没有 attempt，无法区分重复执行",
+          "refs": {
+            "job": "b065085a-b095-447a-ba50-8f0af955a386",
+            "stages": 7
+          }
+        }
+      ]
+    },
+    "JOB_PLAN_UNLINKED": {
+      "code": "JOB_PLAN_UNLINKED",
+      "severity": "warn",
+      "count": 2,
+      "samples": [
+        {
+          "code": "JOB_PLAN_UNLINKED",
+          "severity": "warn",
+          "message": "任务已完成但没有方案版本，无法归入创作版本",
+          "refs": {
+            "job": "b065085a-b095-447a-ba50-8f0af955a386"
+          }
+        },
+        {
+          "code": "JOB_PLAN_UNLINKED",
+          "severity": "warn",
+          "message": "任务已完成但没有方案版本，无法归入创作版本",
+          "refs": {
+            "job": "7c0273c0-2471-4319-b9c1-eb719177ccd7"
+          }
+        }
+      ]
+    },
+    "REVIEW_HUMAN_NOT_MIRRORED": {
+      "code": "REVIEW_HUMAN_NOT_MIRRORED",
+      "severity": "warn",
+      "count": 4,
+      "samples": [
+        {
+          "code": "REVIEW_HUMAN_NOT_MIRRORED",
+          "severity": "warn",
+          "message": "人工终审结论只存在于 ops W5，studio 任务未记录",
+          "refs": {
+            "job": "77145e32-f8db-43e3-be07-f977422444c4",
+            "opsTask": "57ac7129-5382-4032-b5f1-773dda437da5"
+          }
+        },
+        {
+          "code": "REVIEW_HUMAN_NOT_MIRRORED",
+          "severity": "warn",
+          "message": "ops 已有 W5 评审记录，studio 任务没有评审对象",
+          "refs": {
+            "job": "77145e32-f8db-43e3-be07-f977422444c4",
+            "opsTask": [
+              "57ac7129-5382-4032-b5f1-773dda437da5"
+            ]
+          }
+        },
+        {
+          "code": "REVIEW_HUMAN_NOT_MIRRORED",
+          "severity": "warn",
+          "message": "人工终审结论只存在于 ops W5，studio 任务未记录",
+          "refs": {
+            "job": "55b059ca-1329-4bb1-b988-a1bbb4d7cc53",
+            "opsTask": "9215d38c-74d5-42b4-887b-f87a977d0882"
+          }
+        },
+        {
+          "code": "REVIEW_HUMAN_NOT_MIRRORED",
+          "severity": "warn",
+          "message": "ops 已有 W5 评审记录，studio 任务没有评审对象",
+          "refs": {
+            "job": "55b059ca-1329-4bb1-b988-a1bbb4d7cc53",
+            "opsTask": [
+              "9215d38c-74d5-42b4-887b-f87a977d0882"
+            ]
+          }
+        }
+      ]
+    },
+    "OPS_LINK_MISSING": {
+      "code": "OPS_LINK_MISSING",
+      "severity": "warn",
+      "count": 5,
+      "samples": [
+        {
+          "code": "OPS_LINK_MISSING",
+          "severity": "warn",
+          "message": "任务没有任何 ops 工作流执行记录可对账",
+          "refs": {
+            "job": "7ba9b664-b4ab-42ad-bd15-1f142afd93b8"
+          }
+        },
+        {
+          "code": "OPS_LINK_MISSING",
+          "severity": "warn",
+          "message": "任务没有任何 ops 工作流执行记录可对账",
+          "refs": {
+            "job": "03d7615a-ed11-4330-b302-5ed770e2e6ed"
+          }
+        },
+        {
+          "code": "OPS_LINK_MISSING",
+          "severity": "warn",
+          "message": "任务没有任何 ops 工作流执行记录可对账",
+          "refs": {
+            "job": "e902af04-7e44-40d2-98fa-50c5975fe269"
+          }
+        },
+        {
+          "code": "OPS_LINK_MISSING",
+          "severity": "warn",
+          "message": "任务没有任何 ops 工作流执行记录可对账",
+          "refs": {
+            "job": "71aed8b2-5669-498e-9aeb-80af68af49e6"
+          }
+        },
+        {
+          "code": "OPS_LINK_MISSING",
+          "severity": "warn",
+          "message": "任务没有任何 ops 工作流执行记录可对账",
+          "refs": {
+            "job": "7fe18100-c00b-4767-91ec-7345cbefb072"
+          }
+        }
+      ]
+    },
+    "JOB_PARTIAL_AFTER_CANCEL": {
+      "code": "JOB_PARTIAL_AFTER_CANCEL",
+      "severity": "info",
+      "count": 1,
+      "samples": [
+        {
+          "code": "JOB_PARTIAL_AFTER_CANCEL",
+          "severity": "info",
+          "message": "任务已取消，但已完成阶段与产物仍保留",
+          "refs": {
+            "job": "7fe18100-c00b-4767-91ec-7345cbefb072",
+            "succeededStages": [
+              "direct"
+            ]
+          }
+        }
+      ]
+    },
+    "PLAN_DSL_HASH_MISSING": {
+      "code": "PLAN_DSL_HASH_MISSING",
+      "severity": "info",
+      "count": 3,
+      "samples": [
+        {
+          "code": "PLAN_DSL_HASH_MISSING",
+          "severity": "info",
+          "message": "历史方案没有 DSL 哈希，无法校验方案未被改写",
+          "refs": {
+            "planId": "25bfd12b-352d-4b40-ae7b-bc64ceceefba",
+            "plan": "25bfd12b-352d-4b40-ae7b-bc64ceceefba"
+          }
+        },
+        {
+          "code": "PLAN_DSL_HASH_MISSING",
+          "severity": "info",
+          "message": "历史方案没有 DSL 哈希，无法校验方案未被改写",
+          "refs": {
+            "planId": "3249dc93-e78b-44fc-bf33-35eb7edcb4a9",
+            "plan": "3249dc93-e78b-44fc-bf33-35eb7edcb4a9"
+          }
+        },
+        {
+          "code": "PLAN_DSL_HASH_MISSING",
+          "severity": "info",
+          "message": "历史方案没有 DSL 哈希，无法校验方案未被改写",
+          "refs": {
+            "planId": "41edf344-5a26-470d-a181-0784a705ef6c",
+            "plan": "41edf344-5a26-470d-a181-0784a705ef6c"
+          }
+        }
+      ]
+    },
+    "PLAN_DSL_INVALID": {
+      "code": "PLAN_DSL_INVALID",
+      "severity": "error",
+      "count": 1,
+      "samples": [
+        {
+          "code": "PLAN_DSL_INVALID",
+          "severity": "error",
+          "message": "方案没有可用的 DSL timeline，无法派生镜头",
+          "refs": {
+            "planId": "3249dc93-e78b-44fc-bf33-35eb7edcb4a9",
+            "plan": "3249dc93-e78b-44fc-bf33-35eb7edcb4a9"
+          }
+        }
+      ]
+    },
+    "PLAN_PRODUCTION_ID_NOT_JOB": {
+      "code": "PLAN_PRODUCTION_ID_NOT_JOB",
+      "severity": "warn",
+      "count": 3,
+      "samples": [
+        {
+          "code": "PLAN_PRODUCTION_ID_NOT_JOB",
+          "severity": "warn",
+          "message": "plan.productionId 不是 studio jobId（历史字段混用），不得作为任务关联",
+          "refs": {
+            "planId": "aa79fab5-8dea-48fb-8f66-0a3647b62179",
+            "productionId": "2ff1f6b8-8ffb-4b5c-8ad0-a048bccc6703",
+            "plan": "aa79fab5-8dea-48fb-8f66-0a3647b62179"
+          }
+        },
+        {
+          "code": "PLAN_PRODUCTION_ID_NOT_JOB",
+          "severity": "warn",
+          "message": "plan.productionId 不是 studio jobId（历史字段混用），不得作为任务关联",
+          "refs": {
+            "planId": "ba6628d4-3409-40b3-9c22-65894859d923",
+            "productionId": "2ff1f6b8-8ffb-4b5c-8ad0-a048bccc6703",
+            "plan": "ba6628d4-3409-40b3-9c22-65894859d923"
+          }
+        },
+        {
+          "code": "PLAN_PRODUCTION_ID_NOT_JOB",
+          "severity": "warn",
+          "message": "plan.productionId 不是 studio jobId（历史字段混用），不得作为任务关联",
+          "refs": {
+            "planId": "eb514e4a-dc33-461e-b04c-350a1343bf72",
+            "productionId": "qa-independent-20261208",
+            "plan": "eb514e4a-dc33-461e-b04c-350a1343bf72"
+          }
+        }
+      ]
+    },
+    "PLAN_VERSION_PARENT_GAP": {
+      "code": "PLAN_VERSION_PARENT_GAP",
+      "severity": "warn",
+      "count": 2,
+      "samples": [
+        {
+          "code": "PLAN_VERSION_PARENT_GAP",
+          "severity": "warn",
+          "message": "同一项目存在多个版本，但该版本没有父版本，版本树无法闭合",
+          "refs": {
+            "planId": "ba6628d4-3409-40b3-9c22-65894859d923",
+            "versionNo": 2,
+            "siblings": 2,
+            "plan": "ba6628d4-3409-40b3-9c22-65894859d923"
+          }
+        },
+        {
+          "code": "PLAN_VERSION_PARENT_GAP",
+          "severity": "warn",
+          "message": "同一项目存在多个版本，但该版本没有父版本，版本树无法闭合",
+          "refs": {
+            "planId": "eb514e4a-dc33-461e-b04c-350a1343bf72",
+            "versionNo": 3,
+            "siblings": 3,
+            "plan": "eb514e4a-dc33-461e-b04c-350a1343bf72"
+          }
+        }
+      ]
+    }
+  },
+  "all": [
+    {
+      "code": "JOB_PROJECT_UNLINKED",
+      "severity": "warn",
+      "message": "历史任务没有 projectId，只能标记 unlinked，不得挂到任何项目",
+      "refs": {
+        "job": "0dbf74cf-32b8-47ca-a838-f31d4b7cd645"
+      }
+    },
+    {
+      "code": "JOB_STAGE_ATTEMPT_MISSING",
+      "severity": "info",
+      "message": "历史阶段没有 attempt，无法区分重复执行",
+      "refs": {
+        "job": "0dbf74cf-32b8-47ca-a838-f31d4b7cd645",
+        "stages": 7
+      }
+    },
+    {
+      "code": "JOB_PROJECT_UNLINKED",
+      "severity": "warn",
+      "message": "历史任务没有 projectId，只能标记 unlinked，不得挂到任何项目",
+      "refs": {
+        "job": "199bc290-1171-4206-b83b-3de146a02dc4"
+      }
+    },
+    {
+      "code": "JOB_STAGE_ATTEMPT_MISSING",
+      "severity": "info",
+      "message": "历史阶段没有 attempt，无法区分重复执行",
+      "refs": {
+        "job": "199bc290-1171-4206-b83b-3de146a02dc4",
+        "stages": 3
+      }
+    },
+    {
+      "code": "JOB_PROJECT_UNLINKED",
+      "severity": "warn",
+      "message": "历史任务没有 projectId，只能标记 unlinked，不得挂到任何项目",
+      "refs": {
+        "job": "9201f632-f909-4e4d-a6e2-c9774f34d60a"
+      }
+    },
+    {
+      "code": "JOB_STAGE_ATTEMPT_MISSING",
+      "severity": "info",
+      "message": "历史阶段没有 attempt，无法区分重复执行",
+      "refs": {
+        "job": "9201f632-f909-4e4d-a6e2-c9774f34d60a",
+        "stages": 7
+      }
+    },
+    {
+      "code": "JOB_PROJECT_UNLINKED",
+      "severity": "warn",
+      "message": "历史任务没有 projectId，只能标记 unlinked，不得挂到任何项目",
+      "refs": {
+        "job": "61cbbc4a-b25e-4de4-ba3f-63441dc39c32"
+      }
+    },
+    {
+      "code": "JOB_STAGE_ATTEMPT_MISSING",
+      "severity": "info",
+      "message": "历史阶段没有 attempt，无法区分重复执行",
+      "refs": {
+        "job": "61cbbc4a-b25e-4de4-ba3f-63441dc39c32",
+        "stages": 7
+      }
+    },
+    {
+      "code": "JOB_PROJECT_UNLINKED",
+      "severity": "warn",
+      "message": "历史任务没有 projectId，只能标记 unlinked，不得挂到任何项目",
+      "refs": {
+        "job": "b065085a-b095-447a-ba50-8f0af955a386"
+      }
+    },
+    {
+      "code": "JOB_PLAN_UNLINKED",
+      "severity": "warn",
+      "message": "任务已完成但没有方案版本，无法归入创作版本",
+      "refs": {
+        "job": "b065085a-b095-447a-ba50-8f0af955a386"
+      }
+    },
+    {
+      "code": "JOB_STAGE_ATTEMPT_MISSING",
+      "severity": "info",
+      "message": "历史阶段没有 attempt，无法区分重复执行",
+      "refs": {
+        "job": "b065085a-b095-447a-ba50-8f0af955a386",
+        "stages": 7
+      }
+    },
+    {
+      "code": "JOB_PROJECT_UNLINKED",
+      "severity": "warn",
+      "message": "历史任务没有 projectId，只能标记 unlinked，不得挂到任何项目",
+      "refs": {
+        "job": "72d1f3be-2e7f-48dd-962c-4068fb22cbfc"
+      }
+    },
+    {
+      "code": "JOB_STAGE_ATTEMPT_MISSING",
+      "severity": "info",
+      "message": "历史阶段没有 attempt，无法区分重复执行",
+      "refs": {
+        "job": "72d1f3be-2e7f-48dd-962c-4068fb22cbfc",
+        "stages": 7
+      }
+    },
+    {
+      "code": "JOB_PROJECT_UNLINKED",
+      "severity": "warn",
+      "message": "历史任务没有 projectId，只能标记 unlinked，不得挂到任何项目",
+      "refs": {
+        "job": "c460eb87-b361-4706-9f70-33a147fab974"
+      }
+    },
+    {
+      "code": "JOB_STAGE_ATTEMPT_MISSING",
+      "severity": "info",
+      "message": "历史阶段没有 attempt，无法区分重复执行",
+      "refs": {
+        "job": "c460eb87-b361-4706-9f70-33a147fab974",
+        "stages": 7
+      }
+    },
+    {
+      "code": "JOB_PROJECT_UNLINKED",
+      "severity": "warn",
+      "message": "历史任务没有 projectId，只能标记 unlinked，不得挂到任何项目",
+      "refs": {
+        "job": "b106bb05-5ae3-45e0-8aa1-9b22b7531fc9"
+      }
+    },
+    {
+      "code": "JOB_STAGE_ATTEMPT_MISSING",
+      "severity": "info",
+      "message": "历史阶段没有 attempt，无法区分重复执行",
+      "refs": {
+        "job": "b106bb05-5ae3-45e0-8aa1-9b22b7531fc9",
+        "stages": 7
+      }
+    },
+    {
+      "code": "JOB_PROJECT_UNLINKED",
+      "severity": "warn",
+      "message": "历史任务没有 projectId，只能标记 unlinked，不得挂到任何项目",
+      "refs": {
+        "job": "46e3c655-fcb1-4b6a-b6c3-02cbbc39746b"
+      }
+    },
+    {
+      "code": "JOB_STAGE_ATTEMPT_MISSING",
+      "severity": "info",
+      "message": "历史阶段没有 attempt，无法区分重复执行",
+      "refs": {
+        "job": "46e3c655-fcb1-4b6a-b6c3-02cbbc39746b",
+        "stages": 7
+      }
+    },
+    {
+      "code": "JOB_PROJECT_UNLINKED",
+      "severity": "warn",
+      "message": "历史任务没有 projectId，只能标记 unlinked，不得挂到任何项目",
+      "refs": {
+        "job": "7c0273c0-2471-4319-b9c1-eb719177ccd7"
+      }
+    },
+    {
+      "code": "JOB_PLAN_UNLINKED",
+      "severity": "warn",
+      "message": "任务已完成但没有方案版本，无法归入创作版本",
+      "refs": {
+        "job": "7c0273c0-2471-4319-b9c1-eb719177ccd7"
+      }
+    },
+    {
+      "code": "JOB_STAGE_ATTEMPT_MISSING",
+      "severity": "info",
+      "message": "历史阶段没有 attempt，无法区分重复执行",
+      "refs": {
+        "job": "7c0273c0-2471-4319-b9c1-eb719177ccd7",
+        "stages": 7
+      }
+    },
+    {
+      "code": "JOB_PROJECT_UNLINKED",
+      "severity": "warn",
+      "message": "历史任务没有 projectId，只能标记 unlinked，不得挂到任何项目",
+      "refs": {
+        "job": "75c06478-288f-4f44-ac72-0cfb6b96f801"
+      }
+    },
+    {
+      "code": "JOB_STAGE_ATTEMPT_MISSING",
+      "severity": "info",
+      "message": "历史阶段没有 attempt，无法区分重复执行",
+      "refs": {
+        "job": "75c06478-288f-4f44-ac72-0cfb6b96f801",
+        "stages": 7
+      }
+    },
+    {
+      "code": "JOB_STAGE_ATTEMPT_MISSING",
+      "severity": "info",
+      "message": "历史阶段没有 attempt，无法区分重复执行",
+      "refs": {
+        "job": "77145e32-f8db-43e3-be07-f977422444c4",
+        "stages": 7
+      }
+    },
+    {
+      "code": "REVIEW_HUMAN_NOT_MIRRORED",
+      "severity": "warn",
+      "message": "人工终审结论只存在于 ops W5，studio 任务未记录",
+      "refs": {
+        "job": "77145e32-f8db-43e3-be07-f977422444c4",
+        "opsTask": "57ac7129-5382-4032-b5f1-773dda437da5"
+      }
+    },
+    {
+      "code": "REVIEW_HUMAN_NOT_MIRRORED",
+      "severity": "warn",
+      "message": "ops 已有 W5 评审记录，studio 任务没有评审对象",
+      "refs": {
+        "job": "77145e32-f8db-43e3-be07-f977422444c4",
+        "opsTask": [
+          "57ac7129-5382-4032-b5f1-773dda437da5"
+        ]
+      }
+    },
+    {
+      "code": "JOB_STAGE_ATTEMPT_MISSING",
+      "severity": "info",
+      "message": "历史阶段没有 attempt，无法区分重复执行",
+      "refs": {
+        "job": "7ba9b664-b4ab-42ad-bd15-1f142afd93b8",
+        "stages": 7
+      }
+    },
+    {
+      "code": "OPS_LINK_MISSING",
+      "severity": "warn",
+      "message": "任务没有任何 ops 工作流执行记录可对账",
+      "refs": {
+        "job": "7ba9b664-b4ab-42ad-bd15-1f142afd93b8"
+      }
+    },
+    {
+      "code": "JOB_STAGE_ATTEMPT_MISSING",
+      "severity": "info",
+      "message": "历史阶段没有 attempt，无法区分重复执行",
+      "refs": {
+        "job": "03d7615a-ed11-4330-b302-5ed770e2e6ed",
+        "stages": 7
+      }
+    },
+    {
+      "code": "OPS_LINK_MISSING",
+      "severity": "warn",
+      "message": "任务没有任何 ops 工作流执行记录可对账",
+      "refs": {
+        "job": "03d7615a-ed11-4330-b302-5ed770e2e6ed"
+      }
+    },
+    {
+      "code": "JOB_STAGE_ATTEMPT_MISSING",
+      "severity": "info",
+      "message": "历史阶段没有 attempt，无法区分重复执行",
+      "refs": {
+        "job": "ea607f3a-0709-4dc6-b0f5-ea77361d7cfc",
+        "stages": 7
+      }
+    },
+    {
+      "code": "JOB_STAGE_ATTEMPT_MISSING",
+      "severity": "info",
+      "message": "历史阶段没有 attempt，无法区分重复执行",
+      "refs": {
+        "job": "e902af04-7e44-40d2-98fa-50c5975fe269",
+        "stages": 7
+      }
+    },
+    {
+      "code": "OPS_LINK_MISSING",
+      "severity": "warn",
+      "message": "任务没有任何 ops 工作流执行记录可对账",
+      "refs": {
+        "job": "e902af04-7e44-40d2-98fa-50c5975fe269"
+      }
+    },
+    {
+      "code": "JOB_STAGE_ATTEMPT_MISSING",
+      "severity": "info",
+      "message": "历史阶段没有 attempt，无法区分重复执行",
+      "refs": {
+        "job": "71aed8b2-5669-498e-9aeb-80af68af49e6",
+        "stages": 7
+      }
+    },
+    {
+      "code": "OPS_LINK_MISSING",
+      "severity": "warn",
+      "message": "任务没有任何 ops 工作流执行记录可对账",
+      "refs": {
+        "job": "71aed8b2-5669-498e-9aeb-80af68af49e6"
+      }
+    },
+    {
+      "code": "JOB_STAGE_ATTEMPT_MISSING",
+      "severity": "info",
+      "message": "历史阶段没有 attempt，无法区分重复执行",
+      "refs": {
+        "job": "55b059ca-1329-4bb1-b988-a1bbb4d7cc53",
+        "stages": 7
+      }
+    },
+    {
+      "code": "REVIEW_HUMAN_NOT_MIRRORED",
+      "severity": "warn",
+      "message": "人工终审结论只存在于 ops W5，studio 任务未记录",
+      "refs": {
+        "job": "55b059ca-1329-4bb1-b988-a1bbb4d7cc53",
+        "opsTask": "9215d38c-74d5-42b4-887b-f87a977d0882"
+      }
+    },
+    {
+      "code": "REVIEW_HUMAN_NOT_MIRRORED",
+      "severity": "warn",
+      "message": "ops 已有 W5 评审记录，studio 任务没有评审对象",
+      "refs": {
+        "job": "55b059ca-1329-4bb1-b988-a1bbb4d7cc53",
+        "opsTask": [
+          "9215d38c-74d5-42b4-887b-f87a977d0882"
+        ]
+      }
+    },
+    {
+      "code": "JOB_STAGE_ATTEMPT_MISSING",
+      "severity": "info",
+      "message": "历史阶段没有 attempt，无法区分重复执行",
+      "refs": {
+        "job": "7fe18100-c00b-4767-91ec-7345cbefb072",
+        "stages": 1
+      }
+    },
+    {
+      "code": "JOB_PARTIAL_AFTER_CANCEL",
+      "severity": "info",
+      "message": "任务已取消，但已完成阶段与产物仍保留",
+      "refs": {
+        "job": "7fe18100-c00b-4767-91ec-7345cbefb072",
+        "succeededStages": [
+          "direct"
+        ]
+      }
+    },
+    {
+      "code": "OPS_LINK_MISSING",
+      "severity": "warn",
+      "message": "任务没有任何 ops 工作流执行记录可对账",
+      "refs": {
+        "job": "7fe18100-c00b-4767-91ec-7345cbefb072"
+      }
+    },
+    {
+      "code": "JOB_PROJECT_UNLINKED",
+      "severity": "warn",
+      "message": "历史任务没有 projectId，只能标记 unlinked，不得挂到任何项目",
+      "refs": {
+        "job": "b376588a-ac54-af79-9486-76147ad2f43c"
+      }
+    },
+    {
+      "code": "JOB_STAGE_ATTEMPT_MISSING",
+      "severity": "info",
+      "message": "历史阶段没有 attempt，无法区分重复执行",
+      "refs": {
+        "job": "b376588a-ac54-af79-9486-76147ad2f43c",
+        "stages": 7
+      }
+    },
+    {
+      "code": "JOB_PROJECT_UNLINKED",
+      "severity": "warn",
+      "message": "历史任务没有 projectId，只能标记 unlinked，不得挂到任何项目",
+      "refs": {
+        "job": "c9a1289f-1b91-44a9-baff-f07cebb3fb6c"
+      }
+    },
+    {
+      "code": "JOB_STAGE_ATTEMPT_MISSING",
+      "severity": "info",
+      "message": "历史阶段没有 attempt，无法区分重复执行",
+      "refs": {
+        "job": "c9a1289f-1b91-44a9-baff-f07cebb3fb6c",
+        "stages": 1
+      }
+    },
+    {
+      "code": "JOB_PROJECT_UNLINKED",
+      "severity": "warn",
+      "message": "历史任务没有 projectId，只能标记 unlinked，不得挂到任何项目",
+      "refs": {
+        "job": "05a46270-1e71-4937-ad81-bbf13bfd2312"
+      }
+    },
+    {
+      "code": "JOB_STAGE_ATTEMPT_MISSING",
+      "severity": "info",
+      "message": "历史阶段没有 attempt，无法区分重复执行",
+      "refs": {
+        "job": "05a46270-1e71-4937-ad81-bbf13bfd2312",
+        "stages": 1
+      }
+    },
+    {
+      "code": "PLAN_DSL_HASH_MISSING",
+      "severity": "info",
+      "message": "历史方案没有 DSL 哈希，无法校验方案未被改写",
+      "refs": {
+        "planId": "25bfd12b-352d-4b40-ae7b-bc64ceceefba",
+        "plan": "25bfd12b-352d-4b40-ae7b-bc64ceceefba"
+      }
+    },
+    {
+      "code": "PLAN_DSL_INVALID",
+      "severity": "error",
+      "message": "方案没有可用的 DSL timeline，无法派生镜头",
+      "refs": {
+        "planId": "3249dc93-e78b-44fc-bf33-35eb7edcb4a9",
+        "plan": "3249dc93-e78b-44fc-bf33-35eb7edcb4a9"
+      }
+    },
+    {
+      "code": "PLAN_DSL_HASH_MISSING",
+      "severity": "info",
+      "message": "历史方案没有 DSL 哈希，无法校验方案未被改写",
+      "refs": {
+        "planId": "3249dc93-e78b-44fc-bf33-35eb7edcb4a9",
+        "plan": "3249dc93-e78b-44fc-bf33-35eb7edcb4a9"
+      }
+    },
+    {
+      "code": "PLAN_DSL_HASH_MISSING",
+      "severity": "info",
+      "message": "历史方案没有 DSL 哈希，无法校验方案未被改写",
+      "refs": {
+        "planId": "41edf344-5a26-470d-a181-0784a705ef6c",
+        "plan": "41edf344-5a26-470d-a181-0784a705ef6c"
+      }
+    },
+    {
+      "code": "PLAN_PRODUCTION_ID_NOT_JOB",
+      "severity": "warn",
+      "message": "plan.productionId 不是 studio jobId（历史字段混用），不得作为任务关联",
+      "refs": {
+        "planId": "aa79fab5-8dea-48fb-8f66-0a3647b62179",
+        "productionId": "2ff1f6b8-8ffb-4b5c-8ad0-a048bccc6703",
+        "plan": "aa79fab5-8dea-48fb-8f66-0a3647b62179"
+      }
+    },
+    {
+      "code": "PLAN_PRODUCTION_ID_NOT_JOB",
+      "severity": "warn",
+      "message": "plan.productionId 不是 studio jobId（历史字段混用），不得作为任务关联",
+      "refs": {
+        "planId": "ba6628d4-3409-40b3-9c22-65894859d923",
+        "productionId": "2ff1f6b8-8ffb-4b5c-8ad0-a048bccc6703",
+        "plan": "ba6628d4-3409-40b3-9c22-65894859d923"
+      }
+    },
+    {
+      "code": "PLAN_VERSION_PARENT_GAP",
+      "severity": "warn",
+      "message": "同一项目存在多个版本，但该版本没有父版本，版本树无法闭合",
+      "refs": {
+        "planId": "ba6628d4-3409-40b3-9c22-65894859d923",
+        "versionNo": 2,
+        "siblings": 2,
+        "plan": "ba6628d4-3409-40b3-9c22-65894859d923"
+      }
+    },
+    {
+      "code": "PLAN_PRODUCTION_ID_NOT_JOB",
+      "severity": "warn",
+      "message": "plan.productionId 不是 studio jobId（历史字段混用），不得作为任务关联",
+      "refs": {
+        "planId": "eb514e4a-dc33-461e-b04c-350a1343bf72",
+        "productionId": "qa-independent-20261208",
+        "plan": "eb514e4a-dc33-461e-b04c-350a1343bf72"
+      }
+    },
+    {
+      "code": "PLAN_VERSION_PARENT_GAP",
+      "severity": "warn",
+      "message": "同一项目存在多个版本，但该版本没有父版本，版本树无法闭合",
+      "refs": {
+        "planId": "eb514e4a-dc33-461e-b04c-350a1343bf72",
+        "versionNo": 3,
+        "siblings": 3,
+        "plan": "eb514e4a-dc33-461e-b04c-350a1343bf72"
+      }
+    }
+  ]
+}

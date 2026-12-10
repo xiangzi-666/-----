@@ -1,0 +1,87 @@
+{
+  "generatedAt": "2026-12-10T05:16:16.652Z",
+  "productionRoot": "E:\\抖音流水线",
+  "branch": "integ/p1-state-ready-20261210",
+  "headSha": "7eae3b98fe3765e7cfe0c70624cd1749364aa212",
+  "runtimeServiceCommit": "6df029c",
+  "runtimeServiceCommitNote": "Studio/Ops 在 6df029c 重启加载；后续仅 stack/test/host/install 与测试断言，不改变状态运行时逻辑",
+  "taskBranch": "task/T1-2-state-authority",
+  "taskSha": "7eae3b98fe3765e7cfe0c70624cd1749364aa212",
+  "candidateBranch": "integ/p1-state-ready-20261210",
+  "candidateSha": "7eae3b98fe3765e7cfe0c70624cd1749364aa212",
+  "mainSha": "e9e8000ee7e77bb019ffaba46ca1de44c4828a64",
+  "p1BaseSha": "a5cf464d395e26b8f4405da91312faea1769afe7",
+  "mainIsAncestor": true,
+  "p1BaseIsAncestor": true,
+  "previousProductionBranch": "integ/arch-docs-e9-20261209",
+  "previousProductionSha": "1a1c0d21d3ea707eb27689ec2caa1a22652847b5",
+  "backupBranch": "backup/main-worktree-20261210",
+  "backupSha": "e23139e9cb5a3bc9494f5cb5ab944d24d037d6b6",
+  "serviceManager": "E:\\抖音流水线\\stack.ps1",
+  "scheduledTask": "DouyinStudio-HostServices",
+  "backupRoot": "E:\\抖音流水线-backups\\deploy-20261210-124957",
+  "db": {
+    "studioJobs": 22,
+    "studioProjects": 6,
+    "studioPlans": 6,
+    "studioScripts": 8,
+    "opsTasks": 26,
+    "integrity": "ok",
+    "revColumnPresent": true
+  },
+  "jobs": {
+    "succeeded": 16,
+    "failed": 5,
+    "cancelled": 1,
+    "queued": 0,
+    "running": 0
+  },
+  "projects": {
+    "approved_release": 1,
+    "needs_review": 1,
+    "plan_review": 1,
+    "scripted": 2,
+    "empty": 1,
+    "releasableArtifacts": 2
+  },
+  "reviewQueuePending": 14,
+  "consistency": {
+    "ok": false,
+    "counts": {
+      "projects": 6,
+      "scripts": 8,
+      "plans": 6,
+      "jobs": 22,
+      "conflicts": 57
+    },
+    "error": {
+      "code": "PLAN_DSL_INVALID",
+      "severity": "error",
+      "count": 1
+    },
+    "note": "唯一 error 为历史方案 DSL 无效；只读展示，不回写、不阻断当前版本"
+  },
+  "ports": {
+    "expected": [
+      8787,
+      8788,
+      8791,
+      17861,
+      18080,
+      18767,
+      8101,
+      8102,
+      8110,
+      5000,
+      5678
+    ],
+    "healthAllOk": true,
+    "evidence": "port-health.json"
+  },
+  "disabled": {
+    "port8790": "no-listen",
+    "port8795": "no-listen",
+    "studioInteg": "exited",
+    "videoService": "exited"
+  }
+}

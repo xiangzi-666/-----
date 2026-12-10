@@ -1,0 +1,21 @@
+(node:20240) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[studio] (node:23960) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[PASS] 一致性验收服务启动（fake pipeline + 独立 ops.sqlite） — {"port":62925,"ops":"E:\\t1-2-consistency\\ops.sqlite"}
+[PASS] BUG-01：严格 job_id 的 W5 只批准 A1，同方案 A2 仍待审 — {"jobA1":"approved","jobA2":"needs_review"}
+[PASS] BUG-01：plan-only W5 只作为 unbound 历史证据，不自动批准 — {"conflicts":["PLAN_PRODUCTION_ID_NOT_JOB","REVIEW_HUMAN_OTHER_JOB","REVIEW_HUMAN_PLAN_ONLY_UNBOUND"]}
+[PASS] BUG-01：W5 sha256 与当前成片不一致 → 旧审核不得批准 — {"task":"b4066371-0836-4afc-8cf4-8058ddff4151"}
+[PASS] BUG-01：审核时间早于当前成片捕获时间 → 过期审核 — {"decidedAt":"2000-01-01"}
+[PASS] BUG-01：W5 project_id 与任务项目冲突 → 跨项目结论拒绝 — {"job":"needs_review"}
+[PASS] BUG-01/05：重试后旧 W5 失效，成片/评审历史保留 — {"batch":2,"oldW5":"283c9b34-365c-41e3-8c04-c14288238b5f","reviewHistory":1}
+[PASS] BUG-02：显式 activeVersion 优先；手动切到 V2 draft 后项目回 plan_review — {"active":"5e44bd6c-9735-486a-a1ca-04dfe5597e85"}
+[PASS] BUG-02：V2 producing 时项目 producing，当前版本无发布产物 — {"activeJob":"63cf5520-a38d-4e1a-87c5-b025e22e1518"}
+[PASS] BUG-02：切回 V1 后恢复 approved_release，V2 失败只进历史告警 — {"historyAlerts":[{"kind":"historical_job_cancelled"}]}
+[PASS] BUG-02：历史 V1 失败不污染当前 V2 发布 — {"status":"approved_release"}
+[PASS] BUG-02：同版本多任务，releasableArtifacts 精确到 job，不按方案整体继承 — {"first":"needs_review","all":"approved_release"}
+[PASS] BUG-03：事件写入失败 → 任务创建/状态/事件全部回滚 — {"status":500}
+[PASS] BUG-03：阶段成功事件失败 → 不产生虚假 succeeded 状态/事件 — {}
+[PASS] BUG-03：CAS 失败不留下状态事件 — {"events":0}
+[PASS] BUG-04：跨版本/跨项目/孤立任务拒绝，正确关联与清除关联可用 — {"version":"PLAN_JOB_VERSION_MISMATCH","project":"PLAN_JOB_PROJECT_MISMATCH","orphan":"PLAN_JOB_UNLINKED"}
+[PASS] 最终一致性：无 error 级冲突 — {"projects":5,"scripts":5,"plans":9,"jobs":13,"conflicts":22}

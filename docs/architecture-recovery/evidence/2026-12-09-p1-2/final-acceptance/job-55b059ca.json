@@ -1,0 +1,739 @@
+{
+  "schemaVersion": "state-read-model/1",
+  "model": "v1",
+  "generatedAt": "2026-12-10T05:07:24.085Z",
+  "refs": {
+    "projectId": "2ff1f6b8-8ffb-4b5c-8ad0-a048bccc6703",
+    "scriptVersionId": "155af4fe-27a5-4c7c-a6a6-158221a84187",
+    "versionId": "ba6628d4-3409-40b3-9c22-65894859d923",
+    "planId": "ba6628d4-3409-40b3-9c22-65894859d923",
+    "jobId": "55b059ca-1329-4bb1-b988-a1bbb4d7cc53",
+    "executionId": "458",
+    "directorTaskId": "task-mxegq826-86aeaf",
+    "project": {
+      "id": "2ff1f6b8-8ffb-4b5c-8ad0-a048bccc6703",
+      "name": "集成验收·像素邮差"
+    },
+    "script": {
+      "scriptVersionId": "155af4fe-27a5-4c7c-a6a6-158221a84187",
+      "projectId": "2ff1f6b8-8ffb-4b5c-8ad0-a048bccc6703",
+      "versionNo": 1,
+      "title": "第一版·门铃",
+      "status": "draft",
+      "parentId": null,
+      "lineCount": 3,
+      "createdAt": "2026-12-08T08:49:52.266Z"
+    },
+    "version": {
+      "planId": "ba6628d4-3409-40b3-9c22-65894859d923",
+      "versionId": "ba6628d4-3409-40b3-9c22-65894859d923",
+      "projectId": "2ff1f6b8-8ffb-4b5c-8ad0-a048bccc6703",
+      "versionNo": 2,
+      "label": "v2",
+      "status": "approved",
+      "parentId": null,
+      "scriptVersionId": "155af4fe-27a5-4c7c-a6a6-158221a84187",
+      "directorTaskId": "task-mxegq826-86aeaf",
+      "dslSha256": "81ccd60bddb999951a2b7244a8c314fd8e88227706f71f8c412ca51388c7d141",
+      "createdAt": "2026-12-08T08:59:32.407Z",
+      "updatedAt": "2026-12-08T09:01:51.349Z"
+    },
+    "resolved": {
+      "project": true,
+      "script": true,
+      "version": true
+    }
+  },
+  "state": {
+    "job": "approved",
+    "technicalStatus": "succeeded",
+    "failureKind": null,
+    "resumeFrom": null,
+    "projectStatus": "approved_release",
+    "batch": null,
+    "finalArtifact": null,
+    "artifactHistory": [],
+    "reviewHistory": [],
+    "review": {
+      "techStatus": "pass",
+      "techAuthority": "files.quality.json",
+      "techDetail": null,
+      "artStatus": "blocked",
+      "artAuthority": "binding.no_vision_capability",
+      "humanStatus": "approved",
+      "humanAuthority": "ops.w5.confirm",
+      "overall": "approved",
+      "blocking": [],
+      "verdict": null,
+      "gateDecision": null,
+      "releaseEligible": true,
+      "releaseBlockers": [],
+      "report": null,
+      "evidence": null,
+      "humanNotes": "人工审片通过：20 秒竖屏成片技术质检 pass；保留镜头 04 等待段作为后续返工候选。",
+      "humanAt": "2026-12-08T09:08:36.408Z",
+      "humanEvidence": {
+        "taskId": "9215d38c-74d5-42b4-887b-f87a977d0882",
+        "bound": true,
+        "artifact": {
+          "path": "video/videos/55b059ca-1329-4bb1-b988-a1bbb4d7cc53.mp4",
+          "bytes": 743814,
+          "mtime": "2026-12-08T09:07:29.5Z",
+          "sha256": "b44a991d49c5a082a919bacca71006709a5c794b431e4cce4b1e634900752bda",
+          "capturedAt": "2026-12-08T09:07:29.5Z",
+          "batch": null
+        },
+        "decidedAt": "2026-12-08T09:08:36.408Z"
+      }
+    },
+    "stages": [
+      {
+        "stage": "direct",
+        "status": "succeeded",
+        "attempt": null,
+        "executionId": "458",
+        "started": "2026-12-08T09:03:45.712Z",
+        "ended": "2026-12-08T09:03:45.736Z",
+        "durationSeconds": 0.024,
+        "errorCode": null,
+        "error": null,
+        "resultKeys": [
+          "source"
+        ]
+      },
+      {
+        "stage": "review",
+        "status": "succeeded",
+        "attempt": null,
+        "executionId": "458",
+        "started": "2026-12-08T09:03:45.776Z",
+        "ended": "2026-12-08T09:03:45.79Z",
+        "durationSeconds": 0.014,
+        "errorCode": null,
+        "error": null,
+        "resultKeys": [
+          "source"
+        ]
+      },
+      {
+        "stage": "compile",
+        "status": "succeeded",
+        "attempt": null,
+        "executionId": "458",
+        "started": "2026-12-08T09:03:45.831Z",
+        "ended": "2026-12-08T09:03:47.632Z",
+        "durationSeconds": 1.801,
+        "errorCode": null,
+        "error": null,
+        "resultKeys": [
+          "fps",
+          "frames",
+          "canvas",
+          "assets"
+        ]
+      },
+      {
+        "stage": "render",
+        "status": "succeeded",
+        "attempt": null,
+        "executionId": "458",
+        "started": "2026-12-08T09:03:47.668Z",
+        "ended": "2026-12-08T09:05:05.968Z",
+        "durationSeconds": 78.3,
+        "errorCode": null,
+        "error": null,
+        "resultKeys": [
+          "frames",
+          "hash",
+          "directory"
+        ]
+      },
+      {
+        "stage": "voice",
+        "status": "succeeded",
+        "attempt": null,
+        "executionId": "458",
+        "started": "2026-12-08T09:05:06.01Z",
+        "ended": "2026-12-08T09:07:13.968Z",
+        "durationSeconds": 127.958,
+        "errorCode": null,
+        "error": null,
+        "resultKeys": [
+          "cues",
+          "audio",
+          "subtitle",
+          "model",
+          "calls"
+        ]
+      },
+      {
+        "stage": "compose",
+        "status": "succeeded",
+        "attempt": null,
+        "executionId": "458",
+        "started": "2026-12-08T09:07:14.296Z",
+        "ended": "2026-12-08T09:07:29.718Z",
+        "durationSeconds": 15.422,
+        "errorCode": null,
+        "error": null,
+        "resultKeys": [
+          "output"
+        ]
+      },
+      {
+        "stage": "quality",
+        "status": "succeeded",
+        "attempt": null,
+        "executionId": "458",
+        "started": "2026-12-08T09:07:29.755Z",
+        "ended": "2026-12-08T09:07:36.018Z",
+        "durationSeconds": 6.263,
+        "errorCode": null,
+        "error": null,
+        "resultKeys": [
+          "report",
+          "verdict"
+        ]
+      }
+    ],
+    "succeededStages": [
+      "direct",
+      "review",
+      "compile",
+      "render",
+      "voice",
+      "compose",
+      "quality"
+    ],
+    "nextStage": null
+  },
+  "artifacts": {
+    "items": [
+      {
+        "kind": "dsl",
+        "name": "dsl.json",
+        "group": "plan",
+        "path": "jobs/55b059ca-1329-4bb1-b988-a1bbb4d7cc53/dsl.json",
+        "exists": true,
+        "bytes": 5279,
+        "mtime": "2026-12-08T09:03:45.73Z",
+        "sha256": null
+      },
+      {
+        "kind": "ir",
+        "name": "ir.json",
+        "group": "production",
+        "path": "jobs/55b059ca-1329-4bb1-b988-a1bbb4d7cc53/ir.json",
+        "exists": true,
+        "bytes": 18664,
+        "mtime": "2026-12-08T09:03:46.597Z",
+        "sha256": null
+      },
+      {
+        "kind": "compile_report",
+        "name": "compile-report.json",
+        "group": "production",
+        "path": "jobs/55b059ca-1329-4bb1-b988-a1bbb4d7cc53/compile-report.json",
+        "exists": true,
+        "bytes": 2909,
+        "mtime": "2026-12-08T09:03:46.597Z",
+        "sha256": null
+      },
+      {
+        "kind": "render_manifest",
+        "name": "render-manifest.json",
+        "group": "production",
+        "path": "jobs/55b059ca-1329-4bb1-b988-a1bbb4d7cc53/render-manifest.json",
+        "exists": true,
+        "bytes": 213597,
+        "mtime": "2026-12-08T09:05:04.485Z",
+        "sha256": null
+      },
+      {
+        "kind": "render_verify",
+        "name": "render-verify.json",
+        "group": "production",
+        "path": "jobs/55b059ca-1329-4bb1-b988-a1bbb4d7cc53/render-verify.json",
+        "exists": true,
+        "bytes": 2389,
+        "mtime": "2026-12-08T09:04:35.96Z",
+        "sha256": null
+      },
+      {
+        "kind": "quality",
+        "name": "quality.json",
+        "group": "review",
+        "path": "jobs/55b059ca-1329-4bb1-b988-a1bbb4d7cc53/quality.json",
+        "exists": true,
+        "bytes": 5512,
+        "mtime": "2026-12-08T09:07:36.015Z",
+        "sha256": null
+      },
+      {
+        "kind": "quality_review",
+        "name": "quality-review.json",
+        "group": "review",
+        "path": "jobs/55b059ca-1329-4bb1-b988-a1bbb4d7cc53/quality-review.json",
+        "exists": false,
+        "bytes": 0,
+        "mtime": null,
+        "sha256": null
+      },
+      {
+        "kind": "review_evidence",
+        "name": "review-evidence.json",
+        "group": "review",
+        "path": "jobs/55b059ca-1329-4bb1-b988-a1bbb4d7cc53/review-evidence.json",
+        "exists": false,
+        "bytes": 0,
+        "mtime": null,
+        "sha256": null
+      },
+      {
+        "kind": "review_l1",
+        "name": "review-l1.json",
+        "group": "review",
+        "path": "jobs/55b059ca-1329-4bb1-b988-a1bbb4d7cc53/review-l1.json",
+        "exists": false,
+        "bytes": 0,
+        "mtime": null,
+        "sha256": null
+      },
+      {
+        "kind": "review_l1_sidecar",
+        "name": "review-l1.sidecar.json",
+        "group": "review",
+        "path": "jobs/55b059ca-1329-4bb1-b988-a1bbb4d7cc53/review-l1.sidecar.json",
+        "exists": false,
+        "bytes": 0,
+        "mtime": null,
+        "sha256": null
+      },
+      {
+        "kind": "review_human",
+        "name": "review-human.json",
+        "group": "review",
+        "path": "jobs/55b059ca-1329-4bb1-b988-a1bbb4d7cc53/review-human.json",
+        "exists": false,
+        "bytes": 0,
+        "mtime": null,
+        "sha256": null
+      },
+      {
+        "kind": "audio_plan",
+        "name": "audio-plan.json",
+        "group": "production",
+        "path": "jobs/55b059ca-1329-4bb1-b988-a1bbb4d7cc53/audio-plan.json",
+        "exists": false,
+        "bytes": 0,
+        "mtime": null,
+        "sha256": null
+      },
+      {
+        "kind": "audio_audit",
+        "name": "audio-audit.json",
+        "group": "production",
+        "path": "jobs/55b059ca-1329-4bb1-b988-a1bbb4d7cc53/audio-audit.json",
+        "exists": false,
+        "bytes": 0,
+        "mtime": null,
+        "sha256": null
+      },
+      {
+        "kind": "audio_film_audit",
+        "name": "audio-film-audit.json",
+        "group": "production",
+        "path": "jobs/55b059ca-1329-4bb1-b988-a1bbb4d7cc53/audio-film-audit.json",
+        "exists": false,
+        "bytes": 0,
+        "mtime": null,
+        "sha256": null
+      },
+      {
+        "kind": "portrait_safety",
+        "name": "portrait-safety.json",
+        "group": "production",
+        "path": "jobs/55b059ca-1329-4bb1-b988-a1bbb4d7cc53/portrait-safety.json",
+        "exists": false,
+        "bytes": 0,
+        "mtime": null,
+        "sha256": null
+      },
+      {
+        "kind": "subtitles",
+        "name": "subtitles.srt",
+        "group": "production",
+        "path": "jobs/55b059ca-1329-4bb1-b988-a1bbb4d7cc53/subtitles.srt",
+        "exists": true,
+        "bytes": 224,
+        "mtime": "2026-12-08T09:07:13.963Z",
+        "sha256": null
+      },
+      {
+        "kind": "assets",
+        "name": "assets.json",
+        "group": "plan",
+        "path": "jobs/55b059ca-1329-4bb1-b988-a1bbb4d7cc53/assets.json",
+        "exists": true,
+        "bytes": 2760,
+        "mtime": "2026-12-08T09:03:47.61Z",
+        "sha256": null
+      },
+      {
+        "kind": "director_review",
+        "name": "director-review.json",
+        "group": "plan",
+        "path": "jobs/55b059ca-1329-4bb1-b988-a1bbb4d7cc53/director-review.json",
+        "exists": false,
+        "bytes": 0,
+        "mtime": null,
+        "sha256": null
+      },
+      {
+        "kind": "final_video",
+        "name": "final.mp4",
+        "group": "production",
+        "path": "video/videos/55b059ca-1329-4bb1-b988-a1bbb4d7cc53.mp4",
+        "exists": true,
+        "bytes": 743814,
+        "mtime": "2026-12-08T09:07:29.5Z",
+        "sha256": "b44a991d49c5a082a919bacca71006709a5c794b431e4cce4b1e634900752bda"
+      },
+      {
+        "kind": "frames",
+        "name": "frames",
+        "group": "production",
+        "path": "E:\\抖音流水线\\.studio-runtime\\renders\\55b059ca-1329-4bb1-b988-a1bbb4d7cc53\\attempt-1796720627679\\run-a\\frames",
+        "exists": true,
+        "bytes": null,
+        "mtime": null,
+        "count": 600
+      }
+    ],
+    "final": {
+      "kind": "final_video",
+      "name": "final.mp4",
+      "group": "production",
+      "path": "video/videos/55b059ca-1329-4bb1-b988-a1bbb4d7cc53.mp4",
+      "exists": true,
+      "bytes": 743814,
+      "mtime": "2026-12-08T09:07:29.5Z",
+      "sha256": "b44a991d49c5a082a919bacca71006709a5c794b431e4cce4b1e634900752bda"
+    },
+    "count": 10
+  },
+  "links": {
+    "directorTask": {
+      "taskId": "task-mxegq826-86aeaf",
+      "status": "not_checked",
+      "source": "not_checked",
+      "state": null,
+      "phase": null,
+      "planState": null,
+      "planVersion": null,
+      "failure": null,
+      "usage": null,
+      "targetShotId": null
+    },
+    "opsTasks": [
+      {
+        "taskId": "f87e259d-6ede-4e3f-ac97-ecb1283eec56",
+        "workflowId": "W2",
+        "status": "succeeded",
+        "currentStage": null,
+        "triggerType": "manual",
+        "match": [
+          "plan_version_id",
+          "director_task_id"
+        ],
+        "startedAt": "2026-12-08T08:54:10.926Z",
+        "finishedAt": "2026-12-08T09:01:51.323Z",
+        "errorCode": null,
+        "error": null,
+        "retryCount": 0,
+        "confirm": {
+          "stage": "human_confirm",
+          "decision": "approved",
+          "by": "workbench",
+          "notes": "人工审片：预演 600 帧符合 20 秒竖屏要求，按此版本生产。",
+          "decidedAt": "2026-12-08T09:01:51.323Z"
+        },
+        "stages": {
+          "asset_query": "succeeded",
+          "director_plan": "succeeded",
+          "plan_review": "succeeded",
+          "plan_save": "succeeded",
+          "dsl_validate": "succeeded",
+          "ir_compile": "succeeded",
+          "godot_preview": "succeeded",
+          "human_confirm": "succeeded"
+        },
+        "artifacts": [
+          {
+            "stage": "asset_query",
+            "name": "assets.json",
+            "path": "E:\\抖音流水线\\06_n8n调度\\data\\tasks\\f87e259d-6ede-4e3f-ac97-ecb1283eec56\\assets.json",
+            "bytes": 1039,
+            "sha256": "451b8d09de78f8f3e6ac3ec956a9d762e907da7d81049520c417d64c3a0f8849"
+          },
+          {
+            "stage": "director_plan",
+            "name": "director-task.json",
+            "path": "E:\\抖音流水线\\06_n8n调度\\data\\tasks\\f87e259d-6ede-4e3f-ac97-ecb1283eec56\\director-task.json",
+            "bytes": 137,
+            "sha256": "229806de878be33a19220d6864324aff38320620ffc401a17174c99b2193dc9f"
+          },
+          {
+            "stage": "director_plan",
+            "name": "director-result.json",
+            "path": "E:\\抖音流水线\\06_n8n调度\\data\\tasks\\f87e259d-6ede-4e3f-ac97-ecb1283eec56\\director-result.json",
+            "bytes": 20447,
+            "sha256": "e9ac7af87cc72e326453f577f883ede3462a4e7e45d1eeee34d68117e8fa386f"
+          },
+          {
+            "stage": "director_plan",
+            "name": "dsl.json",
+            "path": "E:\\抖音流水线\\06_n8n调度\\data\\tasks\\f87e259d-6ede-4e3f-ac97-ecb1283eec56\\dsl.json",
+            "bytes": 5279,
+            "sha256": "52b8311033abdb07bf2e3df19d04df138b31a65df77d407a684809500befe5e3"
+          },
+          {
+            "stage": "director_plan",
+            "name": "plan.json",
+            "path": "E:\\抖音流水线\\06_n8n调度\\data\\tasks\\f87e259d-6ede-4e3f-ac97-ecb1283eec56\\plan.json",
+            "bytes": 8587,
+            "sha256": "d23b7e31faabce363a9391ac6df3e95d463147a4cf98eccc829a112391dfbefc"
+          },
+          {
+            "stage": "director_plan",
+            "name": "director-review.json",
+            "path": "E:\\抖音流水线\\06_n8n调度\\data\\tasks\\f87e259d-6ede-4e3f-ac97-ecb1283eec56\\director-review.json",
+            "bytes": 2582,
+            "sha256": "a4ee4bc3ce18b488f15fb5315bd73e7b5304119d6b3b64d9473935e350bced64"
+          },
+          {
+            "stage": "plan_review",
+            "name": "plan-review.json",
+            "path": "E:\\抖音流水线\\06_n8n调度\\data\\tasks\\f87e259d-6ede-4e3f-ac97-ecb1283eec56\\plan-review.json",
+            "bytes": 153,
+            "sha256": "9efea98b26a33e32fd2b3bc51c1dbd41fd77cc9d48a8b3f46b37646aef2f0eed"
+          },
+          {
+            "stage": "plan_save",
+            "name": "plan-version.json",
+            "path": "E:\\抖音流水线\\06_n8n调度\\data\\tasks\\f87e259d-6ede-4e3f-ac97-ecb1283eec56\\plan-version.json",
+            "bytes": 20092,
+            "sha256": "a6f40e4a6b9f0c8c7b77f259a4370dba2d628f0452cbd5b347bffb6f199731f9"
+          },
+          {
+            "stage": "dsl_validate",
+            "name": "dsl-file.json",
+            "path": "E:\\抖音流水线\\06_n8n调度\\data\\tasks\\f87e259d-6ede-4e3f-ac97-ecb1283eec56\\dsl-file.json",
+            "bytes": 245,
+            "sha256": "db5c66587f7cc90bb18682fb355ac4a5ee0ccdb2ab8efcd2c399358bf74a6d72"
+          },
+          {
+            "stage": "ir_compile",
+            "name": "compile-result.json",
+            "path": "E:\\抖音流水线\\06_n8n调度\\data\\tasks\\f87e259d-6ede-4e3f-ac97-ecb1283eec56\\compile-result.json",
+            "bytes": 188,
+            "sha256": "20cf73786c7e6723fa55a22cdfd9dea20f994327cb38d634c76bd71b8c396e89"
+          },
+          {
+            "stage": "ir_compile",
+            "name": "ir.json",
+            "path": "E:\\抖音流水线\\06_n8n调度\\data\\tasks\\f87e259d-6ede-4e3f-ac97-ecb1283eec56\\ir.json",
+            "bytes": 18664,
+            "sha256": "659e80e04eb0140bb5d470ff630f33d0463b1b51ca974c909dff71328b9d4b37"
+          },
+          {
+            "stage": "ir_compile",
+            "name": "compile-report.json",
+            "path": "E:\\抖音流水线\\06_n8n调度\\data\\tasks\\f87e259d-6ede-4e3f-ac97-ecb1283eec56\\compile-report.json",
+            "bytes": 2909,
+            "sha256": "20ce916b7824fa9475c094f431a6369b77bc03321553bbcc5f0bb5cadbec48fc"
+          },
+          {
+            "stage": "ir_compile",
+            "name": "validate.log",
+            "path": "E:\\抖音流水线\\06_n8n调度\\data\\tasks\\f87e259d-6ede-4e3f-ac97-ecb1283eec56\\validate.log",
+            "bytes": 50,
+            "sha256": "d8eebe26b1cbe8d38c02a8dbbee12f5b376f652b7b976475ec04702e2e455381"
+          },
+          {
+            "stage": "ir_compile",
+            "name": "asset-refs.json",
+            "path": "E:\\抖音流水线\\06_n8n调度\\data\\tasks\\f87e259d-6ede-4e3f-ac97-ecb1283eec56\\asset-refs.json",
+            "bytes": 2760,
+            "sha256": "8992daca7b2a4b170ac840bc75e6766a7c13212b273bece6dd21925aa4a96be8"
+          },
+          {
+            "stage": "godot_preview",
+            "name": "preview-result.json",
+            "path": "E:\\抖音流水线\\06_n8n调度\\data\\tasks\\f87e259d-6ede-4e3f-ac97-ecb1283eec56\\preview-result.json",
+            "bytes": 195,
+            "sha256": "accd083d4df8029a1c0c4f9f093b96a4e5a5298ffec00e3fa341d2aea9fd043e"
+          },
+          {
+            "stage": "godot_preview",
+            "name": "render-manifest.json",
+            "path": "E:\\抖音流水线\\06_n8n调度\\data\\tasks\\f87e259d-6ede-4e3f-ac97-ecb1283eec56\\render-manifest.json",
+            "bytes": 213597,
+            "sha256": "9c3d8224c9753f3cbb0a7aec8492a06cd70e841a42479568a6841f556428cdee"
+          },
+          {
+            "stage": "godot_preview",
+            "name": "render-verify.json",
+            "path": "E:\\抖音流水线\\06_n8n调度\\data\\tasks\\f87e259d-6ede-4e3f-ac97-ecb1283eec56\\render-verify.json",
+            "bytes": 2389,
+            "sha256": "efbd3fe69aafd8e36c519676adad5b6ab8cc9830e97014f1c769a7447d279a1a"
+          }
+        ]
+      },
+      {
+        "taskId": "13ec0bd1-7814-45ad-b46c-486ea1678022",
+        "workflowId": "W4",
+        "status": "succeeded",
+        "currentStage": null,
+        "triggerType": "event",
+        "match": [
+          "job_id",
+          "plan_version_id",
+          "director_task_id"
+        ],
+        "startedAt": "2026-12-08T09:03:45.499Z",
+        "finishedAt": "2026-12-08T09:07:36.889Z",
+        "errorCode": null,
+        "error": null,
+        "retryCount": 0,
+        "confirm": null,
+        "stages": {
+          "prepare": "succeeded",
+          "monitor": "succeeded"
+        },
+        "artifacts": [
+          {
+            "stage": "prepare",
+            "name": "studio-job.json",
+            "path": "E:\\抖音流水线\\06_n8n调度\\data\\tasks\\13ec0bd1-7814-45ad-b46c-486ea1678022\\studio-job.json",
+            "bytes": 7502,
+            "sha256": "a24a40bd4290c8758a2df287e460bca8e61ba4be2eea746a5368eb1bd2d785ea"
+          },
+          {
+            "stage": "monitor",
+            "name": "production-result.json",
+            "path": "E:\\抖音流水线\\06_n8n调度\\data\\tasks\\13ec0bd1-7814-45ad-b46c-486ea1678022\\production-result.json",
+            "bytes": 8882,
+            "sha256": "a2bde014a086165d84d319cff4f6debeacfdfefa6d42e20277bf699665fdef74"
+          }
+        ]
+      },
+      {
+        "taskId": "9215d38c-74d5-42b4-887b-f87a977d0882",
+        "workflowId": "W5",
+        "status": "succeeded",
+        "currentStage": null,
+        "triggerType": "manual",
+        "match": [
+          "job_id"
+        ],
+        "startedAt": "2026-12-08T09:08:14.331Z",
+        "finishedAt": "2026-12-08T09:08:47.781Z",
+        "errorCode": null,
+        "error": null,
+        "retryCount": 0,
+        "confirm": {
+          "stage": "human_gate",
+          "decision": "approved",
+          "by": "workbench",
+          "notes": "人工审片通过：20 秒竖屏成片技术质检 pass；保留镜头 04 等待段作为后续返工候选。",
+          "decidedAt": "2026-12-08T09:08:36.408Z"
+        },
+        "stages": {
+          "tech_gate": "succeeded",
+          "ai_review": "skipped",
+          "human_gate": "succeeded",
+          "feedback_save": "succeeded",
+          "rework": "skipped"
+        },
+        "artifacts": [
+          {
+            "stage": "tech_gate",
+            "name": "tech-gate.json",
+            "path": "E:\\抖音流水线\\06_n8n调度\\data\\tasks\\9215d38c-74d5-42b4-887b-f87a977d0882\\tech-gate.json",
+            "bytes": 6308,
+            "sha256": "fc4190f62088fa5b65a71a92319ff2d696de3e8c973cfaaeeb6dfb544d43f805"
+          },
+          {
+            "stage": "feedback_save",
+            "name": "feedback.json",
+            "path": "E:\\抖音流水线\\06_n8n调度\\data\\tasks\\9215d38c-74d5-42b4-887b-f87a977d0882\\feedback.json",
+            "bytes": 216,
+            "sha256": "f0fcb8e6391f2908156cad79eb0ccc5626018aacf6bf7635e0ed639e4f8a568a"
+          }
+        ]
+      }
+    ],
+    "opsAvailable": true,
+    "opsPath": "http://host.docker.internal:8788",
+    "opsStrongCount": 3,
+    "opsWeakCount": 0,
+    "execution": {
+      "id": "458",
+      "source": "studio.job.execution",
+      "note": "n8n execution id，仅作执行追踪"
+    }
+  },
+  "history": [],
+  "conflicts": [
+    {
+      "code": "JOB_STAGE_ATTEMPT_MISSING",
+      "severity": "info",
+      "message": "历史阶段没有 attempt，无法区分重复执行",
+      "refs": {
+        "job": "55b059ca-1329-4bb1-b988-a1bbb4d7cc53",
+        "stages": 7
+      }
+    },
+    {
+      "code": "PLAN_PRODUCTION_ID_NOT_JOB",
+      "severity": "warn",
+      "message": "plan.productionId 不是 studio jobId（历史字段混用），不得作为任务关联",
+      "refs": {
+        "planId": "ba6628d4-3409-40b3-9c22-65894859d923",
+        "productionId": "2ff1f6b8-8ffb-4b5c-8ad0-a048bccc6703"
+      }
+    },
+    {
+      "code": "PLAN_VERSION_PARENT_GAP",
+      "severity": "warn",
+      "message": "同一项目存在多个版本，但该版本没有父版本，版本树无法闭合",
+      "refs": {
+        "planId": "ba6628d4-3409-40b3-9c22-65894859d923",
+        "versionNo": 2,
+        "siblings": 2
+      }
+    },
+    {
+      "code": "REVIEW_HUMAN_NOT_MIRRORED",
+      "severity": "warn",
+      "message": "人工终审结论只存在于 ops W5，studio 任务未记录",
+      "refs": {
+        "job": "55b059ca-1329-4bb1-b988-a1bbb4d7cc53",
+        "opsTask": "9215d38c-74d5-42b4-887b-f87a977d0882"
+      }
+    },
+    {
+      "code": "REVIEW_HUMAN_NOT_MIRRORED",
+      "severity": "warn",
+      "message": "ops 已有 W5 评审记录，studio 任务没有评审对象",
+      "refs": {
+        "job": "55b059ca-1329-4bb1-b988-a1bbb4d7cc53",
+        "opsTask": [
+          "9215d38c-74d5-42b4-887b-f87a977d0882"
+        ]
+      }
+    }
+  ],
+  "status": "succeeded"
+}

@@ -1,0 +1,14 @@
+[legacy] runtime 副本已建立
+[legacy] 源库计数 {"jobs":22,"projects":6,"plans":6,"scripts":8}
+(node:18568) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[legacy] (node:7860) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[PASS] 历史任务读取：project/version 与原始记录一致，无项目任务标记 unlinked — {"job":"0dbf74cf-32b8-47ca-a838-f31d4b7cd645","projectId":null,"versionId":null,"state":"needs_review"}
+[PASS] 历史方案读取：productionId 不被当成 jobId，冲突显式列出 — {"plan":"eb514e4a-dc33-461e-b04c-350a1343bf72","versionStatus":"plan_review","conflicts":["PLAN_PRODUCTION_ID_NOT_JOB","PLAN_VERSION_PARENT_GAP"]}
+[PASS] 旧接口与新读模型的项目/任务数量一致（无意外减少） — {"projects":6,"jobs":22}
+[PASS] 一致性报告覆盖全部历史数据，计数与原始库一致 — {"projects":6,"scripts":8,"plans":6,"jobs":22,"conflicts":48}
+{
+  "ok": true,
+  "steps": 4
+}

@@ -1,0 +1,37 @@
+[
+  {
+    "port": 8788,
+    "pid": 21512,
+    "name": "node.exe",
+    "commandLine": "\"C:\\Users\\10839\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\node\\node.exe\" orchestrator/server.mjs",
+    "executable": "C:\\Users\\10839\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\node\\node.exe"
+  },
+  {
+    "port": 8791,
+    "pid": 31528,
+    "name": "node.exe",
+    "commandLine": "\"C:\\Program Files\\nodejs\\node.exe\" studio/review/runner.mjs",
+    "executable": "C:\\Program Files\\nodejs\\node.exe"
+  },
+  {
+    "port": 17861,
+    "pid": 29288,
+    "name": "node.exe",
+    "commandLine": "\"C:\\Program Files\\nodejs\\node.exe\" dist/server.js",
+    "executable": "C:\\Program Files\\nodejs\\node.exe"
+  },
+  {
+    "port": 18080,
+    "pid": 28784,
+    "name": "llama-server.exe",
+    "commandLine": "\"E:\\AnimationLab\\tools\\llama.cpp\\bin\\llama-server.exe\" -m E:/AnimationLab/models/Qwen_Qwen3-4B-Instruct-2507-Q4_K_M.gguf --alias qwen3-4b-instruct -c 24576 --host 127.0.0.1 --port 18080 --jinja -ngl 99 --cache-type-k q8_0 --cache-type-v q8_0 --no-ui -t 8",
+    "executable": "E:\\AnimationLab\\tools\\llama.cpp\\bin\\llama-server.exe"
+  },
+  {
+    "port": 18767,
+    "pid": 33752,
+    "name": "node.exe",
+    "commandLine": "\"C:\\Users\\10839\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\node\\node.exe\" studio/renderer.mjs",
+    "executable": "C:\\Users\\10839\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\node\\node.exe"
+  }
+]
