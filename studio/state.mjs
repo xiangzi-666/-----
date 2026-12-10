@@ -181,34 +181,66 @@ export function createStateModel({ db, runtime, project, env = process.env }) {
     return { projects, scripts, plans, jobs, projectIds, planIds, jobIds, scriptIds };
   }
 
-  function readOps() {
+  function parseField(value, fallback) {
+    if (typeof value === 'string') return parseJson(value, fallback);
+    return value ?? fallback;
+  }
+
+  function mapOpsTask(row) {
+    return {
+      id: row.task_id ?? row.id,
+      workflowId: row.workflow_id ?? row.workflowId ?? null,
+      projectId: row.project_id ?? row.projectId ?? null,
+      status: row.status,
+      currentStage: row.current_stage ?? row.currentStage ?? null,
+      triggerType: row.trigger_type ?? row.triggerType ?? null,
+      startedAt: row.started_at ?? row.startedAt ?? null,
+      finishedAt: row.finished_at ?? row.finishedAt ?? null,
+      errorCode: row.error_code ?? row.errorCode ?? null,
+      error: row.error ?? null,
+      retryCount: row.retry_count ?? row.retryCount ?? 0,
+      input: parseField(row.input, {}),
+      stages: parseField(row.stages, {}),
+      artifacts: parseField(row.artifact_refs ?? row.artifacts, []),
+      confirm: parseField(row.confirm, {}),
+      parentTaskId: row.parent_task_id ?? row.parentTaskId ?? null,
+      createdAt: row.created_at ?? row.createdAt ?? null,
+      updatedAt: row.updated_at ?? row.updatedAt ?? null,
+    };
+  }
+
+  /**
+   * Ops 业务库优先；Studio 容器无法跨 Windows bind mount 读 WAL 时，
+   * 通过本机 Ops 内部 API 读取同一份任务摘要。两条路径都不写 Ops 库。
+   */
+  async function readOps() {
     if (!existsSync(opsDbPath)) return { available: false, path: opsDbPath, tasks: [], error: 'ops.sqlite 不存在' };
     let ops = null;
     try {
       ops = new DatabaseSync(opsDbPath, { readOnly: true });
-      const tasks = ops.prepare('SELECT * FROM tasks ORDER BY created_at DESC LIMIT 500').all().map(row => ({
-        id: row.id,
-        workflowId: row.workflow_id,
-        projectId: row.project_id ?? null,
-        status: row.status,
-        currentStage: row.current_stage ?? null,
-        triggerType: row.trigger_type,
-        startedAt: row.started_at ?? null,
-        finishedAt: row.finished_at ?? null,
-        errorCode: row.error_code ?? null,
-        error: row.error ?? null,
-        retryCount: row.retry_count ?? 0,
-        input: parseJson(row.input, {}),
-        stages: parseJson(row.stages, {}),
-        artifacts: parseJson(row.artifact_refs, []),
-        confirm: parseJson(row.confirm, {}),
-        parentTaskId: row.parent_task_id ?? null,
-        createdAt: row.created_at ?? null,
-        updatedAt: row.updated_at ?? null,
-      }));
-      return { available: true, path: opsDbPath, tasks, error: null };
+      const tasks = ops.prepare('SELECT * FROM tasks ORDER BY created_at DESC LIMIT 500').all().map(mapOpsTask);
+      return { available: true, path: opsDbPath, source: 'sqlite', tasks, error: null };
     } catch (error) {
-      return { available: false, path: opsDbPath, tasks: [], error: String(error.message ?? error) };
+      const dbError = String(error.message ?? error);
+      const base = String(env.STUDIO_OPS ?? env.STUDIO_OPS_FALLBACK ?? 'http://127.0.0.1:8788').replace(/\/+$/, '');
+      const tokenFile = join(project, '06_n8n调度', 'data', 'ops.token');
+      let token = '';
+      try { token = String(readFileSync(tokenFile, 'utf8')).trim(); } catch { token = ''; }
+      if (!token) return { available: false, path: opsDbPath, tasks: [], error: dbError };
+      try {
+        const response = await fetch(`${base}/internal/ops/tasks?limit=500`, {
+          headers: { 'x-ops-key': token },
+          signal: AbortSignal.timeout(5000),
+        });
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok || !Array.isArray(payload.tasks)) {
+          return { available: false, path: opsDbPath, tasks: [], error: `${dbError}; ops http ${response.status}` };
+        }
+        const tasks = payload.tasks.map(mapOpsTask);
+        return { available: true, path: base, source: 'http', tasks, error: null };
+      } catch (httpError) {
+        return { available: false, path: opsDbPath, tasks: [], error: `${dbError}; ${String(httpError.message ?? httpError)}` };
+      }
     } finally {
       try { ops?.close(); } catch { /* ignore */ }
     }
@@ -572,7 +604,8 @@ export function createStateModel({ db, runtime, project, env = process.env }) {
     };
   }
 
-  async function projectStateFor(record, all, ops = readOps()) {
+  async function projectStateFor(record, all, ops = null) {
+    ops = ops ?? await readOps();
     const scripts = all.scripts.filter(item => item.projectId === record.id);
     const plans = all.plans.filter(item => item.projectId === record.id);
     const jobs = all.jobs.filter(item => item.input?.projectId === record.id);
@@ -608,7 +641,7 @@ export function createStateModel({ db, runtime, project, env = process.env }) {
     const plan = job.input?.planVersionId ? all.plans.find(item => item.id === job.input.planVersionId) : null;
     const projectRecord = job.input?.projectId ? all.projects.find(item => item.id === job.input.projectId) : null;
     const script = job.input?.scriptVersionId ? all.scripts.find(item => item.id === job.input.scriptVersionId) : null;
-    const ops = readOps();
+    const ops = await readOps();
     const opsMatch = matchOps(ops, {
       jobId: job.id, planId: job.input?.planVersionId, directorTaskId: job.input?.directorTaskId ?? plan?.directorTaskId, projectId: job.input?.projectId,
     });
@@ -705,7 +738,7 @@ export function createStateModel({ db, runtime, project, env = process.env }) {
     const jobs = all.jobs.filter(job => job.input?.planVersionId === plan.id);
     const siblings = all.plans.filter(item => item.projectId === plan.projectId);
     const children = all.plans.filter(item => item.parentId === plan.id);
-    const ops = readOps();
+    const ops = await readOps();
     const opsForPlan = matchOps(ops, { planId: plan.id, directorTaskId: plan.directorTaskId, projectId: plan.projectId });
     const jobViews = [];
     for (const job of jobs) jobViews.push(await jobView(job.id, options));
@@ -800,7 +833,7 @@ export function createStateModel({ db, runtime, project, env = process.env }) {
       error.status = 404;
       throw error;
     }
-    const ops = readOps();
+    const ops = await readOps();
     const rollup = await projectStateFor(record, all, ops);
     const { scripts, plans, jobStates, releasableArtifacts } = rollup;
     const directorTasks = [];
@@ -856,7 +889,7 @@ export function createStateModel({ db, runtime, project, env = process.env }) {
 
   async function projectsView() {
     const all = data();
-    const ops = readOps();
+    const ops = await readOps();
     const items = [];
     for (const record of all.projects) {
       const rollup = await projectStateFor(record, all, ops);
@@ -882,7 +915,7 @@ export function createStateModel({ db, runtime, project, env = process.env }) {
 
   async function reviewQueue() {
     const all = data();
-    const ops = readOps();
+    const ops = await readOps();
     const items = [];
     for (const job of all.jobs) {
       const artifacts = await artifactsFor(job, runtime, false);
@@ -935,7 +968,7 @@ export function createStateModel({ db, runtime, project, env = process.env }) {
 
   async function consistency() {
     const all = data();
-    const ops = readOps();
+    const ops = await readOps();
     const conflicts = [];
     const checks = [];
     const seen = new Map();
