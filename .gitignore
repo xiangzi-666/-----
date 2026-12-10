@@ -21,3 +21,6 @@
 
 # 原型走查的临时 Chrome profile（可重新生成）
 /.browser-flows/
+
+# studio 下本地运行时（测试/开发生成的临时产物）
+/studio/.studio-runtime/
