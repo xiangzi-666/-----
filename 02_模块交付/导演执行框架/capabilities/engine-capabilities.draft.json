@@ -1,0 +1,59 @@
+{
+  "schema": "engine-capabilities/0",
+  "contractVersion": "0.1.0-draft",
+  "status": "draft",
+  "source": {
+    "kind": "baseline",
+    "path": "E:/抖音流水线/02_模块交付/导演执行框架/capabilities/engine-capabilities.draft.json",
+    "sha256": null,
+    "generatedAt": "2026-12-10T09:10:00Z",
+    "generatedBy": "主仓 task/sprint-01-director-core：读取现有已验证证据（导演DSL_SPEC、I3_GODOT_RUNTIME_REPORT、ir-runtime 实跑），引擎侧 engine-capabilities.json 尚未交付，故整份标 draft，不冻结公共契约。"
+  },
+  "canvas": {
+    "width": 320,
+    "height": 180,
+    "fps": 30,
+    "groundY": 139
+  },
+  "walkSpeedPxPerFrame": 1,
+  "eventTypes": ["move", "interact", "set_state"],
+  "cameraActions": ["fixed", "pan", "follow", "close_up"],
+  "interactionKinds": ["press", "pull"],
+  "characterActions": ["idle", "walk", "press_stand"],
+  "actorStateFields": ["action", "facing"],
+  "propStateFields": ["signal"],
+  "actorFacingSetState": false,
+  "unsupported": [
+    "vertical-displacement",
+    "actor-actor-contact",
+    "facial-expression",
+    "transition-not-cut",
+    "audio-render",
+    "subtitle-render",
+    "dynamic-obstacle",
+    "camera-rotation",
+    "non-30-fps",
+    "set-state-facing"
+  ],
+  "draftFields": [
+    "walkSpeedPxPerFrame",
+    "characterActions",
+    "camera.close_up.zoom",
+    "scene.depth",
+    "prop.stateAliases"
+  ],
+  "probeEvidence": {
+    "measuredAt": "2026-12-10",
+    "method": "主仓 Godot 运行时 + dslcompiler + ir-runtime 实跑，非文档推断",
+    "canvas": "renders/last-letter 与 renders/night-shift 均为 320x180/30fps，foot trace max_error=0.0，ground_y=139",
+    "walkSpeedPxPerFrame": "导演仓 motions.ts 以 1px/帧 规划，实际渲染轨迹误差 0（walk_bounds [8,306] 内）",
+    "contact": "S02-interact-letter @163 实测 hand 像素中心 (193.0,124.0) 与编译器 point_world 完全一致",
+    "actorFacingSetState": "production-ir 契约校验器要求 state.facing，编译器 _compile_set_state 写通道 facing，实际被拒 → 置 false，规划侧用 1px 重心位移表达转向",
+    "camera.close_up.zoom": "zoom=3 时相机位置落在 163.67 半像素，Godot 与 verify_frames.py 整数裁剪重建不一致（103 帧差异）；zoom=2 时 half=80/45 恒整数，360/360 帧一致 → zoom 上限仍属 draft",
+    "setStateAfterInteract": "interact 结束后动作会冻结在 press_stand，需在接触结束后补 set_state{action:idle}，说明 set_state 的 action 通道可用、facing 通道不可用"
+  },
+  "unconfirmed": {
+    "engineManifest": "sprint-01-engine 尚未交付 engine-capabilities.json；本文件是主仓基线，不得当作引擎确认结果",
+    "frozen": false
+  }
+}
