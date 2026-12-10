@@ -138,15 +138,11 @@
 
 ## 六、Git 与遗留
 
-- 本地提交：见 `git log -1`（分支 `integ/sprint-03-mvp`）。
-- `git push origin integ/sprint-03-mvp` **失败**：`Recv failure: Connection was reset`（GitHub 不可达）。
-  恢复网络后执行：
-  ```powershell
-  cd E:\抖音流水线\.worktrees\sprint-03-mvp
-  git push origin integ/sprint-03-mvp
-  git ls-remote origin integ/sprint-03-mvp   # 核对远端 SHA 与本地一致
-  ```
-  在 push 成功并用 `ls-remote` 核对 SHA 一致之前，**不能声称已推送到远端**。
+- 分支：`integ/sprint-03-mvp`
+- 提交：`57030645f87f6cff9940ada1ceb95651a4cb34b3` — `fix(sprint-03): 收口真实生产链路的四个阻断缺陷`
+- 推送：`32c733c..5703064  integ/sprint-03-mvp -> integ/sprint-03-mvp`，已成功。
+- 远端核对：`git ls-remote origin integ/sprint-03-mvp` → `57030645f87f6cff9940ada1ceb95651a4cb34b3`，与本地 HEAD 一致。
+- 网络情况如实记录：GitHub 直连（`github.com:443`）在本机被重置（`Recv failure: Connection was reset`），首次 `git push` 失败；随后改用**本机已存在的系统代理** `127.0.0.1:10808`（Windows Internet 设置里本来就开着的那一个，未新建、未改动配置）完成推送与 `ls-remote` 核对。
 
 ## 七、本轮没做但看得到的问题（不藏）
 
