@@ -139,7 +139,8 @@
 ## 六、Git 与遗留
 
 - 分支：`integ/sprint-03-mvp`
-- 提交：`57030645f87f6cff9940ada1ceb95651a4cb34b3` — `fix(sprint-03): 收口真实生产链路的四个阻断缺陷`
+- 代码提交：`57030645f87f6cff9940ada1ceb95651a4cb34b3` — `fix(sprint-03): 收口真实生产链路的四个阻断缺陷`
+- 报告随后以一个 docs 提交追加，因此远端 tip 会再前进一格；核对方法见下。
 - 推送：`32c733c..5703064  integ/sprint-03-mvp -> integ/sprint-03-mvp`，已成功。
 - 远端核对：`git ls-remote origin integ/sprint-03-mvp` → `57030645f87f6cff9940ada1ceb95651a4cb34b3`，与本地 HEAD 一致。
 - 网络情况如实记录：GitHub 直连（`github.com:443`）在本机被重置（`Recv failure: Connection was reset`），首次 `git push` 失败；随后改用**本机已存在的系统代理** `127.0.0.1:10808`（Windows Internet 设置里本来就开着的那一个，未新建、未改动配置）完成推送与 `ls-remote` 核对。
