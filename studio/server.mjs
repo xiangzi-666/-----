@@ -1243,8 +1243,14 @@ async function handle(requestIn, response) {
     }
     return reply({ files });
   }
-  if (['GET', 'HEAD'].includes(method) && ['/', '/style.css', '/app.js'].includes(path)) {
-    return stream(requestIn, response, join(import.meta.dirname, 'public', path === '/' ? 'index.html' : path.slice(1)));
+  // Sprint 2 工作台：studio/public 改为模块化前端（多 JS/CSS 文件）。
+  // 仅允许 GET/HEAD、无路径穿越、扩展名在 MIME 白名单内的静态文件；其余路径仍走下方 404。
+  if (['GET', 'HEAD'].includes(method)) {
+    const publicRoot = join(import.meta.dirname, 'public');
+    if (path === '/') return stream(requestIn, response, join(publicRoot, 'index.html'));
+    if (path.startsWith('/') && !path.includes('..') && !path.includes('\\') && types[extname(path)]) {
+      return stream(requestIn, response, join(publicRoot, path.slice(1)));
+    }
   }
   throw fail(404, '页面或操作不存在');
 }
