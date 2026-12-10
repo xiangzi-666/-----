@@ -107,7 +107,10 @@ export function directorRework(taskId, body) {
 export async function agentAvailable(agentKey) {
   try {
     const { payload } = await studio('GET', '/api/agent-bindings');
-    return Boolean(payload?.[agentKey]?.enabled);
+    const binding = payload?.[agentKey];
+    // enabled 只表示角色没被停用；未绑定模型/链路未接入时仍然 enabled=true。
+    // W5 的 AI 内容评审必须只在“已绑定且能力探测通过”时执行，否则应显式 skip，不能拿 404 把任务打失败。
+    return Boolean(binding?.enabled && binding?.ready);
   } catch {
     return false;
   }
