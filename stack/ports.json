@@ -121,7 +121,9 @@
         "RUNNER_VIDEO": "E:/抖音流水线/.studio-runtime/video",
         "REVIEW_RUNNER_BIND": "127.0.0.1",
         "REVIEW_RUNNER_PORT": "8791",
-        "REVIEW_RUNNER_TOKEN": "from:E:/抖音流水线/studio/.env#REVIEW_RUNNER_TOKEN"
+        "REVIEW_RUNNER_TOKEN": "from:E:/抖音流水线/studio/.env#REVIEW_RUNNER_TOKEN",
+      "REVIEW_PYTHON": "E:/AnimationLab/.venv-review/Scripts/python.exe",
+      "PYTHONPATH": "E:/sprint02-review-runtime/review-runtime"
       },
       "token_check_only": true,
       "launcher": "Start-Daemon.ps1",
