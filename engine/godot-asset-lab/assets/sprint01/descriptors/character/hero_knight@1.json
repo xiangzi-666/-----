@@ -1,0 +1,134 @@
+{
+  "schema": "asset-descriptor/1",
+  "asset_id": "character/hero_knight",
+  "version": 1,
+  "kind": "character",
+  "status": "approved",
+  "display_name": "骑士 hero_knight（sprint-01 第二角色）",
+  "tags": [
+    "sprint-01",
+    "side-view",
+    "bitmap",
+    "30fps"
+  ],
+  "provenance": {
+    "source": "sprint-01 gen_assets.py（复用 delivered hero_knight idle 图集与 action/knight_walk 行走图集，bounds 逐像素实测）",
+    "legacy_ref": null,
+    "created_at": "2026-12-10T00:00:00+08:00",
+    "migrated_by": "sprint-01-engine",
+    "notes": "idle=hero_knight_sheet 4 帧（durations 8f），walk=knight_walk_172714_sheet 4 帧（durations 4f）；锚点与 bounds 由 PIL getbbox 对交付 PNG 实测。"
+  },
+  "canvas": {
+    "width": 32,
+    "height": 32,
+    "pixels_per_unit": 1,
+    "scale": 1
+  },
+  "origin": {
+    "anchor": "foot_anchor",
+    "local": [
+      14,
+      31
+    ]
+  },
+  "foot_anchor": [
+    14,
+    31
+  ],
+  "bounds": {
+    "left": -13,
+    "top": -27,
+    "right": 14,
+    "bottom": 0
+  },
+  "facing": {
+    "default": "right",
+    "supported": [
+      "left",
+      "right"
+    ],
+    "mirror": true
+  },
+  "rig": {
+    "model": "limb_v1",
+    "shoulder": [
+      15,
+      14
+    ],
+    "arm_length": 8,
+    "arm_thickness": 2,
+    "hand_size": 3,
+    "posture_drop": {
+      "stand": 0,
+      "crouch": 4
+    }
+  },
+  "contact_points": {},
+  "actions": [
+    {
+      "id": "idle",
+      "display_name": "站立待机",
+      "frames": 32,
+      "fps": 30,
+      "loop": true,
+      "contact_frame": null,
+      "posture": "stand",
+      "root_motion": false,
+      "in_place": true,
+      "requirements": {
+        "min_arm_length": 0,
+        "postures": [
+          "stand"
+        ],
+        "facing": {
+          "mode": "any"
+        }
+      },
+      "clip": {
+        "mode": "sheet",
+        "sheet_png": "res://assets/delivered/character/hero_knight/v1/hero_knight_sheet.png",
+        "sheet_json": "res://assets/delivered/character/hero_knight/v1/hero_knight_sheet.json",
+        "frame_count": 4,
+        "frame_durations_frames": [
+          8,
+          8,
+          8,
+          8
+        ]
+      }
+    },
+    {
+      "id": "walk",
+      "display_name": "侧视行走",
+      "frames": 16,
+      "fps": 30,
+      "loop": true,
+      "contact_frame": null,
+      "posture": "stand",
+      "root_motion": false,
+      "in_place": true,
+      "requirements": {
+        "min_arm_length": 0,
+        "postures": [
+          "stand"
+        ],
+        "facing": {
+          "mode": "any"
+        }
+      },
+      "clip": {
+        "mode": "sheet",
+        "sheet_png": "res://assets/delivered/action/knight_walk/v1/knight_walk_172714_sheet.png",
+        "sheet_json": "res://assets/delivered/action/knight_walk/v1/knight_walk_172714_sheet.json",
+        "frame_count": 4,
+        "frame_durations_frames": [
+          4,
+          4,
+          4,
+          4
+        ]
+      }
+    }
+  ],
+  "default_action": "idle"
+}

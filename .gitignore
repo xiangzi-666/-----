@@ -21,3 +21,10 @@
 
 # 原型走查的临时 Chrome profile（可重新生成）
 /.browser-flows/
+
+# sprint-01 横屏引擎验证
+/engine/godot-asset-lab/.godot/
+/evidence/sprint-01/*/run-*/frames/
+/evidence/sprint-01/**/*.wav
+/external/
+__pycache__/

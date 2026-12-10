@@ -1,0 +1,40 @@
+{
+  "spec": "sprint01-build-ir/1",
+  "project_id": "probe-occlusion-depth",
+  "intent": "验证双角色同屏、z_index 轨道遮挡换序、motion.y 纵深移动、前景道具遮挡",
+  "params": {
+    "scene": "platform-dusk",
+    "cross": {
+      "frames": [
+        10,
+        110
+      ],
+      "x": [
+        96,
+        200
+      ]
+    },
+    "z_swap_frame": 56,
+    "depth_via": "motion.y track（契约语义：move 事件必须落在地面线，纵深只能用轨道表达）",
+    "depth": {
+      "frames": [
+        110,
+        140
+      ],
+      "y": [
+        139,
+        166
+      ]
+    },
+    "fg_fence": {
+      "position": [
+        160,
+        176
+      ],
+      "z_index": 30
+    },
+    "expected_limitations": [
+      "scout-b 纵深段 foot_err>0（契约 v1 单地面线，QA 走 sprint 专用校验）"
+    ]
+  }
+}

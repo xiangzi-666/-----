@@ -1,0 +1,256 @@
+{
+  "schema": "engine-capabilities/1",
+  "generated_at": "2026-12-10",
+  "engine": {
+    "runtime": "ir-runtime/1 (Godot 2D, production-ir/1)",
+    "godot": "4.7.2-stable (E:\\AnimationLab\\tools\\Godot\\Godot_v4.7.2-stable_win64_console.exe)",
+    "project": "worktree engine/godot-asset-lab（正本 E:\\AnimationLab\\projects\\godot-asset-lab 的 sprint 副本 + z_index 补丁）",
+    "canvas_logical": [320, 180],
+    "fps": 30,
+    "output_upscale": {"allowed_integers": [2, 3, 4, 6], "final": "1920x1080@30 (x6 nearest)"},
+    "ir_contract": "production-ir/1（G0 冻结，E:\\AnimationLab\\contracts\\production-ir-1.schema.json）"
+  },
+  "notes": [
+    "状态定义：verified=本轮有真实 Godot 渲染+像素级验收证据；limited=可表达但有使用限制/需 sprint 校验分支；unsupported=当前不可用，勿写进剧本",
+    "所有 verified 项的证据都是逐像素重建比对（交付 PNG+锚点+trace 几何 → 与 Godot 输出 0 差异）+ 双跑 SHA256 identical",
+    "sprint 引擎补丁：runtime/ir_runtime.gd 逐帧消费 IR z_index 轨道通道（原运行时只读静态实例 z_index）；见 evidence/sprint-01/ENGINE_PATCH.md"
+  ],
+  "capabilities": [
+    {
+      "id": "canvas.landscape-16x9",
+      "status": "verified",
+      "params": {"width": 320, "height": 180, "fps": 30},
+      "ranges": {"upscale_x": [2, 3, 4, 6], "output": "320x180 的整数倍，最终 1920x1080"},
+      "limits": ["逻辑画布锁死 320x180（ir_model.gd 硬校验），其他分辨率 unsupported", "放大必须整数倍 nearest，禁止非整数缩放/拉伸"],
+      "ir": "project.canvas {width:320,height:180}, project.fps=30",
+      "evidence": ["evidence/sprint-01/last-letter-film-1080p.mp4 (ffprobe: 1920x1080 30/1 h264 450f)", "evidence/sprint-01/last-letter-film/run-a/verify.json"]
+    },
+    {
+      "id": "scene.multi-scene-switch",
+      "status": "verified",
+      "params": {"scene_count": ">=1", "switch": "镜头边界硬切"},
+      "ranges": {"scenes_per_ir": "任意（本轮实测 2）"},
+      "limits": ["场景切换只能发生在镜头边界（整帧硬切），无转场特效"],
+      "ir": "scenes[]（每场景独立 backdrop/actors/props）+ shots[].scene_id",
+      "evidence": ["evidence/sprint-01/probe-shots-scenes-1080p.mp4 (f120 室外→室内硬切)", "evidence/sprint-01/last-letter-film-1080p.mp4 (f330 切室内)", "evidence/sprint-01/probe-shots-scenes/run-a/verify.json (240/240 像素一致)"]
+    },
+    {
+      "id": "scene.layered-backdrop",
+      "status": "limited",
+      "params": {"backdrop_asset_ref": "scene/<name>@n", "backdrop_color": "#rrggbb"},
+      "ranges": {"scene_bitmap": "320x180 整幅，贴 (0,0) 不缩放"},
+      "limits": ["场景位图是单层 z=-90 背景，角色永远在其前面", "没有契约级前景层字段；前景遮挡用高 z_index 道具实现（见 occlusion.foreground-prop）", "层数扩展需要契约新增字段（由集成负责人协调）"],
+      "ir": "scenes[].backdrop {color, asset_ref}",
+      "evidence": ["evidence/sprint-01/last-letter-film-1080p.mp4"]
+    },
+    {
+      "id": "scene.spatial-position",
+      "status": "verified",
+      "params": {"ground_y": 139, "walk_bounds": {"left": 8, "right": 286}, "obstacles": "rect+blocking"},
+      "ranges": {"ground_y": [0, 179], "obstacle_count": "任意"},
+      "limits": ["越界/撞阻挡障碍只记录 bound_violations 不中止渲染，剧本自身要保证路径合法"],
+      "ir": "scenes[].{ground_y, walk_bounds, obstacles[]}",
+      "evidence": ["evidence/sprint-01/last-letter-film/run-a/verify.json (foot 0px)", "evidence/sprint-01/last-letter-film-1080p.mp4"]
+    },
+    {
+      "id": "actor.multi-actor",
+      "status": "verified",
+      "params": {"actors_per_scene": ">=1"},
+      "ranges": {"actors_per_scene": "任意（实测 2，同资产可多实例）"},
+      "limits": ["每个场景独立实例；跨镜头同一逻辑角色=不同实例（状态不自动延续）"],
+      "ir": "scenes[].actors[] 每项独立 asset_ref/position/facing/initial_action/z_index",
+      "evidence": ["evidence/sprint-01/probe-occlusion-depth-1080p.mp4（同资产双实例）", "evidence/sprint-01/last-letter-film-1080p.mp4（两角色独立表演）"]
+    },
+    {
+      "id": "actor.independent-motion",
+      "status": "verified",
+      "params": {"channels": ["motion.x", "motion.y"]},
+      "ranges": {"x": "整数像素，walk_bounds 内", "interp": "hold|linear（整数帧求值）"},
+      "limits": ["move 事件语义必须落在地面线；纵深位移只能用 motion.y 轨道表达（见 actor.depth-motion）"],
+      "ir": "shots[].tracks[].channels[motion.x/motion.y]",
+      "evidence": ["evidence/sprint-01/last-letter-film/run-a/verify.json (邮差 20→227 双段位移像素一致)"]
+    },
+    {
+      "id": "actor.action-switching",
+      "status": "verified",
+      "params": {"action_channel": "step keys", "actions": "来自 descriptor.actions[]"},
+      "ranges": {"action_count": "资产决定", "loop": true},
+      "limits": ["动作帧时长为整数帧（descriptor.frame_durations_frames），图集毫秒不参与计时", "切换发生在 key 帧，无混合/过渡"],
+      "ir": "shots[].tracks[].channels[action] (interp=step)",
+      "evidence": ["evidence/sprint-01/last-letter-film/run-a/verify.json (idle→walk→press_stand→idle 逐像素一致)"]
+    },
+    {
+      "id": "actor.facing",
+      "status": "verified",
+      "params": {"values": ["left", "right"], "mirror": "flip_h 像素精确镜像"},
+      "limits": ["只有左右两向；接触点镜像采用像素精确映射（契约字面规则 x 取反仅作审计）"],
+      "ir": "shots[].tracks[].channels[facing] (step) + scenes[].actors[].facing",
+      "evidence": ["evidence/sprint-01/last-letter-film-1080p.mp4 (f240 等待者右→左转身)", "evidence/sprint-01/last-letter-film/run-a/verify.json"]
+    },
+    {
+      "id": "actor.depth-motion",
+      "status": "limited",
+      "params": {"channel": "motion.y", "band": "ground_y..179（前景方向）或..0（背景方向，自行确认美术可站区）"},
+      "ranges": {"y": [0, 179]},
+      "limits": [
+        "契约语义：move 事件 to.y 必须等于 ground_y —— 纵深只能写 motion.y 轨道，不能写 move 事件",
+        "纵深主体 foot_err>0 会被记入 summary.foot_violations；官方 QA 必须用 sprint 校验分支（external/ir-runtime，branch sprint/01-multishot-verify），它对声明为纵深主体的角色放行",
+        "无 y 排序自动遮挡 —— 纵深交叉时用 z_index 轨道手工换序",
+        "契约增加 depth_band/前景层字段需集成负责人协调"
+      ],
+      "ir": "shots[].tracks[].channels[motion.y] + z_index 轨道配合",
+      "evidence": ["evidence/sprint-01/probe-occlusion-depth/run-a/verify.json (150/150 像素一致, depth key=[shot-01/scout-b])", "evidence/sprint-01/probe-occlusion-depth-1080p.mp4 (f110-140 纵深走近镜头)"]
+    },
+    {
+      "id": "occlusion.z-index-track",
+      "status": "verified",
+      "params": {"channel": "z_index", "static": "scenes[].actors[].z_index"},
+      "ranges": {"z": [-64, 64], "interp": "step"},
+      "limits": ["z_index 是 sprint 引擎补丁（原运行时未消费该通道）；step 突变，无平滑", "同 z 按装配顺序，避免依赖"],
+      "ir": "shots[].tracks[].channels[z_index] (step) 或实例静态 z_index",
+      "evidence": ["evidence/sprint-01/probe-occlusion-depth/run-a/runtime_trace.jsonl (f40 scout-b z=-1 → f65 z=2)", "evidence/sprint-01/probe-occlusion-depth-1080p.mp4 (穿越换序)"]
+    },
+    {
+      "id": "occlusion.foreground-prop",
+      "status": "verified",
+      "params": {"technique": "前景条带作为 prop，z_index 高于角色"},
+      "ranges": {"z_recommend": [20, 64]},
+      "limits": ["前景条是普通位图道具（透明 PNG），描述符 kind=prop", "契约级前景层字段尚不存在"],
+      "ir": "scenes[].props[] + z_index>=20",
+      "evidence": ["evidence/sprint-01/probe-occlusion-depth-1080p.mp4 (f110-150 角色下半身被栅栏遮挡)", "evidence/sprint-01/probe-occlusion-depth/run-a/verify.json (150/150)"]
+    },
+    {
+      "id": "camera.fixed",
+      "status": "verified",
+      "params": {"mode": "fixed", "position": {"x": 160, "y": 90}, "zoom": 1},
+      "ranges": {"zoom": "整数推荐（1=远景广角, 2=中景/特写）", "position": "画布内"},
+      "limits": ["zoom 非整数会破坏像素对齐，禁止", "zoom 2 实测清晰"],
+      "ir": "shots[].camera.cues[] {mode:'fixed', position, zoom}",
+      "evidence": ["evidence/sprint-01/last-letter-film/run-a/verify.json (450/450 重建一致含相机)"]
+    },
+    {
+      "id": "camera.follow",
+      "status": "verified",
+      "params": {"mode": "follow", "target": "<actor_id>", "offset": {"x": 0, "y": -29}, "clamp": {}},
+      "ranges": {"zoom": 2, "clamp": "x/y 数组"},
+      "limits": ["跟随目标必须是当前场景 actor", "clamp 缺省为画布内切"],
+      "ir": "camera.cues[] {mode:'follow', target, offset, clamp, zoom}",
+      "evidence": ["evidence/sprint-01/last-letter-film-1080p.mp4 (f150-240 跟随邮差)"]
+    },
+    {
+      "id": "camera.pan",
+      "status": "verified",
+      "params": {"mode": "pan", "from": {}, "to": {}},
+      "ranges": {"zoom": "整数", "duration_frames": ">=1"},
+      "limits": ["线性插值 roundi，逐帧可复现"],
+      "ir": "camera.cues[] {mode:'pan', from, to, zoom}",
+      "evidence": ["evidence/sprint-01/probe-shots-scenes-1080p.mp4 (f180-220 pan)", "evidence/sprint-01/probe-shots-scenes/run-a/verify.json (240/240)"]
+    },
+    {
+      "id": "camera.close_up",
+      "status": "verified",
+      "params": {"mode": "close_up", "position": {}, "zoom": 2},
+      "ranges": {"zoom": [2, 3, 4]},
+      "limits": ["同 fixed 定点，语义上表示特写"],
+      "ir": "camera.cues[] {mode:'close_up', position, zoom}",
+      "evidence": ["evidence/sprint-01/last-letter-film-1080p.mp4 (f240 递信特写)"]
+    },
+    {
+      "id": "camera.cut",
+      "status": "verified",
+      "params": {"transition": "镜头边界即硬切，或同镜头内相邻 cue 硬切"},
+      "limits": ["契约 transition_map 只允许 cut；无淡入淡出/叠化"],
+      "ir": "timeline.shot_order + shots[].camera.cues[]",
+      "evidence": ["evidence/sprint-01/last-letter-film-1080p.mp4 (f150/f330 两处切镜)"]
+    },
+    {
+      "id": "prop.place-and-state",
+      "status": "verified",
+      "params": {"states": "descriptor.prop.states[]", "visual": "CPU 整数烘焙 tint（±0 可复现）+ offset_y"},
+      "ranges": {"state_count": "任意", "tint": "#rrggbb"},
+      "limits": ["状态可视化只有 tint 变色/下沉偏移，无独立状态帧美术（除非未来扩展）"],
+      "ir": "scenes[].props[] + shots[].tracks[state.state] step keys + events[set_state]",
+      "evidence": ["evidence/sprint-01/last-letter-film/run-a/verify.json (letter idle→placed 452px 可见变化)", "evidence/sprint-01/last-letter-film-1080p.mp4"]
+    },
+    {
+      "id": "prop.interact-event",
+      "status": "verified",
+      "params": {"kind": "interact", "contact_frame": "start+动作 contact_frame", "stand_x": "接触站位", "point_world": "交互点"},
+      "ranges": {"hand_error": "<=1px（实测 0.354px）"},
+      "limits": ["交互动作必须声明 contact_points['hand:<action>']（目前仅 pilot_scout.press_stand）", "朝左角色接触点为像素精确镜像"],
+      "ir": "shots[].events[] {kind:'interact', interact:{prop, point, action_id, contact_frame, stand_x, point_world}}",
+      "evidence": ["evidence/sprint-01/last-letter-film/run-a/verify.json (contact f=240 err=0.354px)"]
+    },
+    {
+      "id": "event.timeline-anchors",
+      "status": "verified",
+      "params": {"frame_unit": "30fps 整数帧", "semantics": "[start,end)"},
+      "ranges": {"total_frames": "镜头首尾相接无缝隙", "parallel_events": "同帧多事件允许（sync[] 登记）"},
+      "limits": ["全部绝对帧号；事件必须落在所属镜头区间内", "浮点秒一律换算 floor(s*30+0.5)"],
+      "ir": "shots[].events[] + timeline.shot_order + sync[]",
+      "evidence": ["ir/last-letter-film.json (contract check PASS)", "evidence/sprint-01/last-letter-film/run-a/verify.json"]
+    },
+    {
+      "id": "event.multi-actor-sync",
+      "status": "verified",
+      "params": {"sync_frame": "接触/状态/反应同帧对齐"},
+      "limits": ["同步靠相同绝对帧号，运行时不做因果依赖"],
+      "ir": "sync[] {frame, kind, subjects[]}",
+      "evidence": ["evidence/sprint-01/last-letter-film-1080p.mp4 (f240: 接触+信件状态+等待者转身同帧)"]
+    },
+    {
+      "id": "timeline.determinism",
+      "status": "verified",
+      "params": {"double_run": true, "compare": "sha256 per frame"},
+      "ranges": {"identical": "450/450（正片）+ 240/240 + 150/150（探针）"},
+      "limits": ["必须窗口渲染（--write-movie --fixed-fps 30 --disable-vsync --quit-after N），headless 崩溃", "MovieWriter 副产物 frame.wav 需清理"],
+      "ir": "render.determinism {double_run:true, compare:'sha256'}",
+      "evidence": ["evidence/sprint-01/last-letter-film/compare_report.json (verdict=identical)", "evidence/sprint-01/probe-occlusion-depth/compare_report.json", "evidence/sprint-01/probe-shots-scenes/compare_report.json"]
+    },
+    {
+      "id": "asset.replaceability",
+      "status": "verified",
+      "params": {"contract": "asset-descriptor/1", "layout": "res://assets/<scope>/<category>/<name>/v<n>/<name>_sheet.png|.json"},
+      "ranges": {"swap": "同路径替换 PNG/JSON，IR 与场景零改动"},
+      "limits": ["描述符 sha256 变化需重新生成 IR 的 descriptor.sha256（build_ir.py 自动算）", "角色画布/锚点变化需同步 IR foot_anchor"],
+      "ir": "assets[] {ref, kind, descriptor{path,sha256}, clip{sheet_png, sheet_json}}",
+      "evidence": ["tools/sprint01/gen_assets.py（fg_fence 换色重渲染，IR 未变）", "evidence/sprint-01/probe-occlusion-depth/compare_report.json"]
+    },
+    {
+      "id": "prop.handheld-carry",
+      "status": "unsupported",
+      "limits": ["无手持/携带/传递系统；递接剧情用『放置 + 状态变化 + 面向反应』表达（正片已用此法）"],
+      "ir": "无对应表达；等待契约扩展"
+    },
+    {
+      "id": "actor.reaction-animation",
+      "status": "limited",
+      "limits": ["反应只有资产自带动作 + facing 变化；hero_knight 仅 idle/walk", "需要新动作资产时走资产管线补 descriptor.actions[]"],
+      "ir": "action/facing 轨道"
+    },
+    {
+      "id": "canvas.other-resolutions",
+      "status": "unsupported",
+      "limits": ["ir_model.gd 硬校验 canvas==320x180, fps==30；改画布需引擎+契约同步升级"],
+      "ir": "无"
+    },
+    {
+      "id": "transition.non-cut",
+      "status": "unsupported",
+      "limits": ["契约 transition_map 仅 cut"],
+      "ir": "无"
+    },
+    {
+      "id": "physics.pathfinding.3d",
+      "status": "unsupported",
+      "limits": ["按 sprint-01 范围决定不做：无物理、无寻路、无 3D；位移全部由轨道显式给出"],
+      "ir": "无"
+    },
+    {
+      "id": "audio.voice-track",
+      "status": "limited",
+      "limits": ["sync[] 可作语音/音效锚点（帧号精确）；音频渲染管线未接入（MovieWriter wav 被丢弃）"],
+      "ir": "sync[] 预留"
+    }
+  ]
+}

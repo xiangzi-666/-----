@@ -1,0 +1,67 @@
+{
+  "spec": "sprint01-build-ir/1",
+  "project_id": "last-letter-film",
+  "intent": "《最后一封信》人工固定剧本：三镜头（室外广角/室外特写递信/室内看信），450 帧 15s",
+  "params": {
+    "shots": [
+      {
+        "id": "shot-01",
+        "scene": "yard-day",
+        "frames": [
+          0,
+          150
+        ],
+        "camera": "fixed z1 广角"
+      },
+      {
+        "id": "shot-02",
+        "scene": "yard-day",
+        "frames": [
+          150,
+          330
+        ],
+        "camera": [
+          "follow z2",
+          "close_up z2"
+        ],
+        "events": [
+          "courier-approach",
+          "courier-drop@240",
+          "letter-placed@240",
+          "waiter-turn@240"
+        ]
+      },
+      {
+        "id": "shot-03",
+        "scene": "room-interior",
+        "frames": [
+          330,
+          450
+        ],
+        "camera": [
+          "pan z2",
+          "fixed z2"
+        ]
+      }
+    ],
+    "handoff": {
+      "stand_x": 227,
+      "letter": [
+        238,
+        139
+      ],
+      "point_world": [
+        238,
+        124
+      ],
+      "hand_offset": [
+        11,
+        -15
+      ]
+    },
+    "known_limitations": [
+      "等待者反应仅为面向变化（hero_knight 无专用反应动作资产）",
+      "递交表达为『放置 + 状态变化』：无手持物品/真正传递动画（能力清单已标注）"
+    ]
+  }
+}
