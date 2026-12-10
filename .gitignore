@@ -1,5 +1,8 @@
 # studio 下本地运行时（测试/开发生成的临时产物）
 /studio/.studio-runtime/
+/.studio-runtime/
+/.tmp/
+/config/local-keys.json
 
 # sprint-01 横屏引擎验证
 /engine/godot-asset-lab/.godot/

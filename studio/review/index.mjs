@@ -309,6 +309,18 @@ function readTimeline(jobDir, job) {
       return (dsl.timeline ?? []).map(item => ({ id: item.id, start: item.start / fps, end: item.end / fps, intent: item.intent ?? '' }));
     } catch { /* 回退到内嵌 DSL */ }
   }
+  // plan 模式：timeLine.json 是导演的镜头边界，按绝对帧给出。
+  const planned = join(jobDir, 'timeline.json');
+  if (existsSync(planned)) {
+    try {
+      const timeline = JSON.parse(readFileSync(planned, 'utf8'));
+      const fps = timeline.fps ?? job.stages?.compile?.result?.fps ?? 30;
+      return (timeline.shots ?? []).map(shot => ({
+        id: shot.shotId, start: shot.startFrame / fps,
+        end: (shot.startFrame + shot.durationFrames) / fps, intent: '',
+      }));
+    } catch { /* 继续回退 */ }
+  }
   const dsl = job.input?.dsl;
   if (dsl?.timeline) {
     const fps = dsl.project?.fps ?? 30;

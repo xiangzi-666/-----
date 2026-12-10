@@ -1,0 +1,140 @@
+{
+  "schema": "plan-binding/1",
+  "scene_map": {
+    "SC1": {
+      "scene_ref": "scene/courtyard_day@1"
+    }
+  },
+  "character_map": {
+    "邮差": {
+      "instance_id": "courier",
+      "asset_ref": "character/postman_eli@1",
+      "position": {
+        "x": 272,
+        "y": 139
+      },
+      "facing": "left",
+      "action": "idle"
+    },
+    "等待者": {
+      "instance_id": "waiter",
+      "asset_ref": "character/grandma_mira@1",
+      "position": {
+        "x": 138,
+        "y": 139
+      },
+      "facing": "left",
+      "action": "idle"
+    }
+  },
+  "prop_map": {
+    "信件": {
+      "instance_id": "letter",
+      "asset_ref": "prop/letter_env@1",
+      "position": {
+        "x": 182,
+        "y": 124
+      },
+      "facing": "right",
+      "state": "idle",
+      "mount": "hand"
+    }
+  },
+  "camera_map": {
+    "S01": [
+      {
+        "id": "S01-cam",
+        "start": 0,
+        "duration": 156,
+        "action": "fixed",
+        "position": {
+          "x": 160,
+          "y": 90
+        },
+        "zoom": 1
+      }
+    ],
+    "S02": [
+      {
+        "id": "S02-cam",
+        "start": 0,
+        "duration": 101,
+        "action": "fixed",
+        "position": {
+          "x": 160,
+          "y": 90
+        },
+        "zoom": 1
+      }
+    ],
+    "S03": [
+      {
+        "id": "S03-cam",
+        "start": 0,
+        "duration": 103,
+        "action": "close_up",
+        "position": {
+          "x": 138,
+          "y": 119
+        },
+        "zoom": 2
+      }
+    ]
+  },
+  "event_map": {
+    "S01": [
+      {
+        "id": "S01-move-courier",
+        "type": "move",
+        "subject": "courier",
+        "start_frame": 0,
+        "duration_frames": 80,
+        "to": {
+          "x": 192,
+          "y": 139
+        },
+        "facing": "left"
+      }
+    ],
+    "S02": [
+      {
+        "id": "S02-interact-letter",
+        "type": "interact",
+        "subject": "courier",
+        "start_frame": 8,
+        "duration_frames": 22,
+        "target": "letter",
+        "point": "take",
+        "kind": "pull",
+        "pose": "deliver"
+      },
+      {
+        "id": "S02-state-letter",
+        "type": "set_state",
+        "subject": "letter",
+        "start_frame": 18,
+        "duration_frames": 0,
+        "state": {
+          "state": "in_hand"
+        }
+      },
+      {
+        "id": "S02-recover-courier",
+        "type": "set_state",
+        "subject": "courier",
+        "start_frame": 32,
+        "duration_frames": 0,
+        "state": {
+          "action": "idle"
+        }
+      }
+    ],
+    "S03": []
+  },
+  "transition_map": {
+    "S01": "cut",
+    "S02": "cut",
+    "S03": "cut"
+  },
+  "unbound": []
+}

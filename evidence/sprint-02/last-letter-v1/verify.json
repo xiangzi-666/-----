@@ -1,0 +1,100 @@
+{
+  "ir": "E:\\抖音流水线\\.worktrees\\sprint-02-production\\.tmp\\plan-last-letter-v3\\20261210101240-d2bc578c\\ir.json",
+  "frames_dir": "E:\\抖音流水线\\.worktrees\\sprint-02-production\\.tmp\\render-last-letter-v3\\run-a\\frames",
+  "frame_count": 360,
+  "expected_count": 360,
+  "resolution": [
+    320,
+    180
+  ],
+  "checks": {
+    "reconstruction": {
+      "compared_frames": 360,
+      "identical_frames": 360,
+      "diff_frame_total": 0,
+      "diff_frames_sample": [],
+      "worst_frame": null,
+      "max_diff_pixels": 0,
+      "method": "交付 PNG + descriptor 锚点 + trace 整数几何 + 相机 → 逐像素重建"
+    },
+    "inventory": {
+      "frame_count": 360,
+      "bad_size_frames": [],
+      "blank_or_flat_frames": [],
+      "min_unique_colors": 58,
+      "mean_unique_colors": 68.68
+    },
+    "foot_alignment": {
+      "identity_frames": 257,
+      "ground_y": 139,
+      "samples": [
+        {
+          "frame": 0,
+          "actor": "courier",
+          "bottom_opaque_row": 139,
+          "expected_row": 139,
+          "error_px": 0
+        }
+      ],
+      "max_trace_foot_error": 0.0
+    },
+    "contact": [
+      {
+        "event": "S02-interact-letter",
+        "contact_frame": 174,
+        "action": "deliver",
+        "pose_key": 3,
+        "pose_tick": 10,
+        "point_world": [
+          182.0,
+          122.0
+        ],
+        "screen": [
+          182.0,
+          122.0
+        ],
+        "hand_colors": [
+          "#141225",
+          "#3d618f",
+          "#c9c2b2",
+          "#e8b04a",
+          "#f2ecd9"
+        ],
+        "hand_pixels_found": 35,
+        "measured_hand_stage": [
+          182.17,
+          121.49
+        ],
+        "error_px": 0.542,
+        "trace_dist": 1.0
+      }
+    ],
+    "prop_state_visual": [
+      {
+        "event": "S02-state-letter",
+        "prop": "letter",
+        "frame": 174,
+        "state_before": "idle",
+        "state_after": "in_hand",
+        "tint_before": "ffffff",
+        "tint_after": "f0f0f0",
+        "dy_before": 0,
+        "dy_after": 0,
+        "changed_pixels_in_prop_box": 43,
+        "max_channel_delta": 15,
+        "box": [
+          174,
+          115,
+          190,
+          127
+        ]
+      }
+    ],
+    "no_draw_rect": {
+      "runtime_scripts_with_draw_rect": [],
+      "proof": "重建比对全部一致 ⇒ 每一帧的像素都来自交付 PNG"
+    }
+  },
+  "failures": [],
+  "verdict": "PASS"
+}

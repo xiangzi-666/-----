@@ -423,14 +423,14 @@ async function createJob(id, input, parent) {
     }
     return clean(loadJob(id));
   }
-  const mode = parent?.input.mode ?? (['pilot', 'import'].includes(input.mode) ? input.mode : 'production');
-  const brief = String(input.brief ?? parent?.input.brief ?? '').trim();
-  if ((!brief && mode === 'production') || brief.length > 10000) throw fail(400, '请填写 1 至 10000 字的剧本');
+  const mode = parent?.input.mode ?? (['pilot', 'import', 'plan'].includes(input.mode) ? input.mode : 'production');
+  const brief = String(input.brief ?? parent?.input.brief ?? input.directorInput?.brief ?? '').trim();
+  if ((!brief && mode !== 'import' && mode !== 'plan') || brief.length > 10000) throw fail(400, '请填写 1 至 10000 字的剧本');
   const lines = String(input.script ?? '').split('\n').map(text => text.trim()).filter(Boolean);
   if (lines.length > 24 || lines.some(line => line.length > 250)) throw fail(400, '最多 24 句台词，每句最多 250 字');
   const available = (await catalog()).filter(item => !item.archived);
   const allowed = new Set(available.map(item => item.id));
-  const assets = parent?.input.assets ?? (mode === 'pilot' ? [] : [...new Set(Array.isArray(input.assets) ? input.assets : [])]);
+  const assets = parent?.input.assets ?? (mode === 'pilot' || mode === 'plan' ? [] : [...new Set(Array.isArray(input.assets) ? input.assets : [])]);
   if (!parent && (assets.length > 16 || assets.some(id => !allowed.has(id)))) throw fail(400, '请选择已交付且未归档的素材');
   const starts = Array.isArray(input.starts) ? input.starts : [];
   const tones = Array.isArray(input.tones) ? input.tones.map(tone => String(tone).slice(0, 100)) : [];
@@ -446,6 +446,15 @@ async function createJob(id, input, parent) {
   if (mode === 'import' && !parent) {
     if (!input.dsl || input.dsl.dsl !== 'director-dsl' || !Array.isArray(input.dsl.timeline) || !input.dsl.timeline.length) throw fail(400, '请选择合法的导演 DSL JSON');
     value.dsl = input.dsl;
+  }
+  if (mode === 'plan' && !parent) {
+    const directorInput = input.directorInput;
+    if (!directorInput || typeof directorInput !== 'object' || !Array.isArray(directorInput.cast) || !directorInput.cast.length) {
+      throw fail(400, 'plan 模式需要 directorInput（含 cast[]）；不接受空方案');
+    }
+    value.directorInput = directorInput;
+    value.directorModel = ['none', 'controlled', 'mock', 'local'].includes(input.directorModel) ? input.directorModel : 'none';
+    value.maxModelCalls = Number.isFinite(input.maxModelCalls) ? Math.max(0, Math.min(8, Number(input.maxModelCalls))) : 3;
   }
   const modelOverrides = input.modelOverrides && typeof input.modelOverrides === 'object' ? input.modelOverrides : {};
   value.projectId = typeof input.projectId === 'string' && input.projectId ? input.projectId : null;
@@ -480,7 +489,7 @@ async function createJob(id, input, parent) {
     if (voice?.url || voice?.model) config.voice = voice;
     // 受控执行器（fake pipeline）和人工导入方案不产生 AI 请求，不能因为“没配模型”就建不了任务；
     // 真实生产的 direct/review 需要模型，缺配置时明确 409，不静默降级。
-    const needsModel = !fakePipeline && mode !== 'import';
+    const needsModel = !fakePipeline && mode !== 'import' && mode !== 'plan';
     const requiredRoles = needsModel && mode === 'production' ? ['director', 'reviewer'] : [];
     for (const node of ['director', 'reviewer']) {
       let bound = null;

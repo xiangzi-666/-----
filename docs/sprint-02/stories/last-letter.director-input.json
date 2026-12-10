@@ -1,0 +1,43 @@
+{
+  "schema": "director-input/1",
+  "title": "最后一封信（院落版）",
+  "brief": "傍晚的农家院落，邮差把最后一封信交到等候的老人手里；老人读信，光线渐暗。",
+  "script": "镜头一：室外院落，邮差从院门沿小路走入，老人站在屋檐下等待。\n镜头二：邮差走到老人面前，把信递到老人手里。\n镜头三：老人低头看信，轻轻把信按在胸前，停留片刻。",
+  "scriptPath": "docs/sprint-02/stories/last-letter.script.md",
+  "cast": [
+    {
+      "id": "courier",
+      "role": "邮差",
+      "kind": "character",
+      "requiresActions": ["walk", "deliver"],
+      "aliases": ["邮递员", "送信人"]
+    },
+    {
+      "id": "waiter",
+      "role": "等待者",
+      "kind": "character",
+      "requiresActions": ["wait", "react"],
+      "aliases": ["老人", "收信人"]
+    }
+  ],
+  "props": [
+    {
+      "id": "letter",
+      "role": "信件",
+      "kind": "prop",
+      "aliases": ["信", "信封"],
+      "requiresInteraction": ["pull"]
+    }
+  ],
+  "locations": [
+    {
+      "key": "courtyard",
+      "name": "院落",
+      "space": "outdoor",
+      "features": ["院落", "白天", "室外"]
+    }
+  ],
+  "durationTargetSeconds": { "min": 12, "max": 18 },
+  "production": true,
+  "adjustments": []
+}

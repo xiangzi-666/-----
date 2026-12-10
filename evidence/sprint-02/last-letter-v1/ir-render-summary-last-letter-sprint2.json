@@ -1,0 +1,36 @@
+{
+  "ir": "E:\\抖音流水线\\.worktrees\\sprint-02-production\\.tmp\\plan-last-letter-v3\\20261210101240-d2bc578c\\ir.json",
+  "ir_sha256": "1a93ba20dba19343e2d988a562accfbf8b3b73b8adf5c32b9d55a49bc3f00c7c",
+  "project_id": "last-letter-sprint2",
+  "render_task_id": "last-letter-sprint2-S01-1a93ba20dba1",
+  "run_root": "E:\\抖音流水线\\.worktrees\\sprint-02-production\\.tmp\\render-last-letter-v3",
+  "total_frames": 360,
+  "resolution": [
+    320,
+    180
+  ],
+  "fps": 30,
+  "runs": [
+    {
+      "run_id": "run-a",
+      "frames_dir": "E:\\抖音流水线\\.worktrees\\sprint-02-production\\.tmp\\render-last-letter-v3\\run-a\\frames",
+      "manifest": "E:\\抖音流水线\\.worktrees\\sprint-02-production\\.tmp\\render-last-letter-v3\\run-a\\render-manifest.json",
+      "root_sha256": "82afa5015a3fba5d6a822cec8c2ebdb3c01610c11a128fa16471915c376a8e51",
+      "verify": "E:\\抖音流水线\\.worktrees\\sprint-02-production\\.tmp\\render-last-letter-v3\\run-a\\verify.json",
+      "exit_code": 0,
+      "duration_ms": 2553
+    },
+    {
+      "run_id": "run-b",
+      "frames_dir": "E:\\抖音流水线\\.worktrees\\sprint-02-production\\.tmp\\render-last-letter-v3\\run-b\\frames",
+      "manifest": "E:\\抖音流水线\\.worktrees\\sprint-02-production\\.tmp\\render-last-letter-v3\\run-b\\render-manifest.json",
+      "root_sha256": "82afa5015a3fba5d6a822cec8c2ebdb3c01610c11a128fa16471915c376a8e51",
+      "verify": "E:\\抖音流水线\\.worktrees\\sprint-02-production\\.tmp\\render-last-letter-v3\\run-b\\verify.json",
+      "exit_code": 0,
+      "duration_ms": 2378
+    }
+  ],
+  "compare_report": "E:\\抖音流水线\\.worktrees\\sprint-02-production\\.tmp\\render-last-letter-v3\\compare_report.json",
+  "determinism_verdict": "identical",
+  "identical_frames": 360
+}

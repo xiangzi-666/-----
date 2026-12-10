@@ -134,3 +134,20 @@ export async function directorUsage(taskId, options = {}) {
 export async function directorResult(taskId) {
   return agentRequest(`/v1/tasks/${encodeURIComponent(taskId)}/result`);
 }
+
+/**
+ * Sprint-2：结构化导演输入 → plan/binding/timeline。
+ * 同步返回产物；blocked 由调用方按 findings 拒绝，不在这里吞掉。
+ */
+export async function requestPlan(input, options = {}) {
+  return agentRequest('/v1/plans', {
+    method: 'POST',
+    body: {
+      input,
+      model: options.model ?? 'none',
+      maxModelCalls: options.maxModelCalls ?? 3,
+      runsDir: options.runsDir ?? null,
+    },
+    signal: options.signal,
+  });
+}

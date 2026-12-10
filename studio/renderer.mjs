@@ -52,6 +52,23 @@ async function compile(id) {
     assets: data.assets.map(asset => asset.ref) };
 }
 
+async function compilePlan(id) {
+  const directory = join(runtime, 'jobs', id);
+  const plan = join(directory, 'plan.json');
+  const binding = join(directory, 'binding.json');
+  const ir = join(directory, 'ir.json');
+  const pinned = join(directory, 'asset-index.json');
+  const inputIndex = await stat(pinned).then(() => pinned, () => index);
+  await command(python, ['-m', 'dslcompiler', 'compile-plan', '--plan', plan, '--binding', binding,
+    '--out', ir, '--project-id', id, '--report', join(directory, 'compile-report.json'), '--index', inputIndex],
+  compiler, 180000, join(directory, 'compile.log'));
+  const data = JSON.parse(await readFile(ir, 'utf8'));
+  // 交付画布固定 1920×1080（源 320×180 整数 ×6）；源尺寸保留在 sourceCanvas 供审片核对。
+  const output = { width: 1920, height: 1080 };
+  return { fps: data.project.fps, frames: data.project.frame_count, sourceCanvas: data.project.canvas,
+    canvas: output, assets: (data.assets ?? []).map(asset => asset.ref) };
+}
+
 async function render(id) {
   if (busy.size) throw new Error('Godot 正在渲染，稍后可重试');
   busy.add(id);
@@ -89,10 +106,11 @@ const server = http.createServer(async (request, response) => {
   }
   const supplied = Buffer.from(request.headers['x-studio-key'] ?? '');
   if (supplied.length !== key.length || !timingSafeEqual(supplied, key)) return send(401, { error: '执行密钥无效' });
-  const requestPath = /^\/(compile|render)\/([a-f0-9-]{36})$/.exec(request.url);
+  const requestPath = /^\/(compile-plan|compile|render)\/([a-f0-9-]{36})$/.exec(request.url);
   if (!requestPath || request.method !== 'POST') return send(404, { error: '处理入口不存在' });
   try {
-    send(200, await (requestPath[1] === 'compile' ? compile : render)(requestPath[2]));
+    const action = requestPath[1] === 'compile-plan' ? compilePlan : requestPath[1] === 'compile' ? compile : render;
+    send(200, await action(requestPath[2]));
   } catch (error) {
     send(422, { error: error.message });
   }

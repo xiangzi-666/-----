@@ -3,9 +3,10 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import {
-  timelineAnchors, inferLineAnchors, scheduleDialogue, formatSrt, dialogueCoverage,
+  timelineAnchors, timelineAnchorsFromPlan, inferLineAnchors, scheduleDialogue, formatSrt, dialogueCoverage,
   planInfoCues, validateDesignSilence, planSound, auditAudio, keyTimes, classifySilence, DEFAULTS,
 } from './audio.mjs';
+import { requestPlan } from './directorClient.mjs';
 import { ensureAudioAssets, hash as digest } from './audio-sfx.mjs';
 import { buildReviewRequest, reviewProduction } from './review/index.mjs';
 import { profileFor, validateDsl } from './safe-area.mjs';
@@ -197,11 +198,20 @@ export function createPipeline({ runtime, project, urls, key, lookup, telemetry 
 
   /** 已确认方案的 DSL：正常由 direct 阶段落盘，重跑时也接受任务输入里的原样副本。 */
   const timelineFor = async (job, plan) => {
+    // plan 模式没有 dsl.json：用 director plan + timeline 还原同一套绝对帧锚点。
+    const planned = await read(job.id, 'timeline.json').catch(error => {
+      if (error.code !== 'ENOENT') throw error;
+      return null;
+    });
+    if (planned) {
+      const directorPlan = await read(job.id, 'plan.json');
+      return timelineAnchorsFromPlan(directorPlan, planned, { fps: planned.fps ?? plan.fps ?? 30 });
+    }
     const dsl = await read(job.id, 'dsl.json').catch(error => {
       if (error.code !== 'ENOENT') throw error;
       return job.input.dsl ?? null;
     });
-    if (!dsl) throw new Error('缺少 dsl.json：没有已确认方案就无法把台词排到动作锚点上');
+    if (!dsl) throw new Error('缺少 dsl.json / timeline.json：没有已确认方案就无法把台词排到动作锚点上');
     return timelineAnchors(dsl, { fps: plan.fps, frames: plan.frames });
   };
   const bridge = async (stage, id, signal) => (await request(`${urls.render}/${stage}/${id}`, {
@@ -267,6 +277,29 @@ export function createPipeline({ runtime, project, urls, key, lookup, telemetry 
 
   return {
     async direct(job, signal, run = null) {
+      // Sprint-2 正式链路：结构化导演输入 → director-agent /v1/plans → plan/binding/timeline。
+      // 只接受真实导演服务返回的产物；blocked 直接失败，不降级成模板。
+      if (job.input.mode === 'plan') {
+        const directorInput = job.input.directorInput;
+        if (!directorInput || !Array.isArray(directorInput.cast)) throw new Error('plan 模式需要 directorInput（至少含 cast[]）');
+        const planned = await requestPlan(directorInput, {
+          model: job.input.directorModel ?? 'none',
+          maxModelCalls: job.input.maxModelCalls,
+          signal,
+        });
+        if (!planned?.plan || !planned?.binding || !planned?.timeline) throw new Error('导演服务没有返回 plan/binding/timeline');
+        await save(job.id, 'plan.json', planned.plan);
+        await save(job.id, 'binding.json', planned.binding);
+        await save(job.id, 'timeline.json', planned.timeline);
+        await save(job.id, 'director-validation.json', planned.validation ?? {});
+        await save(job.id, 'director-findings.json', planned.findings ?? []);
+        if (planned.status === 'blocked') {
+          const errors = (planned.findings ?? []).filter(item => item.severity === 'error').map(item => `${item.code}: ${item.message}`);
+          throw new Error(`导演方案被阻断（${errors.length} 处）：${errors.slice(0, 3).join('；')}`);
+        }
+        return { source: 'director-plan', runId: planned.runId, status: planned.status, validation: planned.validation?.status ?? null,
+          findings: (planned.findings ?? []).length, policy: planned.policy ?? null };
+      }
       if (job.input.mode === 'pilot') {
         await copyFile(fixture, pathFor(job.id, 'dsl.json'));
         return { source: '项目试镜样例' };
@@ -296,6 +329,19 @@ export function createPipeline({ runtime, project, urls, key, lookup, telemetry 
       return { model: result.model, tokens: result.tokens, usage: result.usage, callId: result.callId };
     },
     async review(job, signal, run = null) {
+      // plan 模式的方案校验：以导演框架的确定性校验为门（与编译器同口径的站位/事件/时间轴），
+      // 不把“模型说可以”当成通过依据；模型评审只在 production(DSL) 路径里做语义复核。
+      if (job.input.mode === 'plan') {
+        const validation = await read(job.id, 'director-validation.json');
+        const findings = await read(job.id, 'director-findings.json');
+        const errors = findings.filter(item => item.severity === 'error');
+        const report = { schema: 'plan-review/1', pass: errors.length === 0 && validation.status !== 'blocked',
+          status: validation.status ?? null, counts: validation.counts ?? null, errors,
+          warnings: findings.filter(item => item.severity === 'warning').map(item => item.code), at: new Date().toISOString() };
+        await save(job.id, 'director-review.json', report);
+        if (!report.pass) throw new Error(`方案校验未通过（${errors.length} 处错误）：${errors.slice(0, 3).map(item => `${item.code}: ${item.message}`).join('；')}`);
+        return { pass: true, source: 'director-validation', status: report.status, errors: 0, warnings: report.warnings.length };
+      }
       if (job.input.mode !== 'production') return { source: '仅运行编译契约校验' };
       const dsl = await read(job.id, 'dsl.json');
       const meta = { job, stage: 'review', attempt: run?.attempt ?? 1, agentRole: 'reviewer', telemetry, execution };
@@ -315,6 +361,13 @@ export function createPipeline({ runtime, project, urls, key, lookup, telemetry 
       return { pass: true, model: evaluation.model, tokens: evaluation.tokens, usage: evaluation.usage, callId: evaluation.callId };
     },
     async compile(job, signal) {
+      if (job.input.mode === 'plan') {
+        // 渲染工作器的 compile-plan 直接跑 dslcompiler compile-plan；
+        // 返回源画布与交付画布：源 320×180，交付 1920×1080（整数 ×6 最近邻）。
+        const result = await bridge('compile-plan', job.id, signal);
+        if (!result?.frames || !result?.fps) throw new Error('compile-plan 没有返回帧数/帧率');
+        return { ...result, portraitSafety: null };
+      }
       const result = await bridge('compile', job.id, signal);
       if (job.input.assets.some(asset => !result.assets.includes(asset))) throw new Error('实际编译资产与项目选择不一致');
       // 竖屏安全区门禁（C/D-05）：编译后用同一份已确认 DSL 校验角色/道具/接触点是否落在 810×1440 可见窗口内。
@@ -474,14 +527,18 @@ export function createPipeline({ runtime, project, urls, key, lookup, telemetry 
       const portrait = job.input.outputLayout === 'portrait';
       const audio = voice.mix?.path ?? voice.audio;
       const rough = portrait || voice.subtitle ? `videos/${job.id}-native.mp4` : output;
-      const { width, height } = plan.canvas;
+      // plan 模式交付 1080p：源帧由视频服务整数 ×6 最近邻放大，不做插值模糊。
+      const { width, height } = job.input.mode === 'plan'
+        ? { width: 1920, height: 1080 }
+        : plan.canvas;
       await video(job.id, '/video/encode', { frames_dir: render.directory, pattern: 'frame*.png', input_fps: plan.fps,
         frame_count: plan.frames, output: rough, canvas: { width, height, fps: plan.fps },
         ...(audio ? { audio: { path: audio } } : {}), overwrite: true }, signal);
       const input = portrait ? (await (await request(`${urls.portrait}/portrait/${job.id}`, {
         method: 'POST', headers: { 'x-studio-key': key }, timeout: 510000, signal })).json()).output : rough;
       if (voice.subtitle) await video(job.id, '/subtitle/burn', { video: input, subtitle: voice.subtitle, output,
-        style: { font_name: 'Noto Sans CJK SC', font_size: portrait ? 22 : 20, margin_v: portrait ? 42 : 18 }, overwrite: true }, signal);
+        style: { font_name: 'Noto Sans CJK SC', font_size: portrait ? 22 : Math.max(20, Math.round(height / 1080 * 48)),
+          margin_v: portrait ? 42 : Math.max(18, Math.round(height / 1080 * 48)) }, overwrite: true }, signal);
       else if (input !== output) await copyFile(join(runtime, 'video', input), join(runtime, 'video', output));
 
       let report = null;

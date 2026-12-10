@@ -1,0 +1,42 @@
+{
+  "schema": "director-input/1",
+  "title": "雨夜修表铺",
+  "brief": "深夜的修表铺里，学徒按下旧钟旁的铜旋钮，停摆的齿轮重新亮起微光。",
+  "script": "镜头一：室内修表铺，学徒阿岚从门口走到工作台前。\n镜头二：他伸手按下旧钟旁的铜旋钮，齿轮亮起微光。\n镜头三：阿岚停手看着重新走动的钟，暖光稳定下来。",
+  "scriptPath": "docs/sprint-02/stories/rainy-watchshop.script.md",
+  "cast": [
+    {
+      "id": "apprentice",
+      "role": "学徒",
+      "kind": "character",
+      "requiresActions": ["walk", "press_stand"],
+      "aliases": ["修表学徒", "阿岚"]
+    }
+  ],
+  "props": [
+    {
+      "id": "knob",
+      "role": "铜旋钮",
+      "kind": "prop",
+      "aliases": ["旋钮", "铜钮"],
+      "requiresInteraction": ["press"]
+    }
+  ],
+  "locations": [
+    {
+      "key": "workroom",
+      "name": "修表铺",
+      "space": "indoor",
+      "features": ["室内", "暖光", "工作台"]
+    }
+  ],
+  "durationTargetSeconds": { "min": 9, "max": 13 },
+  "production": true,
+  "adjustments": [
+    {
+      "code": "PROP_SUBSTITUTION",
+      "target": "knob",
+      "reason": "用已交付的铜色按钮资产表达旧钟旋钮：外观为铜色圆形，交互语义同为 press，观感一致"
+    }
+  ]
+}

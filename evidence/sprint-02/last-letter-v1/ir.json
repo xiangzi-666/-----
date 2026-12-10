@@ -1,0 +1,642 @@
+{
+  "ir": "production-ir/1",
+  "ir_version": 1,
+  "project": {
+    "id": "last-letter-sprint2",
+    "title": "最后一封信（院落版）",
+    "fps": 30,
+    "canvas": {
+      "width": 320,
+      "height": 180
+    },
+    "frame_count": 360,
+    "duration_ms": 12000
+  },
+  "provenance": {
+    "source_kind": "director-plan+binding",
+    "source": {
+      "path": "E:\\抖音流水线\\.worktrees\\sprint-02-production\\.tmp\\plan-last-letter-v3\\20261210101240-d2bc578c\\plan.json",
+      "sha256": "b96b51f1da9908856dc85dc36d2f387d5d629c275d6506eecced2d8d93b53826"
+    },
+    "compiler": {
+      "name": "dsl-compiler",
+      "version": "1.0.0"
+    },
+    "warnings": [
+      {
+        "code": "PROSE_RESOLVED",
+        "message": "DirectorPlan 的散文未被解析：执行语义全部来自 binding（sha256=1c9236f00bf4c23f5e81a4e9d5ed840a9c2037d943298e78dc0f23209879dae3），镜头帧区间由 durationSeconds 累加得到",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-02-production\\.tmp\\plan-last-letter-v3\\20261210101240-d2bc578c\\binding.json"
+      }
+    ]
+  },
+  "assets": [
+    {
+      "ref": "character/grandma_mira@1",
+      "kind": "character",
+      "version": 1,
+      "descriptor": {
+        "path": "E:\\AnimationLab\\assets\\descriptors\\character\\grandma_mira@1.json",
+        "sha256": "8dca17e250f9e3277914ba849ee5e9c7eebdeae41fdf6931fb1bd2446799283b"
+      }
+    },
+    {
+      "ref": "character/postman_eli@1",
+      "kind": "character",
+      "version": 1,
+      "descriptor": {
+        "path": "E:\\AnimationLab\\assets\\descriptors\\character\\postman_eli@1.json",
+        "sha256": "cda45cc82ab78fc5024dbbcb85a3741ed6d4c29d12ecc31364ee457fb8b4c150"
+      }
+    },
+    {
+      "ref": "prop/letter_env@1",
+      "kind": "prop",
+      "version": 1,
+      "descriptor": {
+        "path": "E:\\AnimationLab\\assets\\descriptors\\prop\\letter_env@1.json",
+        "sha256": "c344496d7cdf04395da13fd1ab41727b6cbb401e232c6fb02b5be508e126e683"
+      },
+      "clip": {
+        "sheet_png": "res://assets/delivered/prop/letter_env/v1/letter_env_sheet.png",
+        "sheet_json": "E:\\AnimationLab\\projects\\godot-asset-lab\\assets\\delivered\\prop\\letter_env\\v1\\letter_env_sheet.json"
+      }
+    },
+    {
+      "ref": "scene/courtyard_day@1",
+      "kind": "scene",
+      "version": 1,
+      "descriptor": {
+        "path": "E:\\AnimationLab\\assets\\descriptors\\scene\\courtyard_day@1.json",
+        "sha256": "f39ef8af0f1bfcf0a8956702549360b501950055aaa297828dcb8010f45ed909"
+      },
+      "clip": {
+        "sheet_png": "res://assets/delivered/scene/courtyard_day/v1/courtyard_day_sheet.png",
+        "sheet_json": "E:\\AnimationLab\\projects\\godot-asset-lab\\assets\\delivered\\scene\\courtyard_day\\v1\\courtyard_day_sheet.json"
+      }
+    }
+  ],
+  "scenes": [
+    {
+      "id": "SC1",
+      "stage": {
+        "width": 320,
+        "height": 180
+      },
+      "ground_y": 139,
+      "walk_bounds": {
+        "left": 8,
+        "right": 288
+      },
+      "obstacles": [
+        {
+          "id": "fence_left",
+          "rect": [
+            0,
+            112,
+            58,
+            139
+          ],
+          "blocking": true
+        },
+        {
+          "id": "tree_trunk",
+          "rect": [
+            72,
+            96,
+            86,
+            139
+          ],
+          "blocking": true
+        },
+        {
+          "id": "mailbox",
+          "rect": [
+            292,
+            94,
+            312,
+            139
+          ],
+          "blocking": true
+        },
+        {
+          "id": "fence_right",
+          "rect": [
+            294,
+            108,
+            319,
+            139
+          ],
+          "blocking": true
+        }
+      ],
+      "backdrop": {
+        "color": "#4e7c3e",
+        "asset_ref": "scene/courtyard_day@1"
+      },
+      "actors": [
+        {
+          "id": "courier",
+          "asset_ref": "character/postman_eli@1",
+          "position": {
+            "x": 272,
+            "y": 139
+          },
+          "facing": "left",
+          "initial_action": "idle",
+          "z_index": 1,
+          "foot_anchor": {
+            "x": 16,
+            "y": 31
+          }
+        },
+        {
+          "id": "waiter",
+          "asset_ref": "character/grandma_mira@1",
+          "position": {
+            "x": 138,
+            "y": 139
+          },
+          "facing": "left",
+          "initial_action": "idle",
+          "z_index": 1,
+          "foot_anchor": {
+            "x": 16,
+            "y": 31
+          }
+        }
+      ],
+      "props": [
+        {
+          "id": "letter",
+          "asset_ref": "prop/letter_env@1",
+          "position": {
+            "x": 182,
+            "y": 124
+          },
+          "facing": "right",
+          "initial_state": "idle",
+          "z_index": 0
+        }
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "id": "S01",
+      "scene_id": "SC1",
+      "start_frame": 0,
+      "end_frame": 156,
+      "intent": "邮差进入场景；等待者停留在原地等待",
+      "camera": {
+        "cues": [
+          {
+            "id": "S01-cam",
+            "start_frame": 0,
+            "duration_frames": 156,
+            "mode": "fixed",
+            "position": {
+              "x": 160,
+              "y": 90
+            },
+            "zoom": 1
+          }
+        ]
+      },
+      "events": [
+        {
+          "id": "S01-move-courier",
+          "kind": "move",
+          "subject": "courier",
+          "start_frame": 0,
+          "duration_frames": 80,
+          "end_frame": 80,
+          "source_ref": "plan:shots[0].events[0]",
+          "from": {
+            "x": 272,
+            "y": 139
+          },
+          "to": {
+            "x": 192,
+            "y": 139
+          },
+          "facing": "left"
+        }
+      ],
+      "tracks": [
+        {
+          "subject": "courier",
+          "kind": "actor",
+          "channels": [
+            {
+              "channel": "motion.x",
+              "keys": [
+                {
+                  "frame": 0,
+                  "value": 272,
+                  "interp": "linear"
+                },
+                {
+                  "frame": 80,
+                  "value": 192,
+                  "interp": "hold"
+                }
+              ]
+            },
+            {
+              "channel": "motion.y",
+              "keys": [
+                {
+                  "frame": 0,
+                  "value": 139,
+                  "interp": "hold"
+                }
+              ]
+            },
+            {
+              "channel": "action",
+              "keys": [
+                {
+                  "frame": 0,
+                  "value": "walk",
+                  "interp": "step"
+                },
+                {
+                  "frame": 80,
+                  "value": "idle",
+                  "interp": "step"
+                }
+              ]
+            },
+            {
+              "channel": "facing",
+              "keys": [
+                {
+                  "frame": 0,
+                  "value": "left",
+                  "interp": "step"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "S02",
+      "scene_id": "SC1",
+      "start_frame": 156,
+      "end_frame": 257,
+      "intent": "邮差缩短与对方的距离；邮差与信件发生一次接触/交付",
+      "camera": {
+        "cues": [
+          {
+            "id": "S02-cam",
+            "start_frame": 156,
+            "duration_frames": 101,
+            "mode": "fixed",
+            "position": {
+              "x": 160,
+              "y": 90
+            },
+            "zoom": 1
+          }
+        ]
+      },
+      "events": [
+        {
+          "id": "S02-interact-letter",
+          "kind": "interact",
+          "subject": "courier",
+          "start_frame": 164,
+          "duration_frames": 22,
+          "end_frame": 186,
+          "source_ref": "plan:shots[1].events[0]",
+          "interact": {
+            "prop": "letter",
+            "point": "take",
+            "action_id": "deliver",
+            "contact_frame": 174,
+            "stand_x": 192,
+            "point_world": {
+              "x": 182,
+              "y": 122
+            }
+          }
+        },
+        {
+          "id": "S02-state-letter",
+          "kind": "set_state",
+          "subject": "letter",
+          "start_frame": 174,
+          "duration_frames": 0,
+          "end_frame": 174,
+          "source_ref": "plan:shots[1].events[1]",
+          "state": {
+            "fields": [
+              {
+                "field": "state",
+                "value": "in_hand"
+              }
+            ]
+          }
+        },
+        {
+          "id": "S02-recover-courier",
+          "kind": "set_state",
+          "subject": "courier",
+          "start_frame": 188,
+          "duration_frames": 0,
+          "end_frame": 188,
+          "source_ref": "plan:shots[1].events[2]",
+          "state": {
+            "fields": [
+              {
+                "field": "action",
+                "value": "idle"
+              }
+            ]
+          }
+        }
+      ],
+      "tracks": [
+        {
+          "subject": "courier",
+          "kind": "actor",
+          "channels": [
+            {
+              "channel": "motion.x",
+              "keys": [
+                {
+                  "frame": 156,
+                  "value": 192,
+                  "interp": "hold"
+                }
+              ]
+            },
+            {
+              "channel": "motion.y",
+              "keys": [
+                {
+                  "frame": 156,
+                  "value": 139,
+                  "interp": "hold"
+                }
+              ]
+            },
+            {
+              "channel": "action",
+              "keys": [
+                {
+                  "frame": 156,
+                  "value": "idle",
+                  "interp": "step"
+                },
+                {
+                  "frame": 164,
+                  "value": "deliver",
+                  "interp": "step"
+                },
+                {
+                  "frame": 186,
+                  "value": "idle",
+                  "interp": "step"
+                },
+                {
+                  "frame": 188,
+                  "value": "idle",
+                  "interp": "step"
+                }
+              ]
+            },
+            {
+              "channel": "facing",
+              "keys": [
+                {
+                  "frame": 156,
+                  "value": "left",
+                  "interp": "step"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "letter",
+          "kind": "prop",
+          "channels": [
+            {
+              "channel": "state.signal",
+              "keys": [
+                {
+                  "frame": 156,
+                  "value": "idle",
+                  "interp": "step"
+                }
+              ]
+            },
+            {
+              "channel": "state.state",
+              "keys": [
+                {
+                  "frame": 156,
+                  "value": "idle",
+                  "interp": "step"
+                },
+                {
+                  "frame": 174,
+                  "value": "in_hand",
+                  "interp": "step"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "S03",
+      "scene_id": "SC1",
+      "start_frame": 257,
+      "end_frame": 360,
+      "intent": "等待者把视线转向信件；等待者保持当前状态一小段时间",
+      "camera": {
+        "cues": [
+          {
+            "id": "S03-cam",
+            "start_frame": 257,
+            "duration_frames": 103,
+            "mode": "close_up",
+            "position": {
+              "x": 138,
+              "y": 119
+            },
+            "zoom": 2
+          }
+        ]
+      },
+      "events": [],
+      "tracks": [
+        {
+          "subject": "courier",
+          "kind": "actor",
+          "channels": [
+            {
+              "channel": "motion.x",
+              "keys": [
+                {
+                  "frame": 257,
+                  "value": 192,
+                  "interp": "hold"
+                }
+              ]
+            },
+            {
+              "channel": "motion.y",
+              "keys": [
+                {
+                  "frame": 257,
+                  "value": 139,
+                  "interp": "hold"
+                }
+              ]
+            },
+            {
+              "channel": "action",
+              "keys": [
+                {
+                  "frame": 257,
+                  "value": "idle",
+                  "interp": "step"
+                }
+              ]
+            },
+            {
+              "channel": "facing",
+              "keys": [
+                {
+                  "frame": 257,
+                  "value": "left",
+                  "interp": "step"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "letter",
+          "kind": "prop",
+          "channels": [
+            {
+              "channel": "state.signal",
+              "keys": [
+                {
+                  "frame": 257,
+                  "value": "in_hand",
+                  "interp": "step"
+                }
+              ]
+            },
+            {
+              "channel": "state.state",
+              "keys": [
+                {
+                  "frame": 257,
+                  "value": "in_hand",
+                  "interp": "step"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "timeline": {
+    "shot_order": [
+      "S01",
+      "S02",
+      "S03"
+    ],
+    "total_frames": 360
+  },
+  "sync": [
+    {
+      "id": "sync-cut-S02",
+      "frame": 156,
+      "kind": "cut",
+      "subjects": [
+        "camera"
+      ],
+      "note": "镜头 'S02' 的硬切入口"
+    },
+    {
+      "id": "sync-contact-S02-interact-letter",
+      "frame": 174,
+      "kind": "contact",
+      "subjects": [
+        "courier",
+        "letter"
+      ],
+      "note": "contact_frame = interact.start(164) + deliver.contact_frame(10) = 174；stand_x = point_world(182) - contact_point.x(-10) = 192"
+    },
+    {
+      "id": "sync-state-S02-state-letter",
+      "frame": 174,
+      "kind": "state",
+      "subjects": [
+        "letter"
+      ],
+      "note": "set_state state='in_hand' @S02"
+    },
+    {
+      "id": "sync-state-S02-recover-courier",
+      "frame": 188,
+      "kind": "state",
+      "subjects": [
+        "courier"
+      ],
+      "note": "set_state action='idle' @S02"
+    },
+    {
+      "id": "sync-cut-S03",
+      "frame": 257,
+      "kind": "cut",
+      "subjects": [
+        "camera"
+      ],
+      "note": "镜头 'S03' 的硬切入口"
+    }
+  ],
+  "render": {
+    "renderer": "godot-2d",
+    "engine": {
+      "name": "godot",
+      "version": "4.7.2",
+      "binary": "E:\\AnimationLab\\tools\\Godot\\Godot_v4.7.2-stable_win64_console.exe",
+      "project_path": "E:\\AnimationLab\\projects\\godot-asset-lab"
+    },
+    "spec": {
+      "width": 320,
+      "height": 180,
+      "fps": 30,
+      "frame_range": {
+        "start": 0,
+        "end": 360
+      },
+      "pixel_format": "RGBA8",
+      "texture_filter": "nearest",
+      "scale_mode": "integer"
+    },
+    "output": {
+      "root": "E:\\AnimationLab\\renders\\last-letter-sprint2\\frames",
+      "format": "png",
+      "pattern": "frame%08d.png"
+    },
+    "determinism": {
+      "double_run": true,
+      "compare": "sha256"
+    },
+    "quality_profile": "quality-profile-pixel-animation-v1"
+  }
+}
