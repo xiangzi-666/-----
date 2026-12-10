@@ -120,6 +120,13 @@ n8n 仍按 `POST /internal/stages/<stage>` 顺序推进，Body 为 `{id, dispatc
 
 失败尝试 `d3b3346b-adb5-4106-ad74-1aa2bad5a81b` 只保留 job 目录与失败报告，未生成可交付成片，不参与验收。
 
+### 5.4 模型接入一致性
+
+- 本地模型服务 `http://127.0.0.1:18080/v1` 已加载 `qwen3-4b-instruct`，`GET /v1/models` 返回 200。
+- 本轮两条正式验收均以 `directorModel=none` 运行，导演只走确定性阶段，不发起模型调用；因此不存在“配置某模型但实际调用另一模型”的偏差。
+- Studio `/api/settings` 当前 `director/reviewer/voice` 均为 `configured=false`；quality 的语义/艺术评审因此保持 `MODEL_NOT_CONFIGURED`、`semantic.status=blocked`，不影响 L1 技术门，但不能替代九维人工/多模态评审。
+- 若要开启语义评审，需要绑定支持图像/视频输入的多模态模型；`qwen3-4b-instruct` 是文本模型，不能直接承担画面语义评分。
+
 ## 6. 测试与证据
 
 - `node --test studio/plan-timeline.test.mjs`：3 tests / 3 pass / 0 fail。
