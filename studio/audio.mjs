@@ -89,7 +89,7 @@ export function timelineAnchors(dsl, { fps = DEFAULTS.fps, frames } = {}) {
  * 从导演 plan + timeline 提取同一口径的时间锚点（plan 模式没有 DSL）。
  * 事件帧是镜头内相对帧，这里统一换算成整片绝对帧；镜头边界取 timeline.json。
  */
-export function timelineAnchorsFromPlan(plan, timeline, { fps = DEFAULTS.fps } = {}) {
+export function timelineAnchorsFromPlan(plan, timeline, { fps = DEFAULTS.fps, binding = null } = {}) {
   if (!timeline?.shots?.length) throw new Error('导演时间线缺少 shots，无法排配音');
   if (!plan?.shots?.length) throw new Error('导演方案缺少 shots，无法排配音');
   const shots = timeline.shots.map((shot, index) => {
@@ -100,14 +100,18 @@ export function timelineAnchorsFromPlan(plan, timeline, { fps = DEFAULTS.fps } =
   const events = [];
   for (const shot of shots) {
     const shotPlan = plan.shots.find(item => item.id === shot.id);
-    for (const [eventIndex, event] of (shotPlan?.events ?? []).entries()) {
-      const startFrame = shot.startFrame + Number(event.startFrame ?? 0);
-      const endFrame = Math.min(shot.endFrame, startFrame + Math.max(0, Number(event.durationFrames ?? 0)));
+    // 正式链路的事件在 binding.event_map（plan 本体只保留镜头叙述），两边字段名也不同。
+    const sourceEvents = binding?.event_map?.[shot.id] ?? shotPlan?.events ?? [];
+    for (const [eventIndex, event] of sourceEvents.entries()) {
+      const startFrame = shot.startFrame + Number(event.startFrame ?? event.start_frame ?? 0);
+      const duration = Number(event.durationFrames ?? event.duration_frames ?? 0);
+      const endFrame = Math.min(shot.endFrame, startFrame + Math.max(0, duration));
       events.push({
         id: event.id ?? `${shot.id}-event-${eventIndex + 1}`, shotId: shot.id, shotIndex: shot.index,
         type: event.type, subject: event.subject ?? null, target: event.target ?? null,
         point: event.point ?? null, kind: classify(event), state: event.state ?? null,
         startFrame, endFrame, start: startFrame / fps, end: endFrame / fps,
+        intent: event.intent ?? '',
       });
     }
   }

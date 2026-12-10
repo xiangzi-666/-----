@@ -205,7 +205,11 @@ export function createPipeline({ runtime, project, urls, key, lookup, telemetry 
     });
     if (planned) {
       const directorPlan = await read(job.id, 'plan.json');
-      return timelineAnchorsFromPlan(directorPlan, planned, { fps: planned.fps ?? plan.fps ?? 30 });
+      const binding = await read(job.id, 'binding.json').catch(error => {
+        if (error.code !== 'ENOENT') throw error;
+        return null;
+      });
+      return timelineAnchorsFromPlan(directorPlan, planned, { fps: planned.fps ?? plan.fps ?? 30, binding });
     }
     const dsl = await read(job.id, 'dsl.json').catch(error => {
       if (error.code !== 'ENOENT') throw error;

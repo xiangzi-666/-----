@@ -40,3 +40,15 @@ test('plan 时间锚点：缺 shots 时拒绝，不返回空锚点', () => {
   assert.throws(() => timelineAnchorsFromPlan({ shots: [] }, timeline), /缺少 shots/);
   assert.throws(() => timelineAnchorsFromPlan(plan, { shots: [] }), /缺少 shots/);
 });
+
+test('plan 时间锚点：正式链路从 binding.event_map 取事件（下划线字段）', () => {
+  const binding = { event_map: {
+    S01: [{ id: 'move-1', type: 'move', subject: 'courier', start_frame: 2, duration_frames: 20 }],
+    S02: [{ id: 'interact-1', type: 'interact', subject: 'courier', target: 'letter', point: 'take', kind: 'pull', start_frame: 8, duration_frames: 22 }],
+  } };
+  const anchors = timelineAnchorsFromPlan(plan, timeline, { fps: 30, binding });
+  assert.equal(anchors.events.length, 2);
+  assert.equal(anchors.events[0].startFrame, 2);
+  assert.equal(anchors.events[1].startFrame, 68);
+  assert.equal(anchors.events[1].kind, 'contact');
+});
