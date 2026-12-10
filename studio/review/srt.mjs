@@ -109,17 +109,25 @@ function issue({ basis, severity, kind, description, suggestion, evidence, locat
  * 把字幕与"预期台词 + 时间锚点"做配对。锚点优先取用户在制作台显式填写的 starts，
  * 其次取 job.input.subtitleAnchors / 任务目录 subtitle-anchors.json；都没有时只做存在性与覆盖率判定。
  *
+ * line-anchor/1：容差按台词类型分开——action_sync 用 toleranceMs（默认 1000ms，RULE-SYNC）；
+ * dialogue/narration 用 shotToleranceMs（镜头/帧锚点容差）；不做统一 eventId 门禁。
+ * subtitlePolicy = 'off' 时只做配对与 orphan 检查，不做覆盖率；designed_pause 不应出现在 expected 里。
+ *
  * @param {object} args
  * @param {Array} args.cues
- * @param {Array<{line:number,text:string,expectedStart?:number,expectedEnd?:number,eventId?:string,shotId?:string,source?:string}>} args.expected
+ * @param {Array<{line:number,text:string,expectedStart?:number,expectedEnd?:number,eventId?:string,shotId?:string,kind?:string,toleranceMs?:number,source?:string}>} args.expected
  * @param {number} args.fps
  * @param {number} args.duration 秒
  * @param {object|null} args.subtitlePresence {present:boolean, source:'burned_srt'|'external_srt'|'subtitle_stream'|'none', burnIn:boolean}
- * @param {number} args.toleranceMs 语义事件对齐容差
+ * @param {number} args.toleranceMs 语义事件对齐容差（action_sync 默认）
+ * @param {number} args.shotToleranceMs dialogue/narration 镜头容差（默认 700ms）
+ * @param {'full'|'dialogue_only'|'intent_only'|'off'|null} args.subtitlePolicy 项目字幕策略；null 保持旧行为
+ * @param {boolean} args.checkOrphans 是否把"未匹配任何预期台词的字幕条"记为 orphan（默认关，保持兼容）
  */
 export function checkSubtitleAndAnchors({
   cues, expected = [], fps = 30, duration = 0, subtitlePresence = { present: false, source: 'none', burnIn: false },
   toleranceMs = 1000, coverageMinRatio = 0.5, requireSubtitle = expected.length > 0,
+  shotToleranceMs = 700, subtitlePolicy = null, checkOrphans = false,
 }) {
   const issues = [];
   const reused = [];
@@ -165,18 +173,28 @@ export function checkSubtitleAndAnchors({
     matchedCueIndexes.add(index);
     matched.push({ line: item.line, cueIndex: index, start: cue.start, text: cue.text });
     if (item.expectedStart == null) continue;
+    // line-anchor/1：容差按台词类型取值。basis 兼容旧数据：无 kind（事件锚点语义）仍记 RULE-SYNC，
+    // 显式 dialogue/narration 属于镜头容差判定，记 RULE-SUB。
+    const itemTolerance = item.toleranceMs != null ? item.toleranceMs
+      : item.kind === 'action_sync' ? toleranceMs
+      : item.kind === 'dialogue' || item.kind === 'narration' ? shotToleranceMs
+      : toleranceMs;
+    const basis = item.kind === 'dialogue' || item.kind === 'narration' ? 'RULE-SUB' : 'RULE-SYNC';
     const drift = cue.start - Math.round(item.expectedStart * 1000);
-    if (Math.abs(drift) > toleranceMs) {
+    if (Math.abs(drift) > itemTolerance) {
       const shot = item.shotId ?? null;
       issues.push(issue({
-        basis: 'RULE-SYNC', severity: 'critical', kind: 'event_anchor',
-        description: `第 ${item.line + 1} 句「${item.text}」字幕出现在 ${(cue.start / 1000).toFixed(2)}s，`
-          + `但对应动作/事件在 ${Number(item.expectedStart).toFixed(2)}s，错位 ${(Math.abs(drift) / 1000).toFixed(2)}s。`,
-        suggestion: '按事件真实发生时刻重排台词并重新配音/烧录；必要时缩短前一句或插入停顿。',
+        basis, severity: 'critical', kind: 'event_anchor',
+        description: `第 ${item.line + 1} 句${item.kind ? `（${item.kind}）` : ''}「${item.text}」字幕出现在 ${(cue.start / 1000).toFixed(2)}s，`
+          + `但对应锚点在 ${Number(item.expectedStart).toFixed(2)}s，错位 ${(Math.abs(drift) / 1000).toFixed(2)}s（容差 ${(itemTolerance / 1000).toFixed(2)}s）。`,
+        suggestion: item.kind === 'action_sync'
+          ? '按事件真实发生时刻重排台词并重新配音/烧录；必要时缩短前一句或插入停顿。'
+          : '按镜头/帧锚点核对台词起点；若是设计留白请显式声明 designed_pause。',
         evidence: {
           line: item.line, text: item.text, drift_ms: drift,
           expected_start_ms: Math.round(item.expectedStart * 1000), actual_start_ms: cue.start,
-          tolerance_ms: toleranceMs, event_id: item.eventId ?? null, anchor_source: item.source ?? 'unknown',
+          tolerance_ms: itemTolerance, line_kind: item.kind ?? null,
+          event_id: item.eventId ?? null, anchor_source: item.source ?? 'unknown',
         },
         location: {
           time_start_ms: cue.start, time_end_ms: cue.end,
@@ -190,8 +208,24 @@ export function checkSubtitleAndAnchors({
     }
   }
 
-  // 覆盖率只在有台词时判断；烧录字幕的视觉存在性不做 OCR，按来源+时间轴记账。
-  if (expected.length && duration > 0) {
+  // line-anchor/1：orphan 字幕（出现在成片里却不属于任何预期台词）默认只在显式开启时记 issue。
+  if (checkOrphans && subtitlePolicy !== 'off' && expected.length) {
+    for (const [cueIndex, cue] of cues.entries()) {
+      if (matchedCueIndexes.has(cueIndex)) continue;
+      issues.push(issue({
+        basis: 'RULE-SUB', severity: 'major', kind: 'orphan',
+        description: `字幕条「${cue.text}」(${(cue.start / 1000).toFixed(2)}s) 没有对应任何预期台词，疑似错配或占位字幕。`,
+        suggestion: '核对字幕来源；禁止用无意义字幕凑覆盖率。',
+        evidence: { cue_index: cueIndex, text: cue.text, subtitle_source: subtitlePresence.source, policy: subtitlePolicy ?? 'unknown' },
+        location: { time_start_ms: cue.start, time_end_ms: cue.end, track: 'subtitle' },
+        confidence: 0.9,
+      }));
+    }
+  }
+
+  // 覆盖率只在有台词时判断；subtitle_policy=off 时成片本就不带字幕，不做覆盖率与空档判定。
+  // 空档是否合法由设计留白（designed_pause）声明决定，不设跨作品统一覆盖率。
+  if (expected.length && duration > 0 && subtitlePolicy !== 'off') {
     const report = coverage(cues, duration);
     if (report.ratio < coverageMinRatio) {
       issues.push(issue({
@@ -206,5 +240,6 @@ export function checkSubtitleAndAnchors({
       }));
     }
   }
-  return { issues, matched, unmatched, coverage: expected.length && duration > 0 ? coverage(cues, duration) : null };
+  return { issues, matched, unmatched,
+    coverage: expected.length && duration > 0 && subtitlePolicy !== 'off' ? coverage(cues, duration) : null };
 }
