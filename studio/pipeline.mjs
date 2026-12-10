@@ -9,7 +9,7 @@ import {
 } from './audio.mjs';
 import { requestPlan } from './directorClient.mjs';
 import { synthesizeAll } from './audio-tts.mjs';
-import { ensureAudioAssets, hash as digest } from './audio-sfx.mjs';
+import { ensureAudioAssets, hash as digest, resolveLocalAudioAsset, voiceFirstMixConfig } from './audio-sfx.mjs';
 import { buildReviewRequest, reviewProduction } from './review/index.mjs';
 import { profileFor, validateDsl } from './safe-area.mjs';
 import { createExecutionLayer } from './execution/index.mjs';
@@ -359,19 +359,24 @@ export function createPipeline({ runtime, project, urls, key, lookup, telemetry 
 
     const sound = planSound({ timeline, duration, library, designedSilence: designedIntervals,
       stepSeconds: job.input.soundDesign?.stepSeconds ?? DEFAULTS.stepSeconds });
-    const inputs = [{ path: `audio/${job.id}.wav`, volume: 1, offset: 0 }];
+    const mixConfig = voiceFirstMixConfig(job.input.soundDesign, entries.some(entry => entry.kind !== 'designed_pause'));
+    const inputs = [{ path: `audio/${job.id}.wav`, volume: mixConfig.voiceVolume, offset: 0 }];
     for (const layer of sound.layers) {
-      const asset = library[layer.asset];
+      const overrideRef = job.input.soundDesign?.sfxOverrides?.[layer.asset] ?? null;
+      const asset = overrideRef ? await resolveLocalAudioAsset(join(runtime, 'video'), overrideRef, library) : library[layer.asset];
       if (!asset) throw new Error(`音效库缺少 ${layer.asset}`);
-      inputs.push({ path: asset.path, volume: layer.volume, offset: layer.at });
+      inputs.push({ path: asset.path, volume: Number((layer.volume * mixConfig.sfxVolume).toFixed(3)), offset: layer.at });
     }
     if (job.input.soundDesign?.ambience !== false) {
-      inputs.push({ path: library['ambience/platform-dusk'].path, volume: sound.ambience.volume, offset: 0,
+      const ambRef = job.input.soundDesign?.ambienceAsset ?? 'ambience/platform-dusk';
+      const ambAsset = await resolveLocalAudioAsset(join(runtime, 'video'), ambRef, library);
+      inputs.push({ path: ambAsset.path, volume: mixConfig.ambienceVolume, offset: 0,
         fade_in: sound.ambience.fadeIn, fade_out: sound.ambience.fadeOut });
     }
-    // BGM：本地合法资产（原创合成音乐床），音量默认 0.6，不压人声；可通过 soundDesign.bgmVolume 调整。
-    if (job.input.soundDesign?.bgm !== false && library['bgm/letter-winter']) {
-      inputs.push({ path: library['bgm/letter-winter'].path, volume: job.input.soundDesign?.bgmVolume ?? 0.6, offset: 0,
+    if (job.input.soundDesign?.bgm !== false && (job.input.soundDesign?.bgmAsset || library['bgm/letter-winter'])) {
+      const bgmRef = job.input.soundDesign?.bgmAsset ?? 'bgm/letter-winter';
+      const bgmAsset = await resolveLocalAudioAsset(join(runtime, 'video'), bgmRef, library);
+      inputs.push({ path: bgmAsset.path, volume: mixConfig.bgmVolume, offset: 0,
         fade_in: 1.2, fade_out: 1.5 });
     }
     if (inputs.length > 32) throw new Error(`混音层数 ${inputs.length} 超过视频服务的 32 层上限`);
@@ -413,7 +418,7 @@ export function createPipeline({ runtime, project, urls, key, lookup, telemetry 
       cues: scheduled.cues, infoCues: [],
       subtitle: { policy: subtitlePolicy, parts: subtitle.parts, denominator: subtitle.denominator, notes: subtitle.notes ?? [] },
       designedSilence: { intervals: designedIntervals, totalSeconds: Number(designedIntervals.reduce((sum, item) => sum + item.duration, 0).toFixed(3)) },
-      mix: { path: mixPath, layers: inputs, library: Object.fromEntries(Object.entries(library).map(([id, entry]) =>
+      mix: { path: mixPath, voiceFirst: mixConfig.voiceFirst, volumes: mixConfig, layers: inputs, library: Object.fromEntries(Object.entries(library).map(([id, entry]) =>
         [id, { path: entry.path, sha256: entry.sha256, source: entry.source, license: entry.license, duration: entry.duration }])) },
       keyTimes: keyTimes({ timeline, cues: scheduled.cues, library, sound }),
       issues: scheduled.issues, overflows: scheduled.overflows, coverage, audit,

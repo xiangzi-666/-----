@@ -261,6 +261,9 @@ export function createReviewDesk({ db, runtime, project, state, readJob, commitJ
         eligible: review.releaseEligible === true && technical.status === 'pass' && review.artStatus !== 'fail',
         studioEligible: review.releaseEligible === true,
         blockers: [...new Set(blockers)],
+        exportAllowed: review.releaseEligible === true && technical.status === 'pass' && review.artStatus !== 'fail',
+        publishAllowed: false,
+        publishReason: '本地人工创作模式不自动取得抖音发布资格',
         automaticPublication: false,
         manualExport: true,
         note: '发布未启用自动执行；批准后仅允许手动导出，且导出文件必须与审核 SHA 一致。',
@@ -282,7 +285,7 @@ export function createReviewDesk({ db, runtime, project, state, readJob, commitJ
           artifactSha256: task.input?.artifact_sha256 ?? null, batch: task.input?.job_batch ?? null })),
       },
       capabilities: {
-        annotation: true, decisions: ['approved', 'rejected'], rework: ['durationFrames', 'move', 'pacing', 'camera', 'propState'],
+        annotation: true, decisions: ['approved', 'rejected'], rework: ['durationFrames', 'move', 'pacing', 'camera', 'propState', 'action', 'assetReplace', 'lines', 'subtitlePolicy', 'pause'],
         renderScope: 'full-film', voiceReuse: 'per-line', manualExport: true, autoPublish: false,
         notes: [
           '镜头返工只生成子方案，父方案与父成片保留。',
@@ -483,6 +486,7 @@ export function createReviewDesk({ db, runtime, project, state, readJob, commitJ
     const instruction = clip(input.instruction ?? '', 1000);
     const mode = ['manual', 'director', 'auto'].includes(input.mode) ? input.mode : 'manual';
     const changes = input.changes && typeof input.changes === 'object' ? input.changes : {};
+    const audioChanges = input.audioChanges && typeof input.audioChanges === 'object' ? input.audioChanges : null;
 
     if (mode !== 'manual') {
       if (!plan.directorTaskId) {
@@ -493,7 +497,7 @@ export function createReviewDesk({ db, runtime, project, state, readJob, commitJ
         return requestDirectorRework({ job, plan, finalValue, shotId, instruction, input });
       }
     }
-    const requestId = sha256(canonical({ parentPlanId: plan.id, shotId, changes, instruction })).slice(0, 24);
+    const requestId = sha256(canonical({ parentPlanId: plan.id, shotId, changes, audioChanges, instruction })).slice(0, 24);
     const existing = listRecords(db, 'plan_versions').find(item => item.projectId === plan.projectId && item.rework?.requestId === requestId);
     if (existing) return { plan: existing, report: existing.rework?.report ?? null, reused: true, desk: await desk(jobId) };
     let computed;
@@ -508,7 +512,7 @@ export function createReviewDesk({ db, runtime, project, state, readJob, commitJ
       schema: 'studio.rework/1', requestId, source: 'manual-structured',
       parentPlanId: plan.id, parentVersionNo: plan.versionNo, parentJobId: job.id,
       parentFinal: { sha256: finalValue.sha256, bytes: finalValue.bytes, batch: job.batch ?? 1 },
-      targetShotId: shotId, instruction,
+      targetShotId: shotId, instruction, audioChanges,
       changes: computed.report.changes, impact: computed.report.impact,
       otherShotsUnchanged: computed.report.otherShotsUnchanged,
       parentUntouched: true,
@@ -608,14 +612,21 @@ export function createReviewDesk({ db, runtime, project, state, readJob, commitJ
     }
     const delta = Number(plan.rework?.report?.frameDelta ?? 0);
     const starts = delta === 0 && Array.isArray(parent.input?.starts) ? parent.input.starts : [];
+    const ac = plan.rework?.audioChanges ?? {};
+    const nextLines = Array.isArray(ac.lines) ? ac.lines : (typeof ac.script === 'string' ? ac.script.split(/\r?\n/).filter(Boolean) : null);
+    const nextScript = nextLines ? nextLines.map(item => typeof item === 'string' ? item : (item.text ?? '')).join('\n') : (parent.input?.lines ?? []).join('\n');
     const created = await startJob({
-      brief: parent.input?.brief ?? '', script: (parent.input?.lines ?? []).join('\n'),
+      brief: parent.input?.brief ?? '', script: nextScript,
+      ...(nextLines ? { lines: nextLines } : {}),
+      ...(ac.subtitlePolicy ? { subtitlePolicy: ac.subtitlePolicy } : (parent.input?.subtitlePolicy ? { subtitlePolicy: parent.input.subtitlePolicy } : {})),
+      ...(ac.voiceMap ? { voiceMap: ac.voiceMap } : (parent.input?.voiceMap ? { voiceMap: parent.input.voiceMap } : {})),
+      ...(ac.soundDesign ? { soundDesign: ac.soundDesign } : (parent.input?.soundDesign ? { soundDesign: parent.input.soundDesign } : {})),
       scriptVersionId: plan.scriptVersionId ?? parent.input?.scriptVersionId ?? null,
       projectId: plan.projectId, planVersionId: plan.id, dsl: plan.dsl, mode: 'import',
       assets: parent.input?.assets ?? [], outputLayout: parent.input?.outputLayout ?? 'native',
       voice: parent.input?.voice ?? '', voiceSample: parent.input?.voiceSample?.id ?? null,
       tones: parent.input?.tones ?? [], starts,
-      designSilence: parent.input?.designSilence ?? [],
+      designSilence: Array.isArray(ac.designSilence) ? ac.designSilence : (parent.input?.designSilence ?? []),
       idempotencyKey: `rework-produce:${plan.id}:${parent.id}`,
       reworkOfJobId: parent.id, reworkPlanId: plan.id, voiceParentJobId: parent.id, rework: plan.rework,
       author: input.author ?? 'human.reviewer',
@@ -688,6 +699,37 @@ export function createReviewDesk({ db, runtime, project, state, readJob, commitJ
   async function exportFinal(jobId, input = {}) {
     const deskValue = await desk(jobId);
     if (!deskValue.artifact) throw fail(409, '没有真实成片，不能导出', 'NO_FINAL_ARTIFACT');
+    const isDraft = input.mode === 'draft';
+    if (isDraft) {
+      const job = readJob(jobId);
+      const exportId = randomUUID();
+      const projectId = job.input?.projectId ?? 'unlinked';
+      const versionLabel = deskValue.refs.versionLabel ?? 'unversioned';
+      const folder = join(runtime, 'exports', projectId, versionLabel, 'drafts');
+      await mkdir(folder, { recursive: true });
+      const name = `DRAFT-PREVIEW-${jobId}-b${deskValue.job.batch}-${deskValue.artifact.sha256.slice(0, 12)}.mp4`;
+      const destination = join(folder, name);
+      await copyFile(join(runtime, 'video', 'videos', `${jobId}.mp4`), destination);
+      const info = await stat(destination);
+      const exportedSha = await artifactSha(destination, info);
+      const receipt = {
+        schema: 'studio.export-receipt/1', exportId, exportKind: 'draft_preview', draft: true, approved: false,
+        warning: '未审核预览草稿，不可作为正式审核成片使用',
+        exportedAt: now(), exportedBy: clip(input.author ?? 'human.reviewer', 100),
+        jobId, projectId, versionId: deskValue.refs.planVersionId, versionNo: deskValue.refs.versionNo,
+        batch: deskValue.job.batch,
+        file: `exports/${projectId}/${versionLabel}/drafts/${name}`,
+        artifact: { sha256: exportedSha, bytes: info.size },
+      };
+      const next = readJob(jobId);
+      next.reviewDesk = next.reviewDesk ?? {};
+      next.reviewDesk.exports = [...(next.reviewDesk.exports ?? []), receipt];
+      commitJob(next, next.rev, [{
+        type: 'review.draft_exported', projectId: next.input?.projectId ?? null, jobId,
+        actor: receipt.exportedBy, detail: { exportId, sha256: exportedSha, draft: true },
+      }]);
+      return { receipt, downloadUrl: `/api/review/exports/${exportId}/file`, desk: await desk(jobId) };
+    }
     if (deskValue.human.status !== 'approved' || deskValue.human.authority !== 'ops.w5.confirm' || !deskValue.human.bound) {
       throw fail(409, '人工审核尚未通过 Ops W5 权威确认，不能导出', 'HUMAN_NOT_APPROVED');
     }
@@ -719,8 +761,30 @@ export function createReviewDesk({ db, runtime, project, state, readJob, commitJ
     if (exportedSha !== currentSha) {
       throw fail(500, `导出复制校验失败：落盘 SHA ${exportedSha.slice(0, 12)} 与审核 SHA ${currentSha.slice(0, 12)} 不一致`, 'EXPORT_COPY_MISMATCH');
     }
+    const sidecars = {};
+    const srtSrc = join(runtime, 'video', 'subtitles', `${jobId}.srt`);
+    if (await stat(srtSrc).then(s => s.isFile(), () => false)) {
+      const srtName = `${jobId}-b${deskValue.job.batch}.srt`;
+      await copyFile(srtSrc, join(folder, srtName));
+      sidecars.srt = `exports/${projectId}/${versionLabel}/${srtName}`;
+    }
+    if (input.includeScript !== false && Array.isArray(job.input?.lines) && job.input.lines.length) {
+      const scriptName = `${jobId}-b${deskValue.job.batch}-script.txt`;
+      const scriptText = job.input.lines.map(item => typeof item === 'string' ? item : (item.text ?? '')).join('\n');
+      await writeFile(join(folder, scriptName), scriptText, 'utf8');
+      sidecars.script = `exports/${projectId}/${versionLabel}/${scriptName}`;
+    }
+    const planRefId = job.input?.planVersionId ?? deskValue.refs?.planId ?? deskValue.refs?.planVersionId ?? null;
+    if (input.includePlan !== false && planRefId) {
+      const planRec = getRecord(db, 'plan_versions', planRefId);
+      if (planRec) {
+        const planName = `${jobId}-b${deskValue.job.batch}-plan.json`;
+        await writeFile(join(folder, planName), JSON.stringify({ plan: planRec.plan ?? null, dsl: planRec.dsl ?? null }, null, 2), 'utf8');
+        sidecars.plan = `exports/${projectId}/${versionLabel}/${planName}`;
+      }
+    }
     const receipt = {
-      schema: 'studio.export-receipt/1', exportId, exportedAt: now(), exportedBy: clip(input.author ?? 'human.reviewer', 100),
+      schema: 'studio.export-receipt/1', exportId, exportKind: 'approved_final', draft: false, approved: true, sidecars, exportedAt: now(), exportedBy: clip(input.author ?? 'human.reviewer', 100),
       jobId, projectId, versionId: deskValue.refs.versionId, versionNo: deskValue.refs.versionNo,
       batch: deskValue.job.batch, file: `exports/${projectId}/${versionLabel}/${name}`,
       artifact: { sha256: currentSha, bytes: info.size, path: `video/videos/${jobId}.mp4`, mtime: deskValue.artifact.mtime },

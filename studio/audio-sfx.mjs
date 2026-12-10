@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 // 轻量音效与环境底噪全部由本文件按固定参数合成，属项目原创资产。
@@ -214,4 +214,99 @@ export async function ensureAudioAssets({ directory, duration, gaps = [] }) {
   const index = { schema: 'audio-index/1', generator: SOURCE, seed: SEED, rate: RATE, entries };
   await writeFile(join(directory, 'audio', 'audio-index.json'), JSON.stringify(index, null, 2));
   return entries;
+}
+
+
+const ALLOWED_LOCAL_EXT = new Set(['.wav', '.mp3', '.ogg', '.flac', '.m4a']);
+
+/**
+ * 列出本地合法音频资源（内置原创合成 + <directory>/audio/library 下的本地合法音频）。
+ */
+export async function listLocalAudioLibrary(directory) {
+  const items = [
+    ...Object.entries(KINDS).map(([id, spec]) => ({
+      id, kind: 'sfx', path: `audio/sfx/${spec.file}`, source: SOURCE, license: LICENSE, purpose: spec.purpose, builtin: true,
+    })),
+    { id: 'ambience/platform-dusk', kind: 'ambience', path: 'audio/sfx/ambience.wav', source: `${SOURCE}#ambience`, license: LICENSE, purpose: '黄昏检修平台环境底噪（原创合成）', builtin: true },
+    { id: 'bgm/letter-winter', kind: 'bgm', path: 'audio/sfx/bgm.wav', source: `${SOURCE}#bgm`, license: LICENSE, purpose: '冬季信件音乐床（原创合成，C-G-Am-F 慢琶音）', builtin: true },
+  ];
+  const libDir = join(directory, 'audio', 'library');
+  try {
+    const entries = await readdir(libDir, { withFileTypes: true });
+    for (const entry of entries) {
+      if (!entry.isFile()) continue;
+      const dot = entry.name.lastIndexOf('.');
+      const ext = dot >= 0 ? entry.name.slice(dot).toLowerCase() : '';
+      if (!ALLOWED_LOCAL_EXT.has(ext)) continue;
+      const relPath = `audio/library/${entry.name}`;
+      const info = await stat(join(libDir, entry.name));
+      items.push({
+        id: `local/${entry.name}`,
+        kind: entry.name.toLowerCase().includes('bgm') ? 'bgm' : entry.name.toLowerCase().includes('amb') ? 'ambience' : 'sfx',
+        path: relPath,
+        bytes: info.size,
+        source: 'local-library',
+        license: '用户本地合法音频资源',
+        purpose: entry.name,
+        builtin: false,
+      });
+    }
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+  }
+  return items;
+}
+
+/**
+ * 解析并校验本地合法音频资源（禁止路径穿越）。
+ */
+export async function resolveLocalAudioAsset(directory, ref, library = {}) {
+  if (!ref) return null;
+  if (library[ref]) return library[ref];
+  const text = String(ref).trim().replace(/\\/g, '/');
+  if (text.includes('..') || text.startsWith('/')) {
+    throw new Error(`非法音频资源路径「${ref}」：禁止越出本地音频目录`);
+  }
+  const normalized = text.startsWith('local/') ? `audio/library/${text.slice(6)}`
+    : text.startsWith('audio/library/') ? text
+    : `audio/library/${text}`;
+  const dot = normalized.lastIndexOf('.');
+  const ext = dot >= 0 ? normalized.slice(dot).toLowerCase() : '';
+  if (!ALLOWED_LOCAL_EXT.has(ext)) {
+    throw new Error(`音频资源「${ref}」格式不受支持，仅允许 ${[...ALLOWED_LOCAL_EXT].join('/')}`);
+  }
+  const abs = join(directory, normalized);
+  const info = await stat(abs).catch(() => null);
+  if (!info || !info.isFile()) {
+    throw new Error(`本地音频资源不存在：${normalized}`);
+  }
+  return {
+    id: ref,
+    path: normalized,
+    source: 'local-library',
+    license: '用户本地合法音频资源',
+    bytes: info.size,
+  };
+}
+
+/**
+ * 人声优先混音音量计算：有人声时自动压低 BGM 与环境音上限，保证人声清晰度。
+ */
+export function voiceFirstMixConfig(soundDesign = {}, hasVoice = true) {
+  const voiceFirst = soundDesign?.voiceFirst !== false;
+  const voiceVolume = Number.isFinite(Number(soundDesign?.voiceVolume)) ? Number(soundDesign.voiceVolume) : 1.0;
+  let bgmVolume = Number.isFinite(Number(soundDesign?.bgmVolume)) ? Number(soundDesign.bgmVolume) : (voiceFirst && hasVoice ? 0.4 : 0.6);
+  let ambienceVolume = Number.isFinite(Number(soundDesign?.ambienceVolume)) ? Number(soundDesign.ambienceVolume) : (voiceFirst && hasVoice ? 0.28 : 0.45);
+  const sfxVolume = Number.isFinite(Number(soundDesign?.sfxVolume)) ? Number(soundDesign.sfxVolume) : 0.85;
+  if (voiceFirst && hasVoice) {
+    bgmVolume = Math.min(bgmVolume, Math.max(0.15, voiceVolume * 0.45));
+    ambienceVolume = Math.min(ambienceVolume, Math.max(0.1, voiceVolume * 0.35));
+  }
+  return {
+    voiceFirst,
+    voiceVolume: Number(voiceVolume.toFixed(3)),
+    bgmVolume: Number(bgmVolume.toFixed(3)),
+    ambienceVolume: Number(ambienceVolume.toFixed(3)),
+    sfxVolume: Number(sfxVolume.toFixed(3)),
+  };
 }

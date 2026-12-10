@@ -13,6 +13,9 @@ import { modelApi, resolveAgentConfig, freezeModelSnapshot, getBinding } from '.
 import { modelMigrationApi } from './modelMigration.mjs';
 import { projectApi, productionPlanInput } from './projects.mjs';
 import { createReviewDesk } from './reviewDesk/index.mjs';
+import { getSupportedVoiceCapabilities } from './audio-tts.mjs';
+import { listLocalAudioLibrary } from './audio-sfx.mjs';
+import { workbenchAudioSummary } from './audio-workbench.mjs';
 import { directorApi } from './directorClient.mjs';
 import { assetCatalog, assetDetail, referenceView } from './resourceMeta.mjs';
 import { createStateModel } from './state.mjs';
@@ -1082,6 +1085,21 @@ async function handle(requestIn, response) {
   if (projectResult) return reply(projectResult.body, projectResult.status);
   const directorResult = await directorApi(method, path, payload);
   if (directorResult) return reply(directorResult.body, directorResult.status);
+
+  // ---- 音频工作台接口：支持音色、本地音频库、任务音频与字幕汇总 ----
+  if (method === 'GET' && path === '/api/audio/voices') {
+    return reply(getSupportedVoiceCapabilities());
+  }
+  if (method === 'GET' && path === '/api/audio/library') {
+    return reply({ items: await listLocalAudioLibrary(join(runtime, 'video')) });
+  }
+  const audioJobMatch = /^\/api\/audio\/jobs\/([a-f0-9-]{36})$/.exec(path);
+  if (audioJobMatch && method === 'GET') {
+    const job = readJob(audioJobMatch[1]);
+    if (!job) return reply({ error: '任务不存在' }, 404);
+    const summary = await workbenchAudioSummary(join(runtime, 'jobs', job.id));
+    return reply({ jobId: job.id, audio: summary, voices: getSupportedVoiceCapabilities() });
+  }
 
   // ---- 审片台：待审队列 / 批注 / 通过驳回 / 镜头返工 / 父子版本 / 手动导出 ----
   const reviewUrl = new URL(requestIn.url, 'http://127.0.0.1');

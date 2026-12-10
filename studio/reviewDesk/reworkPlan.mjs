@@ -293,11 +293,119 @@ function applyPropState(shot, change, changes) {
  * @param {{shotId:string, changes:object, instruction?:string, requestedBy?:string}} input
  * @returns {{dsl:object, report:object}}
  */
+
+const UNSUPPORTED_ENGINE_ACTIONS = new Set(['fly', 'teleport', 'set_state_facing', 'facing', 'jump_cut', 'dissolve', 'fade']);
+
+function applyAction(shot, change, scene, capabilities, changes) {
+  const eventId = change.eventId ? String(change.eventId).trim() : null;
+  const actionType = String(change.type ?? change.action ?? '').trim();
+  if (!actionType) throw reworkError(400, 'REWORK_ACTION_INVALID', '缺少动作类型 type/action');
+  if (UNSUPPORTED_ENGINE_ACTIONS.has(actionType) || !EVENT_TYPES.has(actionType)) {
+    throw reworkError(422, 'ENGINE_ACTION_UNSUPPORTED',
+      `引擎不支持动作「${actionType}」，仅支持 ${[...EVENT_TYPES].join(' / ')}`);
+  }
+  if (actionType === 'set_state' && change.state && typeof change.state === 'object' && 'facing' in change.state) {
+    throw reworkError(422, 'ENGINE_ACTION_UNSUPPORTED', '引擎能力契约禁止 set_state 修改 facing（actorFacingSetState=false）');
+  }
+  if (eventId) {
+    const existing = eventOf(shot, eventId);
+    if (existing) {
+      const before = clone(existing);
+      existing.type = actionType;
+      if (change.durationFrames !== undefined) {
+        if (!isInt(change.durationFrames) || change.durationFrames < 0) {
+          throw reworkError(400, 'REWORK_EVENT_DURATION', `事件 ${existing.id} 的 durationFrames 非法`);
+        }
+        existing.duration = change.durationFrames;
+      }
+      if (change.startFrame !== undefined) {
+        if (!isInt(change.startFrame) || change.startFrame < shot.start) {
+          throw reworkError(422, 'EVENT_OUT_OF_SHOT', `事件 ${existing.id} 起点超出镜头 ${shot.id}`);
+        }
+        existing.start = change.startFrame;
+      }
+      if (existing.start + existing.duration > shot.end) {
+        throw reworkError(422, 'EVENT_OUT_OF_SHOT', `事件 ${existing.id} 修改后越出镜头 ${shot.id}`);
+      }
+      if (change.to) existing.to = point(change.to, `事件 ${existing.id} 的 to`);
+      if (change.state && typeof change.state === 'object') existing.state = { ...(existing.state ?? {}), ...change.state };
+      if (change.point) existing.point = String(change.point);
+      if (change.facing) existing.facing = String(change.facing);
+      if (canonical(before) === canonical(existing)) return false;
+      changes.push({ field: 'action', eventId: existing.id, from: before, to: clone(existing) });
+      return true;
+    }
+  }
+  // 新增动作事件到目标镜头
+  const newId = eventId || `${shot.id}-act-${(shot.events?.length ?? 0) + 1}`;
+  const start = isInt(change.startFrame) ? change.startFrame : shot.start;
+  const duration = isInt(change.durationFrames) ? change.durationFrames : Math.min(24, Math.max(1, shot.end - start));
+  if (start < shot.start || start + duration > shot.end) {
+    throw reworkError(422, 'EVENT_OUT_OF_SHOT', `新增事件 ${newId} 不在镜头 ${shot.id} [${shot.start},${shot.end}] 内`);
+  }
+  const ev = { id: newId, type: actionType, subject: String(change.subject ?? ''), start, duration };
+  if (!ev.subject) throw reworkError(400, 'REWORK_SUBJECT_REQUIRED', `新增事件 ${newId} 缺少 subject`);
+  if (actionType === 'move') {
+    ev.to = point(change.to, `事件 ${newId} 的 to`);
+    if (scene?.bounds && (ev.to.x < scene.bounds.left || ev.to.x > scene.bounds.right)) {
+      throw reworkError(422, 'REWORK_TARGET_OUT_OF_SCENE', `事件 ${newId} 目标 x=${ev.to.x} 超出场景`);
+    }
+    if (change.facing) ev.facing = String(change.facing);
+  } else if (actionType === 'interact') {
+    if (!change.target) throw reworkError(400, 'REWORK_TARGET_REQUIRED', `interact 事件 ${newId} 缺少 target`);
+    ev.target = String(change.target);
+    if (change.point) ev.point = String(change.point);
+  } else if (actionType === 'set_state') {
+    if (!change.state || typeof change.state !== 'object') throw reworkError(400, 'REWORK_STATE_INVALID', `set_state 事件 ${newId} 缺少 state`);
+    ev.state = change.state;
+  }
+  shot.events = [...(shot.events ?? []), ev];
+  changes.push({ field: 'action', eventId: newId, from: null, to: clone(ev) });
+  return true;
+}
+
+function applyAssetReplace(dsl, change, assetIndex, changes) {
+  const fromRef = String(change.fromRef ?? '').trim();
+  const toRef = String(change.toRef ?? '').trim();
+  if (!fromRef || !toRef) throw reworkError(400, 'REWORK_ASSET_REQUIRED', 'assetReplace 需要 fromRef 与 toRef');
+  if (fromRef === toRef) return false;
+  if (assetIndex && typeof assetIndex === 'object') {
+    const items = Array.isArray(assetIndex.assets) ? assetIndex.assets : Array.isArray(assetIndex) ? assetIndex : Object.values(assetIndex);
+    const found = items.find(item => item?.ref === toRef || item?.id === toRef);
+    if (!found) throw reworkError(422, 'ASSET_NOT_IN_INDEX', `替换资产「${toRef}」不在资产索引中`);
+    const status = found.status ?? found.approvalStatus ?? (found.approved === true ? 'approved' : null);
+    if (status && status !== 'approved' && status !== 'ready') {
+      throw reworkError(422, 'ASSET_NOT_APPROVED', `资产「${toRef}」状态为 ${status}，未获生产批准`);
+    }
+    if (found.descriptorOnly === true || found.producible === false) {
+      throw reworkError(422, 'ASSET_NOT_PRODUCIBLE', `资产「${toRef}」仅为描述符，不可用于生产`);
+    }
+  }
+  let replaced = 0;
+  for (const bucket of ['actors', 'props', 'scenes']) {
+    for (const item of dsl[bucket] ?? []) {
+      if (item.asset === fromRef || item.ref === fromRef || item.assetRef === fromRef) {
+        if ('asset' in item) item.asset = toRef;
+        if ('ref' in item) item.ref = toRef;
+        if ('assetRef' in item) item.assetRef = toRef;
+        replaced += 1;
+      }
+    }
+  }
+  if (!replaced && Array.isArray(dsl.assets)) {
+    const idx = dsl.assets.indexOf(fromRef);
+    if (idx >= 0) { dsl.assets[idx] = toRef; replaced += 1; }
+  }
+  if (!replaced) throw reworkError(404, 'REWORK_ASSET_NOT_FOUND', `方案中未找到资产引用「${fromRef}」`);
+  changes.push({ field: 'assetReplace', from: fromRef, to: toRef, count: replaced });
+  return true;
+}
+
 export function planShotRework(dsl, input = {}) {
   const shotId = typeof input.shotId === 'string' ? input.shotId.trim() : '';
   if (!shotId) throw reworkError(400, 'REWORK_SHOT_REQUIRED', '缺少目标镜头 shotId');
   const changesInput = input.changes && typeof input.changes === 'object' ? input.changes : {};
-  const allowed = new Set(['durationFrames', 'move', 'pacing', 'camera', 'propState']);
+  const allowed = new Set(['durationFrames', 'move', 'pacing', 'camera', 'propState', 'action', 'assetReplace']);
   const unknown = Object.keys(changesInput).filter(key => !allowed.has(key));
   if (unknown.length) {
     throw reworkError(400, 'ENGINE_UNSUPPORTED_CHANGE',
@@ -328,6 +436,12 @@ export function planShotRework(dsl, input = {}) {
   }
   if (changesInput.propState && typeof changesInput.propState === 'object') {
     applyPropState(shot, changesInput.propState, changes);
+  }
+  if (changesInput.action && typeof changesInput.action === 'object') {
+    applyAction(shot, changesInput.action, scene, input.capabilities ?? null, changes);
+  }
+  if (changesInput.assetReplace && typeof changesInput.assetReplace === 'object') {
+    applyAssetReplace(next, changesInput.assetReplace, input.assetIndex ?? null, changes);
   }
   if (!changes.length) {
     throw reworkError(400, 'REWORK_NO_CHANGE', '没有产生任何实际修改，未创建子版本');

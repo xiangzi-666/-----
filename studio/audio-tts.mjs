@@ -177,3 +177,23 @@ export async function synthesizeAll({ entries, url, voiceMap, defaultVoice, mode
   }
   return { takes, report, model: model_ };
 }
+
+export const VOICE_PRESETS = [
+  { id: 'narrator_calm', label: '沉稳旁白（男）', instruction: '请用温和、克制的成年男声，语速偏慢，句间留半拍。', defaultSpeed: 0.95 },
+  { id: 'narrator_warm', label: '温和旁白（女）', instruction: '请用温暖、细腻的成年女声，清晰自然地讲述。', defaultSpeed: 1.0 },
+  { id: 'dialogue_young_male', label: '青年男声', instruction: '请用自然、诚恳的青年男声说话。', defaultSpeed: 1.0 },
+  { id: 'dialogue_young_female', label: '青年女声', instruction: '请用清亮、柔和的青年女声说话。', defaultSpeed: 1.0 },
+  { id: 'dialogue_elder_female', label: '长辈女声', instruction: '请用慈祥、略带沧桑的老年女声说话，语速舒缓。', defaultSpeed: 0.9 },
+];
+
+export function getSupportedVoiceCapabilities() {
+  return {
+    engine: 'cosyvoice',
+    endpoint: 'POST /speech',
+    speedRange: { min: TTS_DEFAULTS.minSpeed, max: TTS_DEFAULTS.maxSpeed, step: 0.05 },
+    supportsInstruction: true,
+    supportsReferenceAudio: true,
+    perCharacterConsistent: true,
+    presets: VOICE_PRESETS,
+  };
+}

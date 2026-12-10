@@ -174,6 +174,47 @@ function round(value) { return Math.round(value * 1000) / 1000; }
  * - 无显式起点时按锚点类型给固定提前量（press/signal 提前 ~0.3s，move 起始后略延）。
  * - 超片长、句间重叠、锚点后越位（越过下一句锚点或镜头终点）都写成结构化 issue。
  */
+
+export function classifyCrossShot({ index, kind = 'narration', start, end, shot, allowCrossShot = false, shotTolerance = 0.7 }) {
+  if (!shot || (start >= shot.start - 0.001 && end <= shot.end + 0.05)) return null;
+  const range = `${round(start)}–${round(end)}s`;
+  const shotRange = `${round(shot.start)}–${round(shot.end)}s`;
+  if (kind === 'narration') {
+    return {
+      line: index, code: 'CROSS_SHOT', crossShotType: 'narration_bridge',
+      shot: shot.id, severity: 'note', allowed: true,
+      message: `第 ${index + 1} 句旁白 ${range} 合理跨出镜头 ${shot.id}（${shotRange}），允许跨镜衔接`,
+    };
+  }
+  if (kind === 'dialogue') {
+    const withinTol = start >= shot.start - 0.001 && end <= shot.end + shotTolerance;
+    if (allowCrossShot || withinTol) {
+      return {
+        line: index, code: 'CROSS_SHOT', crossShotType: 'dialogue_allowed',
+        shot: shot.id, severity: 'note', allowed: true,
+        message: `第 ${index + 1} 句对话 ${range} 跨出镜头 ${shot.id}（${shotRange}），在允许跨镜范围内`,
+      };
+    }
+    return {
+      line: index, code: 'CROSS_SHOT_DIALOGUE', crossShotType: 'dialogue_overrun',
+      shot: shot.id, severity: 'warning', allowed: false,
+      message: `第 ${index + 1} 句对话 ${range} 跨出镜头 ${shot.id}（${shotRange}）超过容差 ${shotTolerance}s`,
+      recommendations: [
+        `把镜头 ${shot.id} 延长至 ${round(end)}s 之后`,
+        '拆分为两句对白或标记 allowCrossShot: true',
+      ],
+    };
+  }
+  return {
+    line: index, code: 'CROSS_SHOT_ACTION_ERROR', crossShotType: 'action_mismatch',
+    shot: shot.id, severity: 'fail', allowed: false,
+    message: `第 ${index + 1} 句 action_sync ${range} 越出镜头 ${shot.id}（${shotRange}），动作同步不允许跨镜头错位`,
+    recommendations: [
+      `延长镜头 ${shot.id} 时长或提前事件帧，使语音与画面动作保持在同一镜头内`,
+    ],
+  };
+}
+
 export function scheduleDialogue({
   lines, takes, timeline, starts = [], mapping = [], duration,
   minGap = DEFAULTS.minGap, maxLead = DEFAULTS.maxLead,
@@ -216,10 +257,9 @@ export function scheduleDialogue({
         message: `第 ${index + 1} 句停在 ${round(end)} 秒，越过下一句锚点 ${round(nextAnchor.start)} 秒`, severity: 'warning' });
     }
     const shot = anchor ? timeline.shots.find(item => item.id === (anchor.shotId ?? anchor.id)) ?? null : null;
-    if (shot && (start < shot.start - 0.001 || end > shot.end + 0.05)) {
-      issues.push({ line: index, code: 'CROSS_SHOT', shot: shot.id,
-        message: `第 ${index + 1} 句 ${round(start)}–${round(end)} 秒跨出镜头 ${shot.id} 的 ${round(shot.start)}–${round(shot.end)} 秒`, severity: 'note' });
-    }
+    const lineKind = mapped.kind ?? (typeof lines[index] === 'object' ? lines[index]?.kind : null) ?? 'narration';
+    const crossIssue = classifyCrossShot({ index, kind: lineKind, start, end, shot, allowCrossShot: Boolean(mapped.allowCrossShot) });
+    if (crossIssue) issues.push(crossIssue);
     if (!anchor) issues.push({ line: index, code: 'NO_ANCHOR', message: `第 ${index + 1} 句没有可用锚点，按上一句顺排`, severity: 'warning' });
     if (mapped.source === 'sequence') issues.push({ line: index, code: 'SEQUENCE_ANCHOR',
       anchor: anchor?.id ?? null, message: `第 ${index + 1} 句的锚点由顺序推断（${anchor?.id ?? '无'}），语义是否对上需人工复核`, severity: 'warning' });
@@ -634,9 +674,13 @@ export function scheduleTimeline({ lines, takes, timeline, duration, minGap = TI
         actualDuration: round(seconds), available: round(Math.max(0, span - start)),
         recommendations: overflowAdvice({ seconds, available: span - start, anchor, maxSpeedUp: TIMELINE_DEFAULTS.maxSpeedUp, kind: entry.kind }) });
     }
-    if (anchor?.shotEnd != null && end > anchor.shotEnd + shotTolerance && end <= span) {
-      issues.push({ line: entry.index, code: 'SHOT_OVERRUN', shot: anchor.shotId, severity: entry.kind === 'action_sync' ? 'fail' : 'warning',
-        message: `第 ${entry.index + 1} 句（${entry.kind}）${round(start)}–${round(end)}s 越出镜头 ${anchor.shotId} 终点 ${round(anchor.shotEnd)}s 超过容差 ${shotTolerance}s` });
+    if (anchor?.shotId && end <= span) {
+      const targetShot = timeline.shots.find(item => item.id === anchor.shotId) ?? { id: anchor.shotId, start: anchor.shotStart ?? 0, end: anchor.shotEnd };
+      const cross = classifyCrossShot({
+        index: entry.index, kind: entry.kind, start, end, shot: targetShot,
+        allowCrossShot: Boolean(entry.allowCrossShot), shotTolerance,
+      });
+      if (cross) issues.push(cross);
     }
     if (entry.kind === 'action_sync') {
       const drift = Math.abs(start - anchor.start);
