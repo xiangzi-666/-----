@@ -122,6 +122,15 @@ export async function directorTask(taskId) {
   return payload.task;
 }
 
+/**
+ * T1-3：读取导演任务已有的调用级用量（只读）。
+ * 返回 { budget, usage, totals, calls }，由观测模块幂等导入；不修改导演状态。
+ */
+export async function directorUsage(taskId, options = {}) {
+  const limit = Number.isFinite(Number(options.limit)) ? Number(options.limit) : 1000;
+  return agentRequest(`/v1/tasks/${encodeURIComponent(taskId)}/usage?limit=${encodeURIComponent(limit)}`);
+}
+
 export async function directorResult(taskId) {
   return agentRequest(`/v1/tasks/${encodeURIComponent(taskId)}/result`);
 }

@@ -28,16 +28,96 @@ export async function request(url, { data, headers, timeout = 30000, signal, met
   return response;
 }
 
-export async function chat(config, messages, signal) {  if (!config?.url || !config?.model) throw new Error('请先为这个节点设置 Base URL 和模型');
-  const url = `${config.url.replace(/\/+$/, '').replace(/\/chat\/completions$/, '')}/chat/completions`;
-  const response = await request(url, { data: { model: config.model, messages, stream: false },
-    headers: config.key ? { authorization: `Bearer ${config.key}` } : {}, timeout: 150000, signal });
-  const payload = await response.json();
-  const text = payload.choices?.[0]?.message?.content;
-  if (typeof text !== 'string' || !text.trim()) throw new Error('模型返回空内容');
-  const usage = payload.usage ?? {};
-  return { text, model: typeof payload.model === 'string' ? payload.model.slice(0, 160) : config.model,
-    tokens: Number.isFinite(usage.total_tokens) ? usage.total_tokens : null };
+/** Normalize an OpenAI-compatible usage payload without inventing zeros. */
+export function usageDetail(payloadUsage) {
+  const usage = payloadUsage && typeof payloadUsage === 'object' ? payloadUsage : {};
+  const num = value => (value === undefined || value === null || value === '' ? null : (Number.isFinite(Number(value)) ? Number(value) : null));
+  const input = num(usage.input_tokens ?? usage.prompt_tokens);
+  const output = num(usage.output_tokens ?? usage.completion_tokens);
+  const total = num(usage.total_tokens) ?? (input !== null && output !== null ? input + output : null);
+  const cached = num(usage.prompt_tokens_details?.cached_tokens ?? usage.cached_input_tokens ?? usage.cache_read_input_tokens);
+  const reasoning = num(usage.completion_tokens_details?.reasoning_tokens ?? usage.reasoning_tokens);
+  const any = input !== null || output !== null || total !== null;
+  const complete = input !== null && output !== null && total !== null;
+  return {
+    inputTokens: input, outputTokens: output, totalTokens: total,
+    cachedInputTokens: cached, reasoningTokens: reasoning,
+    usageSource: !any ? 'unknown' : complete ? 'provider' : 'provider_partial',
+  };
+}
+
+/**
+ * One chat completion = one real model request.
+ * `meta` is optional so existing callers keep working; when provided, the call is
+ * recorded in the telemetry store with its exact stage/attempt identity.
+ */
+export async function chat(config, messages, signal, meta = null) {
+  if (!config?.url || !config?.model) throw new Error('请先为这个节点设置 Base URL 和模型');
+  const recorder = meta?.telemetry?.beginCall
+    ? meta.telemetry.beginCall({ job: meta.job, stage: meta.stage, attempt: meta.attempt, agentRole: meta.agentRole, config })
+    : null;
+  const timeout = Number(config.params?.timeoutMs) > 0 ? Number(config.params.timeoutMs) : 150000;
+  try {
+    const url = `${config.url.replace(/\/+$/, '').replace(/\/chat\/completions$/, '')}/chat/completions`;
+    const response = await request(url, { data: { model: config.model, messages, stream: false },
+      headers: config.key ? { authorization: `Bearer ${config.key}` } : {}, timeout, signal });
+    const payload = await response.json();
+    const detail = usageDetail(payload.usage);
+    const text = payload.choices?.[0]?.message?.content;
+    const model = typeof payload.model === 'string' ? payload.model.slice(0, 160) : config.model;
+    if (typeof text !== 'string' || !text.trim()) {
+      const recorded = recorder ? await recorder.finish({
+        status: 'invalid_output', httpStatus: response.status, model,
+        errorCode: 'MODEL_RESPONSE_INVALID', errorMessage: '模型返回空内容',
+        ...detail,
+      }) : null;
+      const error = Object.assign(new Error('模型返回空内容'), {
+        code: 'MODEL_RESPONSE_INVALID', modelCallId: recorded?.callId ?? null, recorded: Boolean(recorded),
+      });
+      throw error;
+    }
+    const recorded = recorder ? await recorder.finish({
+      status: 'ok', httpStatus: response.status, model,
+      inputTokens: detail.inputTokens, outputTokens: detail.outputTokens, totalTokens: detail.totalTokens,
+      cachedInputTokens: detail.cachedInputTokens, reasoningTokens: detail.reasoningTokens,
+      usageSource: detail.usageSource,
+      finishReason: payload.choices?.[0]?.finish_reason ?? null,
+      toolCalls: Array.isArray(payload.choices?.[0]?.message?.tool_calls) ? payload.choices[0].message.tool_calls.length : 0,
+    }) : null;
+    // Keep the legacy return shape exactly when no recorder is attached; the
+    // extra detail is additive only for instrumented callers.
+    return {
+      text, model, tokens: detail.totalTokens,
+      ...(recorder ? { usage: detail, callId: recorded?.callId ?? null } : {}),
+    };
+  } catch (error) {
+    const classification = meta?.telemetry?.classify
+      ? meta.telemetry.classify({ kind: 'model', status: error.upstreamStatus, message: error.message, cancelled: signal?.aborted })
+      : { code: error.code ?? 'MODEL_ERROR', retryable: null };
+    let recorded = null;
+    if (recorder) {
+      recorded = await recorder.finish({
+        status: signal?.aborted ? 'cancelled' : classification.code === 'MODEL_TIMEOUT' ? 'timeout' : 'error',
+        httpStatus: error.upstreamStatus ?? null,
+        errorCode: signal?.aborted ? 'TASK_CANCELLED' : classification.code,
+        errorMessage: error.message,
+        retryable: classification.retryable,
+      }).catch(() => null);
+    }
+    if (error.recorded) throw error;
+    if (error.code === 'MODEL_RESPONSE_INVALID') throw error;
+    // Keep the original message and upstreamStatus; add a taxonomy code so the
+    // stage can persist a precise error instead of STAGE_FAILED.
+    // DOMException (timeout/abort) has a getter-only `code`, so define an own
+    // property instead of assigning.
+    Object.defineProperty(error, 'code', {
+      value: signal?.aborted ? 'TASK_CANCELLED' : classification.code, configurable: true, writable: true, enumerable: true,
+    });
+    Object.defineProperty(error, 'modelCallId', {
+      value: recorded?.callId ?? null, configurable: true, writable: true, enumerable: false,
+    });
+    throw error;
+  }
 }
 
 function jsonText(text) {
@@ -119,10 +199,17 @@ async function runReview(reviewRequest, runtime, signal) {
   return payload;
 }
 
-export function createPipeline({ runtime, project, urls, key, lookup }) {
+export function createPipeline({ runtime, project, urls, key, lookup, telemetry = null }) {
   const pathFor = (id, name) => join(runtime, 'jobs', id, name);
   const save = (id, name, value) => writeFile(pathFor(id, name), JSON.stringify(value, null, 2));
   const read = async (id, name) => JSON.parse(await readFile(pathFor(id, name), 'utf8'));
+
+  /** Mark the exact request whose output was unusable (still an HTTP success). */
+  async function invalidOutput(callId, code, message) {
+    if (callId && telemetry?.markInvalidOutput) {
+      await telemetry.markInvalidOutput(callId, { errorCode: code, errorMessage: message }).catch(() => null);
+    }
+  }
 
   /** 已确认方案的 DSL：正常由 direct 阶段落盘，重跑时也接受任务输入里的原样副本。 */
   const timelineFor = async (job, plan) => {
@@ -195,7 +282,7 @@ export function createPipeline({ runtime, project, urls, key, lookup }) {
   }
 
   return {
-    async direct(job, signal) {
+    async direct(job, signal, run = null) {
       if (job.input.mode === 'pilot') {
         await copyFile(fixture, pathFor(job.id, 'dsl.json'));
         return { source: '项目试镜样例' };
@@ -205,26 +292,43 @@ export function createPipeline({ runtime, project, urls, key, lookup }) {
         return { source: '导入的导演 DSL' };
       }
       const template = JSON.parse(await readFile(fixture, 'utf8'));
+      const meta = { job, stage: 'direct', attempt: run?.attempt ?? 1, agentRole: 'director', telemetry };
       const result = await chat(lookup(job, 'director'), [
         { role: 'system', content: '你是二维像素动画导演。返回单个 director-dsl/0.1 JSON 对象。给定模板为真实可运行例子。保留 30fps，事件只可引用用户选择的生产素材、已有状态和动作。每个分镜包含有意义的可执行事件。不要输出 Markdown。' },
         { role: 'user', content: JSON.stringify({ brief: job.input.brief, assets: job.input.assets, template }) },
-      ], signal);
-      const dsl = jsonText(result.text);
-      if (dsl.dsl !== 'director-dsl' || !Array.isArray(dsl.timeline) || !dsl.timeline.length) throw new Error('导演没有返回有效 DSL');
+      ], signal, meta);
+      let dsl;
+      try {
+        dsl = jsonText(result.text);
+      } catch (error) {
+        await invalidOutput(result.callId, 'DIRECTOR_DSL_INVALID', `导演输出不是合法 JSON：${error.message}`.slice(0, 800));
+        throw Object.assign(new Error('导演没有返回有效 DSL'), { code: 'DIRECTOR_DSL_INVALID' });
+      }
+      if (dsl.dsl !== 'director-dsl' || !Array.isArray(dsl.timeline) || !dsl.timeline.length) {
+        await invalidOutput(result.callId, 'DIRECTOR_DSL_INVALID', '导演没有返回有效 DSL');
+        throw Object.assign(new Error('导演没有返回有效 DSL'), { code: 'DIRECTOR_DSL_INVALID' });
+      }
       await save(job.id, 'dsl.json', dsl);
-      return { model: result.model, tokens: result.tokens };
+      return { model: result.model, tokens: result.tokens, usage: result.usage, callId: result.callId };
     },
-    async review(job, signal) {
+    async review(job, signal, run = null) {
       if (job.input.mode !== 'production') return { source: '仅运行编译契约校验' };
       const dsl = await read(job.id, 'dsl.json');
+      const meta = { job, stage: 'review', attempt: run?.attempt ?? 1, agentRole: 'reviewer', telemetry };
       const evaluation = await chat(lookup(job, 'reviewer'), [
         { role: 'system', content: '独立检查脚本叙事、镜头、资产契合度。严格输出 JSON {"pass":true,"notes":"..."} 或 {"pass":false,"notes":"..."}。' },
         { role: 'user', content: JSON.stringify({ brief: job.input.brief, dsl }) },
-      ], signal);
-      const result = jsonText(evaluation.text);
+      ], signal, meta);
+      let result;
+      try {
+        result = jsonText(evaluation.text);
+      } catch (error) {
+        await invalidOutput(evaluation.callId, 'MODEL_RESPONSE_INVALID', `复核输出不是合法 JSON：${error.message}`.slice(0, 800));
+        throw Object.assign(new Error('导演复核没有返回有效 JSON'), { code: 'MODEL_RESPONSE_INVALID' });
+      }
       await save(job.id, 'director-review.json', result);
       if (result.pass !== true) throw new Error('导演方案需要修改，见导演复核报告');
-      return { pass: true, model: evaluation.model, tokens: evaluation.tokens };
+      return { pass: true, model: evaluation.model, tokens: evaluation.tokens, usage: evaluation.usage, callId: evaluation.callId };
     },
     async compile(job, signal) {
       const result = await bridge('compile', job.id, signal);
