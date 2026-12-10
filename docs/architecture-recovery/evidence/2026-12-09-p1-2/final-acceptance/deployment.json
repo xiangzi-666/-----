@@ -2,13 +2,13 @@
   "generatedAt": "2026-12-10T05:16:16.652Z",
   "productionRoot": "E:\\抖音流水线",
   "branch": "integ/p1-state-ready-20261210",
-  "headSha": "7eae3b98fe3765e7cfe0c70624cd1749364aa212",
+  "headSha": "a45adf5c95a71a043f027293936c8aa31692ae9b",
   "runtimeServiceCommit": "6df029c",
   "runtimeServiceCommitNote": "Studio/Ops 在 6df029c 重启加载；后续仅 stack/test/host/install 与测试断言，不改变状态运行时逻辑",
   "taskBranch": "task/T1-2-state-authority",
-  "taskSha": "7eae3b98fe3765e7cfe0c70624cd1749364aa212",
+  "taskSha": "a45adf5c95a71a043f027293936c8aa31692ae9b",
   "candidateBranch": "integ/p1-state-ready-20261210",
-  "candidateSha": "7eae3b98fe3765e7cfe0c70624cd1749364aa212",
+  "candidateSha": "a45adf5c95a71a043f027293936c8aa31692ae9b",
   "mainSha": "e9e8000ee7e77bb019ffaba46ca1de44c4828a64",
   "p1BaseSha": "a5cf464d395e26b8f4405da91312faea1769afe7",
   "mainIsAncestor": true,
@@ -83,5 +83,7 @@
     "port8795": "no-listen",
     "studioInteg": "exited",
     "videoService": "exited"
-  }
+  },
+  "runtimeCheckoutSha": "7eae3b98fe3765e7cfe0c70624cd1749364aa212",
+  "headShaNote": "a45 为证据提交后的正式根 HEAD；运行时状态代码在 7eae/6df 加载，后续仅证据与测试"
 }

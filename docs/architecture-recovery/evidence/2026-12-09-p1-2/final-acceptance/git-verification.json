@@ -1,0 +1,33 @@
+{
+  "generatedAt": "2026-12-10T05:20:32.889Z",
+  "remote": "https://github.com/xiangzi-666/-----",
+  "local": {
+    "taskBranch": "task/T1-2-state-authority",
+    "taskSha": "a45adf5c95a71a043f027293936c8aa31692ae9b",
+    "taskTree": "4d6bc5a4d599120d65e4c43152860d9ba2061cbd",
+    "candidateBranch": "integ/p1-state-ready-20261210",
+    "candidateSha": "a45adf5c95a71a043f027293936c8aa31692ae9b",
+    "candidateTree": "4d6bc5a4d599120d65e4c43152860d9ba2061cbd",
+    "worktreeClean": true,
+    "worktree": "E:\\抖音流水线"
+  },
+  "remoteRefs": {
+    "task": "a45adf5c95a71a043f027293936c8aa31692ae9b",
+    "candidate": "a45adf5c95a71a043f027293936c8aa31692ae9b",
+    "main": "e9e8000ee7e77bb019ffaba46ca1de44c4828a64",
+    "oldProduction": "1a1c0d21d3ea707eb27689ec2caa1a22652847b5"
+  },
+  "ancestors": {
+    "mainIsAncestor": true,
+    "p1BaseIsAncestor": true
+  },
+  "backup": {
+    "branch": "backup/main-worktree-20261210",
+    "sha": "e23139e9cb5a3bc9494f5cb5ab944d24d037d6b6"
+  },
+  "notes": [
+    "远端 task/candidate SHA 与本地一致；main 远端仍为 e9e8000，未被强制改写",
+    "未 push backup 分支；未 force push",
+    "正式根工作树 clean，T1-2 worktree clean"
+  ]
+}
