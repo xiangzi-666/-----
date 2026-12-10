@@ -1,0 +1,61 @@
+{
+  "schemaVersion": "director.historical-case.v1",
+  "generatedAt": "2026-12-10T06:37:53.670Z",
+  "readOnly": true,
+  "taskId": "task-mxfo158a-ba2ba0",
+  "source": "E:/AnimationLab/director-agent/data/tasks/task-mxfo158a-ba2ba0",
+  "taskState": "failed",
+  "failure": {
+    "code": "budget_model_calls_exceeded",
+    "message": "模型调用次数 24 达到任务预算上限 24。",
+    "retryable": true,
+    "detail": "model call budget"
+  },
+  "recordedUsage": {
+    "wallClockMs": 0,
+    "inputTokens": 0,
+    "outputTokens": 0,
+    "totalTokens": 0,
+    "modelCalls": 0,
+    "toolCalls": 0,
+    "costUsd": null
+  },
+  "budget": {
+    "maxWallClockMs": 1800000,
+    "maxTokens": 1000000,
+    "maxToolCalls": 40,
+    "maxModelCalls": 24,
+    "maxCostUsd": null
+  },
+  "usageRows": 24,
+  "usageStatusCounts": {
+    "ok": 24
+  },
+  "computed": {
+    "inputTokens": 421156,
+    "outputTokens": 7467,
+    "totalTokens": 428623,
+    "totalTokensSource": "sum(input+output); legacy rows lacked total_tokens",
+    "latencyMs": 270575,
+    "firstCallAt": "2026-12-09T05:06:36.145Z",
+    "lastCallAt": "2026-12-09T05:10:56.017Z",
+    "lastCallId": "691e42f7-bb80-41a0-bbce-9db3221eb143"
+  },
+  "eventCounts": {
+    "task.created": 1,
+    "task.started": 1,
+    "task.budget": 1,
+    "model.frozen": 1,
+    "model.call": 24,
+    "tool.called": 29,
+    "context.compacted": 1,
+    "plan.compile_failed": 1,
+    "execution.classified": 1,
+    "task.failed": 1
+  },
+  "finding": "任务失败为 budget_model_calls_exceeded，但 task.usage 全 0；用量只存在于 usage.jsonl，失败路径未回填。T1-3 的 readUsageTotals + 失败回填修复该缺口。",
+  "limitations": [
+    "历史 usage.jsonl 行没有 callId（旧格式），因此无法为每次调用补出稳定 callId；本报告不编造 callId。",
+    "历史行未记录 provider 的 cached/reasoning token，标为 unavailable，不按 0 解释。"
+  ]
+}

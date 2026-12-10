@@ -14,6 +14,7 @@ import { projectApi, productionPlanInput } from './projects.mjs';
 import { directorApi } from './directorClient.mjs';
 import { assetCatalog, assetDetail, referenceView } from './resourceMeta.mjs';
 import { createStateModel } from './state.mjs';
+import { createObservability } from './observability/index.mjs';
 import { createFakePipeline } from './test/fakePipeline.mjs';
 
 const runCommand = promisify(execFile);
@@ -145,13 +146,17 @@ for (const row of db.prepare('SELECT id FROM jobs').all()) {  const job = readJo
 }
 
 const fakePipeline = String(process.env.STUDIO_TEST_PIPELINE ?? '') === 'fake';
-const pipeline = fakePipeline ? createFakePipeline({ runtime }) : createPipeline({ runtime, project, urls, key, lookup(job, node) {
-  const config = job.config[node] ?? {};
-  return { ...config, key: sealer.open(config.key) };
-} });
 
 // T1-2 统一读模型。STUDIO_STATE_MODEL=legacy 时新接口整组关闭，旧 /api/jobs 与方案接口不受影响。
 const stateModel = createStateModel({ db, runtime, project });
+
+// T1-3 可观测性：调用明细与诊断投影。只读业务状态，不做生产状态权威。
+const observability = createObservability({ db, state: stateModel, runtime });
+
+const pipeline = fakePipeline ? createFakePipeline({ runtime }) : createPipeline({ runtime, project, urls, key, telemetry: observability, lookup(job, node) {
+  const config = job.config[node] ?? {};
+  return { ...config, key: sealer.open(config.key) };
+} });
 
 // n8n / 调度适配器入口：容器内走 host.docker.internal，宿主机直连则回退 127.0.0.1。
 const OPS_BASE = process.env.STUDIO_OPS ?? 'http://host.docker.internal:8788';
@@ -540,7 +545,7 @@ async function stage(name, input) {
       if (gpuOwner) throw fail(409, '显卡任务忙，稍后可在运行记录里继续');
       gpuOwner = job.id;
     }
-    const result = await pipeline[name](job, controller.signal);
+    const result = await pipeline[name](job, controller.signal, { attempt, executionId: input.execution ?? null });
     const current = readJob(job.id);
     if (current.dispatch !== job.dispatch) {
       appendEvent(db, { type: 'job.stage.discarded_late', projectId: current.input?.projectId ?? null, jobId: current.id,
@@ -581,25 +586,33 @@ async function stage(name, input) {
         humanStatus: current.review?.humanStatus ?? 'pending',
       };
     }
-    if (name === 'direct' || name === 'review') {
-      const agentKey = name === 'direct' ? 'director' : 'reviewer';
+    if (name === 'direct' || name === 'review' || name === 'voice') {
+      const agentKey = name === 'direct' ? 'director' : name === 'review' ? 'reviewer' : 'voice';
       const stageResult = current.stages[name].result ?? {};
-      const usage = {
-        jobId: current.id, projectId: current.input?.projectId ?? null, agentKey,
-        modelId: current.config[agentKey]?.modelId ?? null, providerId: current.config[agentKey]?.providerId ?? null,
-        calls: 1, totalTokens: Number.isFinite(stageResult.tokens) ? stageResult.tokens : 0,
-        durationMs: new Date(ended).getTime() - new Date(started).getTime(), status: 'ok',
-      };
+      // T1-3：用量来自真实调用明细，不再把一个阶段手工记成一次调用。
+      const usage = observability.buildStageUsage({
+        job: current, stage: name, attempt, status: 'ok', started, ended,
+        config: current.config[agentKey],
+        calls: name === 'voice' ? [] : observability.stageCalls(current.id, name, attempt),
+      });
+      if (name === 'voice') {
+        usage.kind = 'tts';
+        usage.calls = Number.isFinite(Number(stageResult.calls)) ? Number(stageResult.calls) : 0;
+        usage.modelCalls = 0;
+        usage.tokensComplete = false;
+      } else if (stageResult.callId) {
+        usage.callIds = [...new Set([...(usage.callIds ?? []), stageResult.callId])];
+      }
       if (name === stages.at(-1)) current.status = 'succeeded';
       transaction(db, () => {
-        recordUsage(db, usage);
+        observability.writeStageUsage(current.id, usage);
         const rev = store(current, current.rev);
         appendEvent(db, {
           type: name === 'quality' ? 'review.recorded' : 'job.stage.succeeded',
           projectId: current.input?.projectId ?? null, planId: current.input?.planVersionId ?? null,
           versionId: current.input?.planVersionId ?? null, jobId: current.id, executionId: input.execution ?? null,
           stage: name, attempt, status: 'succeeded',
-          detail: name === 'quality' ? { technicalPass: current.review?.technical_pass ?? null, semantic: current.review?.semantic ?? null } : { finalStage: name === stages.at(-1), rev },
+          detail: name === 'quality' ? { technicalPass: current.review?.technical_pass ?? null, semantic: current.review?.semantic ?? null } : { finalStage: name === stages.at(-1), rev, modelCalls: usage.modelCalls, totalTokens: usage.totalTokens },
         });
       });
       return { ok: true, stage: name, attempt };
@@ -634,6 +647,23 @@ async function stage(name, input) {
     };
     // 终审失败也保留结构化结论（拦截项/报告路径），失败态页面据此显示原因，不必去翻文件。
     if (error.review) current.review = error.review;
+    // T1-3：失败也要留下本次 attempt 的真实调用与 token；不能只在成功路径记 usage。
+    if (name === 'direct' || name === 'review' || name === 'voice') {
+      try {
+        const agentKey = name === 'direct' ? 'director' : name === 'review' ? 'reviewer' : 'voice';
+        const usage = observability.buildStageUsage({
+          job: current, stage: name, attempt, status: 'failed', started, ended: failedAt,
+          error: current.error, config: current.config[agentKey],
+          calls: name === 'voice' ? [] : observability.stageCalls(current.id, name, attempt),
+        });
+        usage.errorCode = current.errorCode;
+        usage.kind = name === 'voice' ? 'tts' : 'model';
+        observability.writeStageUsage(current.id, usage);
+      } catch (usageError) {
+        // 遥测失败不得覆盖真正的业务失败原因。
+        console.error('observability: failed to persist stage usage', usageError.message);
+      }
+    }
     try {
       transaction(db, () => {
         store(current, current.rev);
@@ -708,9 +738,18 @@ async function handle(requestIn, response) {
       const config = directorModelConfig(input?.modelId ?? null);
       return reply(config ? { configured: true, ...config } : { configured: false, error: '工作台未绑定 director 模型，导演 Agent 无法调用' }, config ? 200 : 409);
     }
+    if (path === '/internal/telemetry/calls') {
+      if (method !== 'POST') throw fail(405, '仅支持 POST');
+      const ingested = await observability.handleRequest({
+        method, pathname: path, searchParams: new URL(requestIn.url, 'http://localhost').searchParams, body: await body(requestIn),
+      });
+      return reply(ingested?.body ?? { error: { code: 'TELEMETRY_INGEST_UNAVAILABLE' } }, ingested?.status ?? 500);
+    }
     const name = path.split('/').at(-1);
     if (method !== 'POST' || !stages.includes(name)) throw fail(404, '步骤无效');
-    return reply(await stage(name, await body(requestIn)));
+    const stageInput = await body(requestIn);
+    const stageResultOut = await stage(name, stageInput);
+    return reply(stageResultOut);
   }
   const origin = requestIn.headers.origin;
   const local = /^(?:localhost|127\.0\.0\.1)(?::\d+)?$/.test(requestIn.headers.host ?? '');
@@ -874,6 +913,12 @@ async function handle(requestIn, response) {
     if (method === 'GET' && jobStateMatch) return reply(await stateModel.jobView(jobStateMatch[1], options));
     throw fail(404, '状态接口不存在');
   }
+
+  // ---- T1-3 可观测性（只读诊断 + 调用明细；不参与业务状态写入） ----
+  const observabilityResult = await observability.handleRequest({
+    method, pathname: path, searchParams: new URL(requestIn.url, 'http://localhost').searchParams, body: payload,
+  });
+  if (observabilityResult) return reply(observabilityResult.body, observabilityResult.status);
 
   const modelResult = await modelApi(method, path, payload, { db, sealer, request });
   if (modelResult) return reply(modelResult.body, modelResult.status);
