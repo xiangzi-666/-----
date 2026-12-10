@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>审片台 · 时间点批注与镜头返工</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/review/review.css">
+</head>
+<body>
+<div class="rd-shell">
+  <header class="rd-header">
+    <div class="rd-brand">
+      <strong>审片台</strong>
+      <span>时间点批注 · 镜头级返工 · 父子版本</span>
+    </div>
+    <div class="rd-header-actions">
+      <label class="rd-project">
+        <span>项目</span>
+        <select id="project-filter"><option value="">全部项目</option></select>
+      </label>
+      <button class="secondary" id="refresh-queue" type="button">刷新队列</button>
+      <a class="context-link" href="/">返回制作台</a>
+    </div>
+  </header>
+
+  <div class="rd-layout">
+    <aside class="rd-queue" aria-label="待审队列">
+      <div class="rd-queue-head">
+        <h2>待审作品</h2>
+        <span class="pill" id="queue-count">0</span>
+      </div>
+      <div id="queue-list" class="rd-queue-list"><p class="muted">正在读取…</p></div>
+      <p class="rd-hint">只列出已有真实成片的任务；技术未执行/无法判断也会如实显示。</p>
+    </aside>
+
+    <main class="rd-main" id="desk">
+      <section class="rd-empty" id="empty-state">
+        <h1>选一个作品开始审片</h1>
+        <p>左侧队列来自真实生产任务。审片批注绑定当前成片 SHA；返工生成子版本，不覆盖父版本。</p>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="rd-modal" id="modal" hidden>
+  <div class="rd-modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <header><h2 id="modal-title">版本对比</h2><button class="secondary" id="modal-close" type="button">关闭</button></header>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script type="module" src="/review/review.js"></script>
+</body>
+</html>

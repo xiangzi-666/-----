@@ -7,6 +7,42 @@ const PLAN_STATUS = PLAN_STATUSES;
 
 function now() { return new Date().toISOString(); }
 
+/**
+ * 镜头级返工元数据：只允许审片模块写入的已知字段，避免把任意对象塞进方案记录。
+ * 完整影响报告（含逐镜头哈希）保留在 rework.report；父方案与父成片只读引用。
+ */
+function normalizeRework(value) {
+  if (value === undefined) return null;
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const text = (item, limit) => typeof item === 'string' ? item.slice(0, limit) : null;
+  const parentFinal = value.parentFinal && typeof value.parentFinal === 'object' ? {
+    sha256: /^[a-f0-9]{64}$/.test(String(value.parentFinal.sha256 ?? '')) ? String(value.parentFinal.sha256) : null,
+    bytes: Number.isFinite(Number(value.parentFinal.bytes)) ? Number(value.parentFinal.bytes) : null,
+    batch: Number.isFinite(Number(value.parentFinal.batch)) ? Number(value.parentFinal.batch) : null,
+  } : null;
+  const report = value.report && typeof value.report === 'object' ? value.report : null;
+  return {
+    schema: 'studio.rework/1',
+    requestId: text(value.requestId, 80),
+    source: ['manual-structured', 'director-agent'].includes(value.source) ? value.source : 'manual-structured',
+    parentPlanId: text(value.parentPlanId, 36),
+    parentVersionNo: Number.isFinite(Number(value.parentVersionNo)) ? Number(value.parentVersionNo) : null,
+    parentJobId: text(value.parentJobId, 36),
+    parentFinal,
+    targetShotId: text(value.targetShotId, 80),
+    instruction: text(value.instruction, 1000) ?? '',
+    changes: Array.isArray(value.changes) ? value.changes.slice(0, 50) : [],
+    impact: value.impact && typeof value.impact === 'object' ? value.impact : null,
+    otherShotsUnchanged: value.otherShotsUnchanged === true,
+    parentUntouched: value.parentUntouched !== false,
+    annotations: Array.isArray(value.annotations) ? value.annotations.filter(item => typeof item === 'string').slice(0, 200) : [],
+    requestedBy: text(value.requestedBy, 100),
+    requestedAt: text(value.requestedAt, 40),
+    report,
+  };
+}
+
+
 function linkError(code, message, refs = {}) {
   const error = fail(409, message);
   error.code = code;
@@ -268,13 +304,15 @@ export async function projectApi(method, path, body, deps) {
       productionId: typeof body.productionId === 'string' ? body.productionId : null,
       preview: body.preview && typeof body.preview === 'object' ? body.preview : null,
       toolUsage: Array.isArray(body.toolUsage) ? body.toolUsage.slice(0, 200) : [],
+      rework: normalizeRework(body.rework),
       createdAt: now(), updatedAt: now(),
     };
     transaction(db, () => {
       insertVersioned(db, 'plan_versions', record.id, record);
       appendEvent(db, {
         type: 'plan.created', projectId, planId: record.id, versionId: record.id,
-        status: record.status, detail: { versionNo: record.versionNo, parentId, directorTaskId, source: record.source },
+        status: record.status, detail: { versionNo: record.versionNo, parentId, directorTaskId, source: record.source,
+          reworkRequestId: record.rework?.requestId ?? null, reworkTargetShotId: record.rework?.targetShotId ?? null },
       });
     });
     return { status: 201, body: record };

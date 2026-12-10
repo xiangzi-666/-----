@@ -12,6 +12,7 @@ import { openDatabase, tableCounts, createSealer, fail, getRecord, listRecords, 
 import { modelApi, resolveAgentConfig, freezeModelSnapshot, getBinding } from './models.mjs';
 import { modelMigrationApi } from './modelMigration.mjs';
 import { projectApi, productionPlanInput } from './projects.mjs';
+import { createReviewDesk } from './reviewDesk/index.mjs';
 import { directorApi } from './directorClient.mjs';
 import { assetCatalog, assetDetail, referenceView } from './resourceMeta.mjs';
 import { createStateModel } from './state.mjs';
@@ -243,7 +244,7 @@ const OPS_FALLBACK = process.env.STUDIO_OPS_FALLBACK ?? 'http://127.0.0.1:8788';
 const W2_WEBHOOK = process.env.STUDIO_N8N_W2 ?? 'http://n8n:5678/webhook/ai3/w2';
 
 async function opsToken() {
-  for (const candidate of [join(project, '06_n8n调度', 'data', 'ops.token'), join(runtime, 'ops.token')]) {
+  for (const candidate of [process.env.STUDIO_OPS_TOKEN_FILE, join(project, '06_n8n调度', 'data', 'ops.token'), join(runtime, 'ops.token')].filter(Boolean)) {
     const value = await readFile(candidate, 'utf8').catch(() => '');
     if (value.trim()) return value.trim();
   }
@@ -275,6 +276,11 @@ async function opsRequest(method, path, payload) {
   }
   throw fail(503, `调度适配器不可达：${String(lastError?.message ?? '').slice(0, 200)}`);
 }
+
+// 审片台：只读 Studio 业务权威 + 唯一写点 Ops W5 confirm；返工生成子方案，不覆盖父版本。
+const reviewDesk = createReviewDesk({
+  db, runtime, project, state: stateModel, readJob, commitJob, startJob: start, projectApi,
+});
 
 /** 把工作台的导演模型绑定转成导演服务 /v1/tasks 的 modelConfig；未绑定返回 null，由上层如实阻断。 */
 function directorModelConfig(override) {
@@ -529,6 +535,29 @@ async function createJob(id, input, parent) {
         if (error.code !== 'ENOENT') throw error;
       });
     }
+  }
+  // 镜头级返工任务：父任务、子方案与“复用父配音”身份必须在任务落库时就固定，
+  // 不能等 start() 返回后再补写——流水线可能已经进入 voice 阶段。
+  if (!parent && input.reworkOfJobId) {
+    if (!uuid.test(String(input.reworkOfJobId))) throw fail(400, '返工父任务编号无效');
+    const reworkParent = loadJob(String(input.reworkOfJobId));
+    if (!reworkParent) throw fail(404, '返工父任务不存在');
+    if (reworkParent.input?.projectId !== job.input.projectId) throw fail(403, '返工父任务不属于当前项目');
+    job.rework = {
+      ...(input.rework && typeof input.rework === 'object' ? input.rework : {}),
+      parentJobId: reworkParent.id,
+      parentPlanId: reworkParent.input?.planVersionId ?? null,
+      childPlanId: input.reworkPlanId ?? null,
+      recordedAt: new Date().toISOString(),
+    };
+    job.voiceParent = {
+      id: reworkParent.id,
+      lines: Array.isArray(reworkParent.input?.lines) ? [...reworkParent.input.lines] : [],
+      voice: reworkParent.input?.voice ?? '',
+      tones: Array.isArray(reworkParent.input?.tones) ? [...reworkParent.input.tones] : [],
+      sampleHash: reworkParent.input?.voiceSample?.sha256 ?? null,
+      regenerate: [],
+    };
   }
   return enqueue(job);
 }
@@ -1053,6 +1082,58 @@ async function handle(requestIn, response) {
   if (projectResult) return reply(projectResult.body, projectResult.status);
   const directorResult = await directorApi(method, path, payload);
   if (directorResult) return reply(directorResult.body, directorResult.status);
+
+  // ---- 审片台：待审队列 / 批注 / 通过驳回 / 镜头返工 / 父子版本 / 手动导出 ----
+  const reviewUrl = new URL(requestIn.url, 'http://127.0.0.1');
+  if (method === 'GET' && path === '/api/review/meta') {
+    return reply({
+      schema: 'studio.review-desk/1',
+      authority: {
+        human: 'ops.sqlite.tasks(W5).confirm（唯一人工结论写入点）',
+        technical: 'studio.jobs.review + .studio-runtime/jobs/<id>/quality.json|review-l1.json|quality-review.json',
+        artifact: 'final.mp4 实时 sha256（只证明文件身份，不证明通过）',
+        version: 'studio.plan_versions.parentId（返工子版本，不覆盖父版本）',
+      },
+      technicalStates: [{ id: 'pass', label: '已通过' }, { id: 'fail', label: '明确失败' }, { id: 'not_run', label: '未执行' }, { id: 'unknown', label: '无法判断' }],
+      artisticStates: [{ id: 'pass', label: '已通过' }, { id: 'fail', label: '明确失败' }, { id: 'pending', label: '未完成' }, { id: 'blocked', label: '已阻断（未执行多模态）' }],
+      humanStates: [{ id: 'pending', label: '待人工终审' }, { id: 'approved', label: '已通过' }, { id: 'rejected', label: '已驳回' }],
+      rework: { changes: ['durationFrames', 'move', 'pacing', 'camera', 'propState'], renderScope: 'full-film', voiceReuse: 'per-line', parentPreserved: true },
+      release: { automatic: false, manualExport: true, requiresReviewedSha: true },
+      ui: '/review/',
+    });
+  }
+  if (method === 'GET' && path === '/api/review/queue') {
+    return reply(await reviewDesk.queue({
+      projectId: reviewUrl.searchParams.get('projectId') ?? undefined,
+      limit: reviewUrl.searchParams.get('limit') ?? undefined,
+    }));
+  }
+  const reviewDeskMatch = /^\/api\/review\/jobs\/([a-f0-9-]{36})$/.exec(path);
+  if (reviewDeskMatch && method === 'GET') return reply(await reviewDesk.desk(reviewDeskMatch[1]));
+  const reviewAnnotationMatch = /^\/api\/review\/jobs\/([a-f0-9-]{36})\/annotations$/.exec(path);
+  if (reviewAnnotationMatch && method === 'POST') return reply(await reviewDesk.annotate(reviewAnnotationMatch[1], payload), 201);
+  const reviewResolveMatch = /^\/api\/review\/jobs\/([a-f0-9-]{36})\/annotations\/([a-f0-9-]{36})\/resolve$/.exec(path);
+  if (reviewResolveMatch && method === 'POST') return reply(await reviewDesk.resolveAnnotation(reviewResolveMatch[1], reviewResolveMatch[2], payload));
+  const reviewActionMatch = /^\/api\/review\/jobs\/([a-f0-9-]{36})\/(decision|rework|export)$/.exec(path);
+  if (reviewActionMatch && method === 'POST') {
+    const [, id, action] = reviewActionMatch;
+    if (action === 'decision') return reply(await reviewDesk.decide(id, payload));
+    if (action === 'rework') return reply(await reviewDesk.requestRework(id, payload), 202);
+    return reply(await reviewDesk.exportFinal(id, payload), 201);
+  }
+  const reviewCompareMatch = /^\/api\/review\/versions\/([a-f0-9-]{36})\/compare$/.exec(path);
+  if (reviewCompareMatch && method === 'GET') return reply(await reviewDesk.compare(reviewCompareMatch[1]));
+  const reviewProduceMatch = /^\/api\/review\/plans\/([a-f0-9-]{36})\/produce$/.exec(path);
+  if (reviewProduceMatch && method === 'POST') return reply(await reviewDesk.produce(reviewProduceMatch[1], payload), 202);
+  const reviewImportMatch = /^\/api\/review\/director\/import$/.exec(path);
+  if (reviewImportMatch && method === 'POST') return reply(await reviewDesk.importDirector(String(payload.parentPlanId ?? ''), payload), 201);
+  const reviewExportMatch = /^\/api\/review\/exports\/([a-f0-9-]{36})\/file$/.exec(path);
+  if (reviewExportMatch && ['GET', 'HEAD'].includes(method)) {
+    const entry = await reviewDesk.exportRecord(reviewExportMatch[1]);
+    response.setHeader('Content-Disposition', `attachment; filename="${encodeURIComponent(entry.record.file.split('/').at(-1))}"`);
+    return stream(requestIn, response, entry.path);
+  }
+
   if (method === 'GET' && path === '/api/jobs') return reply(db.prepare('SELECT id FROM jobs ORDER BY rowid DESC LIMIT 100').all().map(row => clean(loadJob(row.id))));
   if (method === 'POST' && path === '/api/jobs') return reply(await start(payload), 202);
   const jobMatch = /^\/api\/jobs\/([a-f0-9-]{36})(?:\/([a-z]+)(?:\/([a-z0-9.-]+))?)?$/.exec(path);
@@ -1256,6 +1337,11 @@ async function handle(requestIn, response) {
       files.push(`studio/${name}`);
     }
     return reply({ files });
+  }
+  if (['GET', 'HEAD'].includes(method) && (path === '/review' || path === '/review/' || path.startsWith('/review/'))) {
+    const name = path === '/review' || path === '/review/' ? 'index.html' : path.slice('/review/'.length);
+    if (!/^[a-zA-Z0-9._-]+$/.test(name)) throw fail(404, '审片页面不存在');
+    return stream(requestIn, response, join(import.meta.dirname, 'public', 'review', name));
   }
   if (['GET', 'HEAD'].includes(method) && ['/', '/style.css', '/app.js'].includes(path)) {
     return stream(requestIn, response, join(import.meta.dirname, 'public', path === '/' ? 'index.html' : path.slice(1)));
