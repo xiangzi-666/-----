@@ -1,0 +1,67 @@
+[
+  {
+    "code": "SCRIPT_FRAGMENT_UNPARSED",
+    "severity": "warning",
+    "message": "剧本片段未被词表解释：「齿轮亮起微光」（词表未命中：无法把这一句映射为已验证的动作语义）",
+    "hint": "需要更细的表演/画面语义时，请人工补一句可执行描述或改用结构化输入。",
+    "scope": {
+      "stage": "script",
+      "shotId": "S02",
+      "field": "unparsed"
+    },
+    "fix": null,
+    "autoFixable": false
+  },
+  {
+    "code": "SCRIPT_FRAGMENT_UNPARSED",
+    "severity": "warning",
+    "message": "剧本片段未被词表解释：「阿岚停手看着重新走动的钟」（词表未命中：无法把这一句映射为已验证的动作语义）",
+    "hint": "需要更细的表演/画面语义时，请人工补一句可执行描述或改用结构化输入。",
+    "scope": {
+      "stage": "script",
+      "shotId": "S03",
+      "field": "unparsed"
+    },
+    "fix": null,
+    "autoFixable": false
+  },
+  {
+    "code": "SCRIPT_FRAGMENT_UNPARSED",
+    "severity": "warning",
+    "message": "剧本片段未被词表解释：「暖光稳定下来」（词表未命中：无法把这一句映射为已验证的动作语义）",
+    "hint": "需要更细的表演/画面语义时，请人工补一句可执行描述或改用结构化输入。",
+    "scope": {
+      "stage": "script",
+      "shotId": "S03",
+      "field": "unparsed"
+    },
+    "fix": null,
+    "autoFixable": false
+  },
+  {
+    "code": "SCRIPT_FRAGMENT_UNPARSED",
+    "severity": "warning",
+    "message": "剧本片段未被词表解释：「阿岚停手看着重新走动的钟，暖光稳定下来。」（该镜头没有任何可识别动作）",
+    "hint": "需要更细的表演/画面语义时，请人工补一句可执行描述或改用结构化输入。",
+    "scope": {
+      "stage": "script",
+      "shotId": "S03",
+      "field": "unparsed"
+    },
+    "fix": null,
+    "autoFixable": false
+  },
+  {
+    "code": "PROP_SUBSTITUTED",
+    "severity": "info",
+    "message": "道具「铜旋钮」用 prop/button_l@1 替代（人工批准：用已交付的铜色按钮资产表达旧钟旋钮：外观为铜色圆形，交互语义同为 press，观感一致）",
+    "hint": null,
+    "scope": {
+      "stage": "scene",
+      "sceneId": "SC1",
+      "instanceId": "knob"
+    },
+    "fix": null,
+    "autoFixable": false
+  }
+]

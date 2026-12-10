@@ -1,0 +1,491 @@
+{
+  "ir": "production-ir/1",
+  "ir_version": 1,
+  "project": {
+    "id": "rainy-watchshop-sprint2",
+    "title": "雨夜修表铺",
+    "fps": 30,
+    "canvas": {
+      "width": 320,
+      "height": 180
+    },
+    "frame_count": 270,
+    "duration_ms": 9000
+  },
+  "provenance": {
+    "source_kind": "director-plan+binding",
+    "source": {
+      "path": "E:\\抖音流水线\\.worktrees\\sprint-02-production\\.tmp\\plan-rainy-watchshop\\20261210102043-46c720b9\\plan.json",
+      "sha256": "9654c1d6331e3d647e58fd231ed3811b01939bfe6b987b97801cbfa8d8dbc06a"
+    },
+    "compiler": {
+      "name": "dsl-compiler",
+      "version": "1.0.0"
+    },
+    "warnings": [
+      {
+        "code": "PROSE_RESOLVED",
+        "message": "DirectorPlan 的散文未被解析：执行语义全部来自 binding（sha256=8c5eb0112f1def2ec593b26c7401e72e91fd3e304830d5f53ccdb24a3acc85d1），镜头帧区间由 durationSeconds 累加得到",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-02-production\\.tmp\\plan-rainy-watchshop\\20261210102043-46c720b9\\binding.json"
+      }
+    ]
+  },
+  "assets": [
+    {
+      "ref": "character/pilot_scout@1",
+      "kind": "character",
+      "version": 1,
+      "descriptor": {
+        "path": "E:\\AnimationLab\\assets\\descriptors\\character\\pilot_scout@1.json",
+        "sha256": "f61cc894f4a7536857d79cf352fd355b6298d0422db90645dc5243f14ce399b2"
+      }
+    },
+    {
+      "ref": "prop/button_l@1",
+      "kind": "prop",
+      "version": 1,
+      "descriptor": {
+        "path": "E:\\AnimationLab\\assets\\descriptors\\prop\\button_l@1.json",
+        "sha256": "14a0c9010fd2fba57de146944741f3e15c4aae807bf337a7298253002ce1404a"
+      },
+      "clip": {
+        "sheet_png": "res://assets/delivered/prop/button_l/v1/button_l_sheet.png",
+        "sheet_json": "res://assets/delivered/prop/button_l/v1/button_l_sheet.json"
+      }
+    },
+    {
+      "ref": "scene/room_warm@1",
+      "kind": "scene",
+      "version": 1,
+      "descriptor": {
+        "path": "E:\\AnimationLab\\assets\\descriptors\\scene\\room_warm@1.json",
+        "sha256": "007345d6131e675d9f46c2a23162e90140277ff0695c6f21f41e4e743a1d2dcd"
+      },
+      "clip": {
+        "sheet_png": "res://assets/delivered/scene/room_warm/v1/room_warm_sheet.png",
+        "sheet_json": "E:\\AnimationLab\\projects\\godot-asset-lab\\assets\\delivered\\scene\\room_warm\\v1\\room_warm_sheet.json"
+      }
+    }
+  ],
+  "scenes": [
+    {
+      "id": "SC1",
+      "stage": {
+        "width": 320,
+        "height": 180
+      },
+      "ground_y": 139,
+      "walk_bounds": {
+        "left": 46,
+        "right": 266
+      },
+      "obstacles": [
+        {
+          "id": "bookshelf",
+          "rect": [
+            4,
+            48,
+            44,
+            139
+          ],
+          "blocking": true
+        },
+        {
+          "id": "fireplace",
+          "rect": [
+            268,
+            78,
+            319,
+            139
+          ],
+          "blocking": true
+        }
+      ],
+      "backdrop": {
+        "color": "#7a5a38",
+        "asset_ref": "scene/room_warm@1"
+      },
+      "actors": [
+        {
+          "id": "apprentice",
+          "asset_ref": "character/pilot_scout@1",
+          "position": {
+            "x": 91,
+            "y": 139
+          },
+          "facing": "right",
+          "initial_action": "idle",
+          "z_index": 1,
+          "foot_anchor": {
+            "x": 16,
+            "y": 31
+          }
+        }
+      ],
+      "props": [
+        {
+          "id": "knob",
+          "asset_ref": "prop/button_l@1",
+          "position": {
+            "x": 182,
+            "y": 139
+          },
+          "facing": "right",
+          "initial_state": "idle",
+          "z_index": 0
+        }
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "id": "S01",
+      "scene_id": "SC1",
+      "start_frame": 0,
+      "end_frame": 163,
+      "intent": "学徒缩短与对方的距离",
+      "camera": {
+        "cues": [
+          {
+            "id": "S01-cam",
+            "start_frame": 0,
+            "duration_frames": 163,
+            "mode": "fixed",
+            "position": {
+              "x": 160,
+              "y": 90
+            },
+            "zoom": 1
+          }
+        ]
+      },
+      "events": [
+        {
+          "id": "S01-move-apprentice",
+          "kind": "move",
+          "subject": "apprentice",
+          "start_frame": 0,
+          "duration_frames": 80,
+          "end_frame": 80,
+          "source_ref": "plan:shots[0].events[0]",
+          "from": {
+            "x": 91,
+            "y": 139
+          },
+          "to": {
+            "x": 171,
+            "y": 139
+          },
+          "facing": "right"
+        }
+      ],
+      "tracks": [
+        {
+          "subject": "apprentice",
+          "kind": "actor",
+          "channels": [
+            {
+              "channel": "motion.x",
+              "keys": [
+                {
+                  "frame": 0,
+                  "value": 91,
+                  "interp": "linear"
+                },
+                {
+                  "frame": 80,
+                  "value": 171,
+                  "interp": "hold"
+                }
+              ]
+            },
+            {
+              "channel": "motion.y",
+              "keys": [
+                {
+                  "frame": 0,
+                  "value": 139,
+                  "interp": "hold"
+                }
+              ]
+            },
+            {
+              "channel": "action",
+              "keys": [
+                {
+                  "frame": 0,
+                  "value": "walk",
+                  "interp": "step"
+                },
+                {
+                  "frame": 80,
+                  "value": "idle",
+                  "interp": "step"
+                }
+              ]
+            },
+            {
+              "channel": "facing",
+              "keys": [
+                {
+                  "frame": 0,
+                  "value": "right",
+                  "interp": "step"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "S02",
+      "scene_id": "SC1",
+      "start_frame": 163,
+      "end_frame": 270,
+      "intent": "学徒按压铜旋钮",
+      "camera": {
+        "cues": [
+          {
+            "id": "S02-cam",
+            "start_frame": 163,
+            "duration_frames": 107,
+            "mode": "fixed",
+            "position": {
+              "x": 160,
+              "y": 90
+            },
+            "zoom": 1
+          }
+        ]
+      },
+      "events": [
+        {
+          "id": "S02-interact-knob",
+          "kind": "interact",
+          "subject": "apprentice",
+          "start_frame": 171,
+          "duration_frames": 26,
+          "end_frame": 197,
+          "source_ref": "plan:shots[1].events[0]",
+          "interact": {
+            "prop": "knob",
+            "point": "press",
+            "action_id": "press_stand",
+            "contact_frame": 179,
+            "stand_x": 171,
+            "point_world": {
+              "x": 182,
+              "y": 124
+            }
+          }
+        },
+        {
+          "id": "S02-state-knob",
+          "kind": "set_state",
+          "subject": "knob",
+          "start_frame": 179,
+          "duration_frames": 0,
+          "end_frame": 179,
+          "source_ref": "plan:shots[1].events[1]",
+          "state": {
+            "fields": [
+              {
+                "field": "state",
+                "value": "pressed"
+              }
+            ]
+          }
+        },
+        {
+          "id": "S02-recover-apprentice",
+          "kind": "set_state",
+          "subject": "apprentice",
+          "start_frame": 199,
+          "duration_frames": 0,
+          "end_frame": 199,
+          "source_ref": "plan:shots[1].events[2]",
+          "state": {
+            "fields": [
+              {
+                "field": "action",
+                "value": "idle"
+              }
+            ]
+          }
+        }
+      ],
+      "tracks": [
+        {
+          "subject": "apprentice",
+          "kind": "actor",
+          "channels": [
+            {
+              "channel": "motion.x",
+              "keys": [
+                {
+                  "frame": 163,
+                  "value": 171,
+                  "interp": "hold"
+                }
+              ]
+            },
+            {
+              "channel": "motion.y",
+              "keys": [
+                {
+                  "frame": 163,
+                  "value": 139,
+                  "interp": "hold"
+                }
+              ]
+            },
+            {
+              "channel": "action",
+              "keys": [
+                {
+                  "frame": 163,
+                  "value": "idle",
+                  "interp": "step"
+                },
+                {
+                  "frame": 171,
+                  "value": "press_stand",
+                  "interp": "step"
+                },
+                {
+                  "frame": 197,
+                  "value": "idle",
+                  "interp": "step"
+                },
+                {
+                  "frame": 199,
+                  "value": "idle",
+                  "interp": "step"
+                }
+              ]
+            },
+            {
+              "channel": "facing",
+              "keys": [
+                {
+                  "frame": 163,
+                  "value": "right",
+                  "interp": "step"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "knob",
+          "kind": "prop",
+          "channels": [
+            {
+              "channel": "state.signal",
+              "keys": [
+                {
+                  "frame": 163,
+                  "value": "idle",
+                  "interp": "step"
+                }
+              ]
+            },
+            {
+              "channel": "state.state",
+              "keys": [
+                {
+                  "frame": 163,
+                  "value": "idle",
+                  "interp": "step"
+                },
+                {
+                  "frame": 179,
+                  "value": "pressed",
+                  "interp": "step"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "timeline": {
+    "shot_order": [
+      "S01",
+      "S02"
+    ],
+    "total_frames": 270
+  },
+  "sync": [
+    {
+      "id": "sync-cut-S02",
+      "frame": 163,
+      "kind": "cut",
+      "subjects": [
+        "camera"
+      ],
+      "note": "镜头 'S02' 的硬切入口"
+    },
+    {
+      "id": "sync-contact-S02-interact-knob",
+      "frame": 179,
+      "kind": "contact",
+      "subjects": [
+        "apprentice",
+        "knob"
+      ],
+      "note": "contact_frame = interact.start(171) + press_stand.contact_frame(8) = 179；stand_x = point_world(182) - contact_point.x(11) = 171"
+    },
+    {
+      "id": "sync-state-S02-state-knob",
+      "frame": 179,
+      "kind": "state",
+      "subjects": [
+        "knob"
+      ],
+      "note": "set_state state='pressed' @S02"
+    },
+    {
+      "id": "sync-state-S02-recover-apprentice",
+      "frame": 199,
+      "kind": "state",
+      "subjects": [
+        "apprentice"
+      ],
+      "note": "set_state action='idle' @S02"
+    }
+  ],
+  "render": {
+    "renderer": "godot-2d",
+    "engine": {
+      "name": "godot",
+      "version": "4.7.2",
+      "binary": "E:\\AnimationLab\\tools\\Godot\\Godot_v4.7.2-stable_win64_console.exe",
+      "project_path": "E:\\AnimationLab\\projects\\godot-asset-lab"
+    },
+    "spec": {
+      "width": 320,
+      "height": 180,
+      "fps": 30,
+      "frame_range": {
+        "start": 0,
+        "end": 270
+      },
+      "pixel_format": "RGBA8",
+      "texture_filter": "nearest",
+      "scale_mode": "integer"
+    },
+    "output": {
+      "root": "E:\\AnimationLab\\renders\\rainy-watchshop-sprint2\\frames",
+      "format": "png",
+      "pattern": "frame%08d.png"
+    },
+    "determinism": {
+      "double_run": true,
+      "compare": "sha256"
+    },
+    "quality_profile": "quality-profile-pixel-animation-v1"
+  }
+}

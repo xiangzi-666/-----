@@ -1,0 +1,86 @@
+{
+  "command": "compile",
+  "output": "E:\\抖音流水线\\.worktrees\\sprint-02-production\\.tmp\\plan-rainy-watchshop\\20261210102043-46c720b9\\ir.json",
+  "result": {
+    "ok": true,
+    "sha256": "6e56f0a4cc9c783da571619e4070fb20f15f007a2bb75cff1b114d610b2f9fc6",
+    "errors": [],
+    "error_codes": [],
+    "warnings": [
+      {
+        "code": "PROSE_RESOLVED",
+        "message": "DirectorPlan 的散文未被解析：执行语义全部来自 binding（sha256=8c5eb0112f1def2ec593b26c7401e72e91fd3e304830d5f53ccdb24a3acc85d1），镜头帧区间由 durationSeconds 累加得到",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-02-production\\.tmp\\plan-rainy-watchshop\\20261210102043-46c720b9\\binding.json"
+      }
+    ],
+    "contract": {
+      "ok": true,
+      "skipped": null,
+      "schema_errors": [],
+      "semantic_errors": [],
+      "projection_errors": null,
+      "projection_skipped": "输入没有 DSL 源（plan+binding），投影层无从比对"
+    },
+    "stats": {
+      "project_id": "rainy-watchshop-sprint2",
+      "frame_count": 270,
+      "shot_count": 2,
+      "event_count": 4,
+      "track_count": 3,
+      "sync_count": 4,
+      "assets": [
+        "character/pilot_scout@1",
+        "prop/button_l@1",
+        "scene/room_warm@1"
+      ],
+      "contacts": [
+        {
+          "event": "S02-interact-knob",
+          "contact_frame": 179,
+          "stand_x": 171,
+          "point_world": {
+            "x": 182,
+            "y": 124
+          }
+        }
+      ]
+    },
+    "index": {
+      "index": "E:\\AnimationLab\\dsl-compiler\\build\\asset-index.i2.json",
+      "counts": {
+        "catalog_assets": 28,
+        "usable": 12,
+        "pending_descriptor": 16,
+        "pending_descriptor_quarantined": 10,
+        "pending_descriptor_audit_only": 6,
+        "descriptor_only": 0,
+        "duplicate_descriptors": 0,
+        "rejected_descriptors": 0,
+        "production_usable": 12,
+        "quarantined": 10,
+        "excluded": 16,
+        "naming_violations": 0
+      },
+      "pending": [
+        "action/knight_walk@1",
+        "character/dlv_184057@2",
+        "character/dlv_184136@2",
+        "character/dlv_184207@2",
+        "character/dlv_184251@2",
+        "character/dlv_probe1@1",
+        "character/dlv_probe2@1",
+        "character/dlvdup_184057@1",
+        "character/dlvdup_184136@1",
+        "character/dlvdup_184207@1",
+        "character/dlvdup_184251@1",
+        "character/hero_knight@1",
+        "effect/spark_burst@1",
+        "expression/hero_smile@1",
+        "prop/potion_red@1",
+        "scene/meadow_village@1"
+      ]
+    }
+  },
+  "plan": "E:\\抖音流水线\\.worktrees\\sprint-02-production\\.tmp\\plan-rainy-watchshop\\20261210102043-46c720b9\\plan.json",
+  "binding": "E:\\抖音流水线\\.worktrees\\sprint-02-production\\.tmp\\plan-rainy-watchshop\\20261210102043-46c720b9\\binding.json"
+}

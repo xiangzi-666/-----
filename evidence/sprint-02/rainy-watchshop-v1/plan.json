@@ -1,0 +1,84 @@
+{
+  "title": "雨夜修表铺",
+  "logline": "深夜的修表铺里，学徒按下旧钟旁的铜旋钮，停摆的齿轮重新亮起微光。",
+  "visualThesis": "景别序列 medium-wide → medium（medium-wide/medium），保持稳定机位收束；机位只做有动机的切换。",
+  "narrativeBeats": [
+    {
+      "id": "B1-1",
+      "purpose": "缩短距离，积累期待",
+      "tension": 5,
+      "description": "学徒缩短与对方的距离"
+    },
+    {
+      "id": "B2-1",
+      "purpose": "完成动作/接触",
+      "tension": 8,
+      "description": "学徒按压铜旋钮"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "SC1",
+      "name": "修表铺",
+      "dramaticPurpose": "把注意力固定在一次可执行的动作上",
+      "staging": "scene/room_warm@1：groundY=139，walk_bounds=[46,266]，障碍物 bookshelf[4,48,44,139](blocking)、fireplace[268,78,319,139](blocking)；学徒 初始 x=91，facing=right，动作=idle；铜旋钮 固定在 x=182，初始状态=idle",
+      "characters": [
+        "学徒"
+      ],
+      "props": [
+        "铜旋钮"
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "id": "S01",
+      "sceneId": "SC1",
+      "shotSize": "medium-wide",
+      "angle": "eye-level",
+      "lensMm": 40,
+      "movement": "fixed",
+      "durationSeconds": 5.433333,
+      "description": "学徒缩短与对方的距离",
+      "action": "学徒缩短与对方的距离",
+      "cameraMotivation": "保持机位稳定，避免无动机运动",
+      "transition": "硬切"
+    },
+    {
+      "id": "S02",
+      "sceneId": "SC1",
+      "shotSize": "medium",
+      "angle": "eye-level",
+      "lensMm": 50,
+      "movement": "fixed",
+      "durationSeconds": 3.566667,
+      "description": "学徒按压铜旋钮",
+      "action": "学徒按压铜旋钮",
+      "cameraMotivation": "固定机位让接触动作不被镜头运动稀释",
+      "transition": "硬切"
+    }
+  ],
+  "soundPlan": [
+    "v0.1 只标注不渲染：接触瞬间给一次短促机械声（不进入 IR）"
+  ],
+  "toolUsage": [
+    {
+      "tool": "asset_index",
+      "purpose": "按动作/交互能力解析真实资产，避免硬编码资产 ID",
+      "result": "角色 apprentice → character/pilot_scout@1；道具 knob → prop/button_l@1；场景 SC1 → scene/room_warm@1"
+    },
+    {
+      "tool": "dsl_validate",
+      "purpose": "编译前用确定性规则校验站位/事件/时间轴",
+      "result": "见 validation.json（与编译器同口径的闭区间像素几何）"
+    }
+  ],
+  "risks": [
+    "SCRIPT_FRAGMENT_UNPARSED: 剧本片段未被词表解释：「齿轮亮起微光」（词表未命中：无法把这一句映射为已验证的动作语义）",
+    "SCRIPT_FRAGMENT_UNPARSED: 剧本片段未被词表解释：「阿岚停手看着重新走动的钟」（词表未命中：无法把这一句映射为已验证的动作语义）",
+    "SCRIPT_FRAGMENT_UNPARSED: 剧本片段未被词表解释：「暖光稳定下来」（词表未命中：无法把这一句映射为已验证的动作语义）",
+    "SCRIPT_FRAGMENT_UNPARSED: 剧本片段未被词表解释：「阿岚停手看着重新走动的钟，暖光稳定下来。」（该镜头没有任何可识别动作）",
+    "人工批准 PROP_SUBSTITUTION(knob)：用已交付的铜色按钮资产表达旧钟旋钮：外观为铜色圆形，交互语义同为 press，观感一致"
+  ],
+  "reviewResponse": "本方案由分阶段导演框架产出：散文仅作人读说明，执行语义全部来自 binding；镜头帧区间由整数帧时长累加。"
+}
