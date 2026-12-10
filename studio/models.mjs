@@ -1281,11 +1281,15 @@ export async function modelApi(method, path, body, deps) {
     if (url.searchParams.get('agentKey')) rows = rows.filter(r => r.agentKey === url.searchParams.get('agentKey'));
     const aggregate = rows.reduce((acc, r) => {
       const known = (r.costUsd != null && Number.isFinite(Number(r.costUsd))) || r.costStatus === 'free';
+      // 未知 token 不能加 0：单独计数，总量保持 null，避免把“没记录”说成“没消耗”。
+      const tokenKnown = r.tokensComplete === true || ['provider', 'provider_partial'].includes(r.usageSource);
+      const tokens = Number(r.totalTokens);
       return {
         calls: acc.calls + Number(r.calls ?? 1),
         modelCalls: acc.modelCalls + Number(r.modelCalls ?? 0),
         toolCalls: acc.toolCalls + Number(r.toolCalls ?? 0),
-        totalTokens: acc.totalTokens + Number(r.totalTokens ?? 0),
+        totalTokens: tokenKnown && Number.isFinite(tokens) ? (acc.totalTokens ?? 0) + tokens : acc.totalTokens,
+        unknownTokenRows: acc.unknownTokenRows + (tokenKnown ? 0 : Number(r.calls ?? 1)),
         durationMs: acc.durationMs + Number(r.durationMs ?? 0),
         knownCostUsd: acc.knownCostUsd + (known ? Number(r.costUsd ?? 0) : 0),
         unknownCostRows: acc.unknownCostRows + (known ? 0 : 1),
@@ -1293,10 +1297,14 @@ export async function modelApi(method, path, body, deps) {
         failedRows: acc.failedRows + (r.status && r.status !== 'ok' ? 1 : 0),
         simulatedRows: acc.simulatedRows + (r.simulated ? 1 : 0),
       };
-    }, { calls: 0, modelCalls: 0, toolCalls: 0, totalTokens: 0, durationMs: 0, knownCostUsd: 0, unknownCostRows: 0, freeRows: 0, failedRows: 0, simulatedRows: 0 });
+    }, { calls: 0, modelCalls: 0, toolCalls: 0, totalTokens: null, unknownTokenRows: 0, durationMs: 0, knownCostUsd: 0, unknownCostRows: 0, freeRows: 0, failedRows: 0, simulatedRows: 0 });
     aggregate.costStatus = aggregate.unknownCostRows ? (aggregate.freeRows > 0 ? 'partial' : 'unknown') : 'known';
     // 有未知费用时不给出总费用（costUsd=null），只给「已知部分」的 knownCostUsd，避免把未知当 0。
     aggregate.costUsd = aggregate.unknownCostRows ? null : Number(aggregate.knownCostUsd.toFixed(6));
+    // totalTokens 在有未知行时保持 null，只给已知部分，避免前端把未知显示为 0。
+    aggregate.tokensStatus = aggregate.unknownTokenRows ? 'partial' : 'known';
+    aggregate.knownTokens = aggregate.totalTokens;
+    if (aggregate.unknownTokenRows && rows.length === aggregate.unknownTokenRows) aggregate.totalTokens = null;
     return { status: 200, body: { rows: rows.reverse().map(row => usageRow(db, row)), aggregate } };
   }
 

@@ -1840,7 +1840,7 @@ async function modelsPage(ctx) {
     card(element('h2', {}, '业务角色绑定'), bindingCards),
     migrationCard,
     card(element('h2', {}, '调用台账与预算用量'),
-      muted(`累计调用 ${usage.aggregate.calls} 次 · ${usage.aggregate.totalTokens} tokens · ${usage.aggregate.durationMs} ms · 未知费用行 ${usage.aggregate.unknownCostRows}`),
+      muted(`累计调用 ${usage.aggregate.calls} 次 · ${usage.aggregate.totalTokens == null ? `token 未知（${usage.aggregate.unknownTokenRows} 行未记录）` : `${usage.aggregate.totalTokens} tokens`} · ${usage.aggregate.durationMs} ms · 未知费用行 ${usage.aggregate.unknownCostRows}`),
       usageRows.length ? element('div', { class: 'table-list' }, ...usageRows) : muted('暂无模型调用记录。')));
 }
 

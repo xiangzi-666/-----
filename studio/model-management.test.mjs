@@ -466,3 +466,22 @@ test('探测失效：模型名变化后旧结论不可用于绑定', async () =>
 });
 
 const AGENT_COUNT = 7;
+
+test('用量口径：未知 token 不计 0，已知部分单独给出', async () => {
+  const db = memoryDb();
+  const insert = (id, row) => db.prepare('INSERT INTO usage_log (id, record) VALUES (?,?)').run(id, JSON.stringify(row));
+  insert('u1', { jobId: 'j1', stage: 'direct', calls: 2, modelCalls: 2, totalTokens: 100, tokensComplete: true, usageSource: 'provider', costStatus: 'free' });
+  insert('u2', { jobId: 'j1', stage: 'review', calls: 1, modelCalls: 1, totalTokens: null, tokensComplete: false, usageSource: 'unknown', costStatus: 'free' });
+  const all = (await modelApi('GET', '/api/usage', undefined, { db, sealer })).body.aggregate;
+  assert.equal(all.calls, 3);
+  assert.equal(all.totalTokens, 100, '未知行不得把总量拉成 0');
+  assert.equal(all.unknownTokenRows, 1);
+  assert.equal(all.tokensStatus, 'partial');
+
+  const onlyUnknownDb = memoryDb();
+  onlyUnknownDb.prepare('INSERT INTO usage_log (id, record) VALUES (?,?)').run('u3', JSON.stringify({ calls: 1, modelCalls: 1, totalTokens: 0, usageSource: 'unknown' }));
+  const unknown = (await modelApi('GET', '/api/usage', undefined, { db: onlyUnknownDb, sealer })).body.aggregate;
+  assert.equal(unknown.totalTokens, null, '全部未知时不得声称 0 token');
+  assert.equal(unknown.tokensStatus, 'partial');
+});
+
