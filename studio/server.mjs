@@ -455,6 +455,11 @@ async function createJob(id, input, parent) {
     value.directorInput = directorInput;
     value.directorModel = ['none', 'controlled', 'mock', 'local'].includes(input.directorModel) ? input.directorModel : 'none';
     value.maxModelCalls = Number.isFinite(input.maxModelCalls) ? Math.max(0, Math.min(8, Number(input.maxModelCalls))) : 3;
+    // 人工可指定每句台词的视觉锚点（事件 id 或镜头 id）；null 表示该句不绑定锚点。
+    if (Array.isArray(input.lineAnchors)) {
+      value.lineAnchors = input.lineAnchors.slice(0, lines.length)
+        .map(item => item === null ? null : (typeof item === 'string' ? item : null));
+    }
   }
   const modelOverrides = input.modelOverrides && typeof input.modelOverrides === 'object' ? input.modelOverrides : {};
   value.projectId = typeof input.projectId === 'string' && input.projectId ? input.projectId : null;
