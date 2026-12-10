@@ -98,4 +98,4 @@ const server = http.createServer(async (request, response) => {
   }
 });
 server.requestTimeout = 0;
-server.listen(18767, process.env.STUDIO_RENDER_BIND ?? '127.0.0.1');
+server.listen(Number(process.env.STUDIO_RENDER_PORT ?? 18767), process.env.STUDIO_RENDER_BIND ?? '127.0.0.1');

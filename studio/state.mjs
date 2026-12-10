@@ -97,6 +97,16 @@ function planSummary(plan) {
     scriptVersionId: plan.scriptVersionId ?? null,
     directorTaskId: plan.directorTaskId ?? null,
     dslSha256: plan.dslSha256 ?? null,
+    rework: plan.rework ? {
+      requestId: plan.rework.requestId ?? null,
+      parentPlanId: plan.rework.parentPlanId ?? null,
+      parentVersionNo: plan.rework.parentVersionNo ?? null,
+      targetShotId: plan.rework.targetShotId ?? null,
+      source: plan.rework.source ?? null,
+      otherShotsUnchanged: plan.rework.otherShotsUnchanged === true,
+      parentUntouched: plan.rework.parentUntouched !== false,
+      requestedAt: plan.rework.requestedAt ?? null,
+    } : null,
     createdAt: plan.createdAt ?? null,
     updatedAt: plan.updatedAt ?? null,
   };
@@ -761,6 +771,19 @@ export function createStateModel({ db, runtime, project, env = process.env }) {
       conflicts: view.conflicts,
     }));
     const reworkRequests = [
+      ...children.filter(plan => plan.rework).map(plan => ({
+        requestId: plan.rework.requestId ?? plan.id,
+        source: plan.rework.source ?? 'manual-structured',
+        parentJobId: plan.rework.parentJobId ?? null,
+        parentVersionId: plan.rework.parentPlanId ?? plan.parentId ?? null,
+        childVersionId: plan.id,
+        targetShotId: plan.rework.targetShotId ?? null,
+        changes: plan.rework.changes ?? [],
+        otherShotsUnchanged: plan.rework.otherShotsUnchanged === true,
+        parentUntouched: plan.rework.parentUntouched !== false,
+        status: plan.status,
+        createdAt: plan.createdAt ?? null,
+      })),
       ...jobs.filter(job => job.parent).map(job => ({
         requestId: job.id,
         source: 'studio.job.revise',
@@ -1051,7 +1074,7 @@ export function createStateModel({ db, runtime, project, env = process.env }) {
     eventContract: {
       table: 'state_events',
       fields: ['id', 'at', 'type', 'project_id', 'version_id', 'plan_id', 'job_id', 'execution_id', 'stage', 'attempt', 'status', 'error_code', 'actor', 'detail'],
-      types: ['project.created', 'project.active_version.changed', 'script.created', 'plan.created', 'plan.reused', 'plan.status.changed', 'job.created', 'job.dispatched', 'job.stage.started', 'job.stage.succeeded', 'job.stage.failed', 'job.stage.reused', 'job.stage.discarded_late', 'job.cancelled', 'job.retry.requested', 'job.interrupted', 'review.recorded'],
+      types: ['project.created', 'project.active_version.changed', 'script.created', 'plan.created', 'plan.reused', 'plan.status.changed', 'job.created', 'job.dispatched', 'job.stage.started', 'job.stage.succeeded', 'job.stage.failed', 'job.stage.reused', 'job.stage.discarded_late', 'job.cancelled', 'job.retry.requested', 'job.interrupted', 'review.recorded', 'review.annotation.added', 'review.annotation.resolved', 'review.decision.recorded', 'review.exported', 'rework.plan.created', 'rework.director.requested', 'rework.production.started'],
     },
     meta() {
       return {

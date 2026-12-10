@@ -372,12 +372,13 @@ export function createPipeline({ runtime, project, urls, key, lookup, telemetry 
         throw new Error('上传的参考音频仅发送到本项目的 Docker 配音服务');
       }
       const reference = job.input.voiceSample ? await readFile(join(runtime, 'uploads', `${job.input.voiceSample.id}.wav`)) : null;
+      const voiceSource = job.voiceParent ?? job.parent ?? null;
       for (const [index, line] of lines.entries()) {
         const name = `voice-${index + 1}.wav`;
-        const source = job.parent && !job.parent.regenerate?.includes(index) && job.parent.lines[index] === line &&
-          job.input.voice === job.parent.voice && job.input.tones?.[index] === job.parent.tones?.[index] &&
-          job.input.voiceSample?.sha256 === job.parent.sampleHash;
-        const cached = source ? await readFile(pathFor(job.parent.id, name)).catch(error => {
+        const source = voiceSource && !voiceSource.regenerate?.includes(index) && voiceSource.lines[index] === line &&
+          job.input.voice === voiceSource.voice && job.input.tones?.[index] === voiceSource.tones?.[index] &&
+          job.input.voiceSample?.sha256 === voiceSource.sampleHash;
+        const cached = source ? await readFile(pathFor(voiceSource.id, name)).catch(error => {
           if (error.code !== 'ENOENT') throw error;
           throw new Error(`第 ${index + 1} 句缺少原录音，请明确选择重新生成该句`);
         }) : null;
@@ -394,7 +395,7 @@ export function createPipeline({ runtime, project, urls, key, lookup, telemetry 
         const take = wav(buffer);
         takes.push(take);
         await writeFile(pathFor(job.id, name), buffer);
-        takesReport.push({ line: index, file: name, origin: cached ? 'cache' : 'generated', parent: cached ? job.parent.id : null,
+        takesReport.push({ line: index, file: name, origin: cached ? 'cache' : 'generated', parent: cached ? voiceSource.id : null,
           sha256: digest(buffer), duration: Number((take.samples.length / 2 / take.rate).toFixed(3)), rate: take.rate });
       }
 
