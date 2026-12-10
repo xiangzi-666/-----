@@ -567,6 +567,8 @@ function openCompareModal(data) {
 function init() {
   const params = new URLSearchParams(location.search);
   state.projectId = params.get('project') ?? '';
+  if (params.get('embed') === '1') document.body.classList.add('rd-embed');
+  $('#project-filter').value = state.projectId;
   $('#project-filter').addEventListener('change', async event => {
     state.projectId = event.target.value;
     try { await loadQueue(); } catch { /* noop */ }

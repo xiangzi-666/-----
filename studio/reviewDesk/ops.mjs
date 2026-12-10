@@ -80,10 +80,13 @@ export function createOps({ project, runtime }) {
     throw fail(503, `调度适配器不可达：${String(last?.message ?? '').slice(0, 200)}`, 'OPS_UNREACHABLE');
   }
 
-  function readTask(taskId) {
+  function readTaskFromDb(taskId) {
     let db;
     try {
-      db = new DatabaseSync(dbPath, { readOnly: true });
+      // Windows bind mount + WAL 下 readOnly 可能返回 disk I/O error；immutable
+      // 只在 HTTP 读取失败时作为只读兜底，正常路径始终走 Ops HTTP。
+      const source = `file:${dbPath.replaceAll('\\', '/')}?immutable=1`;
+      db = new DatabaseSync(source, { readOnly: true });
       const row = db.prepare(`SELECT id, workflow_id, project_id, status, current_stage, error, error_code,
         created_at, updated_at, input, stages, artifact_refs, warnings, confirm, parent_task_id
         FROM tasks WHERE id=?`).get(taskId);
@@ -95,10 +98,11 @@ export function createOps({ project, runtime }) {
     }
   }
 
-  function allTasks() {
+  function allTasksFromDb() {
     let db;
     try {
-      db = new DatabaseSync(dbPath, { readOnly: true });
+      const source = `file:${dbPath.replaceAll('\\', '/')}?immutable=1`;
+      db = new DatabaseSync(source, { readOnly: true });
       return db.prepare(`SELECT id, workflow_id, project_id, status, current_stage, error, error_code,
         created_at, updated_at, input, stages, artifact_refs, warnings, confirm, parent_task_id
         FROM tasks WHERE workflow_id='W5' ORDER BY rowid DESC`).all()
@@ -110,18 +114,44 @@ export function createOps({ project, runtime }) {
     }
   }
 
+  function taskFromApi(value) {
+    if (!value) return null;
+    return taskRecord({ ...value, id: value.id ?? value.task_id });
+  }
+
+  async function readTask(taskId) {
+    try {
+      const body = await request('GET', `/internal/ops/tasks/${encodeURIComponent(taskId)}`);
+      return taskFromApi(body?.task ?? body);
+    } catch {
+      return readTaskFromDb(taskId);
+    }
+  }
+
+  async function allTasks() {
+    try {
+      const body = await request('GET', '/internal/ops/tasks?limit=200');
+      return (Array.isArray(body?.tasks) ? body.tasks : []).map(taskFromApi).filter(Boolean);
+    } catch {
+      return allTasksFromDb();
+    }
+  }
+
   function matches(task, { jobId, sha256, batch }) {
-    return task?.workflow_id === 'W5' && task.input?.job_id === jobId &&
-      (!sha256 || task.input?.artifact_sha256 === sha256) &&
-      (!batch || Number(task.input?.job_batch ?? 0) === Number(batch));
+    if (task?.workflow_id !== 'W5' || task.input?.job_id !== jobId) return false;
+    // Ops 的 summary 接口只回传业务标识，可能没有 artifact_sha256/job_batch；
+    // 缺失时不能伪造匹配，但同一 job 的人工门仍可识别（SHA 在 confirm 后会再核验）。
+    if (sha256 && task.input?.artifact_sha256 && task.input.artifact_sha256 !== sha256) return false;
+    if (batch && task.input?.job_batch !== undefined && Number(task.input.job_batch) !== Number(batch)) return false;
+    return true;
   }
 
-  function findWaiting({ jobId, sha256, batch }) {
-    return allTasks().find(task => task.status === 'waiting_approval' && matches(task, { jobId, sha256, batch })) ?? null;
+  async function findWaiting({ jobId, sha256, batch }) {
+    return (await allTasks()).find(task => task.status === 'waiting_approval' && matches(task, { jobId, sha256, batch })) ?? null;
   }
 
-  function findBound({ jobId, sha256, batch }) {
-    return allTasks().find(task => ['waiting_approval', 'succeeded', 'failed'].includes(task.status) && matches(task, { jobId, sha256, batch })) ?? null;
+  async function findBound({ jobId, sha256, batch }) {
+    return (await allTasks()).find(task => ['waiting_approval', 'succeeded', 'failed'].includes(task.status) && matches(task, { jobId, sha256, batch })) ?? null;
   }
 
   async function createReviewTask({ job, plan, artifact, notes, actor }) {

@@ -71,25 +71,34 @@ async function loadDescriptor(path) {
   return { state: 'unreadable', path, error: '描述符不可读', json: null, sha256: null, size: null };
 }
 
+const NON_EXECUTABLE_KINDS = new Set(['effect', 'expression']);
+
 function availabilityOf(item) {
-  if (item.archived) return { state: 'archived', productionEligible: false, canUseInProduction: false, reasons: ['已归档'] };
+  const kind = item.kind ?? String(indexEntryRef(item) ?? '').split('/')[0];
+  if (item.archived) return { state: 'archived', productionEligible: false, canUseInProduction: false, executable: false, reasons: ['已归档'] };
   if (item.quarantined) {
     return {
-      state: 'quarantined', productionEligible: false, canUseInProduction: false,
+      state: 'quarantined', productionEligible: false, canUseInProduction: false, executable: false,
       reasons: item.exclusion_reasons ?? [item.production_block_reason ?? '已隔离'],
     };
   }
   if (item.production_eligible && item.descriptor_status === 'approved') {
-    return { state: 'production', productionEligible: true, canUseInProduction: true, reasons: [] };
+    if (NON_EXECUTABLE_KINDS.has(kind)) {
+      return {
+        state: 'non_executable', productionEligible: true, canUseInProduction: false, executable: false,
+        reasons: [`${kind} 类资产尚未接入 Godot/dslcompiler 实例层播放，禁止导演方案调用`],
+      };
+    }
+    return { state: 'production', productionEligible: true, canUseInProduction: true, executable: true, reasons: [] };
   }
   if (item.descriptor_missing) {
-    return { state: 'missing_descriptor', productionEligible: false, canUseInProduction: false, reasons: ['缺少 asset-descriptor/1，不能被 DSL/IR 引用'] };
+    return { state: 'missing_descriptor', productionEligible: false, canUseInProduction: false, executable: false, reasons: ['缺少 asset-descriptor/1，不能被 DSL/IR 引用'] };
   }
   if (item.descriptor_status && item.descriptor_status !== 'approved') {
-    return { state: 'pending_review', productionEligible: false, canUseInProduction: false, reasons: [`描述符状态 ${item.descriptor_status}，只有 approved 可进生产`] };
+    return { state: 'pending_review', productionEligible: false, canUseInProduction: false, executable: false, reasons: [`描述符状态 ${item.descriptor_status}，只有 approved 可进生产`] };
   }
   return {
-    state: 'excluded', productionEligible: false, canUseInProduction: false,
+    state: 'excluded', productionEligible: false, canUseInProduction: false, executable: false,
     reasons: item.exclusion_reasons ?? [item.production_block_reason ?? '未通过生产索引'],
   };
 }
@@ -260,6 +269,7 @@ export async function assetView(item, { descriptor } = {}) {
     version: item.version ?? null,
     versionLabel: item.version === undefined || item.version === null ? null : String(item.version),
     production: availability.canUseInProduction,
+    executable: availability.executable ?? availability.canUseInProduction,
     archived: Boolean(item.archived),
     sha256: hash.content,
     thumbnail: preview.thumbnail,

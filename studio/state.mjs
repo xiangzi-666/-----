@@ -17,6 +17,11 @@ import {
 export const STATE_SCHEMA = 'state-read-model/1';
 
 const JOB_FILE_KINDS = [
+  ['plan', 'plan.json', 'plan'],
+  ['binding', 'binding.json', 'plan'],
+  ['timeline', 'timeline.json', 'plan'],
+  ['director_validation', 'director-validation.json', 'plan'],
+  ['director_findings', 'director-findings.json', 'plan'],
   ['dsl', 'dsl.json', 'plan'],
   ['ir', 'ir.json', 'production'],
   ['compile_report', 'compile-report.json', 'production'],
@@ -93,10 +98,15 @@ function planSummary(plan) {
     versionNo: plan.versionNo,
     label: `v${plan.versionNo}`,
     status: plan.status,
+    planFormat: plan.planFormat ?? (plan.binding && plan.timeline ? 'director-plan/1' : 'director-dsl/0.1'),
+    planOrigin: plan.planOrigin ?? plan.source ?? 'manual',
+    source: plan.source ?? 'manual',
     parentId: plan.parentId ?? null,
     scriptVersionId: plan.scriptVersionId ?? null,
     directorTaskId: plan.directorTaskId ?? null,
+    directorRunId: plan.directorRunId ?? null,
     dslSha256: plan.dslSha256 ?? null,
+    planSha256: plan.planSha256 ?? null,
     rework: plan.rework ? {
       requestId: plan.rework.requestId ?? null,
       parentPlanId: plan.rework.parentPlanId ?? null,

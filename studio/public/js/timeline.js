@@ -7,6 +7,15 @@ const TRACK_LABELS = [
   ['audio', '音频'],
 ];
 
+/* 轨道名固定占位，内容从轨道名右侧开始，避免首块被标签遮住 */
+const LABEL_WIDTH = 84;
+
+function endOf(entry, fps) {
+  if (Number.isFinite(Number(entry.endSeconds))) return Number(entry.endSeconds);
+  if (Number.isFinite(Number(entry.end))) return Number(entry.end) / fps;
+  return 0;
+}
+
 export function createTimeline({
   duration = 0,
   fps = 30,
@@ -37,12 +46,15 @@ export function createTimeline({
   }
 
   function render() {
-    const total = Math.max(duration, shots.length ? shots.at(-1).end / fps : 0, 8) + 0.5;
-    canvas.style.width = `${Math.ceil(total * pps)}px`;
+    const lastShot = shots.at(-1);
+    const shotEnd = lastShot ? (Number(lastShot.endSeconds) || Number(lastShot.end) / fps || 0) : 0;
+    const entryEnd = (entries) => entries.reduce((max, entry) => Math.max(max, endOf(entry, fps)), 0);
+    const total = Math.max(duration, shotEnd, entryEnd(subtitles), entryEnd(audio), 8) + 0.5;
+    canvas.style.width = `${Math.ceil(LABEL_WIDTH + total * pps)}px`;
     canvas.replaceChildren();
     canvas.append(buildRuler(total));
     for (const [kind, label] of TRACK_LABELS) canvas.append(buildTrack(kind, label, total));
-    canvas.append(element('div', { class: 'tl-playhead', style: `left:${playheadSeconds * pps}px` }));
+    canvas.append(element('div', { class: 'tl-playhead', style: `left:${LABEL_WIDTH + playheadSeconds * pps}px` }));
     updatePlayhead();
   }
 
@@ -50,7 +62,7 @@ export function createTimeline({
     const ruler = element('div', { class: 'tl-ruler' });
     const step = niceStep();
     for (let t = 0; t <= total; t += step) {
-      ruler.append(element('div', { class: 'tick', style: `left:${t * pps}px` }, fmtTime(t).replace(/\.\d$/, '')));
+      ruler.append(element('div', { class: 'tick', style: `left:${LABEL_WIDTH + t * pps}px` }, fmtTime(t).replace(/\.\d$/, '')));
     }
     return ruler;
   }
@@ -69,7 +81,7 @@ export function createTimeline({
       const block = element('button', {
         type: 'button',
         class: `tl-block${entry.className ? ` ${entry.className}` : ''}${kind === 'shots' && entry.id === currentSelected ? ' selected' : ''}`,
-        style: `left:${start * pps}px;width:${Math.max((end - start) * pps, 12)}px`,
+        style: `left:${LABEL_WIDTH + start * pps}px;width:${Math.max((end - start) * pps, 12)}px`,
         'data-shot': kind === 'shots' ? entry.id : null,
       },
         element('b', {}, entry.label ?? entry.id ?? ''),
@@ -98,29 +110,29 @@ export function createTimeline({
 
   function updatePlayhead() {
     const head = canvas.querySelector('.tl-playhead');
-    if (head) head.style.left = `${playheadSeconds * pps}px`;
+    if (head) head.style.left = `${LABEL_WIDTH + playheadSeconds * pps}px`;
     timeLabel.textContent = fmtTime(playheadSeconds);
     const viewLeft = viewport.scrollLeft;
     const viewWidth = viewport.clientWidth;
-    const pos = playheadSeconds * pps;
+    const pos = LABEL_WIDTH + playheadSeconds * pps;
     if (pos < viewLeft || pos > viewLeft + viewWidth - 40) {
       viewport.scrollLeft = Math.max(0, pos - viewWidth / 2);
     }
   }
 
   function setZoom(next) {
-    const anchor = (viewport.scrollLeft + viewport.clientWidth / 2) / pps;
+    const anchor = (viewport.scrollLeft + viewport.clientWidth / 2 - LABEL_WIDTH) / pps;
     pps = Math.max(14, Math.min(320, next));
     zoomRange.value = String(pps);
     render();
-    viewport.scrollLeft = Math.max(0, anchor * pps - viewport.clientWidth / 2);
+    viewport.scrollLeft = Math.max(0, anchor * pps + LABEL_WIDTH - viewport.clientWidth / 2);
   }
 
   zoomRange.addEventListener('input', () => setZoom(Number(zoomRange.value)));
   viewport.addEventListener('click', event => {
     if (event.target.closest('.tl-block')) return;
     const rect = viewport.getBoundingClientRect();
-    seek((event.clientX - rect.left + viewport.scrollLeft) / pps);
+    seek((event.clientX - rect.left + viewport.scrollLeft - LABEL_WIDTH) / pps);
   });
   viewport.addEventListener('mousedown', event => {
     if (event.target.closest('.tl-block')) return;
@@ -144,7 +156,7 @@ export function createTimeline({
     buttonLike('＋', () => setZoom(pps * 1.4), '放大时间轴'),
     buttonLike('适配', () => {
       const total = Math.max(duration, 1);
-      setZoom(Math.max(14, (viewport.clientWidth - 90) / total));
+      setZoom(Math.max(14, (viewport.clientWidth - LABEL_WIDTH - 90) / total));
     }, '缩放到整段'),
     timeLabel,
     element('span', { class: 'tl-hint' }, '点击轨道定位播放位置；拖动可平移；镜头块可选中'));

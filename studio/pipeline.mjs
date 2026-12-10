@@ -8,6 +8,7 @@ import {
   normalizeLines, scheduleTimeline, buildSubtitles, auditTimelineAudio, TimelineOverflowError, LINE_ANCHOR_SCHEMA,
 } from './audio.mjs';
 import { requestPlan } from './directorClient.mjs';
+import { planBundleSha256 } from './planSupport.mjs';
 import { synthesizeAll } from './audio-tts.mjs';
 import { ensureAudioAssets, hash as digest, resolveLocalAudioAsset, voiceFirstMixConfig } from './audio-sfx.mjs';
 import { buildReviewRequest, reviewProduction } from './review/index.mjs';
@@ -289,6 +290,21 @@ export function createPipeline({ runtime, project, urls, key, lookup, telemetry 
    */
   async function voiceTimeline(job, signal, { plan, timeline, duration, audioFolder, subtitleFolder }) {
     const entries = normalizeLines(job.input.lines);
+    // 工作台提交的 plan 任务通常只有字符串台词 + 逐句 lineAnchors；
+    // 这里把锚点写回结构化条目，避免所有台词都落回第一镜（RULE-SYNC 漂移）。
+    if (Array.isArray(job.input.lineAnchors)) {
+      for (let index = 0; index < entries.length; index += 1) {
+        const key = job.input.lineAnchors[index];
+        if (!key || entries[index].shotId || entries[index].kind === 'designed_pause') continue;
+        const shot = timeline.shots.find(item => item.id === key);
+        if (shot) { entries[index].shotId = key; entries[index].startFrame = shot.startFrame; continue; }
+        const event = timeline.events.find(item => item.id === key);
+        if (event) {
+          entries[index].shotId = event.shotId;
+          entries[index].startFrame = event.startFrame;
+        }
+      }
+    }
     const config = lookup(job, 'voice');
     const speechUrl = config.url || urls.tts;
     const cacheDir = join(runtime, 'video', 'audio', 'cache');
@@ -452,17 +468,108 @@ export function createPipeline({ runtime, project, urls, key, lookup, telemetry 
 
   return {
     async direct(job, signal, run = null) {
-      // Sprint-2 正式链路：结构化导演输入 → director-agent /v1/plans → plan/binding/timeline。
-      // 只接受真实导演服务返回的产物；blocked 直接失败，不降级成模板。
+      // Sprint-2/3 正式链路：
+      // 1) 若任务绑定了已确认的 director-plan/1（confirmedPlan=true），直接校验完整性并落盘，绝不静默重跑覆盖；
+      // 2) 否则通过 director-agent /v1/plans 生成（ai/local 模式必须传真实 modelConfig 并回传遥测）。
       if (job.input.mode === 'plan') {
+        if (job.input.confirmedPlan && job.input.plan && job.input.binding && job.input.timeline) {
+          const actualSha = planBundleSha256({ plan: job.input.plan, binding: job.input.binding, timeline: job.input.timeline });
+          if (job.input.planSha256 && job.input.planSha256 !== actualSha) {
+            throw new Error('已确认导演方案完整性哈希校验失败，拒绝生产');
+          }
+          const validation = job.input.validation ?? { status: 'pass', counts: { info: 0, warning: 0, error: 0 } };
+          const findings = Array.isArray(job.input.findings) ? job.input.findings : [];
+          await save(job.id, 'plan.json', job.input.plan);
+          await save(job.id, 'binding.json', job.input.binding);
+          await save(job.id, 'timeline.json', job.input.timeline);
+          await save(job.id, 'director-validation.json', validation);
+          await save(job.id, 'director-findings.json', findings);
+          const errors = findings.filter(item => item.severity === 'error').map(item => `${item.code}: ${item.message}`);
+          if (validation.status === 'blocked' || errors.length) {
+            throw new Error(`已确认导演方案存在阻断问题（${errors.length} 处）：${errors.slice(0, 3).join('；')}`);
+          }
+          return {
+            source: 'confirmed-plan',
+            planVersionId: job.input.planVersionId ?? null,
+            planSha256: actualSha,
+            runId: job.input.directorRunId ?? null,
+            status: validation.status ?? 'pass',
+            validation: validation.status ?? 'pass',
+            findings: findings.length,
+            policy: null,
+          };
+        }
         const directorInput = job.input.directorInput;
         if (!directorInput || !Array.isArray(directorInput.cast)) throw new Error('plan 模式需要 directorInput（至少含 cast[]）');
+        const requestedModel = job.input.directorModel ?? 'none';
+        let modelConfig = null;
+        if (['local', 'ai'].includes(requestedModel)) {
+          const bound = lookup(job, 'director');
+          if (!bound?.url || !bound?.model) {
+            throw Object.assign(new Error('导演 AI 模式规划未绑定可用模型，请在模型配置中绑定后再试'), { code: 'MODEL_BINDING_MISSING' });
+          }
+          modelConfig = {
+            providerId: bound.providerId ?? undefined,
+            modelId: bound.modelId ?? undefined,
+            configVersion: bound.configVersion ?? undefined,
+            configSnapshotId: bound.configSnapshotId ?? bound.snapshot?.hash ?? undefined,
+            baseUrl: String(bound.url).replace('host.docker.internal', '127.0.0.1').replace('://localhost', '://127.0.0.1'),
+            modelName: bound.providerModelName ?? bound.model,
+            contextWindowTokens: bound.contextWindowTokens ?? undefined,
+            params: bound.params ?? undefined,
+            capabilities: bound.capabilities ?? undefined,
+            budget: bound.budget ?? undefined,
+            apiKey: bound.key || undefined,
+          };
+        }
         const planned = await requestPlan(directorInput, {
-          model: job.input.directorModel ?? 'none',
+          model: requestedModel,
+          modelConfig,
+          traceId: job.id,
           maxModelCalls: job.input.maxModelCalls,
           signal,
         });
         if (!planned?.plan || !planned?.binding || !planned?.timeline) throw new Error('导演服务没有返回 plan/binding/timeline');
+        if (telemetry?.ingest && Array.isArray(planned.modelCalls) && planned.modelCalls.length) {
+          const nowIso = new Date().toISOString();
+          telemetry.ingest(planned.modelCalls.map(call => ({
+            jobId: job.id,
+            traceId: call.traceId ?? `job:${job.id}`,
+            projectId: job.input.projectId ?? null,
+            versionId: job.input.planVersionId ?? null,
+            planId: job.input.planVersionId ?? null,
+            directorTaskId: job.input.directorTaskId ?? null,
+            executionId: run?.executionId ?? job.execution ?? null,
+            dispatch: job.batch != null ? String(job.batch) : null,
+            stage: 'direct',
+            attempt: run?.attempt ?? 1,
+            agentRole: 'director',
+            providerId: call.providerId ?? modelConfig?.providerId ?? null,
+            modelId: call.modelId ?? modelConfig?.modelId ?? null,
+            providerModelName: call.serverModel ?? call.modelName ?? modelConfig?.modelName ?? null,
+            configSnapshotId: call.configSnapshotId ?? modelConfig?.configSnapshotId ?? null,
+            callId: call.callId,
+            status: call.status === 'invalid_output' ? 'error' : call.status,
+            sent: call.sent !== false,
+            httpStatus: call.httpStatus ?? null,
+            errorCode: call.status === 'invalid_output' ? 'MODEL_RESPONSE_INVALID'
+              : call.status === 'timeout' ? 'MODEL_TIMEOUT'
+                : call.status === 'blocked' ? 'MODEL_BUDGET_EXCEEDED'
+                  : (call.httpStatus >= 400 ? `MODEL_HTTP_${call.httpStatus}` : null),
+            errorMessage: call.error ?? null,
+            startedAt: nowIso,
+            endedAt: nowIso,
+            durationMs: call.latencyMs ?? null,
+            inputTokens: call.inputTokens ?? null,
+            outputTokens: call.outputTokens ?? null,
+            totalTokens: call.totalTokens ?? null,
+            cachedInputTokens: call.cachedInputTokens ?? null,
+            reasoningTokens: call.reasoningTokens ?? null,
+            usageSource: call.usageSource ?? 'unknown',
+            finishReason: call.finishReason ?? null,
+            toolCalls: 0,
+          })), { source: 'director.plan' });
+        }
         await save(job.id, 'plan.json', planned.plan);
         await save(job.id, 'binding.json', planned.binding);
         await save(job.id, 'timeline.json', planned.timeline);
@@ -473,7 +580,8 @@ export function createPipeline({ runtime, project, urls, key, lookup, telemetry 
           throw new Error(`导演方案被阻断（${errors.length} 处）：${errors.slice(0, 3).join('；')}`);
         }
         return { source: 'director-plan', runId: planned.runId, status: planned.status, validation: planned.validation?.status ?? null,
-          findings: (planned.findings ?? []).length, policy: planned.policy ?? null };
+          findings: (planned.findings ?? []).length, policy: planned.policy ?? null,
+          modelCalls: Array.isArray(planned.modelCalls) ? planned.modelCalls.length : 0 };
       }
       if (job.input.mode === 'pilot') {
         await copyFile(fixture, pathFor(job.id, 'dsl.json'));

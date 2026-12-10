@@ -53,6 +53,10 @@ function summary(task) {
       plan_version_id: task.input.plan_version_id ?? null,
       project_id: task.input.project_id ?? null,
       director_task_id: task.input.director_task_id ?? null,
+      // 审核台绑定当前成片必须核对 SHA/批次；只暴露身份字段，不带出完整输入。
+      artifact_sha256: task.input.artifact_sha256 ?? null,
+      artifact_bytes: task.input.artifact_bytes ?? null,
+      job_batch: task.input.job_batch ?? null,
     } : null,
     artifact_refs: task.artifact_refs, confirm: task.confirm, parent_task_id: task.parent_task_id,
     stages: Object.fromEntries(Object.entries(task.stages ?? {}).map(([name, value]) => [name, {

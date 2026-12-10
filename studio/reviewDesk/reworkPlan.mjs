@@ -6,6 +6,7 @@
 // - 父方案/父成片永不改写，子方案通过 Studio plan_versions.parentId 派生；
 // - 只接受引擎真实支持的能力；不认识的字段一律拒绝，不做静默忽略。
 import { createHash } from 'node:crypto';
+import { shotsFromDirectorPlan, validateDirectorPlan, NON_EXECUTABLE_ASSET_KINDS } from '../planSupport.mjs';
 
 export const REWORK_SCHEMA = 'studio.rework/1';
 export const REWORK_ALGORITHM = 'director-sprint1-retime@1';
@@ -516,3 +517,260 @@ export function planShotRework(dsl, input = {}) {
 }
 
 export { shotContent };
+
+function directorShotContent(shot) {
+  return {
+    id: shot.id,
+    scene: shot.scene,
+    durationFrames: shot.durationFrames,
+    camera: (shot.camera ?? []).map(({ start, ...rest }) => rest),
+    events: (shot.events ?? []).map(({ start_frame, startFrame, ...rest }) => rest),
+  };
+}
+
+export function directorShotHashes(record) {
+  const exact = {};
+  const content = {};
+  for (const shot of shotsFromDirectorPlan(record)) {
+    exact[shot.id] = sha256(shot);
+    content[shot.id] = sha256(directorShotContent(shot));
+  }
+  return { exact, content };
+}
+
+/**
+ * 面向 director-plan/1 的镜头级结构化返工：
+ * 不改写父方案，只修改目标镜头（及之后镜头的时间位移），并生成与 DSL 同口径的影响审计报告。
+ */
+export function planDirectorShotRework(planRecord, input = {}) {
+  const shotId = typeof input.shotId === 'string' ? input.shotId.trim() : '';
+  if (!shotId) throw reworkError(400, 'REWORK_SHOT_REQUIRED', '缺少目标镜头 shotId');
+  const changesInput = input.changes && typeof input.changes === 'object' ? input.changes : {};
+  const allowed = new Set(['durationFrames', 'move', 'pacing', 'camera', 'propState', 'action', 'assetReplace']);
+  const unknown = Object.keys(changesInput).filter(key => !allowed.has(key));
+  if (unknown.length) {
+    throw reworkError(400, 'ENGINE_UNSUPPORTED_CHANGE',
+      `Engine 不支持这些返工字段：${unknown.join('、')}。只允许 ${[...allowed].join(' / ')}`);
+  }
+
+  const nextPlan = clone(planRecord.plan);
+  const nextBinding = clone(planRecord.binding);
+  const nextTimeline = clone(planRecord.timeline);
+  const beforeHashes = directorShotHashes(planRecord);
+  const beforeFrames = Number(nextTimeline.totalFrames ?? 0);
+  const fps = Number(nextTimeline.fps) || 30;
+  const index = (nextTimeline.shots ?? []).findIndex(item => item.shotId === shotId);
+  if (index < 0) throw reworkError(404, 'REWORK_SHOT_NOT_FOUND', `方案里没有镜头 ${shotId}`);
+
+  const tlShot = nextTimeline.shots[index];
+  const pShot = (nextPlan.shots ?? []).find(item => item.id === shotId) ?? null;
+  const events = nextBinding.event_map?.[shotId] ?? (nextBinding.event_map[shotId] = []);
+  const cues = nextBinding.camera_map?.[shotId] ?? (nextBinding.camera_map[shotId] = []);
+  const changes = [];
+  let delta = 0;
+
+  if (changesInput.durationFrames !== undefined) {
+    const dur = changesInput.durationFrames;
+    if (!isInt(dur) || dur < 1) throw reworkError(400, 'REWORK_DURATION_INVALID', 'durationFrames 必须是正整数');
+    const oldDur = tlShot.durationFrames;
+    if (dur !== oldDur) {
+      const overflow = events.find(ev => Number(ev.start_frame ?? 0) + Number(ev.duration_frames ?? 0) > dur);
+      if (overflow) {
+        throw reworkError(422, 'REWORK_EVENTS_OVERFLOW', `缩短到 ${dur} 帧后事件 ${overflow.id} 会超出镜头范围`);
+      }
+      delta = dur - oldDur;
+      tlShot.durationFrames = dur;
+      tlShot.endFrame = tlShot.startFrame + dur;
+      if (pShot) pShot.durationSeconds = Number((dur / fps).toFixed(6));
+      if (cues.length) {
+        const last = cues.at(-1);
+        if (delta > 0 && last.start + last.duration === oldDur) last.duration += delta;
+        nextBinding.camera_map[shotId] = cues
+          .filter(cue => cue.start < dur)
+          .map(cue => (cue.start + cue.duration > dur ? { ...cue, duration: dur - cue.start } : cue));
+      }
+      for (const later of nextTimeline.shots.slice(index + 1)) {
+        later.startFrame += delta;
+        later.endFrame += delta;
+      }
+      nextTimeline.totalFrames = nextTimeline.shots.at(-1)?.endFrame ?? 0;
+      changes.push({ field: 'durationFrames', from: oldDur, to: dur });
+    }
+  }
+
+  if (changesInput.camera && typeof changesInput.camera === 'object') {
+    const cam = changesInput.camera;
+    const action = String(cam.action ?? cues[0]?.action ?? 'fixed');
+    if (!['fixed', 'close_up'].includes(action)) {
+      throw reworkError(422, 'CAMERA_ACTION_UNSUPPORTED', `plan 模式像素渲染仅验证 fixed / close_up（收到 ${action}）`);
+    }
+    const before = clone(cues);
+    const nextPos = cam.position ? point(cam.position, '相机 position') : (cues[0]?.position ?? { x: 160, y: 90 });
+    const zoom = action === 'close_up' ? Number(cam.zoom ?? cues[0]?.zoom ?? 2) : 1;
+    if (action === 'close_up' && ![1, 2].includes(zoom)) {
+      throw reworkError(422, 'CAMERA_ZOOM_UNVERIFIED', `close_up zoom=${zoom} 仅支持 1 或 2`);
+    }
+    nextBinding.camera_map[shotId] = [{
+      id: cues[0]?.id ?? `cam-${shotId}`,
+      start: 0,
+      duration: tlShot.durationFrames,
+      action,
+      position: nextPos,
+      ...(action === 'close_up' ? { zoom } : {}),
+    }];
+    if (pShot) {
+      pShot.movement = action;
+      pShot.shotSize = action === 'close_up' ? 'close-up' : 'medium';
+    }
+    if (canonical(before) !== canonical(nextBinding.camera_map[shotId])) {
+      changes.push({ field: 'camera', from: before, to: clone(nextBinding.camera_map[shotId]) });
+    }
+  }
+
+  if (changesInput.move && typeof changesInput.move === 'object') {
+    const moveChange = changesInput.move;
+    const ev = events.find(item => item.type === 'move' && (!moveChange.eventId || item.id === moveChange.eventId));
+    if (!ev) throw reworkError(404, 'REWORK_MOVE_NOT_FOUND', `镜头 ${shotId} 没有可改移动事件`);
+    const before = clone(ev);
+    if (moveChange.to) ev.to = point(moveChange.to, `事件 ${ev.id} 的 to`);
+    if (moveChange.durationFrames !== undefined) {
+      if (!isInt(moveChange.durationFrames) || moveChange.durationFrames < 1) throw reworkError(400, 'REWORK_DURATION_INVALID', 'move durationFrames 非法');
+      ev.duration_frames = moveChange.durationFrames;
+    }
+    if (moveChange.facing) ev.facing = String(moveChange.facing);
+    if (canonical(before) !== canonical(ev)) changes.push({ field: 'move', eventId: ev.id, from: before, to: clone(ev) });
+  }
+
+  if (changesInput.propState && typeof changesInput.propState === 'object') {
+    const propKey = String(changesInput.propState.prop ?? changesInput.propState.key ?? '').trim();
+    const state = String(changesInput.propState.state ?? '').trim();
+    const targetEntry = propKey ? nextBinding.prop_map?.[propKey] : Object.values(nextBinding.prop_map ?? {})[0];
+    if (!targetEntry || !state) throw reworkError(404, 'REWORK_PROP_NOT_FOUND', '找不到目标道具绑定或状态为空');
+    const prev = targetEntry.state;
+    targetEntry.state = state;
+    if (prev !== state) changes.push({ field: 'propState', target: targetEntry.instance_id, from: prev, to: state });
+  }
+
+  if (changesInput.action && typeof changesInput.action === 'object') {
+    const act = changesInput.action;
+    const actionType = String(act.type ?? act.action ?? '').trim();
+    if (UNSUPPORTED_ENGINE_ACTIONS.has(actionType)) {
+      throw reworkError(422, 'ENGINE_ACTION_UNSUPPORTED', `引擎不支持动作「${actionType}」`);
+    }
+    if (act.characterKey || act.actorAction) {
+      const key = String(act.characterKey ?? Object.keys(nextBinding.character_map ?? {})[0] ?? '');
+      const ch = nextBinding.character_map?.[key];
+      if (!ch) throw reworkError(404, 'REWORK_CHARACTER_NOT_FOUND', `找不到角色 ${key}`);
+      const prev = ch.action;
+      ch.action = String(act.actorAction ?? act.action ?? prev).trim();
+      if (prev !== ch.action) changes.push({ field: 'action', character: key, from: prev, to: ch.action });
+    } else if (EVENT_TYPES.has(actionType)) {
+      if (actionType === 'set_state' && act.state && typeof act.state === 'object' && 'facing' in act.state) {
+        throw reworkError(422, 'ENGINE_ACTION_UNSUPPORTED', '引擎契约禁止 set_state 修改 facing');
+      }
+      const newId = String(act.eventId ?? `${shotId}-act-${events.length + 1}`);
+      const ev = {
+        id: newId,
+        type: actionType,
+        subject: String(act.subject ?? Object.values(nextBinding.character_map ?? {})[0]?.instance_id ?? ''),
+        start_frame: isInt(act.startFrame) ? act.startFrame : 0,
+        duration_frames: isInt(act.durationFrames) ? act.durationFrames : Math.min(24, tlShot.durationFrames),
+        ...(act.to ? { to: point(act.to, `事件 ${newId} 的 to`) } : {}),
+        ...(act.target ? { target: String(act.target) } : {}),
+        ...(act.point ? { point: String(act.point) } : {}),
+        ...(act.state ? { state: act.state } : {}),
+        ...(act.facing ? { facing: String(act.facing) } : {}),
+      };
+      events.push(ev);
+      if (Array.isArray(tlShot.events) && !tlShot.events.includes(newId)) tlShot.events.push(newId);
+      changes.push({ field: 'action', eventId: newId, from: null, to: clone(ev) });
+    } else if (actionType) {
+      throw reworkError(422, 'ENGINE_ACTION_UNSUPPORTED', `引擎不支持动作「${actionType}」`);
+    }
+  }
+
+  if (changesInput.assetReplace && typeof changesInput.assetReplace === 'object') {
+    const fromRef = String(changesInput.assetReplace.fromRef ?? '').trim();
+    const toRef = String(changesInput.assetReplace.toRef ?? '').trim();
+    if (!fromRef || !toRef) throw reworkError(400, 'REWORK_ASSET_REQUIRED', 'assetReplace 需要 fromRef 与 toRef');
+    if (NON_EXECUTABLE_ASSET_KINDS.has(toRef.split('/')[0])) {
+      throw reworkError(422, 'ASSET_KIND_NOT_EXECUTABLE', `资产「${toRef}」属于尚未支持播放执行的类型`);
+    }
+    if (input.assetIndex && typeof input.assetIndex === 'object') {
+      const items = Object.values(input.assetIndex.assets ?? input.assetIndex ?? {});
+      const found = items.find(item => item?.ref === toRef || `${item?.asset_id}@${item?.version}` === toRef);
+      if (!found) throw reworkError(422, 'ASSET_NOT_IN_INDEX', `替换资产「${toRef}」不在资产索引中`);
+      if (!found.production_eligible || found.descriptor_status !== 'approved' || found.quarantined) {
+        throw reworkError(422, 'ASSET_NOT_APPROVED', `资产「${toRef}」未获生产批准`);
+      }
+    }
+    let replaced = 0;
+    for (const entry of Object.values(nextBinding.scene_map ?? {})) {
+      if (entry.scene_ref === fromRef) { entry.scene_ref = toRef; replaced += 1; }
+    }
+    for (const entry of Object.values(nextBinding.character_map ?? {})) {
+      if (entry.asset_ref === fromRef) { entry.asset_ref = toRef; replaced += 1; }
+    }
+    for (const entry of Object.values(nextBinding.prop_map ?? {})) {
+      if (entry.asset_ref === fromRef) { entry.asset_ref = toRef; replaced += 1; }
+    }
+    if (!replaced) throw reworkError(404, 'REWORK_ASSET_NOT_FOUND', `方案中未找到资产引用「${fromRef}」`);
+    changes.push({ field: 'assetReplace', from: fromRef, to: toRef, count: replaced });
+  }
+
+  if (!changes.length) throw reworkError(400, 'REWORK_NO_CHANGE', '没有产生任何实际修改，未创建子版本');
+
+  const check = validateDirectorPlan({
+    plan: nextPlan, binding: nextBinding, timeline: nextTimeline,
+    assetIndex: input.assetIndex ?? null, capabilities: input.capabilities ?? null,
+  });
+  if (check.status === 'blocked') {
+    const errMsg = check.findings.filter(f => f.severity === 'error').map(f => f.message).join('；');
+    throw reworkError(422, check.findings[0]?.code ?? 'REWORK_PLAN_INVALID', errMsg || '返工后方案校验失败');
+  }
+
+  const nextRecord = { plan: nextPlan, binding: nextBinding, timeline: nextTimeline };
+  const afterHashes = directorShotHashes(nextRecord);
+  const changedShots = [];
+  const shiftedShots = [];
+  for (const s of shotsFromDirectorPlan(planRecord)) {
+    const afterShot = shotsFromDirectorPlan(nextRecord).find(x => x.id === s.id);
+    if (canonical(s) === canonical(afterShot)) continue;
+    changedShots.push(s.id);
+    if (s.id !== shotId && beforeHashes.content[s.id] === afterHashes.content[s.id]) shiftedShots.push(s.id);
+  }
+  const otherShotsUnchanged = shotsFromDirectorPlan(planRecord).every(s =>
+    s.id === shotId || beforeHashes.content[s.id] === afterHashes.content[s.id]);
+  const afterFrames = Number(nextTimeline.totalFrames ?? 0);
+  const frameDelta = afterFrames - beforeFrames;
+  const report = {
+    schema: REWORK_SCHEMA,
+    algorithm: 'director-plan-rework@1',
+    generatedAt: new Date().toISOString(),
+    targetShotId: shotId,
+    targetShotIndex: index,
+    instruction: typeof input.instruction === 'string' ? input.instruction.slice(0, 1000) : '',
+    requestedBy: input.requestedBy ?? null,
+    changes,
+    warnings: check.findings.filter(f => f.severity !== 'error'),
+    frameDelta,
+    framesBefore: beforeFrames,
+    framesAfter: afterFrames,
+    durationBefore: Number((beforeFrames / fps).toFixed(3)),
+    durationAfter: Number((afterFrames / fps).toFixed(3)),
+    changedShots,
+    shiftedShots,
+    otherShotsUnchanged,
+    parentUntouched: true,
+    shotHashes: { before: beforeHashes.exact, after: afterHashes.exact, contentBefore: beforeHashes.content, contentAfter: afterHashes.content },
+    impact: {
+      targetShot: shotId,
+      laterShots: nextTimeline.shots.slice(index + 1).map(item => item.shotId),
+      fullRender: true,
+      renderReason: 'Engine 只支持整片编译/渲染，不做单镜头文件级复用',
+      voiceReuse: '台词未修改，配音按句复用',
+      subtitleRegenerate: true,
+    },
+  };
+  return { plan: nextPlan, binding: nextBinding, timeline: nextTimeline, validation: { status: check.status, counts: check.counts }, findings: check.findings, report };
+}

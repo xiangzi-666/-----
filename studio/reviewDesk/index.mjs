@@ -10,9 +10,10 @@ import { createReadStream } from 'node:fs';
 import { copyFile, mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { getRecord, listRecords, appendEvent } from '../db.mjs';
-import { planShotRework, canonical, sha256, shotHashes, validateTimeline } from './reworkPlan.mjs';
+import { planShotRework, planDirectorShotRework, canonical, sha256, shotHashes, validateTimeline } from './reworkPlan.mjs';
 import { createOps } from './ops.mjs';
 import { directorApi, directorTask, directorResult } from '../directorClient.mjs';
+import { isDirectorPlanRecord, shotsFromDirectorPlan } from '../planSupport.mjs';
 
 const SCHEMA = 'studio.review-desk/1';
 const CATEGORIES = new Set(['story', 'visual', 'audio', 'subtitle', 'pace', 'technical', 'other']);
@@ -36,7 +37,23 @@ async function readJson(path) {
 
 function clip(text, limit) { return String(text ?? '').slice(0, limit); }
 
-function shotList(dsl) {
+function shotList(planOrDsl) {
+  if (!planOrDsl) return [];
+  if (isDirectorPlanRecord(planOrDsl)) {
+    return shotsFromDirectorPlan(planOrDsl).map(shot => ({
+      id: shot.id, index: shot.index, scene: shot.scene ?? null, intent: shot.intent ?? null,
+      description: shot.description ?? '', action: shot.action ?? '', shotSize: shot.shotSize ?? 'medium',
+      startFrame: shot.startFrame, endFrame: shot.endFrame, durationFrames: shot.durationFrames,
+      timeStart: shot.startSeconds, timeEnd: shot.endSeconds,
+      camera: shot.camera ?? [], events: shot.events ?? [],
+      contentHash: sha256({
+        id: shot.id, scene: shot.scene, durationFrames: shot.durationFrames,
+        camera: (shot.camera ?? []).map(({ start, ...rest }) => rest),
+        events: (shot.events ?? []).map(({ start_frame, startFrame, ...rest }) => rest),
+      }),
+    }));
+  }
+  const dsl = planOrDsl.dsl ?? planOrDsl;
   return (dsl?.timeline ?? []).map((shot, index) => {
     const fps = dsl?.project?.fps ?? 30;
     return {
@@ -199,7 +216,7 @@ export function createReviewDesk({ db, runtime, project, state, readJob, commitJ
     const annotationsList = annotations(job).map(item => ({ ...item, stale: isStale(item, finalValue, job), resolved: Boolean(item.resolved) }));
     const decisionsList = decisions(job).map(item => ({ ...item, stale: isStale(item, finalValue, job) }));
     const exportsList = exportsOf(job).map(item => ({ ...item, stale: item.artifact?.sha256 !== finalValue?.sha256 }));
-    const shots = plan ? shotList(plan.dsl) : [];
+    const shots = plan ? shotList(plan) : [];
     const shotRework = plan?.rework ?? null;
     for (const shot of shots) {
       const items = annotationsList.filter(item => item.shotId === shot.id && !item.stale);
@@ -208,7 +225,7 @@ export function createReviewDesk({ db, runtime, project, state, readJob, commitJ
       shot.reworkRole = shotRework?.targetShotId === shot.id ? 'target'
         : shotRework && shot.index > (shots.find(item => item.id === shotRework.targetShotId)?.index ?? -1) ? 'shifted' : null;
     }
-    const opsTasks = ops.allTasks().filter(task => task.input?.job_id === job.id).slice(0, 20);
+    const opsTasks = (await ops.allTasks()).filter(task => task.input?.job_id === job.id).slice(0, 20);
     const humanTask = opsTasks.find(task => task.id === review.humanEvidence?.taskId) ?? null;
     const humanBound = review.humanEvidence?.bound === true && Boolean(humanTask);
     const human = {
@@ -407,19 +424,19 @@ export function createReviewDesk({ db, runtime, project, state, readJob, commitJ
     if (decision === 'approved' || technical.status === 'pass') {
       attempted = true;
       if (input.opsTaskId) {
-        opsTask = ops.readTask(String(input.opsTaskId));
+        opsTask = await ops.readTask(String(input.opsTaskId));
         if (!opsTask) throw fail(404, '指定的 Ops 任务不存在');
         if (opsTask.input?.job_id !== job.id || opsTask.input?.artifact_sha256 !== finalValue.sha256 ||
           Number(opsTask.input?.job_batch) !== Number(job.batch ?? 1)) {
           throw fail(409, '指定的 Ops 任务与当前成片身份不一致', 'OPS_TASK_MISMATCH');
         }
       } else {
-        opsTask = ops.findWaiting({ jobId, sha256: finalValue.sha256, batch: job.batch ?? 1 }) ??
-          waits(ops.findBound({ jobId, sha256: finalValue.sha256, batch: job.batch ?? 1 }));
+        opsTask = (await ops.findWaiting({ jobId, sha256: finalValue.sha256, batch: job.batch ?? 1 })) ??
+          waits(await ops.findBound({ jobId, sha256: finalValue.sha256, batch: job.batch ?? 1 }));
         if (!opsTask) {
           const created = await ops.createReviewTask({ job, plan, artifact: finalValue, notes, actor: input.author ?? 'human.reviewer' });
           await ops.runTask(created.id);
-          opsTask = ops.readTask(created.id);
+          opsTask = await ops.readTask(created.id);
         }
       }
       if (opsTask?.status !== 'waiting_approval') {
@@ -428,7 +445,7 @@ export function createReviewDesk({ db, runtime, project, state, readJob, commitJ
       }
       confirmed = await ops.confirmTask(opsTask.id, { approve: decision === 'approved', notes, by: clip(input.author ?? 'human.reviewer', 100) });
       if (!confirmed?.task) throw fail(502, 'Ops 未返回确认结果', 'OPS_CONFIRM_MISSING');
-      const after = ops.readTask(opsTask.id);
+      const after = await ops.readTask(opsTask.id);
       if (after?.confirm?.decision !== (decision === 'approved' ? 'approved' : 'rejected')) {
         throw fail(502, 'Ops 确认结果未落库，拒绝伪造审核结论', 'OPS_CONFIRM_UNVERIFIED');
       }
@@ -501,11 +518,15 @@ export function createReviewDesk({ db, runtime, project, state, readJob, commitJ
     const existing = listRecords(db, 'plan_versions').find(item => item.projectId === plan.projectId && item.rework?.requestId === requestId);
     if (existing) return { plan: existing, report: existing.rework?.report ?? null, reused: true, desk: await desk(jobId) };
     let computed;
+    const isDirPlan = isDirectorPlanRecord(plan);
+    const assetIndex = await readJson(join(runtime, 'asset-index.json'));
     try {
-      computed = planShotRework(plan.dsl, { shotId, changes, instruction, requestedBy: input.author ?? 'human.reviewer' });
+      computed = isDirPlan
+        ? planDirectorShotRework(plan, { shotId, changes, instruction, requestedBy: input.author ?? 'human.reviewer', assetIndex })
+        : planShotRework(plan.dsl, { shotId, changes, instruction, requestedBy: input.author ?? 'human.reviewer', assetIndex });
     } catch (error) {
       if (error.status) throw error;
-      throw fail(422, '返工参数无法应用到 DSL', 'REWORK_FAILED');
+      throw fail(422, '返工参数无法应用到方案', 'REWORK_FAILED');
     }
     const requestedAt = now();
     const rework = {
@@ -520,15 +541,30 @@ export function createReviewDesk({ db, runtime, project, state, readJob, commitJ
       requestedBy: clip(input.author ?? 'human.reviewer', 100), requestedAt,
       report: computed.report,
     };
-    const planDisplay = plan.plan ? {
-      ...plan.plan,
-      rework: { targetShotId: shotId, instruction, changes: computed.report.changes, parentVersionNo: plan.versionNo },
-    } : { title: `${plan.plan?.title ?? projectRecord?.name ?? '作品'} · 镜头返工`, rework: { targetShotId: shotId, instruction } };
-    const saved = await projectApi('POST', '/api/plans', {
-      projectId: plan.projectId, scriptVersionId: plan.scriptVersionId, dsl: computed.dsl, plan: planDisplay,
-      parentId: plan.id, status: 'draft', source: 'manual', reviewNotes: instruction || `镜头 ${shotId} 返工`,
-      rework,
-    }, { db });
+    const planDisplay = isDirPlan
+      ? {
+          ...computed.plan,
+          rework: { targetShotId: shotId, instruction, changes: computed.report.changes, parentVersionNo: plan.versionNo },
+        }
+      : (plan.plan ? {
+          ...plan.plan,
+          rework: { targetShotId: shotId, instruction, changes: computed.report.changes, parentVersionNo: plan.versionNo },
+        } : { title: `${plan.plan?.title ?? projectRecord?.name ?? '作品'} · 镜头返工`, rework: { targetShotId: shotId, instruction } });
+    const saved = await projectApi('POST', '/api/plans', isDirPlan
+      ? {
+          projectId: plan.projectId, scriptVersionId: plan.scriptVersionId,
+          plan: planDisplay, binding: computed.binding, timeline: computed.timeline,
+          directorInput: plan.directorInput ?? null, dialogue: plan.dialogue ?? null,
+          validation: computed.validation ?? null, findings: computed.findings ?? [],
+          parentId: plan.id, status: 'draft', source: 'manual', planOrigin: 'manual',
+          reviewNotes: instruction || `镜头 ${shotId} 返工`,
+          rework,
+        }
+      : {
+          projectId: plan.projectId, scriptVersionId: plan.scriptVersionId, dsl: computed.dsl, plan: planDisplay,
+          parentId: plan.id, status: 'draft', source: 'manual', reviewNotes: instruction || `镜头 ${shotId} 返工`,
+          rework,
+        }, { db });
     const created = saved.body;
     appendEvent(db, {
       type: 'rework.plan.created', projectId: plan.projectId, planId: created.id, versionId: created.id,
@@ -613,16 +649,27 @@ export function createReviewDesk({ db, runtime, project, state, readJob, commitJ
     const delta = Number(plan.rework?.report?.frameDelta ?? 0);
     const starts = delta === 0 && Array.isArray(parent.input?.starts) ? parent.input.starts : [];
     const ac = plan.rework?.audioChanges ?? {};
-    const nextLines = Array.isArray(ac.lines) ? ac.lines : (typeof ac.script === 'string' ? ac.script.split(/\r?\n/).filter(Boolean) : null);
-    const nextScript = nextLines ? nextLines.map(item => typeof item === 'string' ? item : (item.text ?? '')).join('\n') : (parent.input?.lines ?? []).join('\n');
+    const parentLines = Array.isArray(parent.input?.lines) ? parent.input.lines : [];
+    const nextLines = Array.isArray(ac.lines)
+      ? ac.lines
+      : (typeof ac.script === 'string'
+        ? ac.script.split(/\r?\n/).filter(Boolean)
+        : (parentLines.length ? parentLines : null));
+    // 父任务台词可能是结构化对象；直接 join 会把每句压成 "[object Object]"。
+    const nextScript = (nextLines ?? []).map(item => typeof item === 'string' ? item : (item?.text ?? '')).join('\n');
+    const isDirPlan = isDirectorPlanRecord(plan);
     const created = await startJob({
       brief: parent.input?.brief ?? '', script: nextScript,
       ...(nextLines ? { lines: nextLines } : {}),
+      ...(Array.isArray(parent.input?.lineAnchors) ? { lineAnchors: parent.input.lineAnchors } : {}),
       ...(ac.subtitlePolicy ? { subtitlePolicy: ac.subtitlePolicy } : (parent.input?.subtitlePolicy ? { subtitlePolicy: parent.input.subtitlePolicy } : {})),
       ...(ac.voiceMap ? { voiceMap: ac.voiceMap } : (parent.input?.voiceMap ? { voiceMap: parent.input.voiceMap } : {})),
       ...(ac.soundDesign ? { soundDesign: ac.soundDesign } : (parent.input?.soundDesign ? { soundDesign: parent.input.soundDesign } : {})),
       scriptVersionId: plan.scriptVersionId ?? parent.input?.scriptVersionId ?? null,
-      projectId: plan.projectId, planVersionId: plan.id, dsl: plan.dsl, mode: 'import',
+      projectId: plan.projectId, planVersionId: plan.id,
+      ...(isDirPlan
+        ? { mode: 'plan', directorInput: plan.directorInput ?? parent.input?.directorInput, directorModel: 'none' }
+        : { dsl: plan.dsl, mode: 'import' }),
       assets: parent.input?.assets ?? [], outputLayout: parent.input?.outputLayout ?? 'native',
       voice: parent.input?.voice ?? '', voiceSample: parent.input?.voiceSample?.id ?? null,
       tones: parent.input?.tones ?? [], starts,
@@ -657,8 +704,8 @@ export function createReviewDesk({ db, runtime, project, state, readJob, commitJ
     const parent = getRecord(db, 'plan_versions', plan.parentId);
     if (!parent) throw fail(409, '父方案不存在', 'PARENT_MISSING');
     if (parent.projectId !== plan.projectId) throw fail(403, '跨项目版本不能比对', 'PROJECT_ISOLATION');
-    const before = shotList(parent.dsl);
-    const after = shotList(plan.dsl);
+    const before = shotList(parent);
+    const after = shotList(plan);
     const beforeMap = new Map(before.map(item => [item.id, item]));
     const afterMap = new Map(after.map(item => [item.id, item]));
     const target = plan.rework?.targetShotId ?? null;

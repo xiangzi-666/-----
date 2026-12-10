@@ -10,3 +10,6 @@
 /evidence/sprint-01/**/*.wav
 /external/
 __pycache__/
+# Sprint-3 本地联调临时产物
+/.tmp-runtime/
+/.tmp-browser/

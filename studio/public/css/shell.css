@@ -103,6 +103,12 @@
   display: flex; flex-direction: column;
 }
 .wb-left.collapsed, .wb-right.collapsed { display: none; }
+/* 收起面板后必须同步释放网格列宽，否则中间画布仍被固定列占位留下空白 */
+.wb:has(> .wb-left.collapsed) { grid-template-columns: 0 minmax(0, 1fr); }
+.wb-stage:has(> .wb-right.collapsed) { grid-template-columns: minmax(0, 1fr) 0 0; }
+.wb-stage:has(> .wb-right.collapsed) > .resizer-v { display: none; }
+.wb:has(> .wb-left.collapsed) > .collapse-btn.left-collapsed { left: 0; }
+.wb-stage:has(> .wb-right.collapsed) > .wb-right { display: none; }
 
 /* 面板折叠按钮与分隔条 */
 .wb-toolbar {
@@ -172,6 +178,26 @@
 .player-controls { display: flex; align-items: center; gap: 10px; }
 .player-controls input[type="range"] { flex: 1; }
 .player-position { font-family: var(--mono); font-size: var(--fs-tiny); color: var(--text-2); }
+
+/* 资产缩略图：像素素材保持锐利，不可执行类别用红色警示 */
+.thumb { image-rendering: pixelated; }
+.thumb-placeholder {
+  width: 100%; aspect-ratio: 16 / 9; display: flex; align-items: center; justify-content: center;
+  background: #0a0c0e; border: 1px dashed var(--line); border-radius: var(--radius-s);
+  color: var(--text-3); font-size: var(--fs-tiny);
+}
+.asset-warning { border: 1px solid rgba(221, 116, 103, 0.5); background: var(--danger-dim); color: var(--danger); border-radius: var(--radius-s); padding: 6px 9px; font-size: var(--fs-tiny); }
+.asset-meta { display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: var(--fs-tiny); color: var(--text-3); }
+
+/* 工作台内的结构化编辑与校验结果 */
+.wb-divider { border-top: 1px dashed var(--line); margin: 4px 0; }
+.wb-kv-compact .kv { grid-template-columns: 84px 1fr; }
+.plan-findings { display: flex; flex-direction: column; gap: 4px; max-height: 180px; overflow: auto; }
+.finding { font-size: var(--fs-tiny); border-left: 3px solid var(--line); padding: 2px 6px; color: var(--text-2); }
+.finding.error { border-color: var(--danger); color: var(--danger); }
+.finding.warning { border-color: var(--warn); color: var(--warn); }
+.finding.info { border-color: var(--info); }
+.audio-line { display: flex; gap: 6px; align-items: baseline; font-size: var(--fs-tiny); }
 
 /* ---------------- 时间轴 ---------------- */
 .tl { display: flex; flex-direction: column; min-height: 0; flex: 1; }

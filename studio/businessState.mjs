@@ -1,6 +1,7 @@
 // T1-2 业务状态语义与派生规则（纯函数，无 I/O）。
 // 设计口径：docs/design/05_状态矩阵.md 与 06_业务契约到界面语言.md。
 // 本模块只负责“把真实记录解释成业务状态”，不写数据库、不发请求。
+import { isDirectorPlanRecord, shotsFromDirectorPlan } from './planSupport.mjs';
 
 export const PLAN_STATUSES = ['draft', 'submitted', 'approved', 'revised'];
 
@@ -366,8 +367,24 @@ export function projectStatusView(project, data = {}) {
   return { ...base, status: 'plan_review', alerts, nextAction: 'confirm_plan' };
 }
 
-/** 镜头投影：当前只从方案 DSL 的 timeline 派生，尚未生成镜头级产物（P3 才实现）。 */
+/** 镜头投影：优先支持新版 director-plan/1（plan + binding + timeline），兼容旧版 DSL timeline。 */
 export function shotView(plan) {
+  if (isDirectorPlanRecord(plan)) {
+    return shotsFromDirectorPlan(plan).map(shot => ({
+      shotId: shot.shotId,
+      index: shot.index,
+      scene: shot.scene,
+      startFrame: shot.startFrame,
+      endFrame: shot.endFrame,
+      durationFrames: shot.durationFrames,
+      durationSeconds: shot.durationSeconds,
+      intent: shot.description || shot.action || null,
+      eventCount: Array.isArray(shot.events) ? shot.events.length : 0,
+      binding: 'derived-from-director-plan',
+      productionArtifacts: [],
+      note: '来自已保存的 director-plan/1 与 plan-binding/1。',
+    }));
+  }
   const timeline = Array.isArray(plan?.dsl?.timeline) ? plan.dsl.timeline : [];
   const fps = Number(plan?.dsl?.project?.fps ?? 30);
   return timeline.map((entry, index) => {
@@ -486,11 +503,24 @@ export function planConflicts(plan, ctx = {}) {
   if (!plan?.parentId && siblings.length > 1 && Number(plan?.versionNo) > 1) {
     conflicts.push(conflict('PLAN_VERSION_PARENT_GAP', 'warn', '同一项目存在多个版本，但该版本没有父版本，版本树无法闭合', { planId: plan.id, versionNo: plan.versionNo, siblings: siblings.length }));
   }
-  const timeline = plan?.dsl?.timeline;
-  if (!Array.isArray(timeline) || !timeline.length) {
-    conflicts.push(conflict('PLAN_DSL_INVALID', 'error', '方案没有可用的 DSL timeline，无法派生镜头', { planId: plan.id }));
+  if (isDirectorPlanRecord(plan)) {
+    const shots = plan?.timeline?.shots;
+    if (!Array.isArray(shots) || !shots.length) {
+      conflicts.push(conflict('PLAN_TIMELINE_INVALID', 'error', 'director-plan/1 方案缺少可用的 timeline.shots', { planId: plan.id }));
+    }
+    if (!plan?.planSha256) {
+      conflicts.push(conflict('PLAN_HASH_MISSING', 'info', 'director-plan/1 方案缺少 planSha256，无法校验方案未被改写', { planId: plan.id }));
+    }
+    if (plan?.validation?.status === 'blocked') {
+      conflicts.push(conflict('PLAN_VALIDATION_BLOCKED', 'error', '导演方案校验状态为 blocked，需修复后才能投入生产', { planId: plan.id }));
+    }
+  } else {
+    const timeline = plan?.dsl?.timeline;
+    if (!Array.isArray(timeline) || !timeline.length) {
+      conflicts.push(conflict('PLAN_DSL_INVALID', 'error', '方案没有可用的 DSL timeline，无法派生镜头', { planId: plan.id }));
+    }
+    const dslSha = plan?.dslSha256;
+    if (!dslSha) conflicts.push(conflict('PLAN_DSL_HASH_MISSING', 'info', '历史方案没有 DSL 哈希，无法校验方案未被改写', { planId: plan.id }));
   }
-  const dslSha = plan?.dslSha256;
-  if (!dslSha) conflicts.push(conflict('PLAN_DSL_HASH_MISSING', 'info', '历史方案没有 DSL 哈希，无法校验方案未被改写', { planId: plan.id }));
   return conflicts;
 }

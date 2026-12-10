@@ -1,6 +1,6 @@
 :root{--rd-ink:#202527;--rd-line:#d8ded8;--rd-paper:#f5f6f4;--rd-accent:#9e412e;--rd-ok:#2d5c37;--rd-warn:#7a5320;--rd-bad:#8a3121;--rd-muted:#5e6b62}
 *{box-sizing:border-box}
-body{margin:0;background:var(--rd-paper);color:var(--rd-ink)}
+body{margin:0;background:var(--rd-paper);color:var(--rd-ink);font:14px/1.55 "Segoe UI","Microsoft YaHei",system-ui,sans-serif}
 .rd-shell{min-height:100vh}
 .rd-header{position:sticky;top:0;z-index:10;display:flex;justify-content:space-between;align-items:center;gap:18px;padding:14px 22px;background:#202827;color:#f6f5ed;box-shadow:0 2px 10px #0003}
 .rd-brand{display:flex;align-items:baseline;gap:14px}
@@ -102,6 +102,13 @@ body{margin:0;background:var(--rd-paper);color:var(--rd-ink)}
 .rd-export{margin-top:10px;border-top:1px dashed var(--rd-line);padding-top:10px;font-size:12px}
 .rd-export a{color:#8a3a2b}
 .rd-modal{position:fixed;inset:0;z-index:50;background:#0007;display:grid;place-items:center;padding:20px}
+.rd-modal[hidden]{display:none!important}
+/* 嵌入工作台时由外层提供项目/任务切换与刷新，审片台自身头部隐藏，腾出纵向空间 */
+body.rd-embed .rd-header{display:none}
+body.rd-embed .rd-layout{min-height:100vh;grid-template-columns:272px minmax(0,1fr)}
+body.rd-embed .rd-queue{top:0;height:100vh}
+body.rd-embed .rd-main{padding-top:14px}
+.rd-modal .secondary{background:#fff;border:1px solid var(--rd-line);border-radius:8px;padding:6px 10px;color:var(--rd-ink);cursor:pointer}
 .rd-modal-card{width:min(900px,100%);max-height:88vh;overflow:auto;background:#fff;border-radius:14px;padding:18px 20px;box-shadow:0 20px 60px #0005}
 .rd-modal-card header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
 .rd-modal-card h2{font-size:17px;margin:0}

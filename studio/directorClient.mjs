@@ -136,18 +136,24 @@ export async function directorResult(taskId) {
 }
 
 /**
- * Sprint-2：结构化导演输入 → plan/binding/timeline。
- * 同步返回产物；blocked 由调用方按 findings 拒绝，不在这里吞掉。
+ * Sprint-2 / Sprint-3：结构化导演输入 → plan/binding/timeline。
+ * 支持 model='none'（确定性）或 model='local'|'ai'（传入真实 modelConfig，不回退固定本地模型）。
+ * 同步返回产物与 modelCalls 遥测；blocked 由调用方按 findings 拒绝，不在这里吞掉。
  */
 export async function requestPlan(input, options = {}) {
+  const payload = {
+    input,
+    model: options.model ?? 'none',
+    maxModelCalls: options.maxModelCalls ?? 3,
+    runsDir: options.runsDir ?? null,
+  };
+  if (options.modelConfig) payload.modelConfig = options.modelConfig;
+  if (options.assetIndexPath) payload.assetIndexPath = options.assetIndexPath;
+  if (options.capabilitiesPath) payload.capabilitiesPath = options.capabilitiesPath;
+  if (options.traceId) payload.traceId = options.traceId;
   return agentRequest('/v1/plans', {
     method: 'POST',
-    body: {
-      input,
-      model: options.model ?? 'none',
-      maxModelCalls: options.maxModelCalls ?? 3,
-      runsDir: options.runsDir ?? null,
-    },
+    body: payload,
     signal: options.signal,
   });
 }

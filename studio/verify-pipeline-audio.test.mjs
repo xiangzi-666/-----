@@ -145,6 +145,27 @@ test('配音阶段：真实音频长度排字幕、按事件触发音效、混�
   } finally { server.close(); }
 });
 
+test('结构化字幕策略：字符串台词也能按 lineAnchors 落到对应镜头', async () => {
+  const { server, base } = await stub();
+  const root = join('.studio-runtime', 'dev-scratch', 'pipeline-audio', 'anchors');
+  await rm(root, { recursive: true, force: true });
+  try {
+    const pipeline = createPipeline({ runtime: root, project: '.', urls: { tts: base, video: base, portrait: base, render: '' },
+      key: 'test', lookup: () => ({}) });
+    const job = await jobFor(root, 'job-anchors', {
+      lines: ['按下按钮，信号灯亮了。', '灯稳了，转身离开。'],
+      lineAnchors: ['shot-02-press', 'shot-03-move'],
+      subtitlePolicy: 'full',
+      designSilence: [{ start: 0, end: 10.5, reason: '开场留白，等待角色入画' }],
+    });
+    const result = await pipeline.voice(job);
+    assert.equal(result.cues[0].shot, 'shot-02');
+    assert.ok(result.cues[0].start >= 10, `第一句应落在第二镜的事件附近：${result.cues[0].start}`);
+    assert.equal(result.cues[1].shot, 'shot-03');
+    assert.ok(result.cues[1].start >= 12.5, `第二句应落在第三镜，而不是回到第一镜：${result.cues[1].start}`);
+  } finally { server.close(); }
+});
+
 test('成片合成：混音轨送到编码与字幕烧录，成片静音自检不过则阻断', async () => {
   const { server, seen, base } = await stub({ filmSilence: [{ start: 5.85, end: 18, duration: 12.15 }] });
   const root = join('.studio-runtime', 'dev-scratch', 'pipeline-audio', 'compose');

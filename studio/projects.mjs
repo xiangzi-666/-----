@@ -1,6 +1,10 @@
 import { randomUUID, createHash } from 'node:crypto';
 import { appendEvent, getRecord, insertVersioned, listRecords, putRecord, saveVersioned, fail, transaction } from './db.mjs';
 import { PLAN_STATUSES, assertPlanTransition } from './businessState.mjs';
+import {
+  DIRECTOR_PLAN_FORMAT, LEGACY_DSL_FORMAT, isDirectorPlanRecord,
+  planBundleSha256, diffDirectorPlans, canonicalJson,
+} from './planSupport.mjs';
 
 const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/;
 const PLAN_STATUS = PLAN_STATUSES;
@@ -136,6 +140,45 @@ export function productionPlanInput(db, projectId, planVersionId, inputDsl) {
   return plan.dsl;
 }
 
+/**
+ * Sprint-3 正式 plan 模式已确认方案校验：
+ * 确认方案必须为 director-plan/1、归属所选项目、状态为 approved，
+ * 校验 plan/binding/timeline 完整性与哈希，禁止提交后被静默重新生成或篡改。
+ */
+export function productionPlanBundle(db, projectId, planVersionId, submitted = {}) {
+  const record = getRecord(db, 'plan_versions', planVersionId);
+  if (!record) throw fail(400, '所选方案版本不存在');
+  if (projectId && record.projectId !== projectId) throw fail(400, '方案版本不属于所选项目');
+  if (record.status !== 'approved') throw fail(409, '方案尚未确认，不能进入正式生产');
+  if (!isDirectorPlanRecord(record) || !record.plan || !record.binding || !record.timeline) {
+    throw fail(400, '所选方案不是有效的 director-plan/1 创作版本（缺少 plan/binding/timeline）');
+  }
+  if (submitted.plan !== undefined && canonicalJson(submitted.plan) !== canonicalJson(record.plan)) {
+    throw fail(400, '提交的导演方案 plan 与已确认版本不一致');
+  }
+  if (submitted.binding !== undefined && canonicalJson(submitted.binding) !== canonicalJson(record.binding)) {
+    throw fail(400, '提交的绑定清单 binding 与已确认版本不一致');
+  }
+  if (submitted.timeline !== undefined && canonicalJson(submitted.timeline) !== canonicalJson(record.timeline)) {
+    throw fail(400, '提交的时间轴 timeline 与已确认版本不一致');
+  }
+  const computedSha = planBundleSha256({ plan: record.plan, binding: record.binding, timeline: record.timeline });
+  if (record.planSha256 && record.planSha256 !== computedSha) {
+    throw fail(409, '已确认导演方案的完整性哈希校验失败，拒绝生产');
+  }
+  return {
+    plan: record.plan,
+    binding: record.binding,
+    timeline: record.timeline,
+    directorInput: record.directorInput ?? null,
+    validation: record.validation ?? null,
+    findings: Array.isArray(record.findings) ? record.findings : [],
+    dialogue: record.dialogue ?? null,
+    planSha256: computedSha,
+    directorRunId: record.directorRunId ?? null,
+  };
+}
+
 export async function projectApi(method, path, body, deps) {
   const { db } = deps;
 
@@ -255,8 +298,11 @@ export async function projectApi(method, path, body, deps) {
     if (parentId && (!uuid.test(parentId) || getRecord(db, 'plan_versions', parentId)?.projectId !== projectId)) {
       throw fail(400, '父方案版本无效');
     }
-    if (!body.dsl || typeof body.dsl !== 'object') throw fail(400, '方案缺少 DSL 文档');
-    if (body.plan !== undefined && (typeof body.plan !== 'object' || body.plan === null)) throw fail(400, '导演展示方案必须是 JSON 对象');
+    const isDirectorPlan = Boolean(body.plan && typeof body.plan === 'object' && body.binding && typeof body.binding === 'object' && body.timeline && typeof body.timeline === 'object');
+    if (!isDirectorPlan && (!body.dsl || typeof body.dsl !== 'object')) {
+      throw fail(400, '方案缺少 director-plan/1（plan + binding + timeline）或兼容 DSL 文档');
+    }
+    if (body.plan !== undefined && body.plan !== null && typeof body.plan !== 'object') throw fail(400, '导演展示方案必须是 JSON 对象');
     if (body.jobId !== undefined && body.jobId !== null) {
       const jobId = String(body.jobId);
       const job = getRecord(db, 'jobs', jobId);
@@ -268,15 +314,22 @@ export async function projectApi(method, path, body, deps) {
       throw linkError('PLAN_JOB_VERSION_MISMATCH', '创建新方案时不能直接关联已有任务；请先创建方案，再在方案更新中按当前版本显式关联', { jobId, jobPlanId: input.planVersionId ?? null });
     }
     const directorTaskId = typeof body.directorTaskId === 'string' && body.directorTaskId.trim() ? body.directorTaskId.trim() : null;
-    const dslSha256 = createHash('sha256').update(JSON.stringify(body.dsl)).digest('hex');
+    const directorRunId = typeof body.directorRunId === 'string' && body.directorRunId.trim() ? body.directorRunId.trim() : null;
+    const dslSha256 = body.dsl && typeof body.dsl === 'object'
+      ? createHash('sha256').update(JSON.stringify(body.dsl)).digest('hex')
+      : null;
+    const planSha256 = isDirectorPlan
+      ? planBundleSha256({ plan: body.plan, binding: body.binding, timeline: body.timeline })
+      : null;
 
     // 幂等：同一项目 + 同一导演任务只允许一个方案版本。重复提交（W2 重试）返回原版本，不重复写业务数据。
     if (directorTaskId) {
       const existing = listRecords(db, 'plan_versions')
         .find(plan => plan.projectId === projectId && plan.directorTaskId === directorTaskId);
       if (existing) {
-        if (existing.dslSha256 && existing.dslSha256 !== dslSha256) {
-          throw fail(409, '同一导演任务提交了不同 DSL；返工请创建新的导演任务与版本，不能覆盖已保存方案');
+        if ((dslSha256 && existing.dslSha256 && existing.dslSha256 !== dslSha256) ||
+            (planSha256 && existing.planSha256 && existing.planSha256 !== planSha256)) {
+          throw fail(409, '同一导演任务提交了不同方案；返工请创建新的导演任务与版本，不能覆盖已保存方案');
         }
         transaction(db, () => appendEvent(db, { type: 'plan.reused', projectId, planId: existing.id, versionId: existing.id, directorTaskId, detail: { reason: 'duplicate directorTaskId' } }));
         return { status: 200, body: { ...existing, reused: true } };
@@ -284,21 +337,46 @@ export async function projectApi(method, path, body, deps) {
     }
 
     const parent = parentId ? getRecord(db, 'plan_versions', parentId) : null;
-    const diff = parent ? diffPlans(parent.dsl, body.dsl) : null;
+    const nextDraftForDiff = { plan: body.plan, binding: body.binding, timeline: body.timeline };
+    const diff = parent
+      ? (isDirectorPlan && isDirectorPlanRecord(parent) ? diffDirectorPlans(parent, nextDraftForDiff) : diffPlans(parent.dsl, body.dsl))
+      : null;
+    const source = ['agent', 'import', 'manual', 'deterministic'].includes(body.source) ? body.source : 'manual';
+    const planOrigin = ['manual', 'deterministic', 'ai', 'import'].includes(body.planOrigin)
+      ? body.planOrigin
+      : (source === 'agent' ? 'ai' : source);
+    const dialogue = body.dialogue && typeof body.dialogue === 'object' ? {
+      lines: Array.isArray(body.dialogue.lines) ? body.dialogue.lines.map(l => typeof l === 'object' ? l : String(l ?? '').trim()).filter(Boolean) : [],
+      starts: Array.isArray(body.dialogue.starts) ? body.dialogue.starts : [],
+      lineAnchors: Array.isArray(body.dialogue.lineAnchors) ? body.dialogue.lineAnchors : [],
+      voice: typeof body.dialogue.voice === 'string' ? body.dialogue.voice.slice(0, 140) : '请以自然的普通话叙述。',
+      voiceMap: body.dialogue.voiceMap && typeof body.dialogue.voiceMap === 'object' ? body.dialogue.voiceMap : null,
+      subtitlePolicy: typeof body.dialogue.subtitlePolicy === 'string' ? body.dialogue.subtitlePolicy : null,
+    } : null;
     const record = {
       id: randomUUID(), projectId, scriptVersionId: scriptVersionId || null,
       versionNo: nextVersion(db, 'plan_versions', projectId),
-      // 两个字段刻意分开：dsl 是可编译文档，plan 是导演给用户看的展示方案。
-      // 旧实现把展示方案当成 DSL 保存，导致 W4 编译失败；此处不再复用同一字段。
-      dsl: body.dsl,
+      planFormat: isDirectorPlan ? DIRECTOR_PLAN_FORMAT : LEGACY_DSL_FORMAT,
+      planOrigin,
+      // 两个字段刻意分开：dsl 是旧版可编译文档，plan/binding/timeline 是新版 director-plan/1。
+      dsl: isDirectorPlan ? (body.dsl ?? null) : body.dsl,
       plan: body.plan ?? null,
+      binding: isDirectorPlan ? body.binding : null,
+      timeline: isDirectorPlan ? body.timeline : null,
+      directorInput: body.directorInput && typeof body.directorInput === 'object' ? body.directorInput : null,
+      validation: body.validation && typeof body.validation === 'object' ? body.validation : null,
+      findings: Array.isArray(body.findings) ? body.findings : [],
+      dialogue,
+      modelSummary: body.modelSummary && typeof body.modelSummary === 'object' ? body.modelSummary : null,
       dslSha256,
-      source: ['agent', 'import', 'manual'].includes(body.source) ? body.source : 'manual',
+      planSha256,
+      source,
       parentId, diff,
       status: PLAN_STATUS.includes(body.status) ? body.status : 'draft',
       reviewNotes: body.reviewNotes ?? null,
       jobId: body.jobId ?? null,
       directorTaskId,
+      directorRunId,
       // productionId 是导演侧生产工作区 id（历史字段），不是 studio jobId；
       // 任务关联只认 input.planVersionId / input.directorTaskId，读模型会标记该字段不可当 jobId 使用。
       productionId: typeof body.productionId === 'string' ? body.productionId : null,
@@ -311,8 +389,11 @@ export async function projectApi(method, path, body, deps) {
       insertVersioned(db, 'plan_versions', record.id, record);
       appendEvent(db, {
         type: 'plan.created', projectId, planId: record.id, versionId: record.id,
-        status: record.status, detail: { versionNo: record.versionNo, parentId, directorTaskId, source: record.source,
-          reworkRequestId: record.rework?.requestId ?? null, reworkTargetShotId: record.rework?.targetShotId ?? null },
+        status: record.status, detail: {
+          versionNo: record.versionNo, parentId, directorTaskId, directorRunId,
+          source: record.source, planFormat: record.planFormat, planOrigin: record.planOrigin,
+          reworkRequestId: record.rework?.requestId ?? null, reworkTargetShotId: record.rework?.targetShotId ?? null,
+        },
       });
     });
     return { status: 201, body: record };
@@ -326,7 +407,13 @@ export async function projectApi(method, path, body, deps) {
     if (method === 'GET' && !diffAction) return { status: 200, body: plan };
     if (method === 'GET' && diffAction) {
       const parent = plan.parentId ? getRecord(db, 'plan_versions', plan.parentId) : null;
-      return { status: 200, body: parent ? diffPlans(parent.dsl, plan.dsl) : { added: [], removed: [], changed: [], note: '首个方案版本，无父版本可比对。' } };
+      if (!parent) return { status: 200, body: { added: [], removed: [], changed: [], note: '首个方案版本，无父版本可比对。' } };
+      return {
+        status: 200,
+        body: isDirectorPlanRecord(plan) && isDirectorPlanRecord(parent)
+          ? diffDirectorPlans(parent, plan)
+          : diffPlans(parent.dsl, plan.dsl),
+      };
     }
     if (method === 'PUT') {
       const next = { ...plan };

@@ -11,12 +11,16 @@ import { stages } from './workflow.mjs';
 import { openDatabase, tableCounts, createSealer, fail, getRecord, listRecords, appendEvent, insertVersioned, saveVersioned, listStateEvents, transaction, armEventWriteFailure } from './db.mjs';
 import { modelApi, resolveAgentConfig, freezeModelSnapshot, getBinding } from './models.mjs';
 import { modelMigrationApi } from './modelMigration.mjs';
-import { projectApi, productionPlanInput } from './projects.mjs';
+import { projectApi, productionPlanInput, productionPlanBundle } from './projects.mjs';
+import {
+  DIRECTOR_PLAN_FORMAT, isDirectorPlanRecord,
+  buildManualDirectorPlan, applyManualPlanEdits, validateDirectorPlan,
+} from './planSupport.mjs';
 import { createReviewDesk } from './reviewDesk/index.mjs';
 import { getSupportedVoiceCapabilities } from './audio-tts.mjs';
 import { listLocalAudioLibrary } from './audio-sfx.mjs';
 import { workbenchAudioSummary } from './audio-workbench.mjs';
-import { directorApi } from './directorClient.mjs';
+import { directorApi, requestPlan } from './directorClient.mjs';
 import { assetCatalog, assetDetail, referenceView } from './resourceMeta.mjs';
 import { createStateModel } from './state.mjs';
 import { createObservability } from './observability/index.mjs';
@@ -285,24 +289,75 @@ const reviewDesk = createReviewDesk({
   db, runtime, project, state: stateModel, readJob, commitJob, startJob: start, projectApi,
 });
 
-/** 把工作台的导演模型绑定转成导演服务 /v1/tasks 的 modelConfig；未绑定返回 null，由上层如实阻断。 */
+/** 把工作台的导演模型绑定转成导演服务 /v1/plans|/v1/tasks 的 modelConfig；未绑定或未就绪由 resolveAgentConfig 明确阻断。 */
 function directorModelConfig(override) {
   const bound = resolveAgentConfig(db, sealer, 'director', override);
   if (!bound) return null;
   return {
     providerId: bound.providerId ?? undefined,
+    providerName: bound.providerName ?? undefined,
     modelId: bound.modelId ?? undefined,
     configVersion: bound.configVersion ?? undefined,
     configSnapshotId: freezeModelSnapshot(bound).hash,
     // 导演服务在宿主机运行：容器内登记的 host.docker.internal 需要换回回环地址。
     baseUrl: String(bound.url ?? '').replace('host.docker.internal', '127.0.0.1').replace('://localhost', '://127.0.0.1'),
-    modelName: bound.model,
+    modelName: bound.providerModelName ?? bound.model,
     contextWindowTokens: bound.contextWindowTokens ?? undefined,
     params: bound.params ?? undefined,
     capabilities: bound.capabilities ?? undefined,
     budget: bound.budget ?? undefined,
     apiKey: bound.key || undefined,
   };
+}
+
+async function readAssetIndexSafe() {
+  const raw = await readFile(join(runtime, 'asset-index.json'), 'utf8').catch(() => null);
+  return raw ? JSON.parse(raw) : null;
+}
+
+async function readCapabilitiesSafe() {
+  const raw = await readFile(join(project, 'engine-capabilities.json'), 'utf8').catch(() => null);
+  return raw ? JSON.parse(raw) : null;
+}
+
+function ingestPlanModelCalls({ calls, modelConfig, traceId, projectId = null, planId = null, jobId = null }) {
+  if (!Array.isArray(calls) || !calls.length) return;
+  const nowIso = new Date().toISOString();
+  observability.ingest(calls.map(call => ({
+    jobId,
+    traceId: call.traceId ?? traceId ?? null,
+    projectId,
+    versionId: planId,
+    planId,
+    executionId: null,
+    stage: 'direct',
+    attempt: 1,
+    agentRole: 'director',
+    providerId: call.providerId ?? modelConfig?.providerId ?? null,
+    modelId: call.modelId ?? modelConfig?.modelId ?? null,
+    providerModelName: call.serverModel ?? call.modelName ?? modelConfig?.modelName ?? null,
+    configSnapshotId: call.configSnapshotId ?? modelConfig?.configSnapshotId ?? null,
+    callId: call.callId,
+    status: call.status === 'invalid_output' ? 'error' : call.status,
+    sent: call.sent !== false,
+    httpStatus: call.httpStatus ?? null,
+    errorCode: call.status === 'invalid_output' ? 'MODEL_RESPONSE_INVALID'
+      : call.status === 'timeout' ? 'MODEL_TIMEOUT'
+        : call.status === 'blocked' ? 'MODEL_BUDGET_EXCEEDED'
+          : (call.httpStatus >= 400 ? `MODEL_HTTP_${call.httpStatus}` : null),
+    errorMessage: call.error ?? null,
+    startedAt: nowIso,
+    endedAt: nowIso,
+    durationMs: call.latencyMs ?? null,
+    inputTokens: call.inputTokens ?? null,
+    outputTokens: call.outputTokens ?? null,
+    totalTokens: call.totalTokens ?? null,
+    cachedInputTokens: call.cachedInputTokens ?? null,
+    reasoningTokens: call.reasoningTokens ?? null,
+    usageSource: call.usageSource ?? 'unknown',
+    finishReason: call.finishReason ?? null,
+    toolCalls: 0,
+  })), { source: 'studio.plan' });
 }
 
 function runtimePath(value) {
@@ -432,21 +487,37 @@ async function createJob(id, input, parent) {
     }
     return clean(loadJob(id));
   }
-  const mode = parent?.input.mode ?? (['pilot', 'import', 'plan'].includes(input.mode) ? input.mode : 'production');
+  const earlyPlan = !parent && !input.mode && typeof input.planVersionId === 'string' && input.planVersionId
+    ? getRecord(db, 'plan_versions', input.planVersionId)
+    : null;
+  const mode = parent?.input.mode ?? (['pilot', 'import', 'plan'].includes(input.mode) ? input.mode : (isDirectorPlanRecord(earlyPlan) ? 'plan' : 'production'));
   const brief = String(input.brief ?? parent?.input.brief ?? input.directorInput?.brief ?? '').trim();
   if ((!brief && mode !== 'import' && mode !== 'plan') || brief.length > 10000) throw fail(400, '请填写 1 至 10000 字的剧本');
-  const lines = String(input.script ?? '').split('\n').map(text => text.trim()).filter(Boolean);
-  if (lines.length > 24 || lines.some(line => line.length > 250)) throw fail(400, '最多 24 句台词，每句最多 250 字');
+  const lines = Array.isArray(input.lines) && input.lines.length
+    ? input.lines.map(item => (item && typeof item === 'object'
+        ? { ...item, text: String(item.text ?? '').trim() }
+        : String(item ?? '').trim()))
+      .filter(item => (typeof item === 'string' ? item.length > 0 : item.text.length > 0 || item.kind === 'designed_pause'))
+    : String(input.script ?? '').split('\n').map(text => text.trim()).filter(Boolean);
+  if (lines.length > 24 || lines.some(line => (typeof line === 'string' ? line : String(line.text ?? '')).length > 250)) {
+    throw fail(400, '最多 24 句台词，每句最多 250 字');
+  }
   const available = (await catalog()).filter(item => !item.archived);
   const allowed = new Set(available.map(item => item.id));
   const assets = parent?.input.assets ?? (mode === 'pilot' || mode === 'plan' ? [] : [...new Set(Array.isArray(input.assets) ? input.assets : [])]);
   if (!parent && (assets.length > 16 || assets.some(id => !allowed.has(id)))) throw fail(400, '请选择已交付且未归档的素材');
   const starts = Array.isArray(input.starts) ? input.starts : [];
   const tones = Array.isArray(input.tones) ? input.tones.map(tone => String(tone).slice(0, 100)) : [];
-  if (starts.length > lines.length || tones.length > lines.length || starts.some(at => typeof at !== 'number' || !Number.isFinite(at) || at < 0 || at > 600)) throw fail(400, '配音起点和语气配置无效');
+  if (starts.length > lines.length || tones.length > lines.length || starts.some(at => at !== undefined && at !== null && (typeof at !== 'number' || !Number.isFinite(at) || at < 0 || at > 600))) throw fail(400, '配音起点和语气配置无效');
   const outputLayout = input.outputLayout === 'portrait' ? 'portrait' : 'native';
   const value = { mode, brief, assets, lines, starts, tones, outputLayout, voice: String(input.voice ?? '请以自然的普通话叙述。').slice(0, 140),
     assetVersions: available.filter(item => assets.includes(item.id)).map(({ id, sha256 }) => ({ id, sha256 })) };
+  if (input.voiceMap && typeof input.voiceMap === 'object') value.voiceMap = input.voiceMap;
+  if (typeof input.subtitlePolicy === 'string' && input.subtitlePolicy) value.subtitlePolicy = input.subtitlePolicy;
+  if (input.soundDesign && typeof input.soundDesign === 'object') value.soundDesign = input.soundDesign;
+  if (typeof input.audioPolicy === 'string' && input.audioPolicy) value.audioPolicy = input.audioPolicy;
+  if (typeof input.compositionPolicy === 'string' && input.compositionPolicy) value.compositionPolicy = input.compositionPolicy;
+  if (Array.isArray(input.designSilence)) value.designSilence = input.designSilence;
   if (input.voiceSample) {
     const sample = resource(input.voiceSample);
     if (!uuid.test(input.voiceSample) || sample.suffix !== '.wav' || !sample.voiceAllowed || sample.archived) throw fail(400, '请选择已标记授权且未归档的 WAV 音色');
@@ -457,12 +528,8 @@ async function createJob(id, input, parent) {
     value.dsl = input.dsl;
   }
   if (mode === 'plan' && !parent) {
-    const directorInput = input.directorInput;
-    if (!directorInput || typeof directorInput !== 'object' || !Array.isArray(directorInput.cast) || !directorInput.cast.length) {
-      throw fail(400, 'plan 模式需要 directorInput（含 cast[]）；不接受空方案');
-    }
-    value.directorInput = directorInput;
-    value.directorModel = ['none', 'controlled', 'mock', 'local'].includes(input.directorModel) ? input.directorModel : 'none';
+    if (input.directorInput && typeof input.directorInput === 'object') value.directorInput = input.directorInput;
+    value.directorModel = ['none', 'controlled', 'mock', 'local', 'ai'].includes(input.directorModel) ? input.directorModel : 'none';
     value.maxModelCalls = Number.isFinite(input.maxModelCalls) ? Math.max(0, Math.min(8, Number(input.maxModelCalls))) : 3;
     // 人工可指定每句台词的视觉锚点（事件 id 或镜头 id）；null 表示该句不绑定锚点。
     if (Array.isArray(input.lineAnchors)) {
@@ -489,11 +556,35 @@ async function createJob(id, input, parent) {
   if (planRecord && !value.projectId) value.projectId = planRecord.projectId;
   if (value.projectId && !getRecord(db, 'projects', value.projectId)) throw fail(400, '创作版本引用的项目不存在');
   if (planRecord) {
-    value.dsl = productionPlanInput(db, value.projectId, value.planVersionId, input.dsl);
+    if (mode === 'plan' && isDirectorPlanRecord(planRecord)) {
+      const bundle = productionPlanBundle(db, value.projectId, value.planVersionId, input);
+      value.confirmedPlan = true;
+      value.planFormat = DIRECTOR_PLAN_FORMAT;
+      value.plan = bundle.plan;
+      value.binding = bundle.binding;
+      value.timeline = bundle.timeline;
+      value.validation = bundle.validation;
+      value.findings = bundle.findings;
+      value.planSha256 = bundle.planSha256;
+      value.directorRunId = bundle.directorRunId;
+      value.directorInput = value.directorInput ?? bundle.directorInput;
+      if (!value.lines.length && bundle.dialogue?.lines?.length) {
+        value.lines = bundle.dialogue.lines;
+        if (!value.starts.length && Array.isArray(bundle.dialogue.starts)) value.starts = bundle.dialogue.starts;
+        if (!value.lineAnchors && Array.isArray(bundle.dialogue.lineAnchors)) value.lineAnchors = bundle.dialogue.lineAnchors;
+        if (!input.voice && bundle.dialogue.voice) value.voice = bundle.dialogue.voice;
+        if (!value.voiceMap && bundle.dialogue.voiceMap) value.voiceMap = bundle.dialogue.voiceMap;
+        if (!value.subtitlePolicy && bundle.dialogue.subtitlePolicy) value.subtitlePolicy = bundle.dialogue.subtitlePolicy;
+      }
+    } else {
+      value.dsl = productionPlanInput(db, value.projectId, value.planVersionId, input.dsl);
+    }
     value.directorTaskId = value.directorTaskId ?? planRecord.directorTaskId ?? null;
     if (value.directorTaskId && planRecord.directorTaskId && value.directorTaskId !== planRecord.directorTaskId) {
       throw fail(409, '任务提交的导演任务与方案版本记录不一致，拒绝交叉关联');
     }
+  } else if (mode === 'plan' && !parent && (!value.directorInput || !Array.isArray(value.directorInput.cast) || !value.directorInput.cast.length)) {
+    throw fail(400, 'plan 模式需要已确认的 director-plan/1 方案（planVersionId）或结构化 directorInput（含 cast[]）');
   }
 
   const config = parent ? parent.config : {};
@@ -501,14 +592,17 @@ async function createJob(id, input, parent) {
     // 旧 settings 只保留配音节点；导演/复核不再从旧节点配置静默兜底。
     const voice = getSetting('voice');
     if (voice?.url || voice?.model) config.voice = voice;
-    // 受控执行器（fake pipeline）和人工导入方案不产生 AI 请求，不能因为“没配模型”就建不了任务；
-    // 真实生产的 direct/review 需要模型，缺配置时明确 409，不静默降级。
-    const needsModel = !fakePipeline && mode !== 'import' && mode !== 'plan';
-    const requiredRoles = needsModel && mode === 'production' ? ['director', 'reviewer'] : [];
+    // 受控执行器（fake pipeline）、人工导入方案、以及已确认方案/确定性规划不强制要求配置 AI 模型；
+    // production 模式与 AI 规划（directorModel='local'|'ai'）缺绑定时明确 409，绝不静默回落。
+    const planNeedsDirector = mode === 'plan' && !value.confirmedPlan && ['local', 'ai'].includes(value.directorModel);
+    const needsProductionModels = !fakePipeline && mode === 'production';
+    const requiredRoles = fakePipeline ? []
+      : needsProductionModels ? ['director', 'reviewer']
+        : planNeedsDirector ? ['director'] : [];
     for (const node of ['director', 'reviewer']) {
       let bound = null;
       try {
-        bound = resolveAgentConfig(db, sealer, node, modelOverrides[node], { requireReady: needsModel && mode === 'production' });
+        bound = resolveAgentConfig(db, sealer, node, modelOverrides[node], { requireReady: requiredRoles.includes(node) });
       } catch (error) {
         if (requiredRoles.includes(node)) throw error;
         if (error.code !== 'MODEL_BINDING_MISSING' && error.code !== 'MODEL_BINDING_DISABLED') throw error;
@@ -1081,6 +1175,184 @@ async function handle(requestIn, response) {
   if (migrationResult) return reply(migrationResult.body, migrationResult.status);
   const modelResult = await modelApi(method, path, payload, { db, sealer, request });
   if (modelResult) return reply(modelResult.body, modelResult.status);
+  // ---- Sprint-3 director-plan/1 创作与校验入口：人工建方案 / 确定性规划 / AI 规划 / 局部编辑 ----
+  if (method === 'POST' && path === '/api/plans/manual') {
+    if (!payload.projectId) throw fail(400, '缺少 projectId');
+    const built = buildManualDirectorPlan({
+      title: payload.title,
+      brief: payload.brief,
+      script: payload.script,
+      sceneRef: payload.sceneRef,
+      sceneName: payload.sceneName,
+      groundY: payload.groundY,
+      characters: payload.characters,
+      props: payload.props,
+      shots: payload.shots,
+      dialogue: payload.dialogue,
+    });
+    const [assetIndex, capabilities] = await Promise.all([readAssetIndexSafe(), readCapabilitiesSafe()]);
+    const check = validateDirectorPlan({
+      plan: built.plan, binding: built.binding, timeline: built.timeline, assetIndex, capabilities,
+    });
+    if (check.status === 'blocked') {
+      const msg = check.findings.filter(f => f.severity === 'error').map(f => `${f.code}: ${f.message}`).join('；');
+      const err = fail(422, msg || '手动导演方案校验未通过');
+      err.code = check.findings[0]?.code ?? 'PLAN_VALIDATION_FAILED';
+      throw err;
+    }
+    const created = await projectApi('POST', '/api/plans', {
+      projectId: payload.projectId,
+      scriptVersionId: payload.scriptVersionId ?? null,
+      parentId: payload.parentId ?? null,
+      source: 'manual',
+      planOrigin: 'manual',
+      plan: built.plan,
+      binding: built.binding,
+      timeline: built.timeline,
+      directorInput: built.directorInput,
+      dialogue: built.dialogue,
+      validation: { status: check.status, counts: check.counts, totalFrames: check.totalFrames, fps: check.fps },
+      findings: check.findings,
+      status: 'draft',
+    }, { db });
+    if (payload.autoApprove === true) {
+      const approved = await projectApi('PUT', `/api/plans/${created.body.id}`, { status: 'approved' }, { db });
+      return reply(approved.body, 201);
+    }
+    return reply(created.body, 201);
+  }
+
+  if (method === 'POST' && path === '/api/plans/generate') {
+    if (!payload.projectId) throw fail(400, '缺少 projectId');
+    const directorInput = payload.directorInput;
+    if (!directorInput || typeof directorInput !== 'object' || !Array.isArray(directorInput.cast) || !directorInput.cast.length) {
+      throw fail(400, '需要结构化 directorInput（至少含 cast[]）');
+    }
+    const planningMode = ['deterministic', 'ai', 'controlled', 'mock', 'none', 'local'].includes(payload.planningMode)
+      ? payload.planningMode
+      : 'deterministic';
+    const isAi = planningMode === 'ai' || planningMode === 'local';
+    const agentModelMode = isAi ? 'local' : (['controlled', 'mock'].includes(planningMode) ? planningMode : 'none');
+    const traceId = `plan-${randomUUID().slice(0, 12)}`;
+    const modelConfig = isAi ? directorModelConfig(payload.modelOverride) : null;
+    const planned = await requestPlan(directorInput, {
+      model: agentModelMode,
+      modelConfig,
+      modelFixturePath: payload.modelFixturePath ?? undefined,
+      maxModelCalls: isAi ? (Number.isFinite(payload.maxModelCalls) ? Number(payload.maxModelCalls) : 3) : 0,
+      traceId,
+    });
+    const safeModelSummary = {
+      mode: isAi ? 'ai' : agentModelMode,
+      modelProducedArt: planned.provenance?.modelProducedArt === true,
+      providerId: modelConfig?.providerId ?? null,
+      providerName: modelConfig?.providerName ?? null,
+      modelId: modelConfig?.modelId ?? null,
+      modelName: modelConfig?.modelName ?? null,
+      configSnapshotId: modelConfig?.configSnapshotId ?? null,
+      calls: (planned.modelCalls ?? []).map(({ apiKey, ...rest }) => rest),
+    };
+    if (isAi && planned.provenance?.modelProducedArt !== true && payload.allowFallback !== true) {
+      ingestPlanModelCalls({ calls: planned.modelCalls, modelConfig, traceId, projectId: payload.projectId });
+      const err = fail(502, `AI 导演规划未能由绑定模型 ${modelConfig?.modelName ?? ''} 完成（不会将确定性方案冒充 AI 创作）`);
+      err.code = 'AI_PLAN_FAILED';
+      throw err;
+    }
+    const [assetIndex, capabilities] = await Promise.all([readAssetIndexSafe(), readCapabilitiesSafe()]);
+    const check = validateDirectorPlan({
+      plan: planned.plan, binding: planned.binding, timeline: planned.timeline, assetIndex, capabilities,
+    });
+    const combinedFindings = [
+      ...(Array.isArray(planned.findings) ? planned.findings : []),
+      ...check.findings.filter(cf => !(planned.findings ?? []).some(pf => pf.code === cf.code && pf.message === cf.message)),
+    ];
+    const blocked = planned.status === 'blocked' || check.status === 'blocked';
+    const created = await projectApi('POST', '/api/plans', {
+      projectId: payload.projectId,
+      scriptVersionId: payload.scriptVersionId ?? null,
+      parentId: payload.parentId ?? null,
+      source: isAi ? 'agent' : 'deterministic',
+      planOrigin: isAi ? 'ai' : (agentModelMode === 'none' ? 'deterministic' : 'import'),
+      plan: planned.plan,
+      binding: planned.binding,
+      timeline: planned.timeline,
+      directorInput,
+      dialogue: payload.dialogue ?? null,
+      directorRunId: planned.runId ?? null,
+      modelSummary: safeModelSummary,
+      validation: {
+        status: blocked ? 'blocked' : (planned.validation?.status ?? check.status),
+        counts: {
+          info: combinedFindings.filter(f => f.severity === 'info').length,
+          warning: combinedFindings.filter(f => f.severity === 'warning').length,
+          error: combinedFindings.filter(f => f.severity === 'error').length,
+        },
+        totalFrames: planned.timeline?.totalFrames ?? check.totalFrames,
+        fps: planned.timeline?.fps ?? check.fps,
+      },
+      findings: combinedFindings,
+      status: 'draft',
+    }, { db });
+    ingestPlanModelCalls({
+      calls: planned.modelCalls,
+      modelConfig,
+      traceId,
+      projectId: payload.projectId,
+      planId: created.body.id,
+    });
+    if (payload.autoApprove === true && !blocked) {
+      const approved = await projectApi('PUT', `/api/plans/${created.body.id}`, { status: 'approved' }, { db });
+      return reply(approved.body, 201);
+    }
+    return reply(created.body, 201);
+  }
+
+  const planActionMatch = /^\/api\/plans\/([a-f0-9-]{36})\/(validate|edit)$/.exec(path);
+  if (planActionMatch && method === 'POST') {
+    const [, planId, action] = planActionMatch;
+    const plan = getRecord(db, 'plan_versions', planId);
+    if (!plan) throw fail(404, '方案版本不存在');
+    if (!isDirectorPlanRecord(plan)) throw fail(400, '当前方案为旧版 DSL 格式，请切换到 director-plan/1');
+    const [assetIndex, capabilities] = await Promise.all([readAssetIndexSafe(), readCapabilitiesSafe()]);
+    if (action === 'validate') {
+      const check = validateDirectorPlan({
+        plan: plan.plan, binding: plan.binding, timeline: plan.timeline, assetIndex, capabilities,
+      });
+      return reply({ planId: plan.id, ...check });
+    }
+    const edited = applyManualPlanEdits(plan, payload);
+    const check = validateDirectorPlan({
+      plan: edited.plan, binding: edited.binding, timeline: edited.timeline, assetIndex, capabilities,
+    });
+    if (check.status === 'blocked') {
+      const msg = check.findings.filter(f => f.severity === 'error').map(f => `${f.code}: ${f.message}`).join('；');
+      const err = fail(422, msg || '修改后的方案校验未通过');
+      err.code = check.findings[0]?.code ?? 'PLAN_VALIDATION_FAILED';
+      throw err;
+    }
+    const child = await projectApi('POST', '/api/plans', {
+      projectId: plan.projectId,
+      scriptVersionId: plan.scriptVersionId ?? null,
+      parentId: plan.id,
+      source: 'manual',
+      planOrigin: 'manual',
+      plan: edited.plan,
+      binding: edited.binding,
+      timeline: edited.timeline,
+      directorInput: plan.directorInput ?? null,
+      dialogue: edited.dialogue,
+      validation: { status: check.status, counts: check.counts, totalFrames: check.totalFrames, fps: check.fps },
+      findings: check.findings,
+      reviewNotes: edited.summary,
+      status: 'draft',
+    }, { db });
+    if (payload.autoApprove === true) {
+      const approved = await projectApi('PUT', `/api/plans/${child.body.id}`, { status: 'approved' }, { db });
+      return reply({ ...approved.body, editSummary: edited.summary }, 201);
+    }
+    return reply({ ...child.body, editSummary: edited.summary }, 201);
+  }
+
   const projectResult = await projectApi(method, path, payload, { db });
   if (projectResult) return reply(projectResult.body, projectResult.status);
   const directorResult = await directorApi(method, path, payload);
@@ -1265,7 +1537,7 @@ async function handle(requestIn, response) {
     }
     if (['GET', 'HEAD'].includes(method) && action === 'files') {
       if (file === 'final.mp4') return stream(requestIn, response, join(runtime, 'video', 'videos', `${id}.mp4`));
-      if (file && /^(?:dsl\.json|ir\.json|director-review\.json|compile-report\.json|compile\.log|validate\.log|assets\.json|render\.log|render-manifest\.json|render-verify\.json|quality\.json|portrait-safety\.json|audio-plan\.json|audio-audit\.json|audio-film-audit\.json|quality-review\.json|quality-review\.md|review-evidence\.json|review-l1\.json|review-l1\.sidecar\.json|review-human\.json|subtitles\.srt|voice-\d+\.wav)$/.test(file)) {
+      if (file && /^(?:plan\.json|binding\.json|timeline\.json|director-validation\.json|director-findings\.json|dsl\.json|ir\.json|director-review\.json|compile-report\.json|compile\.log|validate\.log|assets\.json|render\.log|render-manifest\.json|render-verify\.json|quality\.json|portrait-safety\.json|audio-plan\.json|audio-audit\.json|audio-film-audit\.json|audio-mix\.json|export-receipt\.json|quality-review\.json|quality-review\.md|review-evidence\.json|review-l1\.json|review-l1\.sidecar\.json|review-human\.json|subtitles\.srt|voice-\d+\.wav)$/.test(file)) {
         return stream(requestIn, response, join(runtime, 'jobs', id, file));
       }
       return reply((await readdir(join(runtime, 'jobs', id))).filter(name => /\.(json|log|srt|wav)$/.test(name) && name !== 'asset-index.json' && !name.endsWith('.receipt.json')));
@@ -1367,7 +1639,7 @@ async function handle(requestIn, response) {
       return stream(requestIn, response, join(publicRoot, 'review', name));
     }
     if (path === '/') return stream(requestIn, response, join(publicRoot, 'index.html'));
-    if (path.startsWith('/') && !path.includes('..') && !path.includes('\') && types[extname(path)]) {
+    if (path.startsWith('/') && !path.includes('..') && !path.includes('\\') && types[extname(path)]) {
       return stream(requestIn, response, join(publicRoot, path.slice(1)));
     }
   }
