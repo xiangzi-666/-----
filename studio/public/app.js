@@ -185,14 +185,21 @@ function form(submitControl, submitHandler, ...children) {
   return result;
 }
 
-async function api(path, data, signal) {
-  const options = data === undefined
-    ? { headers: { 'X-Studio-Request': '1' }, signal }
-    : { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Studio-Request': '1' }, body: JSON.stringify(data), signal };
+async function apiRequest(method, path, data, signal) {
+  const options = {
+    method,
+    headers: { 'X-Studio-Request': '1', ...(data === undefined ? {} : { 'Content-Type': 'application/json' }) },
+    body: data === undefined ? undefined : JSON.stringify(data),
+    signal,
+  };
   const response = await fetch(path, options);
   const result = await response.json().catch(() => ({ error: `HTTP ${response.status}` }));
   if (!response.ok) throw new Error(result.error ?? `HTTP ${response.status}`);
   return result;
+}
+
+async function api(path, data, signal) {
+  return apiRequest(data === undefined ? 'GET' : 'POST', path, data, signal);
 }
 
 function tell(message) { notice.textContent = message; notice.hidden = !message; }
@@ -1378,7 +1385,16 @@ async function runsPage(ctx) {
       element('dt', {}, '项目'), element('dd', {}, project ? project.name : '未关联项目'),
       element('dt', {}, '方案版本'), element('dd', {}, plan ? `v${plan.versionNo} · ${plan.status}` : '未关联方案'),
       element('dt', {}, '剧本版本'), element('dd', {}, job.input?.scriptVersionId ? shortId(job.input.scriptVersionId, 12) : '—'),
-      element('dt', {}, '创建 / 更新'), element('dd', {}, `${fmtDate(job.created)} / ${fmtDate(job.updated)}`)),
+      element('dt', {}, '创建 / 更新'), element('dd', {}, `${fmtDate(job.created)} / ${fmtDate(job.updated)}`),
+      element('dt', {}, '导演模型（当时快照）'), element('dd', {}, job.models?.director
+        ? `${job.models.director.providerModelName ?? job.models.director.modelId} · ${job.models.director.providerName ?? '—'} · 快照 ${shortId(job.models.director.configSnapshotId ?? '—')} · v${job.models.director.configVersion ?? '—'}`
+        : '未记录（旧任务没有模型快照）'),
+      element('dt', {}, '复核模型（当时快照）'), element('dd', {}, job.models?.reviewer
+        ? `${job.models.reviewer.providerModelName ?? job.models.reviewer.modelId} · ${job.models.reviewer.providerName ?? '—'} · 快照 ${shortId(job.models.reviewer.configSnapshotId ?? '—')} · v${job.models.reviewer.configVersion ?? '—'}`
+        : '未记录或未绑定'),
+      element('dt', {}, '参数摘要'), element('dd', {}, job.models?.director?.params
+        ? `temperature ${job.models.director.params.temperature ?? '—'} · maxTokens ${job.models.director.params.maxTokens ?? '—'} · timeout ${job.models.director.params.timeoutMs ?? '—'}ms${job.models.director.paramsSkipped?.length ? ` · 未发送：${job.models.director.paramsSkipped.map(item => item.key).join('、')}` : ''}`
+        : '—')),
     stagePanel,
     job.error ? element('p', { class: 'notice' }, `${failedStageOf(job) ? steps[failedStageOf(job)] + '阶段 · ' : ''}${job.error}`) : null,
     job.review ? element('p', { class: 'notice' }, `成片终审：${job.review.technical_pass ? '技术检查通过' : '技术检查未通过'} · `
@@ -1419,60 +1435,141 @@ async function runsPage(ctx) {
 
 const PROVIDER_KINDS = [['language', '通用语言模型'], ['vision', '视觉模型'], ['image', '图像生成模型'], ['tts', 'TTS 模型']];
 const PROVIDER_PROTOCOLS = [['openai-compatible', 'OpenAI Compatible'], ['cosyvoice-local', 'CosyVoice 本地'], ['image-generic', '图像生成通用']];
-const CAP_LABELS = { text: '文本', image: '图片输入', multimodal: '多模态', tools: '工具调用', toolResult: '工具结果', structuredOutput: '结构化输出', streaming: '流式' };
+const MODEL_CATEGORIES = [['language', '语言'], ['vision', '视觉理解'], ['image', '图像生成'], ['tts', '语音'], ['embedding', '向量'], ['other', '其他']];
+const CAP_LABELS = {
+  text: '文本生成', tools: '工具调用', toolResult: '工具结果回填', structuredOutput: '原生结构化输出',
+  jsonPrompt: '提示词 JSON', imageInput: '图片输入理解', videoInput: '视频输入理解', streaming: '流式输出',
+  image: '图片（旧字段）', multimodal: '多模态（旧字段）',
+};
+const PROBE_TONE = { verified: 'ok', 'probe-only': 'ok', 'declared-only': 'warn', stale: 'warn', unknown: 'info', unsupported: 'danger', conflict: 'danger', error: 'danger' };
+const ROLE_STATUS_TEXT = {
+  ready: '可用', configured_not_wired: '已配置，未接入执行', unbound: '未绑定', disabled: '模型/供应商不可用',
+  capability_gap: '能力未验证或不满足', error: '配置异常',
+};
 
-function probeBadge(model) {
-  const probe = model.probe;
-  if (!probe || probe.ok == null) return pill('未探测', 'warn');
-  return pill(probe.ok ? '探测通过' : '探测未通过', probe.ok ? 'ok' : 'danger');
+function toneForStatus(status) {
+  if (status === 'ready') return 'ok';
+  if (status === 'configured_not_wired') return 'warn';
+  if (status === 'unbound') return 'info';
+  return 'danger';
 }
 
-function capabilityDiff(model) {
-  const declared = model.capabilities ?? {};
-  const probed = model.probe?.capabilities ?? null;
-  if (!probed) return null;
-  const differences = [];
-  for (const key of ['text', 'image', 'multimodal', 'tools', 'toolResult', 'structuredOutput', 'streaming']) {
-    const declaredValue = key === 'image' ? (declared.image ?? declared.imageInput) : declared[key];
-    const probedValue = key === 'image' ? (probed.image ?? probed.imageInput) : probed[key];
-    if (declaredValue === undefined || probedValue === undefined) continue;
-    if (Boolean(declaredValue) !== Boolean(probedValue)) {
-      differences.push(`${CAP_LABELS[key] ?? key}：声明 ${declaredValue ? '支持' : '不支持'} / 实测 ${probedValue ? '支持' : '不支持'}`);
-    }
-  }
-  return differences;
+function connectionBadge(provider) {
+  const connection = provider.connection ?? {};
+  if (connection.status === 'ok') return pill(`连接正常${connection.modelsCount == null ? '' : ` · ${connection.modelsCount} 个模型`}`, 'ok');
+  if (!connection.status || connection.status === 'unknown') return pill('未检测连接', 'info');
+  if (connection.status === 'auth_failed') return pill('认证失败', 'danger');
+  if (connection.status === 'timeout') return pill('连接超时', 'danger');
+  if (connection.status === 'dns_error' || connection.status === 'refused') return pill('无法连接', 'danger');
+  if (connection.status === 'invalid_response') return pill('接口格式不兼容', 'danger');
+  return pill(`连接失败：${connection.status}`, 'danger');
 }
 
+function capabilityLine(row) {
+  const declared = row.declared === null ? '未声明' : (row.declared ? '声明支持' : '声明不支持');
+  const probed = row.probed === null ? '未实测' : (row.probed ? '实测支持' : '实测不支持');
+  return element('div', { class: 'actions' },
+    element('strong', {}, row.label),
+    pill(declared, row.declared === true ? 'neutral' : 'info'),
+    pill(probed, row.probed === true ? 'ok' : row.probed === false ? 'danger' : 'info'),
+    pill(row.statusLabel, PROBE_TONE[row.status] ?? 'info'));
+}
+
+function capabilityPanel(matrix) {
+  if (!matrix) return muted('没有能力矩阵');
+  const rows = matrix.items.filter(row => row.probeable || row.requiredForRole || row.optionalForRole || row.declared !== null);
+  return element('div', { class: 'stack' },
+    element('div', { class: 'actions' },
+      pill(`实测通过 ${matrix.summary.verified}`, matrix.summary.verified ? 'ok' : 'info'),
+      pill(`不支持 ${matrix.summary.unsupported}`, matrix.summary.unsupported ? 'danger' : 'neutral'),
+      pill(`未知 ${matrix.summary.unknown}`, 'info'),
+      pill(`探测异常 ${matrix.summary.error}`, matrix.summary.error ? 'danger' : 'neutral'),
+      matrix.probe.state === 'fresh' ? pill('探测有效', 'ok') : pill(matrix.probe.state === 'stale' ? '探测已失效' : '未探测', 'warn')),
+    ...rows.map(capabilityLine),
+    matrix.gaps.length ? element('p', { class: 'notice' }, `该角色仍缺：${matrix.gaps.map(gap => `${gap.label}（${gap.statusLabel}）`).join('、')}`) : null,
+    matrix.probe.reasons?.length ? muted(`探测失效原因：${matrix.probe.reasons.join('；')}`) : null,
+    matrix.conflicts.length ? element('p', { class: 'notice' }, `声明与实测冲突：${matrix.conflicts.map(item => `${item.label} ${item.note}`).join('；')}`) : null);
+}
+
+function numericOrNull(value) {
+  const text = String(value ?? '').trim();
+  if (!text) return null;
+  const number = Number(text);
+  return Number.isFinite(number) ? number : null;
+}
+
+function modelOptionLabel(model, providers) {
+  const provider = providers.find(item => item.id === model.providerId);
+  const probe = model.capabilityMatrix?.probe?.state === 'fresh' ? '已探测' : '未探测/失效';
+  return `${model.displayName || model.providerModelName}（${provider?.name ?? '—'} · ${probe}）`;
+}
 async function modelsPage(ctx) {
   const { projects, project, detail } = await resolveProject(ctx);
-  const [providers, models, bindings, usage] = await Promise.all([
+  const [providers, models, bindings, usage, readiness, migration] = await Promise.all([
     api('/api/providers', undefined, ctx.signal), api('/api/models', undefined, ctx.signal),
     api('/api/agent-bindings', undefined, ctx.signal), api('/api/usage', undefined, ctx.signal),
+    api('/api/model-readiness', undefined, ctx.signal), api('/api/model-migration/report', undefined, ctx.signal),
   ]);
   const modelsByProvider = new Map(providers.map(item => [item.id, models.filter(model => model.providerId === item.id)]));
+
+  const readinessCard = card(
+    element('h2', {}, '配置是否实际可用'),
+    muted(`角色 ${readiness.summary.roles} 个 · 已绑定且能力通过 ${readiness.summary.ready} 个 · 已接入执行 ${readiness.summary.wired} 个 · 当前可直接执行：${readiness.summary.executable.map(key => AGENT_LABELS[key] ?? key).join('、') || '无'}`),
+    element('div', { class: 'table-list' }, ...Object.values(readiness.roles).map(role => card(
+      element('div', { class: 'actions' }, element('h3', {}, role.label),
+        pill(ROLE_STATUS_TEXT[role.status] ?? role.status, toneForStatus(role.status)),
+        role.wired ? pill('已接入执行层', 'ok') : pill('仅配置，未接入', 'warn')),
+      role.modelId ? muted(`模型：${role.modelName ?? role.modelId} · 供应商：${role.providerName ?? '—'} · 配置版本 v${role.configVersion}`) : muted('当前角色没有绑定模型。'),
+      role.reasons?.length ? element('p', { class: 'notice' }, role.reasons.join('；')) : null,
+      muted(`下一步：${role.nextAction}`)))));
 
   const providerCards = element('div', { class: 'table-list' });
   for (const provider of providers) {
     const bound = modelsByProvider.get(provider.id) ?? [];
-    const testResult = element('div', { class: 'muted' });
+    const testResult = element('div', { class: 'muted' }, provider.connection?.error ? `最近错误：${provider.connection.error}` : '');
     providerCards.append(card(
       element('div', { class: 'actions' }, element('h3', {}, provider.name),
-        pill(PROVIDER_KINDS.find(kind => kind[0] === provider.kind)?.[1] ?? provider.kind, 'neutral'),
-        pill(provider.enabled ? '启用' : '停用', provider.enabled ? 'ok' : 'warn'),
-        pill(provider.configured ? `密钥尾号 ${provider.keyLast4}` : '未配置密钥', 'neutral')),
+        pill(PROVIDER_KINDS.find(kind => kind[0] === provider.providerType)?.[1] ?? provider.providerType, 'neutral'),
+        connectionBadge(provider),
+        pill(provider.enabled ? '启用' : '已停用', provider.enabled ? 'ok' : 'warn'),
+        pill(provider.credential?.configured ? `密钥已配置 · 尾号 ${provider.keyLast4}` : '无密钥（允许本地服务）', 'neutral')),
       element('dl', { class: 'kv' },
         element('dt', {}, '协议'), element('dd', {}, PROVIDER_PROTOCOLS.find(kind => kind[0] === provider.protocol)?.[1] ?? provider.protocol),
         element('dt', {}, 'Base URL'), element('dd', {}, provider.baseUrl),
-        element('dt', {}, '模型数'), element('dd', {}, String(bound.length))),
-      group(button('测试连接', async () => {
-        const report = await api(`/api/providers/${provider.id}/test`, {});
-        testResult.textContent = `延迟 ${report.latencyMs}ms · ${report.ok ? '探测成功' : '探测未通过'}${report.modelsError ? ` · ${report.modelsError}` : ''}`;
-      }), button('拉取模型列表', async () => {
-        const list = await api(`/api/providers/${provider.id}/models`);
-        tell(list.available ? `可用模型：${(list.models ?? []).join('、') || '（空）'}` : list.note ?? '模型列表接口不可用');
-      })), testResult,
+        element('dt', {}, '支持接口'), element('dd', {}, (provider.supportedInterfaces ?? []).join(' / ') || '未声明'),
+        element('dt', {}, '模型数'), element('dd', {}, String(bound.length)),
+        element('dt', {}, '最近检测'), element('dd', {}, provider.connection?.checkedAt ? `${fmtDate(provider.connection.checkedAt)} · ${provider.connection.latencyMs ?? '—'}ms` : '从未检测'),
+        element('dt', {}, '配置版本'), element('dd', {}, `v${provider.configVersion ?? 1}`)),
+      group(
+        button('测试连接', async () => {
+          const report = await api(`/api/providers/${provider.id}/test`, {});
+          tell(report.ok
+            ? `连接成功：${report.modelsCount ?? 0} 个模型（${report.shape ?? '—'}，${report.latencyMs}ms）`
+            : `连接失败：${report.error ?? report.status}${report.errorKind ? `（${report.errorKind}）` : ''}`);
+          draw();
+        }),
+        button('查看可用模型', async () => {
+          const list = await api(`/api/providers/${provider.id}/models`);
+          tell(list.available ? `可用模型：${(list.models ?? []).map(model => model.name).join('、') || '（空列表）'}` : `模型列表不可用：${list.note ?? '未知原因'}`);
+        }),
+        button('同步模型目录', async () => {
+          const result = await api(`/api/providers/${provider.id}/models/sync`, { defaultRole: 'script_writer' });
+          tell(`同步完成：新增 ${result.created.length} 个，已存在 ${result.unchanged.length + result.updated.length} 个，供应商未返回 ${result.missing.length} 个（未删除、未改名）`);
+          draw();
+        }),
+        button(provider.enabled ? '停用供应商' : '启用供应商', async () => {
+          await apiRequest('PUT', `/api/providers/${provider.id}`, { enabled: !provider.enabled });
+          tell(provider.enabled ? '供应商已停用；历史任务快照不受影响' : '供应商已启用');
+          draw();
+        }),
+        button('归档供应商', async () => {
+          await apiRequest('DELETE', `/api/providers/${provider.id}`);
+          tell('供应商已归档停用；历史任务与台账引用保留');
+          draw();
+        })),
+      testResult,
       form(submit('保存供应商'), async data => {
-        await api(`/api/providers/${provider.id}`, {
+        await apiRequest('PUT', `/api/providers/${provider.id}`, {
           name: data.get('name'), baseUrl: data.get('baseUrl'), enabled: data.has('enabled'),
           note: data.get('note'), apiKey: data.get('apiKey') || undefined, clearKey: data.has('clearKey'),
         });
@@ -1484,106 +1581,280 @@ async function modelsPage(ctx) {
         field('备注', input('note', { value: provider.note ?? '' })),
         field('启用', input('enabled', { type: 'checkbox', checked: provider.enabled })))));
   }
-  if (!providers.length) providerCards.append(muted('尚未配置自定义 API 供应商。'));
+  if (!providers.length) providerCards.append(muted('尚未配置供应商。本地 llama.cpp 可以不填密钥，Base URL 填 http://127.0.0.1:18080/v1。'));
 
-  const providerSelect = element('select', { name: 'providerId' }, ...providers.map(item => element('option', { value: item.id }, item.name)));
-  const addModel = card(element('h2', {}, '添加模型（支持手工录入模型名称）'), form(submit('添加模型'), async data => {
-    const capabilities = {
-      text: data.has('cap_text'), image: data.has('cap_image'), multimodal: data.has('cap_multi'),
-      tools: data.has('cap_tools'), structuredOutput: data.has('cap_structured'),
-    };
-    await api('/api/models', {
-      providerId: data.get('providerId'), modelName: data.get('modelName'), role: data.get('role'),
-      capabilities, enabled: data.has('enabled'),
-      params: {
-        temperature: Number(data.get('temperature') || 0.7), topP: Number(data.get('topP') || 1),
-        maxTokens: Number(data.get('maxTokens') || 2048), timeoutMs: Number(data.get('timeoutMs') || 30000),
-        retries: Number(data.get('retries') || 1),
-      },
-    });
-    draw();
-  },
-    field('所属供应商', providerSelect),
-    field('模型名称（手工录入）', input('modelName', { required: true, maxlength: '160' })),
-    field('模型角色 / 绑定 Agent', element('select', { name: 'role' }, ...Object.entries(AGENT_LABELS).map(([key, label]) => element('option', { value: key }, label)))),
-    element('div', { class: 'cap-row' },
-      labelCap('cap_text', '文本'), labelCap('cap_image', '图片输入'), labelCap('cap_multi', '多模态'),
-      labelCap('cap_tools', '工具调用'), labelCap('cap_structured', '结构化输出')),
-    element('div', { class: 'asset-fields' },
-      field('temperature', input('temperature', { type: 'number', step: '0.1', value: '0.7', min: '0', max: '2' })),
-      field('top_p', input('topP', { type: 'number', step: '0.1', value: '1', min: '0', max: '1' })),
-      field('最大输出长度', input('maxTokens', { type: 'number', value: '2048', min: '64' })),
-      field('超时 ms', input('timeoutMs', { type: 'number', value: '30000', min: '1000' })),
-      field('重试次数', input('retries', { type: 'number', value: '1', min: '0' }))),
-    field('启用', input('enabled', { type: 'checkbox', checked: true }))));
+  const enabledProviders = providers.filter(provider => provider.enabled && !provider.archived);
+  const providerSelect = element('select', { name: 'providerId' },
+    ...enabledProviders.map(item => element('option', { value: item.id }, item.name)));
+  const addModel = card(element('h2', {}, '手工添加模型'),
+    enabledProviders.length ? form(submit('添加模型'), async data => {
+      await api('/api/models', {
+        providerId: data.get('providerId'), modelName: data.get('modelName'), displayName: data.get('displayName'),
+        role: data.get('role'), category: data.get('category'), modelVersion: data.get('modelVersion'),
+        contextWindowTokens: numericOrNull(data.get('contextWindowTokens')),
+        maxOutputTokens: numericOrNull(data.get('maxOutputTokens')),
+        capabilities: {
+          text: data.has('cap_text'),
+          tools: data.has('cap_tools') ? true : null,
+          structuredOutput: data.has('cap_structured') ? true : null,
+          imageInput: data.has('cap_image') ? true : null,
+        },
+        paramSupport: { reasoningEffort: data.has('param_reasoning') },
+        enabled: data.has('enabled'),
+        params: {
+          temperature: Number(data.get('temperature') || 0.7), topP: Number(data.get('topP') || 1),
+          maxTokens: Number(data.get('maxTokens') || 2048), timeoutMs: Number(data.get('timeoutMs') || 30000),
+          retries: Number(data.get('retries') || 1),
+        },
+      });
+      draw();
+    },
+      field('所属供应商', providerSelect),
+      field('供应商实际模型名', input('modelName', { required: true, maxlength: '160', placeholder: '例如 qwen3-4b-instruct' })),
+      field('界面显示名', input('displayName', { maxlength: '120', placeholder: '留空则同实际模型名' })),
+      field('模型角色 / 业务绑定', element('select', { name: 'role' }, ...Object.entries(AGENT_LABELS).map(([key, label]) => element('option', { value: key }, label)))),
+      field('模型类别', element('select', { name: 'category' }, ...MODEL_CATEGORIES.map(([value, label]) => element('option', { value }, label)))),
+      field('模型版本（可选）', input('modelVersion', { maxlength: '120', placeholder: '例如 2507-Q4_K_M' })),
+      element('div', { class: 'asset-fields' },
+        field('已知上下文长度（未知留空）', input('contextWindowTokens', { type: 'number', min: '1', placeholder: '未知不要填' })),
+        field('已知最大输出', input('maxOutputTokens', { type: 'number', min: '1', placeholder: '未知留空' })),
+        field('temperature', input('temperature', { type: 'number', step: '0.1', value: '0.7', min: '0', max: '2' })),
+        field('top_p', input('topP', { type: 'number', step: '0.1', value: '1', min: '0', max: '1' })),
+        field('最大输出', input('maxTokens', { type: 'number', value: '2048', min: '64' })),
+        field('超时 ms', input('timeoutMs', { type: 'number', value: '30000', min: '1000' })),
+        field('重试次数', input('retries', { type: 'number', value: '1', min: '0' }))),
+      element('div', { class: 'cap-row' },
+        labelCap('cap_text', '文本生成', true),
+        labelCap('cap_image', '声明图片输入'),
+        labelCap('cap_tools', '声明工具调用'),
+        labelCap('cap_structured', '声明原生结构化')),
+      field('声明支持 reasoningEffort（仅确认支持时勾选）', input('param_reasoning', { type: 'checkbox' })),
+      field('启用', input('enabled', { type: 'checkbox', checked: true }))) : muted('没有启用的供应商，请先新增供应商。'));
 
   const modelList = element('div', { class: 'table-list' });
   for (const model of models) {
     const provider = providers.find(item => item.id === model.providerId);
-    const differences = capabilityDiff(model);
+    const matrix = model.capabilityMatrix;
+    const boundRole = Object.entries(bindings).find(([, binding]) => binding.modelId === model.id)?.[0] ?? null;
     modelList.append(card(
-      element('div', { class: 'actions' }, element('h3', {}, model.modelName),
+      element('div', { class: 'actions' }, element('h3', {}, model.displayName || model.providerModelName),
         pill(AGENT_LABELS[model.role] ?? model.role, 'neutral'),
-        pill(model.enabled ? '启用' : '停用', model.enabled ? 'ok' : 'warn'),
-        probeBadge(model)),
-      muted(`供应商：${provider?.name ?? '—'}`),
-      muted(`参数：temperature ${model.params.temperature} · top_p ${model.params.topP} · 最大 ${model.params.maxTokens} tokens · 超时 ${model.params.timeoutMs}ms · 重试 ${model.params.retries}`),
-      muted(`声明能力：文本 ${cap(model.capabilities.text)} · 图片 ${cap(model.capabilities.image)} · 多模态 ${cap(model.capabilities.multimodal)} · 工具 ${cap(model.capabilities.tools)} · 结构化 ${cap(model.capabilities.structuredOutput)}`),
-      model.probe ? element('dl', { class: 'kv' },
-        element('dt', {}, '探测时间'), element('dd', {}, fmtDate(model.probe.testedAt)),
-        element('dt', {}, '延迟 / 结论'), element('dd', {}, `${model.probe.latencyMs ?? '—'} ms · ${model.probe.detail ?? '—'}`),
-        element('dt', {}, '实测能力'), element('dd', {}, model.probe.capabilities ? (Object.entries(model.probe.capabilities).filter(([, value]) => value).map(([key]) => CAP_LABELS[key] ?? key).join('、') || '无') : '—')) : null,
-      differences?.length ? element('p', { class: 'notice' }, `声明与实测不一致，以实测为准：${differences.join('；')}`) : null,
-      group(button('重新探测能力', async () => {
-        await api(`/api/models/${model.id}/test`, {});
-        tell('模型能力已重新探测');
+        pill(model.enabled ? '启用' : '已停用', model.enabled ? 'ok' : 'warn'),
+        pill(model.source === 'provider-sync' ? '目录同步' : model.source === 'legacy-migration' ? '迁移导入' : '手工录入', 'neutral'),
+        matrix.probe.state === 'fresh' ? pill('探测有效', 'ok') : pill(matrix.probe.state === 'stale' ? '探测失效' : '未探测', 'warn')),
+      muted(`供应商：${provider?.name ?? '—'} · 实际模型名：${model.providerModelName} · 类别：${MODEL_CATEGORIES.find(item => item[0] === model.category)?.[1] ?? model.category} · 配置版本 v${model.configVersion}`),
+      muted(`上下文：${model.contextWindowTokens ?? '未知（未伪造）'} · 最大输出：${model.maxOutputTokens ?? '未知'} · 模型版本：${model.modelVersion ?? '未登记'} · 绑定角色：${boundRole ? AGENT_LABELS[boundRole] : '未绑定'}`),
+      muted(`参数：temperature ${model.params.temperature} · top_p ${model.params.topP} · 最大 ${model.params.maxTokens} tokens · 超时 ${model.params.timeoutMs}ms · 重试 ${model.params.retries}${model.paramSupport?.reasoningEffort ? ' · reasoningEffort 已声明支持' : ' · reasoningEffort 未声明（不会发送）'}`),
+      capabilityPanel(matrix),
+      model.probe?.detail ? muted(`最近探测：${fmtDate(model.probe.testedAt)} · ${model.probe.detail}`) : null,
+      group(
+        button('探测全部能力', async () => {
+          await api(`/api/models/${model.id}/test`, { scope: 'full' });
+          tell('能力探测完成；请查看逐项状态，未验证能力不会显示为通过');
+          draw();
+        }),
+        button('按角色探测', async () => {
+          await api(`/api/models/${model.id}/test`, { scope: 'role' });
+          tell('已按该角色必需能力探测');
+          draw();
+        }),
+        button(model.enabled ? '停用模型' : '启用模型', async () => {
+          await apiRequest('PUT', `/api/models/${model.id}`, { enabled: !model.enabled });
+          draw();
+        }),
+        button('归档模型', async () => {
+          await apiRequest('DELETE', `/api/models/${model.id}`);
+          tell('模型已归档停用；历史任务快照与台账保留');
+          draw();
+        })),
+      form(submit('保存模型配置'), async data => {
+        await apiRequest('PUT', `/api/models/${model.id}`, {
+          displayName: data.get('displayName'), role: data.get('role'), category: data.get('category'),
+          modelVersion: data.get('modelVersion'),
+          contextWindowTokens: numericOrNull(data.get('contextWindowTokens')),
+          maxOutputTokens: numericOrNull(data.get('maxOutputTokens')),
+          enabled: data.has('enabled'),
+          paramSupport: { reasoningEffort: data.has('param_reasoning') },
+          capabilities: {
+            text: data.has('cap_text'),
+            tools: triState(data.get('cap_tools')),
+            structuredOutput: triState(data.get('cap_structured')),
+            imageInput: triState(data.get('cap_image')),
+          },
+          params: {
+            temperature: Number(data.get('temperature') || 0.7), topP: Number(data.get('topP') || 1),
+            maxTokens: Number(data.get('maxTokens') || 2048), timeoutMs: Number(data.get('timeoutMs') || 30000),
+            retries: Number(data.get('retries') || 1),
+          },
+        });
+        tell('模型配置已保存；模型名/地址/版本变化会使旧探测自动失效');
         draw();
-      }), button('删除模型', async () => { await api(`/api/models/${model.id}`, {}); draw(); }))));
+      },
+        element('div', { class: 'asset-fields' },
+          field('界面显示名', input('displayName', { value: model.displayName ?? '' })),
+          field('模型角色', element('select', { name: 'role' }, ...Object.entries(AGENT_LABELS).map(([key, label]) => element('option', { value: key, selected: key === model.role }, label)))),
+          field('模型类别', element('select', { name: 'category' }, ...MODEL_CATEGORIES.map(([value, label]) => element('option', { value, selected: value === model.category }, label)))),
+          field('模型版本', input('modelVersion', { value: model.modelVersion ?? '' }))),
+        element('div', { class: 'asset-fields' },
+          field('上下文长度', input('contextWindowTokens', { type: 'number', min: '1', value: model.contextWindowTokens ?? '' })),
+          field('最大输出', input('maxOutputTokens', { type: 'number', min: '1', value: model.maxOutputTokens ?? '' })),
+          field('temperature', input('temperature', { type: 'number', step: '0.1', value: model.params?.temperature ?? 0.7 })),
+          field('top_p', input('topP', { type: 'number', step: '0.1', value: model.params?.topP ?? 1 })),
+          field('最大 tokens', input('maxTokens', { type: 'number', value: model.params?.maxTokens ?? 2048 })),
+          field('超时 ms', input('timeoutMs', { type: 'number', value: model.params?.timeoutMs ?? 30000 })),
+          field('重试', input('retries', { type: 'number', value: model.params?.retries ?? 1 }))),
+        element('div', { class: 'cap-row' },
+          labelCap('cap_text', '声明文本', model.capabilities?.text === true),
+          capSelect('cap_image', '图片输入', model.capabilities?.imageInput),
+          capSelect('cap_tools', '工具调用', model.capabilities?.tools),
+          capSelect('cap_structured', '原生结构化', model.capabilities?.structuredOutput)),
+        field('声明支持 reasoningEffort', input('param_reasoning', { type: 'checkbox', checked: model.paramSupport?.reasoningEffort === true })),
+        field('启用', input('enabled', { type: 'checkbox', checked: model.enabled })))));
   }
-  if (!models.length) modelList.append(muted('暂无模型。'));
+  if (!models.length) modelList.append(muted('暂无模型。可先同步供应商模型目录，或手工添加。'));
 
   const bindingCards = element('div', { class: 'table-list' });
   for (const [agentKey, binding] of Object.entries(bindings)) {
     const roleModels = models.filter(model => model.role === agentKey && model.enabled);
     const select = element('select', { 'aria-label': `绑定 ${AGENT_LABELS[agentKey]}` },
       element('option', { value: '' }, '未绑定模型'),
-      ...roleModels.map(model => element('option', { value: model.id, selected: model.id === binding.modelId }, `${model.modelName}（${providers.find(item => item.id === model.providerId)?.name ?? '—'}）`)));
+      ...roleModels.map(model => element('option', { value: model.id, selected: model.id === binding.modelId }, modelOptionLabel(model, providers))));
+    const params = binding.params ?? {};
+    const budget = binding.budget ?? {};
+    const paramFields = element('div', { class: 'asset-fields' },
+      field('temperature 覆盖（留空用模型值）', input('temperature', { type: 'number', step: '0.1', value: params.temperature ?? '' })),
+      field('maxTokens 覆盖', input('maxTokens', { type: 'number', value: params.maxTokens ?? '' })),
+      field('timeoutMs 覆盖', input('timeoutMs', { type: 'number', value: params.timeoutMs ?? '' })),
+      field('reasoningEffort', element('select', { name: 'reasoningEffort' },
+        element('option', { value: '', selected: !params.reasoningEffort }, '不发送'),
+        ...['low', 'medium', 'high'].map(level => element('option', { value: level, selected: params.reasoningEffort === level }, level)))),
+      field('调用次数预算', input('maxCalls', { type: 'number', min: '1', value: budget.maxCalls ?? '' })),
+      field('Token 预算', input('maxTokensBudget', { type: 'number', min: '1', value: budget.maxTokens ?? '' })));
+    const saveBinding = async () => {
+      const paramsNext = {};
+      for (const [key, name] of [['temperature', 'temperature'], ['maxTokens', 'maxTokens'], ['timeoutMs', 'timeoutMs']]) {
+        const value = numericOrNull(paramFields.querySelector(`input[name="${name}"]`)?.value);
+        if (value !== null) paramsNext[key] = value;
+      }
+      const effort = paramFields.querySelector('select[name="reasoningEffort"]')?.value;
+      if (effort) paramsNext.reasoningEffort = effort;
+      const maxCalls = numericOrNull(paramFields.querySelector('input[name="maxCalls"]')?.value);
+      const maxTokensBudget = numericOrNull(paramFields.querySelector('input[name="maxTokensBudget"]')?.value);
+      await apiRequest('PUT', `/api/agent-bindings/${agentKey}`, {
+        modelId: select.value || null,
+        params: paramsNext,
+        budget: (maxCalls || maxTokensBudget) ? { maxCalls, maxTokens: maxTokensBudget } : null,
+      });
+      tell('角色绑定已保存；只影响新任务，已开始任务使用自己的快照');
+      draw();
+    };
     bindingCards.append(card(
-      element('h3', {}, AGENT_LABELS[agentKey]),
-      muted(binding.modelId ? `当前：${binding.modelName ?? binding.modelId}` : '未绑定；该 Agent 将无法调用模型。'),
-      group(select, button('保存绑定', async () => { await api(`/api/agent-bindings/${agentKey}`, { modelId: select.value || null }); tell('Agent 模型绑定已保存'); draw(); }))));
+      element('div', { class: 'actions' }, element('h3', {}, AGENT_LABELS[agentKey]),
+        pill(ROLE_STATUS_TEXT[binding.status] ?? binding.status, toneForStatus(binding.status)),
+        binding.wired ? pill('已接入执行层', 'ok') : pill('仅配置，未接入', 'warn')),
+      muted(binding.modelId ? `当前：${binding.modelName ?? binding.modelId} · ${binding.providerName ?? '—'} · 配置版本 v${binding.configVersion}` : '未绑定；该角色执行时会明确报错，不会静默换模型。'),
+      muted(`角色必需能力：${(binding.requiredCapabilities ?? []).map(id => CAP_LABELS[id] ?? id).join('、') || '无'}。可选：${(binding.optionalCapabilities ?? []).map(id => CAP_LABELS[id] ?? id).join('、') || '无'}`),
+      binding.reasons?.length ? element('p', { class: 'notice' }, binding.reasons.join('；')) : null,
+      muted(`下一步：${binding.nextAction ?? '—'}`),
+      group(select,
+        button('保存绑定', saveBinding),
+        button('解绑', async () => {
+          await apiRequest('PUT', `/api/agent-bindings/${agentKey}`, { modelId: null });
+          draw();
+        }),
+        button(binding.enabled === false ? '启用绑定' : '停用绑定', async () => {
+          await apiRequest('PUT', `/api/agent-bindings/${agentKey}`, { enabled: binding.enabled === false });
+          draw();
+        })),
+      paramFields));
   }
 
+  const legacyCards = (migration.legacySources ?? []).length
+    ? (migration.legacySources ?? []).map(source => card(
+      element('div', { class: 'actions' }, element('h3', {}, source.source),
+        pill(source.origin === 'settings' ? '旧 settings' : '进程环境变量', 'warn'),
+        pill(source.mappable ? '可增量迁移' : '信息不完整', source.mappable ? 'ok' : 'danger')),
+      element('dl', { class: 'kv' },
+        element('dt', {}, '角色'), element('dd', {}, source.roleLabel ?? source.agentRole),
+        element('dt', {}, 'Base URL'), element('dd', {}, source.baseUrl || '缺失'),
+        element('dt', {}, '模型名'), element('dd', {}, source.modelName || '缺失'),
+        element('dt', {}, '凭据'), element('dd', {}, source.credential?.configured ? '已配置（不显示）' : '未配置')),
+      source.issues?.length ? element('p', { class: 'notice' }, source.issues.join('；')) : null))
+    : [muted('没有发现旧版导演/复核模型配置（settings 或进程环境变量）。')];
+
+  let migrationArmed = false;
+  const migrationButton = button('执行迁移（需二次确认）', async () => {
+    if (!migrationArmed) {
+      migrationArmed = true;
+      migrationButton.textContent = '再次点击确认执行迁移';
+      tell('迁移将新增供应商/模型，并在未绑定角色上建立绑定；不会删除任何旧配置。再次点击确认。');
+      return;
+    }
+    const result = await api('/api/model-migration/apply', { dryRun: false, apply: true, applyBindings: true });
+    tell(`迁移完成：新增供应商 ${result.createdProviders.length}、模型 ${result.createdModels.length}、绑定 ${result.bindingsCreated.length}；复用供应商 ${result.reusedProviders.length}、模型 ${result.reusedModels.length}`);
+    draw();
+  });
+
+  const migrationCard = card(
+    element('h2', {}, '旧模型配置兼容与迁移'),
+    muted(`供应商 ${migration.inventory.providers} · 模型 ${migration.inventory.models} · 已绑定角色 ${migration.inventory.bindings} · 任务 ${migration.inventory.jobs}；旧 settings 仍保留：${migration.legacySettingsStillPresent ? '是' : '否'}`),
+    muted(`未绑定角色：${(migration.rolesWithoutBinding ?? []).map(key => AGENT_LABELS[key] ?? key).join('、') || '无'}；绑定指向停用模型：${(migration.bindingsWithDisabled ?? []).map(key => AGENT_LABELS[key] ?? key).join('、') || '无'}`),
+    element('p', { class: 'notice' }, `历史任务缺少完整快照：${migration.jobsWithoutSnapshot.length} 个；本轮不回填、不改历史模型名，只在报告中列出。`),
+    ...legacyCards,
+    group(
+      button('只读检查', () => draw()),
+      button('演练迁移', async () => {
+        const result = await api('/api/model-migration/apply', { dryRun: true });
+        tell(`演练：将处理 ${result.plan.length} 个来源；未写库`);
+      }),
+      migrationButton),
+    element('details', {}, element('summary', {}, '迁移规则'),
+      element('ul', {}, ...(migration.rules ?? []).map(rule => element('li', {}, rule)))));
+
   const usageRows = usage.rows.slice(0, 50).map(row => card(element('dl', { class: 'kv' },
-    element('dt', {}, 'Agent'), element('dd', {}, AGENT_LABELS[row.agentKey] ?? row.agentKey),
-    element('dt', {}, '调用次数'), element('dd', {}, String(row.calls)),
-    element('dt', {}, 'Token'), element('dd', {}, String(row.totalTokens)),
-    element('dt', {}, '耗时'), element('dd', {}, `${row.durationMs} ms`),
-    element('dt', {}, '状态'), element('dd', {}, row.status),
+    element('dt', {}, '角色'), element('dd', {}, AGENT_LABELS[row.agentRole ?? row.agentKey] ?? row.agentRole ?? row.agentKey),
+    element('dt', {}, '模型'), element('dd', {}, `${row.providerModelName ?? row.modelName ?? '—'} · ${row.providerName ?? '—'}`),
+    element('dt', {}, '快照'), element('dd', {}, row.configSnapshotId ? shortId(row.configSnapshotId) : '缺快照'),
+    element('dt', {}, '调用 / Token'), element('dd', {}, `${row.calls} 次 · ${row.totalTokens} tokens`),
+    element('dt', {}, '耗时 / 状态'), element('dd', {}, `${row.durationMs} ms · ${row.status}`),
     element('dt', {}, '记录时间'), element('dd', {}, row.recordedAt))));
 
   return element('div', { class: 'stack' },
     contextBar({ projects, project, detail, activeView: 'models' }),
-    card(element('h2', {}, '自定义 API 供应商'), addProviderForm()),
-    providerCards, addModel,
-    card(element('h2', {}, '模型清单与探测状态'), modelList),
-    card(element('h2', {}, 'Agent 模型绑定'), bindingCards),
+    readinessCard,
+    card(element('h2', {}, '新增供应商'), addProviderForm()),
+    card(element('h2', {}, '供应商'), providerCards),
+    addModel,
+    card(element('h2', {}, '模型目录、能力与探测状态'), modelList),
+    card(element('h2', {}, '业务角色绑定'), bindingCards),
+    migrationCard,
     card(element('h2', {}, '调用台账与预算用量'),
-      muted(`累计调用 ${usage.aggregate.calls} 次 · ${usage.aggregate.totalTokens} tokens · ${usage.aggregate.durationMs} ms`),
+      muted(`累计调用 ${usage.aggregate.calls} 次 · ${usage.aggregate.totalTokens} tokens · ${usage.aggregate.durationMs} ms · 未知费用行 ${usage.aggregate.unknownCostRows}`),
       usageRows.length ? element('div', { class: 'table-list' }, ...usageRows) : muted('暂无模型调用记录。')));
 }
 
-function cap(value) { return value ? '支持' : '—'; }
+function labelCap(name, text, checked = false) {
+  return element('label', {}, input(name, { type: 'checkbox', name, checked }), text);
+}
 
-function labelCap(name, text) {
-  return element('label', {}, input(name, { type: 'checkbox', name, checked: name === 'cap_text' || name === 'cap_structured' }), text);
+// 能力声明是三态：未声明（不臆测）、声明支持、声明不支持。未声明保存后仍是 null。
+function capSelect(name, text, value) {
+  const selected = value === true ? 'true' : value === false ? 'false' : '';
+  return field(text, element('select', { name },
+    element('option', { value: '', selected: selected === '' }, '未声明'),
+    element('option', { value: 'true', selected: selected === 'true' }, '声明支持'),
+    element('option', { value: 'false', selected: selected === 'false' }, '声明不支持')));
+}
+
+function triState(value) {
+  return value === 'true' ? true : value === 'false' ? false : null;
 }
 
 function addProviderForm() {
   return form(submit('添加供应商'), async data => {
     await api('/api/providers', {
       name: data.get('name'), kind: data.get('kind'), protocol: data.get('protocol'),
-      baseUrl: data.get('baseUrl'), apiKey: data.get('apiKey'), enabled: data.has('enabled'), note: data.get('note'),
+      baseUrl: data.get('baseUrl'), apiKey: data.get('apiKey') || '', enabled: data.has('enabled'), note: data.get('note'),
     });
     draw();
   },
@@ -1591,8 +1862,8 @@ function addProviderForm() {
     element('div', { class: 'asset-fields' },
       field('类别', element('select', { name: 'kind' }, ...PROVIDER_KINDS.map(([value, label]) => element('option', { value }, label)))),
       field('协议', element('select', { name: 'protocol' }, ...PROVIDER_PROTOCOLS.map(([value, label]) => element('option', { value }, label))))),
-    field('Base URL', input('baseUrl', { type: 'url', required: true })),
-    field('API Key', input('apiKey', { type: 'password', autocomplete: 'new-password' })),
+    field('Base URL', input('baseUrl', { type: 'url', required: true, placeholder: 'http://127.0.0.1:18080/v1' })),
+    field('API Key（本地无密钥服务可留空）', input('apiKey', { type: 'password', autocomplete: 'new-password' })),
     field('备注', input('note', { maxlength: '500' })),
     field('启用', input('enabled', { type: 'checkbox', checked: true })));
 }
@@ -1615,7 +1886,11 @@ async function settingsPage(ctx) {
   const serviceCard = card(element('h2', {}, '服务状态'), group(...services.map(service =>
     element('span', { class: 'pill' }, `${service.name} · ${service.ready ? '就绪' : '暂不可用'}`))));
   const settingCards = Object.entries(settings).map(([name, config]) => {
-    const saveForm = form(submit('保存'), async data => {
+    const legacy = name === 'director' || name === 'reviewer';
+    const saveForm = legacy ? element('div', { class: 'stack' },
+      element('p', { class: 'notice' }, '该旧节点配置只读保留：导演与复核的运行时模型已改由“模型与 Agent 管理”中的角色绑定和任务快照决定，不再从这里静默兜底。'),
+      muted(`旧值：${config.url || '未配置 URL'} · ${config.model || '未配置模型'} · ${config.configured ? '已保存密钥' : '未保存密钥'}`),
+      group(button('前往模型与 Agent 管理', () => navigate({ view: 'models' })))) : form(submit('保存'), async data => {
       await api(`/api/settings/${name}`, { ...Object.fromEntries(data), clear: data.has('clear') });
       tell('设置已保存');
       draw();

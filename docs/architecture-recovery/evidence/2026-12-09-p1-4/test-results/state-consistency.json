@@ -1,0 +1,51 @@
+﻿{
+    "schemaVersion":  "state-read-model/1",
+    "model":  "v1",
+    "generatedAt":  "2026-12-10T07:38:02.126Z",
+    "ok":  true,
+    "counts":  {
+                   "projects":  0,
+                   "scripts":  0,
+                   "plans":  0,
+                   "jobs":  0,
+                   "conflicts":  0
+               },
+    "checks":  [
+                   {
+                       "id":  "projects",
+                       "status":  "pass",
+                       "detail":  "0 个项目"
+                   },
+                   {
+                       "id":  "jobs",
+                       "status":  "pass",
+                       "detail":  "0 个任务"
+                   },
+                   {
+                       "id":  "plans",
+                       "status":  "pass",
+                       "detail":  "0 个创作版本"
+                   },
+                   {
+                       "id":  "duplicate-plan-per-director-task",
+                       "status":  "pass",
+                       "detail":  "重复 0 组"
+                   },
+                   {
+                       "id":  "ops-readable",
+                       "status":  "warn",
+                       "detail":  "ops.sqlite 不存在"
+                   },
+                   {
+                       "id":  "job-project-unlinked",
+                       "status":  "pass",
+                       "detail":  "0 个历史任务 unlinked（保留只读，不归属任何项目）"
+                   }
+               ],
+    "conflicts":  {
+
+                  },
+    "all":  [
+
+            ]
+}

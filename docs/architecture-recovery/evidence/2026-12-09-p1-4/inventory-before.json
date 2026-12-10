@@ -1,0 +1,238 @@
+﻿{
+  "dbPath": "E:/抖音流水线/.studio-runtime/studio.sqlite",
+  "tables": [
+    "agent_bindings",
+    "jobs",
+    "models",
+    "plan_versions",
+    "projects",
+    "providers",
+    "resources",
+    "script_versions",
+    "settings",
+    "state_events",
+    "usage_log"
+  ],
+  "counts": {
+    "agent_bindings": 1,
+    "jobs": 22,
+    "models": 1,
+    "plan_versions": 6,
+    "projects": 6,
+    "providers": 1,
+    "resources": 0,
+    "script_versions": 8,
+    "settings": 0,
+    "state_events": 0,
+    "usage_log": 15
+  },
+  "settings": {},
+  "providers": [
+    {
+      "id": "f58ca4cd-adae-4830-a9ac-55d9ab510415",
+      "name": "本地 llama.cpp",
+      "kind": "language",
+      "protocol": "openai-compatible",
+      "baseUrl": "http://host.docker.internal:18080/v1",
+      "keyLast4": "2026",
+      "enabled": true,
+      "note": "AI-2 本地 llama.cpp（LAN 绑定 + API Key，供 studio 容器访问）",
+      "createdAt": "2026-12-08T06:33:17.728Z",
+      "updatedAt": "2026-12-08T07:11:07.970Z",
+      "hasSealedKey": true
+    }
+  ],
+  "models": [
+    {
+      "id": "220ec212-0e2b-42e7-977e-ebdb1331570c",
+      "providerId": "f58ca4cd-adae-4830-a9ac-55d9ab510415",
+      "modelName": "qwen3-4b-instruct",
+      "role": "director",
+      "enabled": true,
+      "capabilities": {
+        "text": true,
+        "image": false,
+        "multimodal": false,
+        "tools": true,
+        "toolResult": true,
+        "structuredOutput": true,
+        "streaming": false
+      },
+      "probe": {
+        "ok": true,
+        "testedAt": "2026-12-08T08:49:12.706Z",
+        "probeSchema": null,
+        "fingerprint": null
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "id": "director",
+      "modelId": "220ec212-0e2b-42e7-977e-ebdb1331570c",
+      "updatedAt": "2026-12-08T07:11:21.814Z"
+    }
+  ],
+  "jobsSummary": {
+    "total": 22,
+    "withDirectorModelId": 7,
+    "withDirectorSnapshot": 7,
+    "withReviewerModelId": 0,
+    "withModelOverrides": 0,
+    "sample": [
+      {
+        "id": "71aed8b2-5669-498e-9aeb-80af68af49e6",
+        "status": "succeeded",
+        "created": "2026-12-08T08:46:45.869Z",
+        "configKeys": [
+          "director",
+          "reviewer",
+          "voice"
+        ],
+        "director": {
+          "model": "qwen3-4b-instruct",
+          "modelId": "220ec212-0e2b-42e7-977e-ebdb1331570c",
+          "providerId": "f58ca4cd-adae-4830-a9ac-55d9ab510415",
+          "hasSnapshot": true,
+          "snapshotHash": "dc55b9573c22749fc289763ac955d54b"
+        },
+        "reviewer": {
+          "model": null,
+          "modelId": null,
+          "providerId": null,
+          "hasSnapshot": false
+        },
+        "modelOverrides": {}
+      },
+      {
+        "id": "55b059ca-1329-4bb1-b988-a1bbb4d7cc53",
+        "status": "succeeded",
+        "created": "2026-12-08T09:03:45.537Z",
+        "configKeys": [
+          "director",
+          "reviewer",
+          "voice"
+        ],
+        "director": {
+          "model": "qwen3-4b-instruct",
+          "modelId": "220ec212-0e2b-42e7-977e-ebdb1331570c",
+          "providerId": "f58ca4cd-adae-4830-a9ac-55d9ab510415",
+          "hasSnapshot": true,
+          "snapshotHash": "c1c772bddc71b2831a3797ec05f783bf"
+        },
+        "reviewer": {
+          "model": null,
+          "modelId": null,
+          "providerId": null,
+          "hasSnapshot": false
+        },
+        "modelOverrides": {}
+      },
+      {
+        "id": "7fe18100-c00b-4767-91ec-7345cbefb072",
+        "status": "cancelled",
+        "created": "2026-12-08T09:08:59.939Z",
+        "configKeys": [
+          "director",
+          "reviewer",
+          "voice"
+        ],
+        "director": {
+          "model": "qwen3-4b-instruct",
+          "modelId": "220ec212-0e2b-42e7-977e-ebdb1331570c",
+          "providerId": "f58ca4cd-adae-4830-a9ac-55d9ab510415",
+          "hasSnapshot": true,
+          "snapshotHash": "c1c772bddc71b2831a3797ec05f783bf"
+        },
+        "reviewer": {
+          "model": null,
+          "modelId": null,
+          "providerId": null,
+          "hasSnapshot": false
+        },
+        "modelOverrides": {}
+      },
+      {
+        "id": "b376588a-ac54-af79-9486-76147ad2f43c",
+        "status": "succeeded",
+        "created": "2026-12-09T08:11:46.788Z",
+        "configKeys": [
+          "director",
+          "reviewer",
+          "voice"
+        ],
+        "director": {
+          "model": "qwen3-4b-instruct",
+          "modelId": "220ec212-0e2b-42e7-977e-ebdb1331570c",
+          "providerId": "f58ca4cd-adae-4830-a9ac-55d9ab510415",
+          "hasSnapshot": true,
+          "snapshotHash": "0165838547860b922bde62ab354ea11b"
+        },
+        "reviewer": {
+          "model": null,
+          "modelId": null,
+          "providerId": null,
+          "hasSnapshot": false
+        },
+        "modelOverrides": {}
+      },
+      {
+        "id": "c9a1289f-1b91-44a9-baff-f07cebb3fb6c",
+        "status": "failed",
+        "created": "2026-12-09T16:13:48.368Z",
+        "configKeys": [
+          "director",
+          "reviewer",
+          "voice"
+        ],
+        "director": {
+          "model": "qwen3-4b-instruct",
+          "modelId": "220ec212-0e2b-42e7-977e-ebdb1331570c",
+          "providerId": "f58ca4cd-adae-4830-a9ac-55d9ab510415",
+          "hasSnapshot": true,
+          "snapshotHash": "0165838547860b922bde62ab354ea11b"
+        },
+        "reviewer": {
+          "model": null,
+          "modelId": null,
+          "providerId": null,
+          "hasSnapshot": false
+        },
+        "modelOverrides": {}
+      },
+      {
+        "id": "05a46270-1e71-4937-ad81-bbf13bfd2312",
+        "status": "failed",
+        "created": "2026-12-09T16:26:45.703Z",
+        "configKeys": [
+          "director",
+          "reviewer",
+          "voice"
+        ],
+        "director": {
+          "model": "qwen3-4b-instruct",
+          "modelId": "220ec212-0e2b-42e7-977e-ebdb1331570c",
+          "providerId": "f58ca4cd-adae-4830-a9ac-55d9ab510415",
+          "hasSnapshot": true,
+          "snapshotHash": "0165838547860b922bde62ab354ea11b"
+        },
+        "reviewer": {
+          "model": null,
+          "modelId": null,
+          "providerId": null,
+          "hasSnapshot": false
+        },
+        "modelOverrides": {}
+      }
+    ]
+  },
+  "usageSummary": {
+    "rows": 15,
+    "withModelId": 5,
+    "withProviderId": 5,
+    "agentKeys": [
+      "director",
+      "reviewer"
+    ]
+  }
+}

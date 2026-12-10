@@ -26,7 +26,7 @@ let modelBase = '';
 let n8nServer = null;
 let n8nBase = '';
 const requests = [];
-const flaky = { count: 0 };
+const flaky = { count: 0, armed: false };
 
 function json(response, status, body) {
   response.writeHead(status, { 'content-type': 'application/json' });
@@ -38,11 +38,60 @@ const DSL = { dsl: 'director-dsl', project: { fps: 30 }, timeline: [
 ] };
 
 async function startModelServer() {
+  const { PROBE_PNG_RED_DATA_URL, PROBE_PNG_BLUE_DATA_URL } = await import('../probeMedia.mjs');
   modelServer = createServer(async (request, response) => {
     const chunks = [];
     for await (const chunk of request) chunks.push(chunk);
-    const payload = JSON.parse(Buffer.concat(chunks || [Buffer.from('{}')]));
+    const payload = chunks.length ? JSON.parse(Buffer.concat(chunks)) : {};
     requests.push({ model: payload.model, at: new Date().toISOString() });
+    const messages = Array.isArray(payload.messages) ? payload.messages : [];
+    const last = messages.at(-1);
+    const blocks = Array.isArray(last?.content) ? last.content : [];
+    const textOf = value => (typeof value === 'string' ? value : Array.isArray(value) ? value.map(item => item.text ?? '').join('') : '');
+    const systemText = messages.filter(item => item.role === 'system').map(item => textOf(item.content)).join('\n');
+
+    // 能力探测（T1-4）需要受控服务返回可判定的响应，否则模型永远停留在“未实测”，
+    // 生产任务会被预检挡住。这里按探测请求的形态逐一应答，全部是本测试内的假数据。
+    if (payload.stream === true) {
+      response.writeHead(200, { 'content-type': 'text/event-stream' });
+      response.write('data: {"choices":[{"delta":{"content":"1"}}]}\n\n');
+      response.write('data: {"choices":[{"delta":{"content":"2"}}]}\n\n');
+      response.end('data: [DONE]\n\n');
+      return;
+    }
+    const image = blocks.find(block => block.type === 'image_url');
+    if (image) {
+      const url = image.image_url?.url ?? '';
+      const answer = url === PROBE_PNG_RED_DATA_URL ? '红' : url === PROBE_PNG_BLUE_DATA_URL ? '蓝' : '未知';
+      return json(response, 200, { model: 'probe-server',
+        choices: [{ message: { content: answer }, finish_reason: 'stop' }],
+        usage: { prompt_tokens: 8, completion_tokens: 1, total_tokens: 9 } });
+    }
+    if (blocks.some(block => block.type === 'video_url')) {
+      return json(response, 200, { model: 'probe-server',
+        choices: [{ message: { content: '1' }, finish_reason: 'stop' }],
+        usage: { prompt_tokens: 8, completion_tokens: 1, total_tokens: 9 } });
+    }
+    if (Array.isArray(payload.tools) && payload.tools.length) {
+      return json(response, 200, { model: 'probe-server',
+        choices: [{
+          message: { role: 'assistant', content: null,
+            tool_calls: [{ id: 'call-1', type: 'function', function: { name: 'get_server_time', arguments: '{}' } }] },
+          finish_reason: 'tool_calls',
+        }],
+        usage: { prompt_tokens: 20, completion_tokens: 5, total_tokens: 25 } });
+    }
+    if (messages.some(item => item.role === 'tool')) {
+      return json(response, 200, { model: 'probe-server',
+        choices: [{ message: { content: '服务器时间是 2026-12-08T12:00:00+08:00' }, finish_reason: 'stop' }],
+        usage: { prompt_tokens: 20, completion_tokens: 8, total_tokens: 28 } });
+    }
+    if (/只输出 JSON/.test(systemText)) {
+      return json(response, 200, { model: 'probe-server',
+        choices: [{ message: { content: '{"ok":true,"n":3}' }, finish_reason: 'stop' }],
+        usage: { prompt_tokens: 12, completion_tokens: 6, total_tokens: 18 } });
+    }
+
     if (payload.model === 'dir-a') {
       return json(response, 200, { model: 'dir-a-server',
         choices: [{ message: { content: JSON.stringify(DSL) }, finish_reason: 'stop' }],
@@ -57,8 +106,11 @@ async function startModelServer() {
       return json(response, 200, { model: 'rev-a-server', choices: [{ message: { content: '{"pass":true,"notes":"ok"}' } }] });
     }
     if (payload.model === 'rev-flaky') {
-      flaky.count += 1;
-      if (flaky.count === 1) return json(response, 429, { error: { message: 'rate limit' } });
+      // 只对“探测完成后的第一次业务请求”返回 429，保证能力探测本身是干净的。
+      if (flaky.armed && flaky.count === 0) {
+        flaky.count += 1;
+        return json(response, 429, { error: { message: 'rate limit' } });
+      }
       return json(response, 200, { model: 'rev-flaky-server', choices: [{ message: { content: '{"pass":true,"notes":"retry ok"}' } }],
         usage: { prompt_tokens: 5, completion_tokens: 2, total_tokens: 7 } });
     }
@@ -172,6 +224,10 @@ async function createProviderModel(role, modelName) {
     params: { timeoutMs: 3000, retries: 1 },
   });
   assert.equal(model.status, 201, JSON.stringify(model.body));
+  // T1-4 之后，生产任务只接受“已实测”的能力；这里对受控模型服务跑一次角色级探测。
+  const probe = await api('POST', `/api/models/${model.body.id}/test`, { scope: 'role' });
+  assert.equal(probe.status, 200, JSON.stringify(probe.body));
+  if (modelName === 'rev-flaky') flaky.armed = true;
   return model.body;
 }
 
@@ -355,3 +411,4 @@ test('T1-3 端到端：调用明细、阶段关联、重试、隔离、重启与
     rmSync(work, { recursive: true, force: true });
   }
 });
+

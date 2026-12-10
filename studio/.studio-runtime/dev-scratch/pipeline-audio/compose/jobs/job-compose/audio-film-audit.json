@@ -1,0 +1,30 @@
+{
+  "schema": "audio-film-audit/1",
+  "output": "videos/job-compose.mp4",
+  "duration": 18,
+  "silence": [
+    {
+      "start": 5.85,
+      "end": 18,
+      "duration": 12.15
+    }
+  ],
+  "designedSilence": [
+    {
+      "start": 4.5,
+      "end": 5.5,
+      "duration": 1,
+      "reason": "走位结束后的停顿，留给画面"
+    }
+  ],
+  "nonDesign": [
+    {
+      "start": 5.85,
+      "end": 18,
+      "duration": 12.15
+    }
+  ],
+  "threshold": 1.5,
+  "verdict": "fail",
+  "at": "2026-12-10T08:55:06.368Z"
+}

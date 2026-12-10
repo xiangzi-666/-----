@@ -4,15 +4,23 @@
 import { DatabaseSync } from 'node:sqlite';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
-import { openDatabase } from 'file:///E:/抖音流水线/.worktrees/T1-3/studio/db.mjs';
-import { createStateModel } from 'file:///E:/抖音流水线/.worktrees/T1-3/studio/state.mjs';
-import { createObservability } from 'file:///E:/抖音流水线/.worktrees/T1-3/studio/observability/index.mjs';
+import { dirname, join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+// 脚本在 docs/.../tools/ 下：按自身位置回推仓库根，避免写死某个 worktree。
+const here = import.meta.dirname;
+const repo = resolve(here, '..', '..', '..', '..', '..');
+const load = name => import(pathToFileURL(join(repo, 'studio', name)).href);
+const { openDatabase } = await load('db.mjs');
+const { createStateModel } = await load('state.mjs');
+const { createObservability } = await load('observability/index.mjs');
 
 const outFile = resolve(process.argv[2] ?? 'live-diagnostics.json');
-const project = 'E:/抖音流水线/.worktrees/T1-3';
-const productionRuntime = 'E:/抖音流水线/.studio-runtime';
-const productionOps = 'E:/抖音流水线/06_n8n调度/data/ops.sqlite';
+const project = repo;
+const productionRuntime = resolve(process.env.STUDIO_RUNTIME ?? join(repo, '.studio-runtime'));
+// 数据库来源与产物目录分开：允许只替换 runtime 来复现“隔离 runtime 缺视频”的历史问题。
+const studioDb = resolve(process.env.STUDIO_DB ?? join(productionRuntime, 'studio.sqlite'));
+const productionOps = resolve(process.env.STUDIO_OPS_DB ?? join(repo, '06_n8n调度', 'data', 'ops.sqlite'));
 const work = mkdtempSync(join(tmpdir(), 't1-3-live-'));
 mkdirSync(work, { recursive: true });
 
@@ -27,14 +35,14 @@ function snapshot(source, target) {
 
 const studioCopy = join(work, 'studio.sqlite');
 const opsCopy = join(work, 'ops.sqlite');
-const haveStudio = snapshot(join(productionRuntime, 'studio.sqlite'), studioCopy);
+const haveStudio = snapshot(studioDb, studioCopy);
 const haveOps = snapshot(productionOps, opsCopy);
 
 const result = {
   schemaVersion: 'studio.observability.live-diagnostics.v1',
   generatedAt: new Date().toISOString(),
   readOnly: true,
-  source: { studio: join(productionRuntime, 'studio.sqlite'), ops: productionOps, copiedTo: work },
+  source: { studio: studioDb, runtime: productionRuntime, ops: productionOps, copiedTo: work },
   available: { studio: haveStudio, ops: haveOps },
   jobs: [],
   verdictCounts: {},
@@ -42,11 +50,14 @@ const result = {
   notes: [
     '生产库仅通过 VACUUM INTO 生成临时副本；所有读取发生在副本上。',
     '历史任务早于 T1-2/T1-3，缺少 state_events 与 model_calls 时输出 insufficient_evidence，不编造调用次数。',
+    `成片/证据文件按生产 runtime 读取（${productionRuntime}）；不再用空临时目录判断成片丢失。`,
   ],
 };
 
 if (haveStudio) {
-  const runtime = mkdtempSync(join(work, 'runtime-'));
+  // 只读诊断必须能看到真实产物，否则“文件不存在”会被误判成片丢失。
+  // 这里直接沿用生产 runtime（只读访问），数据库副本仍在 work 下。
+  const runtime = productionRuntime;
   const db = openDatabase(work);
   // openDatabase 只创建缺失表/列；副本本身已是生产结构，不会回写生产库。
   const opsPath = haveOps ? opsCopy : join(work, 'missing-ops.sqlite');
@@ -87,3 +98,4 @@ if (haveStudio) {
 
 writeFileSync(outFile, `${JSON.stringify(result, null, 2)}\n`);
 console.log(JSON.stringify({ outFile, jobs: result.jobs.length, verdicts: result.verdictCounts, usage: result.legacyUsageFindings }, null, 2));
+

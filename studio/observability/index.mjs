@@ -71,8 +71,8 @@ export function createObservability({ db, state, runtime = null, logger = consol
       agentRole,
       providerId: model.providerId ?? null,
       modelId: model.modelId ?? null,
-      providerModelName: model.model ?? model.modelName ?? null,
-      configSnapshotId: model.snapshot?.hash ?? model.snapshotHash ?? null,
+      providerModelName: model.providerModelName ?? model.model ?? model.modelName ?? null,
+      configSnapshotId: model.snapshot?.hash ?? model.configSnapshotId ?? model.snapshotHash ?? null,
       source: 'studio.pipeline',
       ...extra,
     };
@@ -226,11 +226,20 @@ export function createObservability({ db, state, runtime = null, logger = consol
       directorTaskId: job.input?.directorTaskId ?? null,
       executionId: job.execution ?? null,
       agentKey: agent,
+      agentRole: binding?.agentRole ?? agent,
       stage,
       attempt,
       modelId: binding?.modelId ?? null,
       providerId: binding?.providerId ?? null,
-      modelName: binding?.model ?? binding?.modelName ?? null,
+      modelName: binding?.providerModelName ?? binding?.model ?? binding?.modelName ?? null,
+      providerModelName: binding?.providerModelName ?? binding?.model ?? binding?.modelName ?? null,
+      providerName: binding?.providerName ?? null,
+      providerProtocol: binding?.providerProtocol ?? null,
+      configSnapshotId: binding?.configSnapshotId ?? binding?.snapshot?.hash ?? null,
+      role: binding?.role ?? agent,
+      reasoningEffort: binding?.params?.reasoningEffort ?? null,
+      contextWindow: binding?.contextWindowTokens ?? null,
+      budget: binding?.budget ?? null,
       calls: totals.sentCalls,
       modelCalls: totals.sentCalls,
       blockedCalls: totals.blockedCalls,
@@ -354,24 +363,117 @@ export function createObservability({ db, state, runtime = null, logger = consol
     };
   }
 
+  function bindingError(code, message, status = 409) {
+    const error = new Error(message);
+    error.status = status;
+    error.code = code;
+    return error;
+  }
+
+  function jobRecord(jobId) {
+    if (!jobId) return null;
+    const row = db.prepare('SELECT record FROM jobs WHERE id=?').get(jobId);
+    if (!row) return null;
+    try { return JSON.parse(row.record); } catch { return null; }
+  }
+
+  function jobsForPlan(planId) {
+    if (!planId) return [];
+    const rows = db.prepare('SELECT record FROM jobs ORDER BY rowid DESC LIMIT 200').all();
+    return rows
+      .map(row => { try { return JSON.parse(row.record); } catch { return null; } })
+      .filter(job => job && job.input?.planVersionId === planId);
+  }
+
+  /**
+   * 遥测归属只接受能落到真实业务对象、且互相一致的强关联：
+   * - jobId 必须存在；
+   * - planId / projectId 若给出，必须与该任务记录一致；
+   * - 该任务必须已经链接到本次同步的 directorTaskId。
+   * 返回的是任务记录反推出的权威 refs，不采信调用方自报的归属。
+   */
+  function verifyDirectorRefs(directorTaskId, refs = {}) {
+    const wanted = {
+      jobId: refs.jobId ?? null,
+      planId: refs.planId ?? refs.versionId ?? null,
+      projectId: refs.projectId ?? null,
+      executionId: refs.executionId ?? null,
+    };
+    if (!wanted.jobId && !wanted.planId) {
+      throw bindingError('STRONG_ID_REQUIRED', '同步导演调用必须提供 jobId 或 planId，禁止仅凭 projectId 猜测执行归属。', 400);
+    }
+    let job = wanted.jobId ? jobRecord(wanted.jobId) : null;
+    if (wanted.jobId && !job) {
+      throw bindingError('JOB_NOT_FOUND', `任务 ${wanted.jobId} 不存在，拒绝关联导演遥测`, 404);
+    }
+    if (!job) {
+      const candidates = jobsForPlan(wanted.planId);
+      if (!candidates.length) throw bindingError('PLAN_NOT_FOUND', `方案 ${wanted.planId} 没有对应任务，拒绝关联导演遥测`, 404);
+      if (candidates.length > 1) {
+        throw bindingError('AMBIGUOUS_PLAN', `方案 ${wanted.planId} 对应 ${candidates.length} 个任务，请显式提供 jobId`);
+      }
+      [job] = candidates;
+    }
+    const input = job.input ?? {};
+    if (wanted.planId && input.planVersionId !== wanted.planId) {
+      throw bindingError('PLAN_MISMATCH', `任务 ${job.id} 不属于方案 ${wanted.planId}，拒绝跨方案关联`);
+    }
+    if (wanted.projectId && input.projectId !== wanted.projectId) {
+      throw bindingError('PROJECT_MISMATCH', `任务 ${job.id} 不属于项目 ${wanted.projectId}，拒绝跨项目关联`);
+    }
+    if (!input.directorTaskId) {
+      throw bindingError('DIRECTOR_LINK_MISSING', `任务 ${job.id} 未链接导演任务，不能接收导演遥测`);
+    }
+    if (input.directorTaskId !== directorTaskId) {
+      throw bindingError('DIRECTOR_TASK_MISMATCH', `任务 ${job.id} 关联的导演任务是 ${input.directorTaskId}，与本次同步的 ${directorTaskId} 不一致`);
+    }
+    if (wanted.executionId && job.execution && wanted.executionId !== job.execution) {
+      throw bindingError('EXECUTION_MISMATCH', `任务 ${job.id} 当前执行批次是 ${job.execution}，与 ${wanted.executionId} 不一致`);
+    }
+    return {
+      jobId: job.id,
+      projectId: input.projectId ?? null,
+      planId: input.planVersionId ?? null,
+      versionId: input.planVersionId ?? null,
+      executionId: wanted.executionId ?? job.execution ?? null,
+    };
+  }
+
   async function syncDirector(directorTaskId, refs = {}) {
+    const verified = verifyDirectorRefs(directorTaskId, refs);
     const usage = await directorUsage(directorTaskId);
     const calls = Array.isArray(usage?.calls) ? usage.calls : [];
-    const enriched = calls.map(call => ({
-      ...call,
-      // Strong ids only. If the caller has no job/plan binding we keep them null.
-      jobId: refs.jobId ?? call.jobId ?? null,
-      projectId: refs.projectId ?? call.projectId ?? null,
-      planId: refs.planId ?? call.planId ?? null,
-      versionId: refs.versionId ?? call.versionId ?? null,
-      executionId: refs.executionId ?? call.executionId ?? null,
-      directorTaskId,
-      source: 'director-agent',
-    }));
+    const conflicts = [];
+    const enriched = [];
+    for (const call of calls) {
+      // 调用自带的归属优先；只补空，不覆盖；与已验证归属冲突的调用整条拒绝。
+      const conflict = ['jobId', 'planId', 'projectId'].find(field => {
+        const own = call[field] ?? (field === 'planId' ? call.planVersionId : null);
+        return own != null && own !== verified[field];
+      });
+      if (conflict) {
+        conflicts.push({ callId: call.callId ?? null, field: conflict, reason: 'ref_mismatch' });
+        continue;
+      }
+      enriched.push({
+        ...call,
+        jobId: call.jobId ?? verified.jobId,
+        projectId: call.projectId ?? verified.projectId,
+        planId: call.planId ?? call.planVersionId ?? verified.planId,
+        versionId: call.versionId ?? call.planVersionId ?? verified.versionId,
+        executionId: call.executionId ?? verified.executionId,
+        directorTaskId,
+        source: call.source ?? 'director-agent',
+        ingestedFrom: 'director.sync',
+      });
+    }
     const outcome = ingest(enriched, { source: 'director.sync' });
     return {
       available: true,
       directorTaskId,
+      jobId: verified.jobId,
+      projectId: verified.projectId,
+      planId: verified.planId,
       taskState: usage?.state ?? null,
       taskFailure: usage?.failure ?? null,
       budget: usage?.budget ?? null,
@@ -380,6 +482,8 @@ export function createObservability({ db, state, runtime = null, logger = consol
       ingested: outcome.accepted.length,
       duplicates: outcome.duplicates.length,
       rejected: outcome.rejected.length,
+      conflicts: conflicts.length,
+      conflictDetail: conflicts.slice(0, 20),
       callIds: outcome.accepted,
     };
   }
@@ -453,6 +557,7 @@ export function createObservability({ db, state, runtime = null, logger = consol
       const directorTaskId = decodeURIComponent(match[1]);
       const jobId = searchParams?.get('jobId') ?? body?.jobId ?? null;
       const planId = searchParams?.get('planId') ?? body?.planId ?? null;
+      const projectId = searchParams?.get('projectId') ?? body?.projectId ?? null;
       if (!jobId && !planId) {
         return {
           status: 400,
@@ -468,7 +573,7 @@ export function createObservability({ db, state, runtime = null, logger = consol
         jobId,
         planId,
         versionId: planId,
-        projectId: body?.projectId ?? null,
+        projectId,
       });
       return { status: 202, body: result };
     }

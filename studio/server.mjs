@@ -9,7 +9,8 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { chat, createPipeline, request } from './pipeline.mjs';
 import { stages } from './workflow.mjs';
 import { openDatabase, tableCounts, createSealer, fail, getRecord, listRecords, appendEvent, insertVersioned, saveVersioned, listStateEvents, transaction, armEventWriteFailure } from './db.mjs';
-import { modelApi, resolveAgentConfig, recordUsage, freezeModelSnapshot } from './models.mjs';
+import { modelApi, resolveAgentConfig, freezeModelSnapshot, getBinding } from './models.mjs';
+import { modelMigrationApi } from './modelMigration.mjs';
 import { projectApi, productionPlanInput } from './projects.mjs';
 import { directorApi } from './directorClient.mjs';
 import { assetCatalog, assetDetail, referenceView } from './resourceMeta.mjs';
@@ -47,9 +48,84 @@ function getSetting(id) {
   return JSON.parse(db.prepare('SELECT value FROM settings WHERE id=?').get(id)?.value ?? '{}');
 }
 
+function modelSummary(config = {}) {
+  const summary = {};
+  for (const role of ['director', 'reviewer']) {
+    const item = config?.[role];
+    if (!item) continue;
+    summary[role] = {
+      agentRole: role,
+      providerId: item.providerId ?? null,
+      providerName: item.providerName ?? null,
+      modelId: item.modelId ?? null,
+      providerModelName: item.providerModelName ?? item.model ?? null,
+      modelVersion: item.modelVersion ?? null,
+      configVersion: item.configVersion ?? null,
+      modelConfigVersion: item.modelConfigVersion ?? null,
+      params: item.params ?? null,
+      paramsApplied: item.paramsApplied ?? null,
+      paramsSkipped: item.paramsSkipped ?? null,
+      budget: item.budget ?? null,
+      probe: item.probe ?? null,
+      configSnapshotId: item.configSnapshotId ?? item.snapshot?.hash ?? null,
+      snapshot: item.snapshot ?? null,
+    };
+  }
+  return summary;
+}
+
+function liveModelConfig(bound) {
+  const snapshot = freezeModelSnapshot(bound);
+  return {
+    url: bound.url,
+    model: bound.model,
+    key: bound.key ? sealer.seal(bound.key) : '',
+    modelId: bound.modelId, providerId: bound.providerId, providerName: bound.providerName,
+    providerModelName: bound.providerModelName, providerProtocol: bound.providerProtocol,
+    modelVersion: bound.modelVersion,
+    agentRole: bound.agentRole, role: bound.role,
+    configVersion: bound.configVersion, modelConfigVersion: bound.modelConfigVersion,
+    capabilities: bound.capabilities ?? null,
+    params: bound.params ?? null,
+    body: bound.body ?? null,
+    paramsApplied: bound.paramsApplied ?? null,
+    paramsSkipped: bound.paramsSkipped ?? null,
+    timeoutMs: bound.timeoutMs ?? null,
+    contextWindowTokens: bound.contextWindowTokens ?? null,
+    maxOutputTokens: bound.maxOutputTokens ?? null,
+    budget: bound.budget ?? null,
+    probe: bound.probe ?? null,
+    requiredCapabilities: bound.requiredCapabilities ?? null,
+    optionalCapabilities: bound.optionalCapabilities ?? null,
+    snapshot,
+    configSnapshotId: snapshot.hash,
+  };
+}
+
+function stageModelRef(config, stage) {
+  const role = stage === 'direct' ? 'director' : stage === 'review' ? 'reviewer' : null;
+  const item = role ? config?.[role] : null;
+  if (!item) return null;
+  return {
+    agentRole: role,
+    providerId: item.providerId ?? null,
+    modelId: item.modelId ?? null,
+    providerModelName: item.providerModelName ?? item.model ?? null,
+    configVersion: item.configVersion ?? null,
+    configSnapshotId: item.configSnapshotId ?? item.snapshot?.hash ?? null,
+  };
+}
+
 function clean(job) {
   const { config, ...publicJob } = job;
-  return publicJob;
+  return {
+    ...publicJob,
+    models: modelSummary(config),
+    // 历史重试只暴露各批次的模型摘要，不暴露任何凭据（config 内含 sealed key，禁止外传）。
+    configHistory: Array.isArray(job.configHistory)
+      ? job.configHistory.map(entry => ({ ...entry, config: undefined, models: entry.models ?? modelSummary(entry.config) }))
+      : [],
+  };
 }
 
 function readJob(id) {
@@ -204,11 +280,15 @@ function directorModelConfig(override) {
   return {
     providerId: bound.providerId ?? undefined,
     modelId: bound.modelId ?? undefined,
+    configVersion: bound.configVersion ?? undefined,
+    configSnapshotId: freezeModelSnapshot(bound).hash,
     // 导演服务在宿主机运行：容器内登记的 host.docker.internal 需要换回回环地址。
     baseUrl: String(bound.url ?? '').replace('host.docker.internal', '127.0.0.1').replace('://localhost', '://127.0.0.1'),
     modelName: bound.model,
+    contextWindowTokens: bound.contextWindowTokens ?? undefined,
     params: bound.params ?? undefined,
     capabilities: bound.capabilities ?? undefined,
+    budget: bound.budget ?? undefined,
     apiKey: bound.key || undefined,
   };
 }
@@ -390,21 +470,28 @@ async function createJob(id, input, parent) {
     }
   }
 
-  const config = Object.fromEntries(nodes.map(node => [node, getSetting(node)]));
-  for (const node of ['director', 'reviewer']) {
-    const bound = resolveAgentConfig(db, sealer, node, modelOverrides[node]);
-    if (bound) {
-      config[node] = {
-        url: bound.url, model: bound.model,
-        key: bound.key ? sealer.seal(bound.key) : '',
-        modelId: bound.modelId, providerId: bound.providerId,
-        capabilities: bound.capabilities ?? null, params: bound.params ?? null,
-        snapshot: freezeModelSnapshot(bound),
-      };
+  const config = parent ? parent.config : {};
+  if (!parent) {
+    // 旧 settings 只保留配音节点；导演/复核不再从旧节点配置静默兜底。
+    const voice = getSetting('voice');
+    if (voice?.url || voice?.model) config.voice = voice;
+    // 受控执行器（fake pipeline）和人工导入方案不产生 AI 请求，不能因为“没配模型”就建不了任务；
+    // 真实生产的 direct/review 需要模型，缺配置时明确 409，不静默降级。
+    const needsModel = !fakePipeline && mode !== 'import';
+    const requiredRoles = needsModel && mode === 'production' ? ['director', 'reviewer'] : [];
+    for (const node of ['director', 'reviewer']) {
+      let bound = null;
+      try {
+        bound = resolveAgentConfig(db, sealer, node, modelOverrides[node], { requireReady: needsModel && mode === 'production' });
+      } catch (error) {
+        if (requiredRoles.includes(node)) throw error;
+        if (error.code !== 'MODEL_BINDING_MISSING' && error.code !== 'MODEL_BINDING_DISABLED') throw error;
+      }
+      if (bound) config[node] = liveModelConfig(bound);
     }
   }
   const job = { id, input: value, config, status: 'queued', created: new Date().toISOString(), stages: {}, notes: [],
-    batch: 1, finalArtifact: null, artifactHistory: [], reviewHistory: [] };
+    batch: 1, finalArtifact: null, artifactHistory: [], reviewHistory: [], configHistory: [] };
   const directory = join(runtime, 'jobs', id);
   if (parent && parent.stages.render?.status !== 'succeeded') throw fail(409, '原任务需要先完成渲染');
   await mkdir(directory);
@@ -413,6 +500,7 @@ async function createJob(id, input, parent) {
   });
   if (parent) {
     job.config = parent.config;
+    job.configHistory = Array.isArray(parent.configHistory) ? [...parent.configHistory] : [];
     job.input = { ...parent.input, lines, voice: input.voice ?? parent.input.voice,
       starts: input.starts ?? parent.input.starts, tones: input.tones ?? parent.input.tones };
     const regenerate = Array.isArray(input.regenerate) ? input.regenerate.filter(index => Number.isInteger(index) && index >= 0 && index < lines.length) : [];
@@ -531,8 +619,8 @@ async function stage(name, input) {
   const prior = job.stages[name] ?? {};
   const attempt = (Number.isInteger(prior.attempt) ? prior.attempt : 0) + 1;
   const attempts = [...(Array.isArray(prior.attempts) ? prior.attempts : []),
-    { attempt, status: 'running', started, executionId: input.execution ?? null }].slice(-20);
-  job.stages[name] = { status: 'running', started, attempt, executionId: input.execution ?? null, attempts };
+    { attempt, status: 'running', started, executionId: input.execution ?? null, model: stageModelRef(job.config, name) }].slice(-20);
+  job.stages[name] = { status: 'running', started, attempt, executionId: input.execution ?? null, attempts, model: stageModelRef(job.config, name) };
   commitJob(job, job.rev, [{
     type: 'job.stage.started', projectId: job.input?.projectId ?? null, planId: job.input?.planVersionId ?? null,
     versionId: job.input?.planVersionId ?? null, jobId: job.id, executionId: input.execution ?? null,
@@ -560,8 +648,9 @@ async function stage(name, input) {
     const ended = new Date().toISOString();
     const stageRecord = {
       status: 'succeeded', result, started, ended, attempt, executionId: input.execution ?? null, error: null, errorCode: null,
+      model: stageModelRef(current.config, name),
       attempts: [...(Array.isArray(current.stages[name]?.attempts) ? current.stages[name].attempts : attempts),
-        { attempt, status: 'succeeded', started, ended, executionId: input.execution ?? null }].slice(-20),
+        { attempt, status: 'succeeded', started, ended, executionId: input.execution ?? null, model: stageModelRef(current.config, name) }].slice(-20),
     };
     current.stages[name] = stageRecord;
     if (name === 'compose' || name === stages.at(-1)) {
@@ -589,7 +678,9 @@ async function stage(name, input) {
     if (name === 'direct' || name === 'review' || name === 'voice') {
       const agentKey = name === 'direct' ? 'director' : name === 'review' ? 'reviewer' : 'voice';
       const stageResult = current.stages[name].result ?? {};
-      // T1-3：用量来自真实调用明细，不再把一个阶段手工记成一次调用。
+      // 用量唯一口径：T1-3 的调用明细聚合（一次真实请求一行 model_calls）。
+      // T1-4 的供应商/模型/参数/预算字段由同一份配置快照补齐，不再额外写一条汇总行，
+      // 避免 usage_log 与 model_calls 重复累计。
       const usage = observability.buildStageUsage({
         job: current, stage: name, attempt, status: 'ok', started, ended,
         config: current.config[agentKey],
@@ -920,6 +1011,9 @@ async function handle(requestIn, response) {
   });
   if (observabilityResult) return reply(observabilityResult.body, observabilityResult.status);
 
+  // ---- T1-4 旧模型配置只读迁移（/api/models/migration*） ----
+  const migrationResult = modelMigrationApi(method, path, payload, { db, sealer });
+  if (migrationResult) return reply(migrationResult.body, migrationResult.status);
   const modelResult = await modelApi(method, path, payload, { db, sealer, request });
   if (modelResult) return reply(modelResult.body, modelResult.status);
   const projectResult = await projectApi(method, path, payload, { db });
@@ -965,6 +1059,17 @@ async function handle(requestIn, response) {
     if (method === 'POST' && action === 'retry') {
       if (!['failed', 'interrupted', 'cancelled'].includes(job.status) || active.has(id)) throw fail(409, '当前任务无法重试');
       const { latest } = payload;
+      // 显式“使用最新模型重试”先解析全部待重跑角色，任何角色未绑定/未探测/停用都明确报错，
+      // 不在部分角色已换配置的情况下继续。普通重试完全不碰 job.config。
+      let latestConfigs = null;
+      if (latest) {
+        latestConfigs = {};
+        for (const [step, name] of [['direct', 'director'], ['review', 'reviewer']]) {
+          if (job.stages[step]?.status === 'succeeded') continue;
+          const bound = resolveAgentConfig(db, sealer, name, job.input.modelOverrides?.[name], { requireReady: true });
+          latestConfigs[name] = liveModelConfig(bound);
+        }
+      }
       const retriedFrom = job.status;
       // 先把旧成片复制到 history，并保留旧评审/旧指纹；新批次不得复用旧审核结论。
       const archived = await archiveFinalArtifact(job);
@@ -981,8 +1086,21 @@ async function handle(requestIn, response) {
       // 技术评审结论随质量阶段重建；未完成质量阶段时清空旧结论，避免重试后仍显示上一次失败/通过。
       delete job.review;
       if (latest) {
-        for (const [step, name] of [['direct', 'director'], ['review', 'reviewer'], ['voice', 'voice']]) {
-          if (job.stages[step]?.status !== 'succeeded') job.config[name] = getSetting(name);
+        for (const [step, name] of [['direct', 'director'], ['review', 'reviewer']]) {
+          if (job.stages[step]?.status === 'succeeded') continue;
+          const previous = job.config?.[name] ?? null;
+          if (previous) {
+            job.configHistory = [...(Array.isArray(job.configHistory) ? job.configHistory : []), {
+              batch: job.batch - 1, reason: 'retry_latest', agentRole: name, savedAt: new Date().toISOString(),
+              models: modelSummary({ [name]: previous }), config: previous,
+            }].slice(-20);
+          }
+          if (latestConfigs[name]) job.config[name] = latestConfigs[name];
+        }
+        // 配音不属于模型目录，继续沿用旧节点配置。
+        if (job.stages.voice?.status !== 'succeeded') {
+          const voice = getSetting('voice');
+          if (voice?.url || voice?.model) job.config.voice = voice;
         }
       }
       // 若 compose 已成功，成片文件仍是本批次输入；重新采集本批次身份，但不继承旧人工结论。
@@ -1086,7 +1204,21 @@ async function handle(requestIn, response) {
       return [name, { url, model }];
     }));
     const selection = (await resources()).map(({ id, name, kind, notes, archived, production, sha256 }) => ({ id, name, kind, notes, archived, production, sha256 }));
-    for (const [name, value] of [['project-models.json', data], ['project-assets.json', selection]]) {
+    // 只导出可公开的模型目录字段：publicProvider/publicModel 已剥离 sealed key；绑定不导出密钥。
+    const catalog = {
+      schema: 'studio-model-catalog/1',
+      exportedAt: new Date().toISOString(),
+      providers: listRecords(db, 'providers').map(provider => {
+        const { apiKeySealed, ...rest } = provider;
+        return { ...rest, credential: { configured: Boolean(apiKeySealed), last4: apiKeySealed ? provider.keyLast4 ?? '' : '' } };
+      }),
+      models: listRecords(db, 'models').map(model => {
+        const { params, ...rest } = model;
+        return { ...rest, params };
+      }),
+      bindings: AGENT_KEYS.map(agentKey => getBinding(db, agentKey)).map(({ id, agentKey, modelId, enabled, configVersion, params, budget, updatedAt }) => ({ id, agentKey, modelId, enabled, configVersion, params, budget, updatedAt })),
+    };
+    for (const [name, value] of [['project-models.json', data], ['project-assets.json', selection], ['studio-model-catalog.json', catalog]]) {
       await writeFile(join(project, 'studio', name), JSON.stringify(value, null, 2) + '\n');
       files.push(`studio/${name}`);
     }

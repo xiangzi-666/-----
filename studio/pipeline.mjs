@@ -47,6 +47,27 @@ export function usageDetail(payloadUsage) {
 }
 
 /**
+ * 模型请求的超时只有一个口径：任务快照里的 timeoutMs（T1-4 写入 config.timeoutMs），
+ * 兼容旧调用方写在 config.params.timeoutMs 的写法，都没有时退回 150s。
+ */
+export function modelTimeoutMs(config) {
+  const candidates = [config?.timeoutMs, config?.params?.timeoutMs];
+  for (const value of candidates) {
+    const numeric = Number(value);
+    if (Number.isFinite(numeric) && numeric > 0) return numeric;
+  }
+  return 150000;
+}
+
+/**
+ * 请求体 = OpenAI 兼容最小字段 + 模型层已在白名单里筛过的参数（temperature/top_p/max_tokens/reasoning_effort）。
+ * 参数不在模型层拼进 messages，只能从这里下发，否则“配置的推理参数真实生效”不成立。
+ */
+export function chatBody(config, messages) {
+  return { model: config.model, messages, stream: false, ...(config.body ?? {}) };
+}
+
+/**
  * One chat completion = one real model request.
  * `meta` is optional so existing callers keep working; when provided, the call is
  * recorded in the telemetry store with its exact stage/attempt identity.
@@ -56,10 +77,10 @@ export async function chat(config, messages, signal, meta = null) {
   const recorder = meta?.telemetry?.beginCall
     ? meta.telemetry.beginCall({ job: meta.job, stage: meta.stage, attempt: meta.attempt, agentRole: meta.agentRole, config })
     : null;
-  const timeout = Number(config.params?.timeoutMs) > 0 ? Number(config.params.timeoutMs) : 150000;
+  const timeout = modelTimeoutMs(config);
   try {
     const url = `${config.url.replace(/\/+$/, '').replace(/\/chat\/completions$/, '')}/chat/completions`;
-    const response = await request(url, { data: { model: config.model, messages, stream: false },
+    const response = await request(url, { data: chatBody(config, messages),
       headers: config.key ? { authorization: `Bearer ${config.key}` } : {}, timeout, signal });
     const payload = await response.json();
     const detail = usageDetail(payload.usage);

@@ -228,29 +228,29 @@ try {
     projectId: projectAId, scriptVersionId: scriptA.body.id, planVersionId: planAId,
     brief: 'T1-2 项目 A 生产', mode: 'production', idempotencyKey: 't12-job-a',
   });
-  assert.equal(jobAResponse.status, 202);
+  assert.equal(jobAResponse.status, 202, JSON.stringify(jobAResponse.body));
   const jobAId = jobAResponse.body.id;
   const jobAAgain = await api('POST', '/api/jobs', {
     projectId: projectAId, scriptVersionId: scriptA.body.id, planVersionId: planAId,
     brief: 'T1-2 项目 A 生产', mode: 'production', idempotencyKey: 't12-job-a',
   });
-  assert.equal(jobAAgain.status, 202);
+  assert.equal(jobAAgain.status, 202, JSON.stringify(jobAAgain.body));
   assert.equal(jobAAgain.body.id, jobAId);
   const jobBResponse = await api('POST', '/api/jobs', {
     projectId: projectBId, scriptVersionId: scriptB.body.id, planVersionId: planBId,
     brief: '[fail:compile] T1-2 项目 B 失败重试', mode: 'production', idempotencyKey: 't12-job-b',
   });
-  assert.equal(jobBResponse.status, 202);
+  assert.equal(jobBResponse.status, 202, JSON.stringify(jobBResponse.body));
   const jobBId = jobBResponse.body.id;
   const sameKeyOtherProject = await api('POST', '/api/jobs', {
     projectId: projectBId, scriptVersionId: scriptB.body.id, planVersionId: planBId,
     brief: 'T1-2 项目 B 同 key', mode: 'production', idempotencyKey: 't12-job-a',
   });
-  assert.equal(sameKeyOtherProject.status, 202);
+  assert.equal(sameKeyOtherProject.status, 202, JSON.stringify(sameKeyOtherProject.body));
   assert.notEqual(sameKeyOtherProject.body.id, jobAId, '同一幂等键在另一个项目不得复用 A 的任务');
   const sharedId = 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee';
   const explicitA = await api('POST', '/api/jobs', { id: sharedId, projectId: projectBId, brief: '显式 ID B', mode: 'pilot' });
-  assert.equal(explicitA.status, 202);
+  assert.equal(explicitA.status, 202, JSON.stringify(explicitA.body));
   const explicitB = await api('POST', '/api/jobs', { id: sharedId, projectId: projectAId, brief: '显式 ID A', mode: 'pilot' });
   assert.equal(explicitB.status, 409);
   step('任务幂等与项目隔离：同项目复用、跨项目不串、显式同 ID 409', { jobA: jobAId, jobB: jobBId, cross: explicitB.status });
@@ -329,7 +329,7 @@ try {
   const jobCResponse = await api('POST', '/api/jobs', {
     projectId: projectAId, planVersionId: planAId, brief: '[slow:direct] 取消迟到回调验证', mode: 'production',
   });
-  assert.equal(jobCResponse.status, 202);
+  assert.equal(jobCResponse.status, 202, JSON.stringify(jobCResponse.body));
   const jobCId = jobCResponse.body.id;
   const jobCDispatch = (await legacyJob(jobCId)).dispatch;
   const pendingDirect = internal('direct', jobCId, jobCDispatch, 'exec-c');
@@ -356,7 +356,7 @@ try {
 
   // 9. 服务重启恢复
   const jobDResponse = await api('POST', '/api/jobs', { projectId: projectBId, brief: 'T1-2 重启恢复', mode: 'pilot' });
-  assert.equal(jobDResponse.status, 202);
+  assert.equal(jobDResponse.status, 202, JSON.stringify(jobDResponse.body));
   const jobDId = jobDResponse.body.id;
   assert.equal((await stateJob(jobDId)).body.state.job, 'queued');
   await stopStudio();
@@ -396,3 +396,4 @@ try {
 }
 
 console.log(JSON.stringify({ ok: result.ok, steps: steps.length, failed: steps.filter(item => item.status === 'FAIL').length }, null, 2));
+
