@@ -257,5 +257,9 @@ test('音效库确定性合成：同参数两次生成哈希一致，并记录�
   assert.equal(wav.toString('ascii', 0, 4), 'RIFF');
   const index = JSON.parse(await readFile(join(directory, 'audio', 'audio-index.json'), 'utf8'));
   assert.equal(index.schema, 'audio-index/1');
-  assert.equal(Object.keys(index.entries).length, 4);
+  // Sprint 2：3 条音效 + 环境底噪 + BGM 音乐床（bgm/letter-winter，原创合成）。
+  assert.equal(Object.keys(index.entries).length, 5);
+  assert.equal(first['bgm/letter-winter'].sha256, second['bgm/letter-winter'].sha256);
+  assert.match(first['bgm/letter-winter'].license, /原创/);
+  assert(Math.abs(first['bgm/letter-winter'].duration - 18) < 0.01);
 });

@@ -5,8 +5,10 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import {
   timelineAnchors, timelineAnchorsFromPlan, inferLineAnchors, scheduleDialogue, formatSrt, dialogueCoverage,
   planInfoCues, validateDesignSilence, planSound, auditAudio, keyTimes, classifySilence, DEFAULTS,
+  normalizeLines, scheduleTimeline, buildSubtitles, auditTimelineAudio, TimelineOverflowError, LINE_ANCHOR_SCHEMA,
 } from './audio.mjs';
 import { requestPlan } from './directorClient.mjs';
+import { synthesizeAll } from './audio-tts.mjs';
 import { ensureAudioAssets, hash as digest } from './audio-sfx.mjs';
 import { buildReviewRequest, reviewProduction } from './review/index.mjs';
 import { profileFor, validateDsl } from './safe-area.mjs';
@@ -279,6 +281,170 @@ export function createPipeline({ runtime, project, urls, key, lookup, telemetry 
     throw new Error(`视频服务作业 ${id} 超时`);
   }
 
+  /**
+   * line-anchor/1 结构化台词的配音阶段（Sprint 2 音频）：
+   * 四类台词（dialogue/narration/action_sync/designed_pause）、角色音色映射、
+   * 内容哈希缓存 + 单句重试、真实 WAV 时长排程、subtitle_policy 字幕、BGM 轨。
+   * 与旧 voice() 共享 TTS/视频服务与落盘约定；旧纯字符串路径保持原样。
+   */
+  async function voiceTimeline(job, signal, { plan, timeline, duration, audioFolder, subtitleFolder }) {
+    const entries = normalizeLines(job.input.lines);
+    const config = lookup(job, 'voice');
+    const speechUrl = config.url || urls.tts;
+    const cacheDir = join(runtime, 'video', 'audio', 'cache');
+    await mkdir(cacheDir, { recursive: true });
+
+    // 返工复用：未点名重生成的句子，若台词与音色配置不变，沿用父任务原始录音（不重新合成）。
+    const parentPlan = job.parent ? await read(job.parent.id, 'audio-plan.json').catch(error => {
+      if (error.code !== 'ENOENT') throw error;
+      return null;
+    }) : null;
+    const regenerate = new Set(job.parent?.regenerate ?? []);
+    const existing = {};
+    if (job.parent && parentPlan) {
+      for (const entry of entries) {
+        if (regenerate.has(entry.index)) continue;
+        const previous = parentPlan.takes?.find(item => item.line === entry.index);
+        const previousLine = parentPlan.lines?.[entry.index];
+        const sameText = previousLine?.text === entry.text;
+        const voice = resolveEntryVoice(job, entry);
+        const sameVoice = previous?.voice?.instruction === voice.instruction && previous?.voice?.speed === voice.speed;
+        if (previous?.file && sameText && sameVoice) {
+          const buffer = await readFile(pathFor(job.parent.id, previous.file)).catch(error => {
+            if (error.code !== 'ENOENT') throw error;
+            return null;
+          });
+          if (buffer) existing[entry.index] = { text: entry.text, instruction: previous.voice?.instruction,
+            speed: previous.voice?.speed, sha256: previous.sha256, buffer, model: previous.model ?? null };
+        }
+      }
+    }
+
+    const { takes, report: takesReport, model: voiceModel } = await synthesizeAll({
+      entries, url: speechUrl, voiceMap: job.input.voiceMap ?? null,
+      defaultVoice: { instruction: job.input.voice ?? undefined },
+      cacheDir, signal,
+      existing,
+    });
+    for (const item of takesReport) {
+      if (item.buffer) await writeFile(pathFor(job.id, item.file), item.buffer);
+      delete item.buffer;
+    }
+    const calls = takesReport.filter(item => item.origin === 'generated').length;
+
+    const designedLegacy = validateDesignSilence(job.input.designSilence ?? [], { duration });
+    const scheduled = scheduleTimeline({ lines: entries, takes, timeline, duration });
+    // 时间轴不兼容：明确输出超出位置/实际时长/可用时间/推荐处理；report 模式只记录不阻断。
+    if (scheduled.overflows.length && job.input.audioPolicy !== 'report') {
+      throw new TimelineOverflowError(scheduled.overflows);
+    }
+    const designedIntervals = [...designedLegacy.intervals, ...scheduled.designedSilence]
+      .sort((left, right) => left.start - right.start);
+    const library = await ensureAudioAssets({ directory: join(runtime, 'video'), duration, gaps: designedIntervals });
+
+    const subtitlePolicy = job.input.subtitlePolicy ?? 'full';
+    const subtitle = buildSubtitles({ cues: scheduled.cues, policy: subtitlePolicy, duration });
+
+    // 人声轨：按排程起点逐句放置（真实样本数，不按字数估算）。report 模式下溢出句截到片尾。
+    const rate = scheduled.rate ?? 24000;
+    const track = Buffer.alloc(Math.floor(duration * rate) * 2);
+    for (const cue of scheduled.cues) {
+      const take = takes[scheduled.mapping.findIndex(item => item.line === cue.line)];
+      if (!take) continue;
+      const offset = Math.round(cue.start * rate) * 2;
+      take.samples.copy(track, offset, 0, Math.max(0, Math.min(take.samples.length, track.length - offset)));
+    }
+    const voiceTrack = wave(track, rate);
+    await writeFile(join(audioFolder, `${job.id}.wav`), voiceTrack);
+
+    const sound = planSound({ timeline, duration, library, designedSilence: designedIntervals,
+      stepSeconds: job.input.soundDesign?.stepSeconds ?? DEFAULTS.stepSeconds });
+    const inputs = [{ path: `audio/${job.id}.wav`, volume: 1, offset: 0 }];
+    for (const layer of sound.layers) {
+      const asset = library[layer.asset];
+      if (!asset) throw new Error(`音效库缺少 ${layer.asset}`);
+      inputs.push({ path: asset.path, volume: layer.volume, offset: layer.at });
+    }
+    if (job.input.soundDesign?.ambience !== false) {
+      inputs.push({ path: library['ambience/platform-dusk'].path, volume: sound.ambience.volume, offset: 0,
+        fade_in: sound.ambience.fadeIn, fade_out: sound.ambience.fadeOut });
+    }
+    // BGM：本地合法资产（原创合成音乐床），音量默认 0.6，不压人声；可通过 soundDesign.bgmVolume 调整。
+    if (job.input.soundDesign?.bgm !== false && library['bgm/letter-winter']) {
+      inputs.push({ path: library['bgm/letter-winter'].path, volume: job.input.soundDesign?.bgmVolume ?? 0.6, offset: 0,
+        fade_in: 1.2, fade_out: 1.5 });
+    }
+    if (inputs.length > 32) throw new Error(`混音层数 ${inputs.length} 超过视频服务的 32 层上限`);
+
+    let mixPath = null;
+    if (inputs.length) {
+      mixPath = `audio/${job.id}-mix.wav`;
+      await video(job.id, '/audio/mix', { inputs, output: mixPath, duration, sample_rate: 48000,
+        normalize: true, target_lufs: -16, overwrite: true }, signal);
+    }
+
+    const spokenIndexes = entries.map(entry => entry.index).filter(index => entries[index].kind !== 'designed_pause');
+    const spokenCues = scheduled.cues.filter(cue => cue.kind !== 'designed_pause');
+    const coverage = spokenIndexes.length
+      ? dialogueCoverage({ lines: spokenIndexes.map(index => entries[index].text),
+        cues: spokenCues, takes: spokenIndexes.map(index => takes[index]).filter(Boolean), rate })
+      : null;
+    const audit = auditTimelineAudio({ lines: entries, takes, timeline, duration,
+      cues: scheduled.cues, designedSilence: designedIntervals, issues: scheduled.issues,
+      overflows: scheduled.overflows, subtitle, subtitlePolicy, timestamp: new Date().toISOString() });
+
+    const srt = subtitle.parts.length ? formatSrt(subtitle.parts) : '';
+    if (srt) {
+      await writeFile(join(subtitleFolder, `${job.id}.srt`), srt);
+      await writeFile(pathFor(job.id, 'subtitles.srt'), srt);
+    }
+
+    const planReport = {
+      schema: 'audio-plan/1', lineAnchor: LINE_ANCHOR_SCHEMA, job: job.id,
+      duration, fps: plan.fps, frames: plan.frames,
+      subtitlePolicy, voiceModel: voiceModel ?? null,
+      lines: entries.map(({ text, kind, speaker, required, eventId, shotId, startFrame, reason, durationFrames }) =>
+        ({ text, kind, speaker, required, eventId, shotId, startFrame, reason, durationFrames })),
+      anchors: [
+        ...timeline.events.map(anchor => ({ id: anchor.id, kind: anchor.kind, shot: anchor.shotId, frame: anchor.startFrame, time: anchor.start })),
+        ...timeline.shots.map(shot => ({ id: shot.id, kind: 'shot', shot: shot.id, frame: shot.startFrame, time: shot.start })),
+      ],
+      mapping: scheduled.mapping, takes: takesReport,
+      cues: scheduled.cues, infoCues: [],
+      subtitle: { policy: subtitlePolicy, parts: subtitle.parts, denominator: subtitle.denominator, notes: subtitle.notes ?? [] },
+      designedSilence: { intervals: designedIntervals, totalSeconds: Number(designedIntervals.reduce((sum, item) => sum + item.duration, 0).toFixed(3)) },
+      mix: { path: mixPath, layers: inputs, library: Object.fromEntries(Object.entries(library).map(([id, entry]) =>
+        [id, { path: entry.path, sha256: entry.sha256, source: entry.source, license: entry.license, duration: entry.duration }])) },
+      keyTimes: keyTimes({ timeline, cues: scheduled.cues, library, sound }),
+      issues: scheduled.issues, overflows: scheduled.overflows, coverage, audit,
+    };
+    await save(job.id, 'audio-plan.json', planReport);
+    await save(job.id, 'audio-audit.json', audit);
+
+    if (job.input.audioPolicy !== 'report' && audit.verdict === 'fail') {
+      const failed = audit.checks.filter(check => check.status === 'fail').map(check => `${check.name}：${check.detail}`);
+      throw new Error(`音频自检未通过（${failed.length} 项）：${failed.join('；')}`);
+    }
+    return {
+      cues: scheduled.cues, audio: mixPath ?? `audio/${job.id}.wav`,
+      voiceTrack: `audio/${job.id}.wav`,
+      subtitle: srt ? `subtitles/${job.id}.srt` : null,
+      subtitlePolicy, voiceModel: voiceModel ?? null,
+      model: voiceModel ?? config.model ?? undefined, calls,
+      cache: { hits: takesReport.filter(item => item.origin === 'cache' || item.origin === 'reused').length, calls },
+      mix: mixPath ? { path: mixPath, layers: inputs.length, library: planReport.mix.library } : null,
+      designedSilence: designedIntervals, audit: { verdict: audit.verdict, report: 'audio-audit.json', coverage, issues: scheduled.issues, overflows: scheduled.overflows },
+      anchors: planReport.anchors,
+    };
+  }
+
+  // 结构化台词的音色解析（用于返工比对音色是否变化）。
+  function resolveEntryVoice(job, entry) {
+    const map = job.input.voiceMap ?? {};
+    const config = (entry.speaker && map[entry.speaker]) || { instruction: job.input.voice ?? '请以自然的普通话叙述。', speed: 1 };
+    return { instruction: String(config.instruction ?? '请以自然的普通话叙述。'), speed: Number(config.speed ?? 1) };
+  }
+
   return {
     async direct(job, signal, run = null) {
       // Sprint-2 正式链路：结构化导演输入 → director-agent /v1/plans → plan/binding/timeline。
@@ -416,6 +582,19 @@ export function createPipeline({ runtime, project, urls, key, lookup, telemetry 
 
       // 时间锚点一律取自已确认方案的镜头边界与关键事件帧，不接受人工口头时刻。
       const timeline = await timelineFor(job, plan);
+
+      // line-anchor/1 结构化路径：台词带对象条目、角色音色映射或字幕策略时，
+      // 走四类台词时间轴（真实 WAV 时长、按类型容差、subtitle_policy）。旧字符串路径保持原样。
+      const structuredLines = Array.isArray(job.input.lines) &&
+        (job.input.lines.some(item => item && typeof item === 'object') ||
+          job.input.voiceMap || job.input.subtitlePolicy);
+      if (structuredLines) {
+        const plan = job.stages.compile.result;
+        return voiceTimeline(job, signal, {
+          plan, timeline, duration: plan.frames / plan.fps,
+          audioFolder, subtitleFolder,
+        });
+      }
       const designed = validateDesignSilence(job.input.designSilence ?? [], { duration });
       const library = await ensureAudioAssets({ directory: join(runtime, 'video'), duration, gaps: designed.intervals });
 
