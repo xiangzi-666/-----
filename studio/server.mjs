@@ -8,11 +8,16 @@ import { promisify } from 'node:util';
 import { setTimeout as delay } from 'node:timers/promises';
 import { chat, createPipeline, request } from './pipeline.mjs';
 import { stages } from './workflow.mjs';
-import { openDatabase, tableCounts, createSealer, fail, getRecord, listRecords } from './db.mjs';
-import { modelApi, resolveAgentConfig, recordUsage, freezeModelSnapshot } from './models.mjs';
+import { openDatabase, tableCounts, createSealer, fail, getRecord, listRecords, appendEvent, insertVersioned, saveVersioned, listStateEvents, transaction, armEventWriteFailure } from './db.mjs';
+import { modelApi, resolveAgentConfig, freezeModelSnapshot, getBinding } from './models.mjs';
+import { modelMigrationApi } from './modelMigration.mjs';
 import { projectApi, productionPlanInput } from './projects.mjs';
 import { directorApi } from './directorClient.mjs';
 import { assetCatalog, assetDetail, referenceView } from './resourceMeta.mjs';
+import { createStateModel } from './state.mjs';
+import { createObservability } from './observability/index.mjs';
+import { createExecutionLayer } from './execution/index.mjs';
+import { createFakePipeline } from './test/fakePipeline.mjs';
 
 const runCommand = promisify(execFile);
 const runtime = resolve(process.env.STUDIO_RUNTIME ?? '.studio-runtime');
@@ -44,28 +49,144 @@ function getSetting(id) {
   return JSON.parse(db.prepare('SELECT value FROM settings WHERE id=?').get(id)?.value ?? '{}');
 }
 
-function clean(job) {
-  const { config, ...publicJob } = job;
-  return publicJob;
+function modelSummary(config = {}) {
+  const summary = {};
+  for (const role of ['director', 'reviewer']) {
+    const item = config?.[role];
+    if (!item) continue;
+    summary[role] = {
+      agentRole: role,
+      providerId: item.providerId ?? null,
+      providerName: item.providerName ?? null,
+      modelId: item.modelId ?? null,
+      providerModelName: item.providerModelName ?? item.model ?? null,
+      modelVersion: item.modelVersion ?? null,
+      configVersion: item.configVersion ?? null,
+      modelConfigVersion: item.modelConfigVersion ?? null,
+      params: item.params ?? null,
+      paramsApplied: item.paramsApplied ?? null,
+      paramsSkipped: item.paramsSkipped ?? null,
+      budget: item.budget ?? null,
+      probe: item.probe ?? null,
+      configSnapshotId: item.configSnapshotId ?? item.snapshot?.hash ?? null,
+      snapshot: item.snapshot ?? null,
+    };
+  }
+  return summary;
 }
 
-function loadJob(id) {
-  const row = db.prepare('SELECT record FROM jobs WHERE id=?').get(id);
+function liveModelConfig(bound) {
+  const snapshot = freezeModelSnapshot(bound);
+  return {
+    url: bound.url,
+    model: bound.model,
+    key: bound.key ? sealer.seal(bound.key) : '',
+    modelId: bound.modelId, providerId: bound.providerId, providerName: bound.providerName,
+    providerModelName: bound.providerModelName, providerProtocol: bound.providerProtocol,
+    modelVersion: bound.modelVersion,
+    agentRole: bound.agentRole, role: bound.role,
+    configVersion: bound.configVersion, modelConfigVersion: bound.modelConfigVersion,
+    capabilities: bound.capabilities ?? null,
+    params: bound.params ?? null,
+    body: bound.body ?? null,
+    paramsApplied: bound.paramsApplied ?? null,
+    paramsSkipped: bound.paramsSkipped ?? null,
+    timeoutMs: bound.timeoutMs ?? null,
+    contextWindowTokens: bound.contextWindowTokens ?? null,
+    maxOutputTokens: bound.maxOutputTokens ?? null,
+    budget: bound.budget ?? null,
+    probe: bound.probe ?? null,
+    requiredCapabilities: bound.requiredCapabilities ?? null,
+    optionalCapabilities: bound.optionalCapabilities ?? null,
+    snapshot,
+    configSnapshotId: snapshot.hash,
+  };
+}
+
+function stageModelRef(config, stage) {
+  const role = stage === 'direct' ? 'director' : stage === 'review' ? 'reviewer' : null;
+  const item = role ? config?.[role] : null;
+  if (!item) return null;
+  return {
+    agentRole: role,
+    providerId: item.providerId ?? null,
+    modelId: item.modelId ?? null,
+    providerModelName: item.providerModelName ?? item.model ?? null,
+    configVersion: item.configVersion ?? null,
+    configSnapshotId: item.configSnapshotId ?? item.snapshot?.hash ?? null,
+  };
+}
+
+function clean(job) {
+  const { config, ...publicJob } = job;
+  return {
+    ...publicJob,
+    models: modelSummary(config),
+    // 历史重试只暴露各批次的模型摘要，不暴露任何凭据（config 内含 sealed key，禁止外传）。
+    configHistory: Array.isArray(job.configHistory)
+      ? job.configHistory.map(entry => ({ ...entry, config: undefined, models: entry.models ?? modelSummary(entry.config) }))
+      : [],
+  };
+}
+
+function readJob(id) {
+  const row = db.prepare('SELECT record, rev FROM jobs WHERE id=?').get(id);
   if (!row) throw fail(404, '任务不存在');
   const job = JSON.parse(row.record);
-  const elapsed = Date.now() - Date.parse(job.updated);
-  const allowance = job.status === 'queued' ? 120000 : 90000;
-  if (['queued', 'running'].includes(job.status) && !active.has(job.id) && elapsed > allowance) {
-    job.status = 'interrupted';
-    job.error = 'n8n 长时间没有推进任务，已保留完成步骤';
-    store(job);
-  }
+  job.rev = Number(row.rev ?? 0);
   return job;
 }
 
-function store(job) {
+/** 唯一任务写入原语：已有记录走 rev CAS；新记录 rev=0。禁止直接 UPDATE jobs.record。 */
+function store(job, expectedRev) {
   job.updated = new Date().toISOString();
-  db.prepare('INSERT INTO jobs (id, record) VALUES (?,?) ON CONFLICT(id) DO UPDATE SET record=excluded.record').run(job.id, JSON.stringify(job));
+  const row = db.prepare('SELECT rev FROM jobs WHERE id=?').get(job.id);
+  if (!row) {
+    insertVersioned(db, 'jobs', job.id, job);
+    return 0;
+  }
+  const rev = saveVersioned(db, 'jobs', job.id, job, expectedRev ?? job.rev ?? 0);
+  job.rev = rev;
+  return rev;
+}
+
+/** 状态写入与事件追加必须在同一 SQLite 事务提交；失败一起回滚，不留下“状态已变但无事件”。 */
+function commitJob(job, expectedRev, events = []) {
+  return transaction(db, () => {
+    const rev = store(job, expectedRev);
+    for (const event of events) appendEvent(db, typeof event === 'function' ? event(rev) : event);
+    return rev;
+  });
+}
+
+/**
+ * 读修复：queued/running 长时间没有推进 → interrupted。
+ * 只在“读”入口显式调用；CAS 失败说明另一写入刚发生，重新读取返回最新值，不覆盖。
+ */
+function reapStalled(job) {
+  const elapsed = Date.now() - Date.parse(job.updated);
+  const allowance = job.status === 'queued' ? 120000 : 90000;
+  if (!['queued', 'running'].includes(job.status) || active.has(job.id) || elapsed <= allowance) return job;
+  const previous = job.status;
+  job.status = 'interrupted';
+  job.error = 'n8n 长时间没有推进任务，已保留完成步骤';
+  for (const stage of Object.values(job.stages ?? {})) if (stage?.status === 'running') stage.status = 'interrupted';
+  try {
+    commitJob(job, job.rev, [{
+      type: 'job.interrupted', projectId: job.input?.projectId ?? null, planId: job.input?.planVersionId ?? null,
+      versionId: job.input?.planVersionId ?? null, jobId: job.id, executionId: job.execution ?? null,
+      status: job.status, errorCode: 'STALE_EXECUTION', actor: 'studio.reaper',
+      detail: { reason: 'idle_timeout', previousStatus: previous, allowanceMs: allowance },
+    }]);
+    return job;
+  } catch (error) {
+    if (error.code === 'STATE_CONFLICT') return readJob(job.id);
+    throw error;
+  }
+}
+
+function loadJob(id) {
+  return reapStalled(readJob(id));
 }
 
 function resource(id) {
@@ -87,16 +208,31 @@ function errorText(error, job) {
 
 const active = new Map();
 let gpuOwner = null;
-for (const row of db.prepare('SELECT record FROM jobs').all()) {
-  const job = JSON.parse(row.record);
+for (const row of db.prepare('SELECT id FROM jobs').all()) {  const job = readJob(row.id);
   if (!['running', 'queued'].includes(job.status)) continue;
+  const previous = job.status;
   job.status = 'interrupted';
-  for (const stage of Object.values(job.stages)) if (stage.status === 'running') stage.status = 'interrupted';
+  for (const stage of Object.values(job.stages ?? {})) if (stage.status === 'running') stage.status = 'interrupted';
   job.error = '服务曾重启，已保留完成步骤，可从中断处重跑';
-  store(job);
+  commitJob(job, job.rev, [{
+    type: 'job.interrupted', projectId: job.input?.projectId ?? null, planId: job.input?.planVersionId ?? null,
+    versionId: job.input?.planVersionId ?? null, jobId: job.id, executionId: job.execution ?? null,
+    status: 'interrupted', errorCode: 'SERVICE_RESTART', actor: 'studio.startup',
+    detail: { previousStatus: previous },
+  }]);
 }
 
-const pipeline = createPipeline({ runtime, project, urls, key, lookup(job, node) {
+const fakePipeline = String(process.env.STUDIO_TEST_PIPELINE ?? '') === 'fake';
+
+// T1-2 统一读模型。STUDIO_STATE_MODEL=legacy 时新接口整组关闭，旧 /api/jobs 与方案接口不受影响。
+const stateModel = createStateModel({ db, runtime, project });
+
+// T1-3 可观测性：调用明细与诊断投影。只读业务状态，不做生产状态权威。
+const observability = createObservability({ db, state: stateModel, runtime });
+// 统一执行层：业务阶段只发 ExecutionRequest，供应商差异在各适配器内消化。
+const execution = createExecutionLayer({ telemetry: observability });
+
+const pipeline = fakePipeline ? createFakePipeline({ runtime }) : createPipeline({ runtime, project, urls, key, telemetry: observability, execution, lookup(job, node) {
   const config = job.config[node] ?? {};
   return { ...config, key: sealer.open(config.key) };
 } });
@@ -147,11 +283,15 @@ function directorModelConfig(override) {
   return {
     providerId: bound.providerId ?? undefined,
     modelId: bound.modelId ?? undefined,
+    configVersion: bound.configVersion ?? undefined,
+    configSnapshotId: freezeModelSnapshot(bound).hash,
     // 导演服务在宿主机运行：容器内登记的 host.docker.internal 需要换回回环地址。
     baseUrl: String(bound.url ?? '').replace('host.docker.internal', '127.0.0.1').replace('://localhost', '://127.0.0.1'),
     modelName: bound.model,
+    contextWindowTokens: bound.contextWindowTokens ?? undefined,
     params: bound.params ?? undefined,
     capabilities: bound.capabilities ?? undefined,
+    budget: bound.budget ?? undefined,
     apiKey: bound.key || undefined,
   };
 }
@@ -204,21 +344,38 @@ const resources = async (include = 'production') => [
   ...references(),
 ];
 
-async function enqueue(job) {
+async function enqueue(job, extraEvents = []) {
   job.status = 'queued';
   job.error = '';
+  job.errorCode = null;
   job.dispatch = randomUUID();
   job.execution = null;
-  store(job);
+  commitJob(job, job.rev, [
+    ...extraEvents,
+    {
+      type: 'job.dispatched', projectId: job.input?.projectId ?? null, planId: job.input?.planVersionId ?? null,
+      versionId: job.input?.planVersionId ?? null, jobId: job.id, executionId: null, status: 'queued',
+      detail: { dispatch: job.dispatch, retryCount: job.retryCount ?? 0, batch: job.batch ?? 1 },
+    },
+  ]);
   try {
     if (!urls.n8n) throw new Error('没有配置 n8n 入口');
     await request(urls.n8n, { data: { id: job.id, dispatch: job.dispatch }, timeout: 12000 });
   } catch (error) {
-    const current = loadJob(job.id);
-    if (current.status === 'queued') {
+    const current = readJob(job.id);
+    if (current.status === 'queued' && current.dispatch === job.dispatch) {
       current.status = 'failed';
       current.error = `提交给 n8n 失败：${errorText(error)}`;
-      store(current);
+      current.errorCode = 'N8N_DISPATCH_FAILED';
+      try {
+        commitJob(current, current.rev, [{
+          type: 'job.stage.failed', projectId: current.input?.projectId ?? null, planId: current.input?.planVersionId ?? null,
+          jobId: current.id, executionId: null, stage: null, status: 'failed', errorCode: 'N8N_DISPATCH_FAILED',
+          detail: { phase: 'dispatch', message: current.error },
+        }]);
+      } catch (writeError) {
+        if (writeError.code !== 'STATE_CONFLICT') throw writeError;
+      }
     }
   }
   return clean(loadJob(job.id));
@@ -226,15 +383,29 @@ async function enqueue(job) {
 
 const creating = new Map();
 
-/** 同一 idempotencyKey 映射到同一任务号：双击“开始生产”不会建出两个任务（P1-4 / ENG-02）。 */
-function idFromKey(value) {
-  const hex = createHash('sha256').update(String(value)).digest('hex');
+/**
+ * 同一项目 + 同一 idempotencyKey 映射到同一任务号；跨项目复用同一个键必须 409。
+ * 同时兼容旧版仅按 key 计算的 id，避免升级后同一请求重复建任务。
+ */
+function idFromKey(value, scope = '') {
+  const material = scope ? `${scope}\u0000${value}` : String(value);
+  const hex = createHash('sha256').update(material).digest('hex');
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20, 32)}`;
 }
 
 function start(input, parent) {
-  const id = input.id ?? (typeof input.idempotencyKey === 'string' && input.idempotencyKey.trim()
-    ? idFromKey(input.idempotencyKey.trim()) : randomUUID());
+  const scope = typeof input.projectId === 'string' ? input.projectId : '';
+  const key = typeof input.idempotencyKey === 'string' && input.idempotencyKey.trim() ? input.idempotencyKey.trim() : null;
+  const candidates = key ? [idFromKey(key, scope), ...(scope ? [idFromKey(key)] : [])] : [];
+  const existing = candidates.map(candidate => db.prepare('SELECT record FROM jobs WHERE id=?').get(candidate)).find(Boolean);
+  if (existing) {
+    const record = JSON.parse(existing.record);
+    if (scope && record.input?.projectId && record.input.projectId !== scope) {
+      throw fail(409, '该幂等键已被其他项目使用，不能跨项目复用任务');
+    }
+    return Promise.resolve(clean(loadJob(record.id)));
+  }
+  const id = input.id ?? candidates[0] ?? randomUUID();
   if (!uuid.test(id)) throw fail(400, '任务编号无效');
   if (creating.has(id)) return creating.get(id);
   const creation = createJob(id, input, parent).finally(() => creating.delete(id));
@@ -243,15 +414,23 @@ function start(input, parent) {
 }
 
 async function createJob(id, input, parent) {
-  if (db.prepare('SELECT 1 FROM jobs WHERE id=?').get(id)) return clean(loadJob(id));
-  const mode = parent?.input.mode ?? (['pilot', 'import'].includes(input.mode) ? input.mode : 'production');
-  const brief = String(input.brief ?? parent?.input.brief ?? '').trim();
-  if ((!brief && mode === 'production') || brief.length > 10000) throw fail(400, '请填写 1 至 10000 字的剧本');
+  const existingRow = db.prepare('SELECT record FROM jobs WHERE id=?').get(id);
+  if (existingRow) {
+    const existing = JSON.parse(existingRow.record);
+    const requestedProject = typeof input.projectId === 'string' ? input.projectId : null;
+    if (requestedProject && existing.input?.projectId && existing.input.projectId !== requestedProject) {
+      throw fail(409, '任务号已被其他项目占用，拒绝跨项目复用');
+    }
+    return clean(loadJob(id));
+  }
+  const mode = parent?.input.mode ?? (['pilot', 'import', 'plan'].includes(input.mode) ? input.mode : 'production');
+  const brief = String(input.brief ?? parent?.input.brief ?? input.directorInput?.brief ?? '').trim();
+  if ((!brief && mode !== 'import' && mode !== 'plan') || brief.length > 10000) throw fail(400, '请填写 1 至 10000 字的剧本');
   const lines = String(input.script ?? '').split('\n').map(text => text.trim()).filter(Boolean);
   if (lines.length > 24 || lines.some(line => line.length > 250)) throw fail(400, '最多 24 句台词，每句最多 250 字');
   const available = (await catalog()).filter(item => !item.archived);
   const allowed = new Set(available.map(item => item.id));
-  const assets = parent?.input.assets ?? (mode === 'pilot' ? [] : [...new Set(Array.isArray(input.assets) ? input.assets : [])]);
+  const assets = parent?.input.assets ?? (mode === 'pilot' || mode === 'plan' ? [] : [...new Set(Array.isArray(input.assets) ? input.assets : [])]);
   if (!parent && (assets.length > 16 || assets.some(id => !allowed.has(id)))) throw fail(400, '请选择已交付且未归档的素材');
   const starts = Array.isArray(input.starts) ? input.starts : [];
   const tones = Array.isArray(input.tones) ? input.tones.map(tone => String(tone).slice(0, 100)) : [];
@@ -268,6 +447,15 @@ async function createJob(id, input, parent) {
     if (!input.dsl || input.dsl.dsl !== 'director-dsl' || !Array.isArray(input.dsl.timeline) || !input.dsl.timeline.length) throw fail(400, '请选择合法的导演 DSL JSON');
     value.dsl = input.dsl;
   }
+  if (mode === 'plan' && !parent) {
+    const directorInput = input.directorInput;
+    if (!directorInput || typeof directorInput !== 'object' || !Array.isArray(directorInput.cast) || !directorInput.cast.length) {
+      throw fail(400, 'plan 模式需要 directorInput（含 cast[]）；不接受空方案');
+    }
+    value.directorInput = directorInput;
+    value.directorModel = ['none', 'controlled', 'mock', 'local'].includes(input.directorModel) ? input.directorModel : 'none';
+    value.maxModelCalls = Number.isFinite(input.maxModelCalls) ? Math.max(0, Math.min(8, Number(input.maxModelCalls))) : 3;
+  }
   const modelOverrides = input.modelOverrides && typeof input.modelOverrides === 'object' ? input.modelOverrides : {};
   value.projectId = typeof input.projectId === 'string' && input.projectId ? input.projectId : null;
   value.scriptVersionId = typeof input.scriptVersionId === 'string' && input.scriptVersionId ? input.scriptVersionId : null;
@@ -277,23 +465,45 @@ async function createJob(id, input, parent) {
   value.modelOverrides = modelOverrides;
   value.budget = input.budget && typeof input.budget === 'object' ? input.budget : null;
   if (value.projectId && !getRecord(db, 'projects', value.projectId)) throw fail(400, '所选项目不存在');
-  if (value.scriptVersionId && !getRecord(db, 'script_versions', value.scriptVersionId)) throw fail(400, '所选剧本版本不存在');
-  if (value.planVersionId) value.dsl = productionPlanInput(db, value.projectId, value.planVersionId, input.dsl);
-
-  const config = Object.fromEntries(nodes.map(node => [node, getSetting(node)]));
-  for (const node of ['director', 'reviewer']) {
-    const bound = resolveAgentConfig(db, sealer, node, modelOverrides[node]);
-    if (bound) {
-      config[node] = {
-        url: bound.url, model: bound.model,
-        key: bound.key ? sealer.seal(bound.key) : '',
-        modelId: bound.modelId, providerId: bound.providerId,
-        capabilities: bound.capabilities ?? null, params: bound.params ?? null,
-        snapshot: freezeModelSnapshot(bound),
-      };
+  const scriptRecord = value.scriptVersionId ? getRecord(db, 'script_versions', value.scriptVersionId) : null;
+  if (value.scriptVersionId && !scriptRecord) throw fail(400, '所选剧本版本不存在');
+  if (scriptRecord && value.projectId && scriptRecord.projectId !== value.projectId) throw fail(400, '剧本版本不属于所选项目');
+  if (scriptRecord && !value.projectId) value.projectId = scriptRecord.projectId;
+  const planRecord = value.planVersionId ? getRecord(db, 'plan_versions', value.planVersionId) : null;
+  if (value.planVersionId && !planRecord) throw fail(400, '所选方案版本不存在');
+  if (planRecord && value.projectId && planRecord.projectId !== value.projectId) throw fail(400, '方案版本不属于所选项目');
+  if (planRecord && !value.projectId) value.projectId = planRecord.projectId;
+  if (value.projectId && !getRecord(db, 'projects', value.projectId)) throw fail(400, '创作版本引用的项目不存在');
+  if (planRecord) {
+    value.dsl = productionPlanInput(db, value.projectId, value.planVersionId, input.dsl);
+    value.directorTaskId = value.directorTaskId ?? planRecord.directorTaskId ?? null;
+    if (value.directorTaskId && planRecord.directorTaskId && value.directorTaskId !== planRecord.directorTaskId) {
+      throw fail(409, '任务提交的导演任务与方案版本记录不一致，拒绝交叉关联');
     }
   }
-  const job = { id, input: value, config, status: 'queued', created: new Date().toISOString(), stages: {}, notes: [] };
+
+  const config = parent ? parent.config : {};
+  if (!parent) {
+    // 旧 settings 只保留配音节点；导演/复核不再从旧节点配置静默兜底。
+    const voice = getSetting('voice');
+    if (voice?.url || voice?.model) config.voice = voice;
+    // 受控执行器（fake pipeline）和人工导入方案不产生 AI 请求，不能因为“没配模型”就建不了任务；
+    // 真实生产的 direct/review 需要模型，缺配置时明确 409，不静默降级。
+    const needsModel = !fakePipeline && mode !== 'import' && mode !== 'plan';
+    const requiredRoles = needsModel && mode === 'production' ? ['director', 'reviewer'] : [];
+    for (const node of ['director', 'reviewer']) {
+      let bound = null;
+      try {
+        bound = resolveAgentConfig(db, sealer, node, modelOverrides[node], { requireReady: needsModel && mode === 'production' });
+      } catch (error) {
+        if (requiredRoles.includes(node)) throw error;
+        if (error.code !== 'MODEL_BINDING_MISSING' && error.code !== 'MODEL_BINDING_DISABLED') throw error;
+      }
+      if (bound) config[node] = liveModelConfig(bound);
+    }
+  }
+  const job = { id, input: value, config, status: 'queued', created: new Date().toISOString(), stages: {}, notes: [],
+    batch: 1, finalArtifact: null, artifactHistory: [], reviewHistory: [], configHistory: [] };
   const directory = join(runtime, 'jobs', id);
   if (parent && parent.stages.render?.status !== 'succeeded') throw fail(409, '原任务需要先完成渲染');
   await mkdir(directory);
@@ -302,6 +512,7 @@ async function createJob(id, input, parent) {
   });
   if (parent) {
     job.config = parent.config;
+    job.configHistory = Array.isArray(parent.configHistory) ? [...parent.configHistory] : [];
     job.input = { ...parent.input, lines, voice: input.voice ?? parent.input.voice,
       starts: input.starts ?? parent.input.starts, tones: input.tones ?? parent.input.tones };
     const regenerate = Array.isArray(input.regenerate) ? input.regenerate.filter(index => Number.isInteger(index) && index >= 0 && index < lines.length) : [];
@@ -317,11 +528,99 @@ async function createJob(id, input, parent) {
   return enqueue(job);
 }
 
+async function artifactIdentity(job, { attempt = null, executionId = null, batch = null } = {}) {
+  const path = join(runtime, 'video', 'videos', `${job.id}.mp4`);
+  const details = await stat(path).catch(() => null);
+  if (!details?.isFile() || details.size <= 0) return null;
+  const digest = await new Promise((resolve, reject) => {
+    const hash = createHash('sha256');
+    createReadStream(path).on('error', reject).on('data', chunk => hash.update(chunk)).on('end', () => resolve(hash.digest('hex')));
+  });
+  return {
+    path: `video/videos/${job.id}.mp4`,
+    bytes: details.size,
+    mtime: details.mtime.toISOString(),
+    sha256: digest,
+    capturedAt: new Date().toISOString(),
+    batch: batch ?? job.batch ?? 1,
+    attempt,
+    executionId,
+  };
+}
+
+async function archiveFinalArtifact(job) {
+  const identity = await artifactIdentity(job, { attempt: job.stages?.compose?.attempt ?? null, executionId: job.execution ?? null, batch: job.batch ?? 1 });
+  if (!identity) return null;
+  const historyDir = join(runtime, 'video', 'history');
+  await mkdir(historyDir, { recursive: true });
+  const target = join(historyDir, `${job.id}-batch${identity.batch}-${identity.sha256.slice(0, 12)}.mp4`);
+  await copyFile(join(runtime, identity.path), target).catch(async error => {
+    if (error.code !== 'EEXIST') throw error;
+  });
+  return { ...identity, archivedPath: `video/history/${target.split(/[\\/]/).at(-1)}`, archivedAt: new Date().toISOString() };
+}
+
 async function stage(name, input) {
-  const job = loadJob(input.id);
-  if (!job.dispatch || input.dispatch !== job.dispatch) throw fail(409, '此执行批次已失效');
-  if (job.stages[name]?.status === 'succeeded') return { reused: true };
-  if (!['queued', 'running'].includes(job.status) || active.has(job.id) || (job.execution && job.execution !== input.execution)) throw fail(409, '此任务无法开始该步骤');
+  const job = readJob(input.id);
+  if (!job.dispatch || input.dispatch !== job.dispatch) {
+    appendEvent(db, {
+      type: 'job.stage.discarded_late', projectId: job.input?.projectId ?? null, planId: job.input?.planVersionId ?? null,
+      jobId: job.id, executionId: input.execution ?? null, stage: name, status: 'discarded', errorCode: 'STALE_DISPATCH',
+      detail: { reason: 'dispatch 不匹配', currentDispatch: job.dispatch ?? null },
+    });
+    throw fail(409, '此执行批次已失效');
+  }
+  const storedExecution = job.stages[name]?.executionId ?? null;
+  const stageAlreadySucceeded = job.stages[name]?.status === 'succeeded';
+  // 重试后 n8n 会带新 executionId 重放已完成阶段；dispatch 已换新且任务回到 queued，
+  // 这是合法复用，不是迟到的旧回调。旧 dispatch 的回调仍会在上面被拒绝。
+  const retryReuse = stageAlreadySucceeded && job.status === 'queued' && !job.execution
+    && input.execution && storedExecution && input.execution !== storedExecution;
+  const newBatchStart = job.status === 'queued' && !job.execution && Boolean(input.execution);
+  const executionMismatch = Boolean(
+    (job.execution && input.execution && input.execution !== job.execution)
+    || (storedExecution && input.execution && input.execution !== storedExecution)
+    || (storedExecution && !input.execution)
+  );
+  if (executionMismatch && !retryReuse && !newBatchStart) {
+    appendEvent(db, {
+      type: 'job.stage.discarded_late', projectId: job.input?.projectId ?? null, planId: job.input?.planVersionId ?? null,
+      jobId: job.id, executionId: input.execution ?? null, stage: name, status: 'discarded', errorCode: 'STALE_EXECUTION',
+      detail: { reason: 'executionId 与当前批次不一致', currentExecution: job.execution ?? null, stageExecution: storedExecution },
+    });
+    throw fail(409, '此执行批次已失效');
+  }
+  if (stageAlreadySucceeded) {
+    if (['cancelled', 'failed', 'interrupted'].includes(job.status)) {
+      appendEvent(db, {
+        type: 'job.stage.discarded_late', projectId: job.input?.projectId ?? null, planId: job.input?.planVersionId ?? null,
+        jobId: job.id, executionId: input.execution ?? null, stage: name, status: 'discarded', errorCode: 'LATE_AFTER_TERMINAL',
+        detail: { reason: '任务已终止', jobStatus: job.status },
+      });
+      throw fail(409, '任务已终止，迟到的重复回调已丢弃');
+    }
+    if (retryReuse) {
+      // 阶段记录归入新批次，attempts 里仍保留旧执行历史。
+      job.stages[name] = { ...job.stages[name], executionId: input.execution };
+      commitJob(job, job.rev, [{
+        type: 'job.stage.reused', projectId: job.input?.projectId ?? null, planId: job.input?.planVersionId ?? null,
+        jobId: job.id, executionId: input.execution, stage: name,
+        attempt: job.stages[name].attempt ?? null, status: 'succeeded',
+        detail: { reason: 'retry_reuse', previousExecution: storedExecution, batch: job.batch ?? 1 },
+      }]);
+      return { reused: true, stage: name, status: 'succeeded' };
+    }
+    // 同一 dispatch + 同一 executionId 的重复回调：记录事件后直接返回，不再执行业务函数或覆盖结果。
+    appendEvent(db, {
+      type: 'job.stage.reused', projectId: job.input?.projectId ?? null, planId: job.input?.planVersionId ?? null,
+      jobId: job.id, executionId: input.execution ?? job.execution ?? null, stage: name,
+      attempt: job.stages[name].attempt ?? null, status: 'succeeded', detail: { reason: 'duplicate_callback' },
+    });
+    return { reused: true, stage: name, status: 'succeeded' };
+  }
+  if (!['queued', 'running'].includes(job.status) || active.has(job.id)) {
+    throw fail(409, '此任务无法开始该步骤');
+  }
   const previous = stages[stages.indexOf(name) - 1];
   if (previous && job.stages[previous]?.status !== 'succeeded') throw fail(409, '前置步骤尚未完成');
   const controller = new AbortController();
@@ -329,8 +628,16 @@ async function stage(name, input) {
   job.status = 'running';
   job.execution = input.execution;
   const started = new Date().toISOString();
-  job.stages[name] = { status: 'running', started };
-  store(job);
+  const prior = job.stages[name] ?? {};
+  const attempt = (Number.isInteger(prior.attempt) ? prior.attempt : 0) + 1;
+  const attempts = [...(Array.isArray(prior.attempts) ? prior.attempts : []),
+    { attempt, status: 'running', started, executionId: input.execution ?? null, model: stageModelRef(job.config, name) }].slice(-20);
+  job.stages[name] = { status: 'running', started, attempt, executionId: input.execution ?? null, attempts, model: stageModelRef(job.config, name) };
+  commitJob(job, job.rev, [{
+    type: 'job.stage.started', projectId: job.input?.projectId ?? null, planId: job.input?.planVersionId ?? null,
+    versionId: job.input?.planVersionId ?? null, jobId: job.id, executionId: input.execution ?? null,
+    stage: name, attempt, status: 'running', detail: { dispatch: job.dispatch },
+  }]);
   try {
     if (name === 'render' || (name === 'voice' && job.input.lines.length)) {
       const waitUntil = Date.now() + 120000;
@@ -338,22 +645,31 @@ async function stage(name, input) {
       if (gpuOwner) throw fail(409, '显卡任务忙，稍后可在运行记录里继续');
       gpuOwner = job.id;
     }
-    const result = await pipeline[name](job, controller.signal);
-    const current = loadJob(job.id);
-    if (current.status === 'cancelled') throw fail(409, '任务已取消');
-    const ended = new Date().toISOString();
-    current.stages[name] = { status: 'succeeded', result, started, ended };
-    if (name === 'direct' || name === 'review') {
-      const agentKey = name === 'direct' ? 'director' : 'reviewer';
-      const stageResult = current.stages[name].result ?? {};
-      recordUsage(db, {
-        jobId: current.id, projectId: current.input?.projectId ?? null, agentKey,
-        modelId: current.config[agentKey]?.modelId ?? null, providerId: current.config[agentKey]?.providerId ?? null,
-        calls: 1, totalTokens: Number.isFinite(stageResult.tokens) ? stageResult.tokens : 0,
-        durationMs: new Date(ended).getTime() - new Date(started).getTime(), status: 'ok',
-      });
+    const result = await pipeline[name](job, controller.signal, { attempt, executionId: input.execution ?? null });
+    const current = readJob(job.id);
+    if (current.dispatch !== job.dispatch) {
+      appendEvent(db, { type: 'job.stage.discarded_late', projectId: current.input?.projectId ?? null, jobId: current.id,
+        executionId: input.execution ?? null, stage: name, status: 'discarded', errorCode: 'STALE_DISPATCH', detail: { phase: 'success' } });
+      throw fail(409, '此执行批次已失效，迟到的成功结果已丢弃');
     }
-    if (name === stages.at(-1)) current.status = 'succeeded';
+    if (current.status === 'cancelled') {
+      appendEvent(db, { type: 'job.stage.discarded_late', projectId: current.input?.projectId ?? null, jobId: current.id,
+        executionId: input.execution ?? null, stage: name, status: 'discarded', errorCode: 'JOB_CANCELLED', detail: { phase: 'success' } });
+      throw fail(409, '任务已取消，迟到的成功结果已丢弃');
+    }
+    const ended = new Date().toISOString();
+    const stageRecord = {
+      status: 'succeeded', result, started, ended, attempt, executionId: input.execution ?? null, error: null, errorCode: null,
+      model: stageModelRef(current.config, name),
+      attempts: [...(Array.isArray(current.stages[name]?.attempts) ? current.stages[name].attempts : attempts),
+        { attempt, status: 'succeeded', started, ended, executionId: input.execution ?? null, model: stageModelRef(current.config, name) }].slice(-20),
+    };
+    current.stages[name] = stageRecord;
+    if (name === 'compose' || name === stages.at(-1)) {
+      const identity = await artifactIdentity(current, { attempt, executionId: input.execution ?? null, batch: current.batch ?? 1 });
+      if (identity) current.finalArtifact = identity;
+      if (name === 'compose' && !identity) throw fail(422, '合成阶段未生成最终成片，不能记录为成功');
+    }
     if (name === 'quality') {
       // L1（D）返回的结构化终审结论；没有返回时按“技术未通过”记，不默认放行。
       const verdict = result ?? {};
@@ -368,18 +684,109 @@ async function stage(name, input) {
         evidence: verdict.evidence ?? null,
         l1: verdict.l1 ?? null,
         aesthetic_weighted: verdict.aestheticWeighted ?? null,
+        humanStatus: current.review?.humanStatus ?? 'pending',
       };
     }
-    store(current);
-    return { ok: true };
+    if (name === 'direct' || name === 'review' || name === 'voice') {
+      const agentKey = name === 'direct' ? 'director' : name === 'review' ? 'reviewer' : 'voice';
+      const stageResult = current.stages[name].result ?? {};
+      // 用量唯一口径：T1-3 的调用明细聚合（一次真实请求一行 model_calls）。
+      // T1-4 的供应商/模型/参数/预算字段由同一份配置快照补齐，不再额外写一条汇总行，
+      // 避免 usage_log 与 model_calls 重复累计。
+      const usage = observability.buildStageUsage({
+        job: current, stage: name, attempt, status: 'ok', started, ended,
+        config: current.config[agentKey],
+        calls: name === 'voice' ? [] : observability.stageCalls(current.id, name, attempt),
+      });
+      if (name === 'voice') {
+        usage.kind = 'tts';
+        usage.calls = Number.isFinite(Number(stageResult.calls)) ? Number(stageResult.calls) : 0;
+        usage.modelCalls = 0;
+        usage.tokensComplete = false;
+      } else if (stageResult.callId) {
+        usage.callIds = [...new Set([...(usage.callIds ?? []), stageResult.callId])];
+      }
+      if (name === stages.at(-1)) current.status = 'succeeded';
+      transaction(db, () => {
+        observability.writeStageUsage(current.id, usage);
+        const rev = store(current, current.rev);
+        appendEvent(db, {
+          type: name === 'quality' ? 'review.recorded' : 'job.stage.succeeded',
+          projectId: current.input?.projectId ?? null, planId: current.input?.planVersionId ?? null,
+          versionId: current.input?.planVersionId ?? null, jobId: current.id, executionId: input.execution ?? null,
+          stage: name, attempt, status: 'succeeded',
+          detail: name === 'quality' ? { technicalPass: current.review?.technical_pass ?? null, semantic: current.review?.semantic ?? null } : { finalStage: name === stages.at(-1), rev, modelCalls: usage.modelCalls, totalTokens: usage.totalTokens },
+        });
+      });
+      return { ok: true, stage: name, attempt };
+    }
+    if (name === stages.at(-1)) current.status = 'succeeded';
+    commitJob(current, current.rev, [{
+      type: name === 'quality' ? 'review.recorded' : 'job.stage.succeeded',
+      projectId: current.input?.projectId ?? null, planId: current.input?.planVersionId ?? null,
+      versionId: current.input?.planVersionId ?? null, jobId: current.id, executionId: input.execution ?? null,
+      stage: name, attempt, status: 'succeeded',
+      detail: name === 'quality' ? { technicalPass: current.review?.technical_pass ?? null, semantic: current.review?.semantic ?? null } : { finalStage: name === stages.at(-1), finalArtifactSha256: current.finalArtifact?.sha256 ?? null },
+    }]);
+    return { ok: true, stage: name, attempt };
   } catch (error) {
-    const current = loadJob(job.id);
-    if (current.status !== 'cancelled') current.status = 'failed';
+    const current = readJob(job.id);
+    if (current.status === 'cancelled' || current.dispatch !== job.dispatch) {
+      appendEvent(db, {
+        type: 'job.stage.discarded_late', projectId: current.input?.projectId ?? null, jobId: current.id,
+        executionId: input.execution ?? null, stage: name, attempt, status: 'discarded',
+        errorCode: current.status === 'cancelled' ? 'JOB_CANCELLED' : 'STALE_DISPATCH', detail: { phase: 'failure' },
+      });
+      throw fail(409, current.status === 'cancelled' ? '任务已取消，迟到的失败结果已丢弃' : '此执行批次已失效');
+    }
+    current.status = 'failed';
     current.error = errorText(error, current);
-    current.stages[name] = { status: current.status, started, error: current.error, ended: new Date().toISOString() };
+    current.errorCode = error.code ?? (Number.isInteger(error.status) ? `HTTP_${error.status}` : 'STAGE_FAILED');
+    const failedAt = new Date().toISOString();
+    current.stages[name] = {
+      status: 'failed', started, attempt, executionId: input.execution ?? null, error: current.error, errorCode: current.errorCode, ended: failedAt,
+      attempts: [...(Array.isArray(current.stages[name]?.attempts) ? current.stages[name].attempts : attempts),
+        { attempt, status: 'failed', started, ended: failedAt, errorCode: current.errorCode }].slice(-20),
+    };
     // 终审失败也保留结构化结论（拦截项/报告路径），失败态页面据此显示原因，不必去翻文件。
     if (error.review) current.review = error.review;
-    store(current);
+    // T1-3：失败也要留下本次 attempt 的真实调用与 token；不能只在成功路径记 usage。
+    if (name === 'direct' || name === 'review' || name === 'voice') {
+      try {
+        const agentKey = name === 'direct' ? 'director' : name === 'review' ? 'reviewer' : 'voice';
+        const usage = observability.buildStageUsage({
+          job: current, stage: name, attempt, status: 'failed', started, ended: failedAt,
+          error: current.error, config: current.config[agentKey],
+          calls: name === 'voice' ? [] : observability.stageCalls(current.id, name, attempt),
+        });
+        usage.errorCode = current.errorCode;
+        usage.kind = name === 'voice' ? 'tts' : 'model';
+        observability.writeStageUsage(current.id, usage);
+      } catch (usageError) {
+        // 遥测失败不得覆盖真正的业务失败原因。
+        console.error('observability: failed to persist stage usage', usageError.message);
+      }
+    }
+    try {
+      transaction(db, () => {
+        store(current, current.rev);
+        appendEvent(db, {
+          type: 'job.stage.failed', projectId: current.input?.projectId ?? null, planId: current.input?.planVersionId ?? null,
+          jobId: current.id, executionId: input.execution ?? null, stage: name, attempt, status: 'failed',
+          errorCode: current.errorCode, detail: { message: current.error.slice(0, 800) },
+        });
+      });
+    } catch (conflictError) {
+      if (conflictError.code !== 'STATE_CONFLICT') throw conflictError;
+      // 取消与失败并发：以取消为准，失败结果丢弃。
+      const latest = readJob(job.id);
+      if (latest.status === 'cancelled') {
+        appendEvent(db, { type: 'job.stage.discarded_late', projectId: latest.input?.projectId ?? null, jobId: latest.id,
+          executionId: input.execution ?? null, stage: name, attempt, status: 'discarded', errorCode: 'JOB_CANCELLED', detail: { phase: 'failure-conflict' } });
+        throw fail(409, '任务已取消，迟到的失败结果已丢弃');
+      }
+      throw conflictError;
+    }
     throw fail(error.status ?? 422, current.error);
   } finally {
     if (gpuOwner === job.id) gpuOwner = null;
@@ -422,6 +829,11 @@ async function handle(requestIn, response) {
     const supplied = Buffer.from(requestIn.headers['x-studio-key'] ?? '');
     const expected = Buffer.from(key);
     if (supplied.length !== expected.length || !timingSafeEqual(supplied, expected)) throw fail(401, '执行密钥无效');
+    if (path === '/internal/test/fail-next-event') {
+      if (!fakePipeline && process.env.STUDIO_TEST_HOOKS !== '1') throw fail(404, '测试钩子未启用');
+      armEventWriteFailure();
+      return reply({ armed: true });
+    }
     // 调度器取导演模型绑定：只返回一次解析后的配置，密钥不出现在任务记录与日志里。
     if (path === '/internal/agents/director-config') {
       if (method !== 'POST') throw fail(405, '仅支持 POST');
@@ -429,9 +841,18 @@ async function handle(requestIn, response) {
       const config = directorModelConfig(input?.modelId ?? null);
       return reply(config ? { configured: true, ...config } : { configured: false, error: '工作台未绑定 director 模型，导演 Agent 无法调用' }, config ? 200 : 409);
     }
+    if (path === '/internal/telemetry/calls') {
+      if (method !== 'POST') throw fail(405, '仅支持 POST');
+      const ingested = await observability.handleRequest({
+        method, pathname: path, searchParams: new URL(requestIn.url, 'http://localhost').searchParams, body: await body(requestIn),
+      });
+      return reply(ingested?.body ?? { error: { code: 'TELEMETRY_INGEST_UNAVAILABLE' } }, ingested?.status ?? 500);
+    }
     const name = path.split('/').at(-1);
     if (method !== 'POST' || !stages.includes(name)) throw fail(404, '步骤无效');
-    return reply(await stage(name, await body(requestIn)));
+    const stageInput = await body(requestIn);
+    const stageResultOut = await stage(name, stageInput);
+    return reply(stageResultOut);
   }
   const origin = requestIn.headers.origin;
   const local = /^(?:localhost|127\.0\.0\.1)(?::\d+)?$/.test(requestIn.headers.host ?? '');
@@ -510,11 +931,13 @@ async function handle(requestIn, response) {
   if (method === 'POST' && path === '/api/plans/from-director') {
     const directorTaskId = String(payload.directorTaskId ?? '');
     if (!/^task-[a-z0-9-]+$/.test(directorTaskId)) throw fail(400, '导演任务编号无效');
+    const projectId = String(payload.projectId ?? '');
+    if (!projectId || !getRecord(db, 'projects', projectId)) throw fail(400, '请选择有效项目：导演产物不能落到未归属的项目');
     const bridge = await opsRequest('GET', `/internal/ops/director/tasks/${directorTaskId}`);
     if (!bridge.dsl) throw fail(409, `导演任务 ${directorTaskId} 尚未产出可编译 DSL（状态 ${bridge.task?.state ?? 'unknown'}）`);
     const result = bridge.result ?? {};
     const saved = await projectApi('POST', '/api/plans', {
-      projectId: payload.projectId, scriptVersionId: payload.scriptVersionId ?? null,
+      projectId, scriptVersionId: payload.scriptVersionId ?? null,
       parentId: payload.parentPlanId ?? null, dsl: bridge.dsl, plan: result.plan ?? null,
       source: 'agent', status: 'draft',
       reviewNotes: (result.review?.aiReview?.notes ?? []).join('\n').slice(0, 5000) || null,
@@ -562,6 +985,63 @@ async function handle(requestIn, response) {
     return reply(info);
   }
 
+  // ---- T1-2 统一业务读取（读模型 v1）；STUDIO_STATE_MODEL=legacy 时除 meta 外整组关闭 ----
+  if (method === 'GET' && path === '/api/state/meta') return reply({ ...stateModel.meta(), enabled: stateModel.enabled, testPipeline: fakePipeline });
+  if (path.startsWith('/api/state/')) {
+    if (!stateModel.enabled) throw fail(503, '读模型已回退到 legacy（STUDIO_STATE_MODEL=legacy），请使用原有 /api/jobs 接口');
+    const query = new URL(requestIn.url, 'http://localhost').searchParams;
+    const options = { reconcileDirector: query.get('reconcileDirector') === '1' };
+    if (method === 'GET' && path === '/api/state/projects') return reply({ schemaVersion: stateModel.schema, model: 'v1', generatedAt: new Date().toISOString(), projects: await stateModel.projectsView() });
+    if (method === 'GET' && path === '/api/state/reviews') {
+      const queue = await stateModel.reviewQueue();
+      const status = query.get('status') ?? 'pending';
+      return reply(status === 'all' ? queue : { ...queue, items: queue.items.filter(item => item.humanStatus === 'pending') });
+    }
+    if (method === 'GET' && path === '/api/state/consistency') return reply(await stateModel.consistency());
+    if (method === 'GET' && path === '/api/state/events') {
+      return reply({
+        schemaVersion: stateModel.schema, model: 'v1', generatedAt: new Date().toISOString(),
+        events: listStateEvents(db, {
+          jobId: query.get('jobId') ?? null, projectId: query.get('projectId') ?? null,
+          planId: query.get('planId') ?? null, type: query.get('type') ?? null, stage: query.get('stage') ?? null,
+          limit: query.get('limit') ?? 100,
+        }),
+      });
+    }
+    const projectStateMatch = /^\/api\/state\/projects\/([a-f0-9-]{36})$/.exec(path);
+    if (method === 'GET' && projectStateMatch) return reply(await stateModel.projectView(projectStateMatch[1], options));
+    const versionStateMatch = /^\/api\/state\/versions\/([a-f0-9-]{36})$/.exec(path);
+    if (method === 'GET' && versionStateMatch) return reply(await stateModel.versionView(versionStateMatch[1], options));
+    const jobStateMatch = /^\/api\/state\/jobs\/([a-f0-9-]{36})$/.exec(path);
+    if (method === 'GET' && jobStateMatch) return reply(await stateModel.jobView(jobStateMatch[1], options));
+    throw fail(404, '状态接口不存在');
+  }
+
+  // ---- 统一执行适配层：适配器清单与动态配置字段（只读；不含密钥） ----
+  if (method === 'GET' && path === '/api/execution/adapters') {
+    return reply({
+      schemaVersion: execution.schemaVersion,
+      adapters: execution.adapters(),
+      status: execution.status(),
+      note: '未实现的适配器状态固定为 not_installed / unavailable，不会被当成可用来源。',
+    });
+  }
+  const adapterMatch = /^\/api\/execution\/adapters\/([a-z0-9-]+)$/.exec(path);
+  if (method === 'GET' && adapterMatch) {
+    const descriptor = execution.describeAdapter(adapterMatch[1]);
+    if (!descriptor) throw fail(404, `执行适配器不存在：${adapterMatch[1]}`);
+    return reply(descriptor);
+  }
+
+  // ---- T1-3 可观测性（只读诊断 + 调用明细；不参与业务状态写入） ----
+  const observabilityResult = await observability.handleRequest({
+    method, pathname: path, searchParams: new URL(requestIn.url, 'http://localhost').searchParams, body: payload,
+  });
+  if (observabilityResult) return reply(observabilityResult.body, observabilityResult.status);
+
+  // ---- T1-4 旧模型配置只读迁移（/api/models/migration*） ----
+  const migrationResult = modelMigrationApi(method, path, payload, { db, sealer });
+  if (migrationResult) return reply(migrationResult.body, migrationResult.status);
   const modelResult = await modelApi(method, path, payload, { db, sealer, request });
   if (modelResult) return reply(modelResult.body, modelResult.status);
   const projectResult = await projectApi(method, path, payload, { db });
@@ -579,32 +1059,104 @@ async function handle(requestIn, response) {
       if (!['queued', 'running'].includes(job.status)) throw fail(409, '任务已结束');
       const ownedGpu = gpuOwner === id;
       const runningStage = Object.entries(job.stages ?? {}).find(([, value]) => value?.status === 'running')?.[0] ?? null;
+      const cancelledAt = new Date().toISOString();
+      job.statusHistory = [...(Array.isArray(job.statusHistory) ? job.statusHistory : []),
+        { status: job.status, at: cancelledAt, error: job.error ?? '', execution: job.execution ?? null, event: 'cancel' }].slice(-50);
       job.status = 'cancelled';
-      job.cancelledAt = new Date().toISOString();
-      if (runningStage) job.stages[runningStage].status = 'cancelled';
+      job.cancelledAt = cancelledAt;
+      if (runningStage) {
+        const stageRecord = job.stages[runningStage];
+        const attempt = Number.isInteger(stageRecord.attempt) ? stageRecord.attempt : null;
+        job.stages[runningStage] = {
+          ...stageRecord, status: 'cancelled', ended: cancelledAt,
+          attempts: [...(Array.isArray(stageRecord.attempts) ? stageRecord.attempts : []),
+            { attempt, status: 'cancelled', started: stageRecord.started ?? null, ended: cancelledAt }].slice(-20),
+        };
+      }
       // 取消要立刻释放执行资源：中止本任务的控制器、归还显卡占用，后续排队任务才能在本轮被调度（UI-04）。
       active.get(id)?.abort();
       if (ownedGpu) gpuOwner = null;
-      store(job);
+      commitJob(job, job.rev, [{
+        type: 'job.cancelled', projectId: job.input?.projectId ?? null, planId: job.input?.planVersionId ?? null,
+        versionId: job.input?.planVersionId ?? null, jobId: job.id, executionId: job.execution ?? null,
+        stage: runningStage, status: 'cancelled', actor: 'studio.workbench',
+        detail: { release: { gpu: ownedGpu, stage: runningStage, controller: active.has(id) }, completedStages: Object.entries(job.stages ?? {}).filter(([, value]) => value?.status === 'succeeded').map(([name]) => name) },
+      }]);
       return reply({ ...clean(job), release: { gpu: ownedGpu, stage: runningStage, controller: active.has(id) } });
     }
     if (method === 'POST' && action === 'retry') {
       if (!['failed', 'interrupted', 'cancelled'].includes(job.status) || active.has(id)) throw fail(409, '当前任务无法重试');
       const { latest } = payload;
+      // 显式“使用最新模型重试”先解析全部待重跑角色，任何角色未绑定/未探测/停用都明确报错，
+      // 不在部分角色已换配置的情况下继续。普通重试完全不碰 job.config。
+      let latestConfigs = null;
       if (latest) {
-        for (const [step, name] of [['direct', 'director'], ['review', 'reviewer'], ['voice', 'voice']]) {
-          if (job.stages[step]?.status !== 'succeeded') job.config[name] = getSetting(name);
+        latestConfigs = {};
+        for (const [step, name] of [['direct', 'director'], ['review', 'reviewer']]) {
+          if (job.stages[step]?.status === 'succeeded') continue;
+          const bound = resolveAgentConfig(db, sealer, name, job.input.modelOverrides?.[name], { requireReady: true });
+          latestConfigs[name] = liveModelConfig(bound);
         }
       }
-      return reply(await enqueue(job));
+      const retriedFrom = job.status;
+      // 先把旧成片复制到 history，并保留旧评审/旧指纹；新批次不得复用旧审核结论。
+      const archived = await archiveFinalArtifact(job);
+      const previousReview = job.review ? { ...job.review, archivedAt: new Date().toISOString(), batch: job.batch ?? 1 } : null;
+      const previousFinal = archived ?? (job.finalArtifact ? { ...job.finalArtifact, archivedPath: null } : null);
+      job.statusHistory = [...(Array.isArray(job.statusHistory) ? job.statusHistory : []),
+        { status: job.status, at: new Date().toISOString(), error: job.error ?? '', execution: job.execution ?? null, event: 'retry' }].slice(-50);
+      job.retryCount = (Number.isInteger(job.retryCount) ? job.retryCount : 0) + 1;
+      job.batch = (Number.isInteger(job.batch) ? job.batch : 1) + 1;
+      job.cancelledAt = null;
+      job.reviewHistory = [...(Array.isArray(job.reviewHistory) ? job.reviewHistory : []), ...(previousReview ? [previousReview] : [])].slice(-20);
+      job.artifactHistory = [...(Array.isArray(job.artifactHistory) ? job.artifactHistory : []), ...(previousFinal ? [previousFinal] : [])].slice(-20);
+      job.finalArtifact = null;
+      // 技术评审结论随质量阶段重建；未完成质量阶段时清空旧结论，避免重试后仍显示上一次失败/通过。
+      delete job.review;
+      if (latest) {
+        for (const [step, name] of [['direct', 'director'], ['review', 'reviewer']]) {
+          if (job.stages[step]?.status === 'succeeded') continue;
+          const previous = job.config?.[name] ?? null;
+          if (previous) {
+            job.configHistory = [...(Array.isArray(job.configHistory) ? job.configHistory : []), {
+              batch: job.batch - 1, reason: 'retry_latest', agentRole: name, savedAt: new Date().toISOString(),
+              models: modelSummary({ [name]: previous }), config: previous,
+            }].slice(-20);
+          }
+          if (latestConfigs[name]) job.config[name] = latestConfigs[name];
+        }
+        // 配音不属于模型目录，继续沿用旧节点配置。
+        if (job.stages.voice?.status !== 'succeeded') {
+          const voice = getSetting('voice');
+          if (voice?.url || voice?.model) job.config.voice = voice;
+        }
+      }
+      // 若 compose 已成功，成片文件仍是本批次输入；重新采集本批次身份，但不继承旧人工结论。
+      if (job.stages.compose?.status === 'succeeded') {
+        const identity = await artifactIdentity(job, {
+          attempt: job.stages.compose.attempt ?? null,
+          executionId: job.stages.compose.executionId ?? job.execution ?? null,
+          batch: job.batch,
+        });
+        if (identity) job.finalArtifact = identity;
+      }
+      // 重试沿用同一 jobId（工作台当前详情页依赖它），但保留 statusHistory / stage.attempts / state_events / reviewHistory / artifactHistory 多层历史。
+      return reply(await enqueue(job, [{
+        type: 'job.retry.requested', projectId: job.input?.projectId ?? null, planId: job.input?.planVersionId ?? null,
+        versionId: job.input?.planVersionId ?? null, jobId: job.id, executionId: job.execution ?? null,
+        status: 'queued', actor: 'studio.workbench',
+        detail: { fromStatus: retriedFrom, latestModel: Boolean(latest), retryCount: job.retryCount, batch: job.batch, archived: archived?.archivedPath ?? null, succeededStages: Object.entries(job.stages ?? {}).filter(([, value]) => value?.status === 'succeeded').map(([name]) => name) },
+      }]));
     }
     if (method === 'POST' && action === 'revise') return reply(await start(payload, job), 202);
     if (method === 'POST' && action === 'notes') {
       const input = payload;
       const text = String(input.text ?? '').trim().slice(0, 5000);
       if (!text) throw fail(400, '请填写审片意见');
+      job.notes = Array.isArray(job.notes) ? job.notes : [];
       job.notes.push({ text, at: String(input.at ?? '').slice(0, 40), created: new Date().toISOString() });
-      store(job);
+      commitJob(job, job.rev, [{ type: 'review.note', projectId: job.input?.projectId ?? null, planId: job.input?.planVersionId ?? null,
+        jobId: job.id, status: job.status, actor: 'studio.workbench', detail: { text: text.slice(0, 500) } }]);
       return reply(clean(job));
     }
     if (['GET', 'HEAD'].includes(method) && action === 'files') {
@@ -680,7 +1232,21 @@ async function handle(requestIn, response) {
       return [name, { url, model }];
     }));
     const selection = (await resources()).map(({ id, name, kind, notes, archived, production, sha256 }) => ({ id, name, kind, notes, archived, production, sha256 }));
-    for (const [name, value] of [['project-models.json', data], ['project-assets.json', selection]]) {
+    // 只导出可公开的模型目录字段：publicProvider/publicModel 已剥离 sealed key；绑定不导出密钥。
+    const catalog = {
+      schema: 'studio-model-catalog/1',
+      exportedAt: new Date().toISOString(),
+      providers: listRecords(db, 'providers').map(provider => {
+        const { apiKeySealed, ...rest } = provider;
+        return { ...rest, credential: { configured: Boolean(apiKeySealed), last4: apiKeySealed ? provider.keyLast4 ?? '' : '' } };
+      }),
+      models: listRecords(db, 'models').map(model => {
+        const { params, ...rest } = model;
+        return { ...rest, params };
+      }),
+      bindings: AGENT_KEYS.map(agentKey => getBinding(db, agentKey)).map(({ id, agentKey, modelId, enabled, configVersion, params, budget, updatedAt }) => ({ id, agentKey, modelId, enabled, configVersion, params, budget, updatedAt })),
+    };
+    for (const [name, value] of [['project-models.json', data], ['project-assets.json', selection], ['studio-model-catalog.json', catalog]]) {
       await writeFile(join(project, 'studio', name), JSON.stringify(value, null, 2) + '\n');
       files.push(`studio/${name}`);
     }
@@ -693,8 +1259,14 @@ async function handle(requestIn, response) {
 }
 
 const server = http.createServer((request, response) => handle(request, response).catch(error => {
-  if (!response.headersSent) send(response, error.status ?? 500, { error: errorText(error) });
-  else response.destroy();
+  if (!response.headersSent) {
+    const errorBody = { error: errorText(error) };
+    if (error.code) errorBody.code = error.code;
+    if (error.currentRev !== undefined) errorBody.currentRev = error.currentRev;
+    if (error.expectedRev !== undefined) errorBody.expectedRev = error.expectedRev;
+    send(response, error.status ?? 500, errorBody);
+  } else response.destroy();
 }));
 server.requestTimeout = 0;
 server.listen(Number(process.env.PORT ?? 8787), process.env.STUDIO_BIND ?? (process.env.STUDIO_PROJECT ? '0.0.0.0' : '127.0.0.1'));
+
