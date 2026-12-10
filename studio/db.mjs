@@ -127,8 +127,58 @@ export function saveVersioned(db, table, id, record, expectedRev) {
   return next;
 }
 
-/** 追加不可变业务事件（T1-3 的事件契约）。 */
+const transactionDepth = new WeakMap();
+let failNextEvent = false;
+
+/**
+ * 轻量同步事务：只允许包住本地 SQLite 状态更新与事件追加，
+ * 禁止在 fn 内等待网络、模型、渲染或任何 Promise。
+ * 嵌套调用加入外层事务；提交/回滚以最外层为准。
+ */
+export function transaction(db, fn) {
+  const depth = transactionDepth.get(db) ?? 0;
+  if (depth > 0) return fn();
+  db.exec('BEGIN IMMEDIATE');
+  transactionDepth.set(db, 1);
+  try {
+    const result = fn();
+    if (result && typeof result.then === 'function') {
+      throw new Error('transaction callback must be synchronous');
+    }
+    db.exec('COMMIT');
+    return result;
+  } catch (error) {
+    try { db.exec('ROLLBACK'); } catch { /* 保留原始错误 */ }
+    throw error;
+  } finally {
+    transactionDepth.delete(db);
+  }
+}
+
+/** 测试专用：让下一次 appendEvent 抛错，用于验证状态与事件同时回滚。 */
+export function armEventWriteFailure() {
+  failNextEvent = true;
+}
+export function disarmEventWriteFailure() {
+  failNextEvent = false;
+}
+
+function eventDetailText(detail) {
+  if (detail === undefined || detail === null) return null;
+  let full;
+  try { full = JSON.stringify(detail); } catch { return JSON.stringify({ truncated: true, error: 'detail_not_serializable' }); }
+  if (full.length <= 20000) return full;
+  return JSON.stringify({ truncated: true, originalChars: full.length, preview: full.slice(0, 18000) });
+}
+
+/** 追加不可变业务事件（T1-3 的事件契约）；detail 超限时保留合法 JSON，不截断成非法字符串。 */
 export function appendEvent(db, event) {
+  if (failNextEvent) {
+    failNextEvent = false;
+    const error = fail(500, '事件写入失败（测试注入）');
+    error.code = 'EVENT_WRITE_FAILED';
+    throw error;
+  }
   const record = {
     id: event.id ?? randomUUID(),
     at: event.at ?? new Date().toISOString(),
@@ -149,7 +199,7 @@ export function appendEvent(db, event) {
     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(
     record.id, record.at, record.type, record.projectId, record.versionId, record.planId, record.jobId,
     record.executionId, record.stage, record.attempt, record.status, record.errorCode, record.actor,
-    record.detail === null ? null : JSON.stringify(record.detail).slice(0, 20000),
+    eventDetailText(record.detail),
   );
   return record;
 }

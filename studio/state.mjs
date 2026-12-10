@@ -5,7 +5,8 @@
 // - Director 任务目录/HTTP 只作为创作过程状态观察源；不可用时标记 unknown，不伪造。
 // - 文件系统只证明产物存在，不证明通过审核。
 import { DatabaseSync } from 'node:sqlite';
-import { existsSync, readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { createReadStream, existsSync, readFileSync } from 'node:fs';
 import { stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import {
@@ -130,17 +131,43 @@ function stageView(job) {
   }));
 }
 
-async function fileArtifact(runtime, id, [kind, name, group]) {
+function sha256File(path) {
+  return new Promise((resolve, reject) => {
+    const hash = createHash('sha256');
+    const stream = createReadStream(path);
+    stream.on('error', reject);
+    stream.on('data', chunk => hash.update(chunk));
+    stream.on('end', () => resolve(hash.digest('hex')));
+  });
+}
+
+async function fileArtifact(runtime, id, [kind, name, group], options = {}) {
   const path = join(runtime, 'jobs', id, name);
   const details = await stat(path).catch(() => null);
-  if (!details?.isFile()) return { kind, name, group, path: `jobs/${id}/${name}`, exists: false, bytes: 0, mtime: null };
-  return { kind, name, group, path: `jobs/${id}/${name}`, exists: true, bytes: details.size, mtime: details.mtime.toISOString() };
+  if (!details?.isFile()) return { kind, name, group, path: `jobs/${id}/${name}`, exists: false, bytes: 0, mtime: null, sha256: null };
+  return {
+    kind, name, group, path: `jobs/${id}/${name}`,
+    exists: true, bytes: details.size, mtime: details.mtime.toISOString(),
+    sha256: options.hash ? await sha256File(path).catch(() => null) : null,
+  };
 }
 
 export function createStateModel({ db, runtime, project, env = process.env }) {
   const enabled = String(env.STUDIO_STATE_MODEL ?? 'v1') !== 'legacy';
   const opsDbPath = env.STUDIO_OPS_DB ?? join(project, '06_n8n调度', 'data', 'ops.sqlite');
   const directorTasksDir = env.STUDIO_DIRECTOR_TASKS_DIR ?? null;
+  const artifactHashCache = new Map();
+
+  async function cachedSha256(path, details) {
+    const key = `${path}|${details.size}|${details.mtimeMs}`;
+    if (artifactHashCache.has(key)) return artifactHashCache.get(key);
+    const digest = await sha256File(path).catch(() => null);
+    if (digest) {
+      if (artifactHashCache.size > 200) artifactHashCache.clear();
+      artifactHashCache.set(key, digest);
+    }
+    return digest;
+  }
 
   function data() {
     const projects = rowsWithRev(db, 'projects');
@@ -265,18 +292,157 @@ export function createStateModel({ db, runtime, project, env = process.env }) {
     };
   }
 
-  function humanReviewFromOps(opsMatch, jobId, planId) {
-    const w5 = opsMatch.strong.filter(task => task.workflowId === 'W5' && task.confirm?.decision);
-    const relevant = w5.filter(task => (jobId && task.input?.job_id === jobId) || (planId && task.input?.plan_version_id === planId));
-    if (!relevant.length) return null;
-    const latest = relevant.sort((a, b) => String(a.updatedAt ?? '').localeCompare(String(b.updatedAt ?? ''))).at(-1);
+  function opsPlanId(task) {
+    return task.input?.plan_version_id ?? task.stages?.plan_save?.data?.plan_version_id ?? null;
+  }
+
+  function normalizeSha(value) {
+    const text = String(value ?? '').trim().toLowerCase();
+    return /^[a-f0-9]{64}$/.test(text) ? text : null;
+  }
+
+  function reviewBindingConflict(code, message, refs, severity = 'error') {
+    return conflict(code, severity, message, refs);
+  }
+
+  /**
+   * 人工终审只接受 ops W5，并且必须同时满足：
+   * - input.job_id 严格等于当前任务；
+   * - projectId / plan_version_id 不冲突；
+   * - 若 W5 声明成片 sha256，必须与当前成片一致；
+   * - 审核时间不得早于当前成片生成/捕获时间（同 job 重新生成后旧结论失效）；
+   * - 不带 job_id 的 plan-only W5 只能作为 unbound 历史证据，不能批准任何任务。
+   */
+  function humanReviewFromOps(opsMatch, job, plan, artifacts) {
+    if (!opsMatch?.available) return null;
+    const jobId = job?.id ?? null;
+    const planId = plan?.id ?? job?.input?.planVersionId ?? null;
+    const projectId = job?.input?.projectId ?? null;
+    const w5 = (opsMatch.tasks ?? []).filter(task => task.workflowId === 'W5' && task.confirm?.decision);
+    if (!w5.length) return null;
+
+    const strictJob = jobId ? w5.filter(task => task.input?.job_id === jobId) : [];
+    const samePlan = planId ? w5.filter(task => opsPlanId(task) === planId) : [];
+    const planOnly = samePlan.filter(task => !task.input?.job_id);
+    const otherJob = samePlan.filter(task => task.input?.job_id && task.input?.job_id !== jobId);
+
+    if (!strictJob.length) {
+      const conflicts = [];
+      if (otherJob.length) {
+        conflicts.push(reviewBindingConflict('REVIEW_HUMAN_OTHER_JOB', '同一方案下存在绑定其他任务的 W5 结论，未证明属于当前任务，禁止套用', {
+          job: jobId, planId, otherJobIds: otherJob.map(task => task.input.job_id), opsTasks: otherJob.map(task => task.id),
+        }, 'warn'));
+      }
+      if (planOnly.length) {
+        conflicts.push(reviewBindingConflict('REVIEW_HUMAN_PLAN_ONLY_UNBOUND', 'W5 没有 input.job_id，只能作为 unbound 历史证据，不能自动批准任务', {
+          job: jobId, planId, opsTasks: planOnly.map(task => task.id),
+        }, 'warn'));
+      }
+      if (!conflicts.length) return null;
+      const latest = samePlan.slice().sort((a, b) => String(a.updatedAt ?? '').localeCompare(String(b.updatedAt ?? ''))).at(-1);
+      return {
+        taskId: latest?.id ?? null,
+        decision: latest?.confirm?.decision ?? null,
+        notes: latest?.confirm?.notes ?? null,
+        by: latest?.confirm?.by ?? null,
+        decidedAt: latest?.confirm?.decided_at ?? null,
+        stage: latest?.confirm?.stage ?? null,
+        bound: false,
+        artifact: null,
+        conflicts,
+      };
+    }
+
+    const relevant = strictJob
+      .filter(task => !projectId || !task.projectId || task.projectId === projectId)
+      .sort((a, b) => String(a.confirm?.decided_at ?? a.updatedAt ?? '').localeCompare(String(b.confirm?.decided_at ?? b.updatedAt ?? '')));
+    if (!relevant.length) {
+      return {
+        taskId: strictJob.at(-1)?.id ?? null,
+        decision: strictJob.at(-1)?.confirm?.decision ?? null,
+        decidedAt: strictJob.at(-1)?.confirm?.decided_at ?? null,
+        bound: false,
+        artifact: null,
+        conflicts: [reviewBindingConflict('REVIEW_HUMAN_PROJECT_MISMATCH', 'W5 绑定了当前任务，但 projectId 属于另一个项目，禁止跨项目套用', {
+          job: jobId, expectedProjectId: projectId, opsProjectIds: strictJob.map(task => task.projectId),
+        })],
+      };
+    }
+    const latest = relevant.at(-1);
+    const conflicts = [];
+    if (latest.input?.plan_version_id && planId && latest.input.plan_version_id !== planId) {
+      conflicts.push(reviewBindingConflict('REVIEW_HUMAN_PLAN_MISMATCH', 'W5 的 plan_version_id 与当前任务方案不一致', {
+        job: jobId, planId, opsPlanId: latest.input.plan_version_id, opsTask: latest.id,
+      }));
+    }
+    if (latest.projectId && projectId && latest.projectId !== projectId) {
+      conflicts.push(reviewBindingConflict('REVIEW_HUMAN_PROJECT_MISMATCH', 'W5 的 projectId 与当前任务项目不一致', {
+        job: jobId, projectId, opsProjectId: latest.projectId, opsTask: latest.id,
+      }));
+    }
+
+    const final = artifacts?.final ?? null;
+    const recorded = job?.finalArtifact ?? null;
+    if (!final?.exists) {
+      conflicts.push(reviewBindingConflict('REVIEW_HUMAN_ARTIFACT_MISSING', '当前任务没有最终成片，人工结论不能证明该成片通过', { job: jobId, opsTask: latest.id }));
+    }
+    const recordedMatches = Boolean(recorded && final?.exists && Number(recorded.bytes) === Number(final.bytes) && recorded.mtime === final.mtime);
+    if (recorded && final?.exists && !recordedMatches) {
+      conflicts.push(reviewBindingConflict('REVIEW_ARTIFACT_IDENTITY_DRIFT', '成片在采集身份后发生变化，不能用旧审核或旧指纹证明当前文件', {
+        job: jobId, recordedMtime: recorded.mtime, currentMtime: final.mtime, recordedBytes: recorded.bytes, currentBytes: final.bytes,
+      }));
+    }
+    const artifact = final?.exists ? {
+      path: final.path,
+      bytes: final.bytes,
+      mtime: final.mtime,
+      sha256: final.sha256 ?? recorded?.sha256 ?? null,
+      capturedAt: recorded?.capturedAt ?? final.mtime,
+      batch: recorded?.batch ?? job?.batch ?? null,
+    } : null;
+    const claimedSha = normalizeSha(
+      latest.input?.artifact_sha256 ?? latest.input?.final_sha256 ?? latest.input?.artifact?.sha256 ?? latest.input?.sha256,
+    );
+    const claimedRaw = latest.input?.artifact_sha256 ?? latest.input?.final_sha256 ?? latest.input?.artifact?.sha256 ?? latest.input?.sha256;
+    if (claimedRaw && !claimedSha) {
+      conflicts.push(reviewBindingConflict('REVIEW_HUMAN_ARTIFACT_HASH_INVALID', 'W5 声明的成片 sha256 格式非法，无法验证成片身份', { job: jobId, opsTask: latest.id }));
+    } else if (claimedSha && !artifact?.sha256) {
+      conflicts.push(reviewBindingConflict('REVIEW_HUMAN_ARTIFACT_HASH_UNVERIFIABLE', 'W5 声明了成片 sha256，但当前无法计算成片哈希', { job: jobId, opsTask: latest.id }));
+    } else if (claimedSha && artifact?.sha256 && claimedSha !== artifact.sha256) {
+      conflicts.push(reviewBindingConflict('REVIEW_HUMAN_STALE_ARTIFACT', 'W5 审核的成片 sha256 与当前成片不一致，旧审核不得自动批准', {
+        job: jobId, opsTask: latest.id, opsSha256: claimedSha, currentSha256: artifact.sha256,
+      }));
+    }
+
+    const decidedAt = latest.confirm?.decided_at ?? null;
+    const decidedMs = decidedAt ? Date.parse(decidedAt) : NaN;
+    if (!Number.isFinite(decidedMs)) {
+      conflicts.push(reviewBindingConflict('REVIEW_HUMAN_TIME_MISSING', 'W5 缺少可解析的审核时间，无法证明结论晚于当前成片', { job: jobId, opsTask: latest.id }));
+    } else if (artifact?.capturedAt) {
+      const artifactMs = Date.parse(artifact.capturedAt);
+      if (Number.isFinite(artifactMs) && artifactMs > decidedMs + 2000) {
+        conflicts.push(reviewBindingConflict('REVIEW_HUMAN_STALE_ARTIFACT', '成片生成时间晚于人工审核时间，旧审核不得自动批准当前成片', {
+          job: jobId, opsTask: latest.id, decidedAt, artifactAt: artifact.capturedAt,
+        }));
+      }
+    }
+    const claimedBatch = Number(latest.input?.job_batch ?? latest.input?.batch);
+    if (Number.isInteger(claimedBatch) && Number.isInteger(job?.batch) && claimedBatch !== job.batch) {
+      conflicts.push(reviewBindingConflict('REVIEW_HUMAN_BATCH_MISMATCH', 'W5 审核的执行批次与当前任务批次不一致', {
+        job: jobId, opsTask: latest.id, opsBatch: claimedBatch, currentBatch: job.batch,
+      }));
+    }
+
     return {
       taskId: latest.id,
       decision: latest.confirm.decision,
       notes: latest.confirm.notes ?? null,
       by: latest.confirm.by ?? null,
-      decidedAt: latest.confirm.decided_at ?? null,
+      decidedAt,
       stage: latest.confirm.stage ?? null,
+      bound: conflicts.length === 0,
+      artifact,
+      conflicts,
     };
   }
 
@@ -287,6 +453,7 @@ export function createStateModel({ db, runtime, project, env = process.env }) {
     items.push({
       kind: 'final_video', name: 'final.mp4', group: 'production', path: `video/videos/${job.id}.mp4`,
       exists: Boolean(finalStat?.isFile()), bytes: finalStat?.size ?? 0, mtime: finalStat?.mtime?.toISOString() ?? null,
+      sha256: finalStat?.isFile() ? await cachedSha256(finalPath, finalStat) : null,
     });
     if (includeFrames) {
       const manifest = readJsonFile(join(runtime, 'jobs', job.id, 'render-manifest.json'));
@@ -390,6 +557,46 @@ export function createStateModel({ db, runtime, project, env = process.env }) {
     return conflicts;
   }
 
+  function releasableArtifact(jobState) {
+    const final = jobState.artifacts?.final;
+    if (!jobState.review?.releaseEligible || !final?.exists) return null;
+    return {
+      projectId: jobState.projectId,
+      versionId: jobState.versionId,
+      jobId: jobState.jobId,
+      path: final.path,
+      bytes: final.bytes,
+      sha256: final.sha256 ?? null,
+      reviewTaskId: jobState.review.humanEvidence?.taskId ?? null,
+      reviewedAt: jobState.review.humanAt ?? null,
+    };
+  }
+
+  async function projectStateFor(record, all, ops = readOps()) {
+    const scripts = all.scripts.filter(item => item.projectId === record.id);
+    const plans = all.plans.filter(item => item.projectId === record.id);
+    const jobs = all.jobs.filter(item => item.input?.projectId === record.id);
+    const jobStates = [];
+    for (const job of jobs) {
+      const plan = plans.find(item => item.id === job.input?.planVersionId) ?? null;
+      const script = scripts.find(item => item.id === job.input?.scriptVersionId) ?? null;
+      const opsMatch = matchOps(ops, { jobId: job.id, planId: plan?.id, directorTaskId: job.input?.directorTaskId ?? plan?.directorTaskId, projectId: record.id });
+      const artifacts = await artifactsFor(job, runtime, false);
+      const review = reviewView(job, artifacts, { opsReview: humanReviewFromOps(opsMatch, job, plan, artifacts) });
+      const state = jobStatusView(job, artifacts, { review });
+      jobStates.push({
+        jobId: job.id, projectId: record.id, versionId: job.input?.planVersionId ?? null,
+        versionNo: plan?.versionNo ?? null, status: job.status,
+        businessStatus: state.businessStatus, failureKind: state.failureKind, review, artifacts,
+        created: job.created,
+        conflicts: [...jobConflicts(job, { projectIds: all.projectIds, plan, script })],
+      });
+    }
+    const releasableArtifacts = jobStates.map(releasableArtifact).filter(Boolean);
+    const stateSummary = projectStatusView(record, { scripts, plans, jobs: jobStates, directorTasks: [], releasableArtifacts });
+    return { scripts, plans, jobs, jobStates, releasableArtifacts, stateSummary };
+  }
+
   async function jobView(jobId, options = {}) {
     const all = data();
     const job = all.jobs.find(item => item.id === jobId);
@@ -406,9 +613,10 @@ export function createStateModel({ db, runtime, project, env = process.env }) {
       jobId: job.id, planId: job.input?.planVersionId, directorTaskId: job.input?.directorTaskId ?? plan?.directorTaskId, projectId: job.input?.projectId,
     });
     const artifacts = await artifactsFor(job, runtime, true);
-    const opsReview = humanReviewFromOps(opsMatch, job.id, plan?.id);
+    const opsReview = humanReviewFromOps(opsMatch, job, plan, artifacts);
     const review = reviewView(job, artifacts, { opsReview });
     const jobState = jobStatusView(job, artifacts, { review });
+    const projectSummary = projectRecord ? await projectStateFor(projectRecord, all, ops) : null;
     const director = await directorLink(job.input?.directorTaskId ?? plan?.directorTaskId, plan, options);
     const linkedTasks = opsMatch.strong
       .slice()
@@ -416,7 +624,7 @@ export function createStateModel({ db, runtime, project, env = process.env }) {
       .map(opsTaskView);
     const conflicts = [
       ...jobConflicts(job, { projectIds: all.projectIds, plan, script }),
-      ...(plan ? planConflicts(plan, { planIds: all.planIds, jobIds: all.jobIds, siblingPlans: all.plans }) : []),
+      ...(plan ? planConflicts(plan, { planIds: all.planIds, jobIds: all.jobIds, jobs: all.jobs, siblingPlans: all.plans }) : []),
       ...review.conflicts,
       ...jobState.conflicts,
       ...warningsFromOps(opsMatch, job, plan),
@@ -435,18 +643,19 @@ export function createStateModel({ db, runtime, project, env = process.env }) {
         technicalStatus: jobState.technicalStatus,
         failureKind: jobState.failureKind,
         resumeFrom: jobState.resumeFrom,
-        projectStatus: projectRecord ? projectStatusView(projectRecord, {
-          scripts: all.scripts.filter(item => item.projectId === projectRecord.id),
-          plans: all.plans.filter(item => item.projectId === projectRecord.id),
-          jobs: all.jobs.filter(item => item.input?.projectId === projectRecord.id),
-        }).status : null,
+        projectStatus: projectSummary?.stateSummary?.status ?? null,
+        batch: job.batch ?? null,
+        finalArtifact: job.finalArtifact ?? null,
+        artifactHistory: job.artifactHistory ?? [],
+        reviewHistory: job.reviewHistory ?? [],
         review: {
           techStatus: review.techStatus, techAuthority: review.techAuthority, techDetail: review.techDetail,
           artStatus: review.artStatus, artAuthority: review.artAuthority,
           humanStatus: review.humanStatus, humanAuthority: review.humanAuthority,
           overall: review.overall, blocking: review.blocking, verdict: review.verdict, gateDecision: review.gateDecision,
+          releaseEligible: review.releaseEligible, releaseBlockers: review.releaseBlockers,
           report: review.report, evidence: review.evidence,
-          humanNotes: review.humanNotes, humanAt: review.humanAt,
+          humanNotes: review.humanNotes, humanAt: review.humanAt, humanEvidence: review.humanEvidence,
         },
         stages: stageView(job),
         succeededStages: succeededStageNames(job),
@@ -503,7 +712,7 @@ export function createStateModel({ db, runtime, project, env = process.env }) {
     const shots = shotView(plan);
     const director = await directorLink(plan.directorTaskId, plan, options);
     const conflicts = [
-      ...planConflicts(plan, { planIds: all.planIds, jobIds: all.jobIds, siblingPlans: siblings }),
+      ...planConflicts(plan, { planIds: all.planIds, jobIds: all.jobIds, jobs: all.jobs, siblingPlans: siblings }),
       ...jobViews.flatMap(view => view.conflicts.map(item => ({ ...item, refs: { ...item.refs, job: view.refs.jobId } }))),
       ...director.conflicts,
     ];
@@ -561,7 +770,12 @@ export function createStateModel({ db, runtime, project, env = process.env }) {
         isLatest: siblings.slice().sort((a, b) => Number(b.versionNo) - Number(a.versionNo))[0]?.id === plan.id,
       },
       shots,
-      jobs: jobViews.map(view => ({ jobId: view.refs.jobId, state: view.state.job, technicalStatus: view.state.technicalStatus, review: view.state.review, createdAt: view.refs.jobId ? jobs.find(job => job.id === view.refs.jobId)?.created : null })),
+      jobs: jobViews.map(view => ({
+        jobId: view.refs.jobId, state: view.state.job, technicalStatus: view.state.technicalStatus,
+        review: view.state.review, releaseEligible: view.state.review.releaseEligible,
+        final: view.artifacts.final, batch: view.state.batch,
+        createdAt: view.refs.jobId ? jobs.find(job => job.id === view.refs.jobId)?.created : null,
+      })),
       reviews,
       reworkRequests,
       artifacts: {
@@ -586,85 +800,84 @@ export function createStateModel({ db, runtime, project, env = process.env }) {
       error.status = 404;
       throw error;
     }
-    const scripts = all.scripts.filter(item => item.projectId === projectId).sort((a, b) => Number(a.versionNo) - Number(b.versionNo));
-    const plans = all.plans.filter(item => item.projectId === projectId).sort((a, b) => Number(a.versionNo) - Number(b.versionNo));
-    const jobs = all.jobs.filter(item => item.input?.projectId === projectId);
     const ops = readOps();
-    const opsForProject = matchOps(ops, { projectId });
+    const rollup = await projectStateFor(record, all, ops);
+    const { scripts, plans, jobStates, releasableArtifacts } = rollup;
     const directorTasks = [];
     for (const plan of plans) {
       if (!plan.directorTaskId) continue;
       const link = await directorLink(plan.directorTaskId, plan, options);
       if (link.taskId) directorTasks.push({ taskId: link.taskId, status: link.status, state: link.state, planId: plan.id, failure: link.failure, targetShotId: link.targetShotId });
     }
-    const jobStates = [];
-    for (const job of jobs) {
-      const jobPlan = plans.find(plan => plan.id === job.input?.planVersionId) ?? null;
-      const jobScript = scripts.find(script => script.id === job.input?.scriptVersionId) ?? null;
-      const jobOps = matchOps(ops, {
-        jobId: job.id, planId: jobPlan?.id, directorTaskId: job.input?.directorTaskId ?? jobPlan?.directorTaskId, projectId,
-      });
-      const artifacts = await artifactsFor(job, runtime, false);
-      const opsReview = humanReviewFromOps(jobOps, job.id, jobPlan?.id);
-      const review = reviewView(job, artifacts, { opsReview });
-      const state = jobStatusView(job, artifacts, { review });
-      jobStates.push({
-        jobId: job.id, versionId: job.input?.planVersionId ?? null, status: job.status,
-        businessStatus: state.businessStatus, failureKind: state.failureKind, review,
-        created: job.created,
-        conflicts: [...jobConflicts(job, { projectIds: all.projectIds, plan: jobPlan, script: jobScript })],
-      });
-    }
-    const stateSummary = projectStatusView(record, { scripts, plans, jobs: jobStates, directorTasks });
+    const stateSummary = projectStatusView(record, { scripts, plans, jobs: jobStates, directorTasks, releasableArtifacts });
     const conflicts = [
       ...jobStates.flatMap(job => job.conflicts),
-      ...plans.flatMap(plan => planConflicts(plan, { planIds: all.planIds, jobIds: all.jobIds, siblingPlans: all.plans })),
+      ...plans.flatMap(plan => planConflicts(plan, { planIds: all.planIds, jobIds: all.jobIds, jobs: all.jobs, siblingPlans: all.plans })),
     ];
     return {
       schemaVersion: STATE_SCHEMA,
       model: 'v1',
       generatedAt: new Date().toISOString(),
-      project: { id: record.id, name: record.name, brief: record.brief, archived: record.archived, createdAt: record.createdAt, updatedAt: record.updatedAt },
+      project: {
+        id: record.id, name: record.name, brief: record.brief, archived: record.archived,
+        activeVersionId: record.activeVersionId ?? null, createdAt: record.createdAt, updatedAt: record.updatedAt,
+      },
       state: stateSummary,
       scripts: scripts.map(scriptSummary),
-      versions: plans.map(plan => ({
-        ...planSummary(plan),
-        jobs: jobStates.filter(job => job.versionId === plan.id).map(job => job.jobId),
-        status: (() => {
-          const view = versionStatusView(plan, jobStates.filter(job => job.versionId === plan.id).map(job => ({ id: job.jobId, businessStatus: job.businessStatus })));
-          return view.status;
-        })(),
-      })),
+      versions: plans.map(plan => {
+        const planJobs = jobStates.filter(job => job.versionId === plan.id);
+        const view = versionStatusView(plan, planJobs.map(job => ({ id: job.jobId, businessStatus: job.businessStatus })));
+        return {
+          ...planSummary(plan),
+          active: stateSummary.activeVersionId === plan.id,
+          jobs: planJobs.map(job => job.jobId),
+          jobCount: planJobs.length,
+          releasableCount: planJobs.filter(job => job.review.releaseEligible).length,
+          status: view.status,
+        };
+      }),
       jobs: jobStates.map(job => ({
         jobId: job.jobId, versionId: job.versionId, status: job.status, businessStatus: job.businessStatus,
         failureKind: job.failureKind,
-        review: { techStatus: job.review.techStatus, artStatus: job.review.artStatus, humanStatus: job.review.humanStatus, overall: job.review.overall },
+        review: {
+          techStatus: job.review.techStatus, artStatus: job.review.artStatus, humanStatus: job.review.humanStatus,
+          overall: job.review.overall, releaseEligible: job.review.releaseEligible,
+          humanAuthority: job.review.humanAuthority, humanEvidence: job.review.humanEvidence,
+        },
+        final: job.artifacts?.final ?? null,
         created: job.created,
       })),
+      releasableArtifacts,
       directorTasks,
-      ops: { available: opsForProject.available, strongCount: opsForProject.strong.length, weakCount: opsForProject.weak.length },
+      ops: { available: ops.available, strongCount: matchOps(ops, { projectId }).strong.length, weakCount: matchOps(ops, { projectId }).weak.length },
       conflicts: dedupeConflicts(conflicts),
     };
   }
 
   async function projectsView() {
     const all = data();
-    return all.projects.map(record => {
-      const scripts = all.scripts.filter(item => item.projectId === record.id);
-      const plans = all.plans.filter(item => item.projectId === record.id);
-      const jobs = all.jobs.filter(item => item.input?.projectId === record.id);
-      return {
+    const ops = readOps();
+    const items = [];
+    for (const record of all.projects) {
+      const rollup = await projectStateFor(record, all, ops);
+      items.push({
         projectId: record.id,
         name: record.name,
         archived: Boolean(record.archived),
-        status: projectStatusView(record, { scripts, plans, jobs }).status,
-        scriptCount: scripts.length,
-        versionCount: plans.length,
-        jobCount: jobs.length,
-        latestVersion: plans.slice().sort((a, b) => Number(b.versionNo) - Number(a.versionNo))[0]?.id ?? null,
+        status: rollup.stateSummary.status,
+        activeVersionId: rollup.stateSummary.activeVersionId,
+        latestVersionId: rollup.stateSummary.latestVersionId,
+        activeVersionSource: rollup.stateSummary.activeVersionSource,
+        activeJobId: rollup.stateSummary.activeJobId,
+        releasableCount: rollup.releasableArtifacts.length,
+        scriptCount: rollup.scripts.length,
+        versionCount: rollup.plans.length,
+        jobCount: rollup.jobs.length,
+        latestVersion: rollup.stateSummary.latestVersionId,
         updatedAt: record.updatedAt ?? record.createdAt ?? null,
-      };
-    });
+      });
+    }
+    return items;
   }
 
   async function reviewQueue() {
@@ -675,7 +888,7 @@ export function createStateModel({ db, runtime, project, env = process.env }) {
       const artifacts = await artifactsFor(job, runtime, false);
       const plan = job.input?.planVersionId ? all.plans.find(item => item.id === job.input.planVersionId) : null;
       const opsMatch = matchOps(ops, { jobId: job.id, planId: plan?.id, directorTaskId: job.input?.directorTaskId ?? plan?.directorTaskId, projectId: job.input?.projectId });
-      const opsReview = humanReviewFromOps(opsMatch, job.id, plan?.id);
+      const opsReview = humanReviewFromOps(opsMatch, job, plan, artifacts);
       const review = reviewView(job, artifacts, { opsReview });
       const state = jobStatusView(job, artifacts, { review });
       const pending = review.techStatus === 'pass' && review.humanStatus === 'pending';
@@ -692,8 +905,11 @@ export function createStateModel({ db, runtime, project, env = process.env }) {
         artStatus: review.artStatus,
         humanStatus: review.humanStatus,
         humanAuthority: review.humanAuthority,
+        releaseEligible: review.releaseEligible,
+        releaseBlockers: review.releaseBlockers,
+        humanEvidence: review.humanEvidence,
         opsTasks: opsMatch.strong.filter(task => task.workflowId === 'W5').map(task => ({ taskId: task.id, status: task.status, decision: task.confirm?.decision ?? null })),
-        final: artifacts.items.find(item => item.kind === 'final_video') ?? null,
+        final: artifacts.final,
         createdAt: job.created,
         nextAction: 'open_review',
       });
@@ -728,7 +944,7 @@ export function createStateModel({ db, runtime, project, env = process.env }) {
       const script = job.input?.scriptVersionId ? all.scripts.find(item => item.id === job.input.scriptVersionId) : null;
       const opsMatch = matchOps(ops, { jobId: job.id, planId: plan?.id, directorTaskId: job.input?.directorTaskId ?? plan?.directorTaskId, projectId: job.input?.projectId });
       const artifacts = await artifactsFor(job, runtime, false);
-      const review = reviewView(job, artifacts, { opsReview: humanReviewFromOps(opsMatch, job.id, plan?.id) });
+      const review = reviewView(job, artifacts, { opsReview: humanReviewFromOps(opsMatch, job, plan, artifacts) });
       const state = jobStatusView(job, artifacts, { review });
       const items = [
         ...jobConflicts(job, { projectIds: all.projectIds, plan, script }),
@@ -738,7 +954,7 @@ export function createStateModel({ db, runtime, project, env = process.env }) {
       for (const item of items) { conflicts.push({ ...item, refs: { ...item.refs, job: job.id } }); }
     }
     for (const plan of all.plans) {
-      for (const item of planConflicts(plan, { planIds: all.planIds, jobIds: all.jobIds, siblingPlans: all.plans })) {
+      for (const item of planConflicts(plan, { planIds: all.planIds, jobIds: all.jobIds, jobs: all.jobs, siblingPlans: all.plans })) {
         conflicts.push({ ...item, refs: { ...item.refs, plan: plan.id } });
       }
     }
@@ -784,27 +1000,32 @@ export function createStateModel({ db, runtime, project, env = process.env }) {
     schema: STATE_SCHEMA,
     enabled,
     authority: {
-      project: 'studio.sqlite.projects', script: 'studio.sqlite.script_versions', version: 'studio.sqlite.plan_versions',
-      plan: 'studio.sqlite.plan_versions', job: 'studio.sqlite.jobs', stage: 'studio.sqlite.jobs(stages)',
+      project: 'studio.sqlite.projects（activeVersionId 为项目当前版本权威；缺省按最新版本兜底并显式标记）',
+      script: 'studio.sqlite.script_versions',
+      version: 'studio.sqlite.plan_versions',
+      plan: 'studio.sqlite.plan_versions',
+      job: 'studio.sqlite.jobs',
+      stage: 'studio.sqlite.jobs(stages)',
       technicalReview: 'studio.sqlite.jobs(review) + .studio-runtime/jobs/<id>/quality.json|review-l1.json',
-      humanReview: 'ops.sqlite.tasks(W5).confirm（唯一人工门写入点，按 job_id 强关联）',
+      humanReview: 'ops.sqlite.tasks(W5).confirm（唯一人工门写入点，必须 input.job_id 严格相等；plan-only 只作 unbound 证据）',
       artReview: 'studio.sqlite.jobs(review.semantic)；无视觉能力时 blocked',
-      artifact: '.studio-runtime（只读存在性，不代表通过）',
-      execution: 'n8n execution id（仅追踪）',
+      artifact: '.studio-runtime（final sha256 + bytes + mtime + capturedAt，只证明身份，不证明通过）',
+      release: 'review.releaseEligible：技术 pass + 艺术非 fail + ops W5 绑定通过 + 当前成片存在',
+      execution: 'n8n execution id（仅追踪；重复回调必须同时匹配 dispatch 与 executionId）',
       ops: 'ops.sqlite.tasks（只读观察，不提供最终业务状态）',
       director: 'director task.json / 17861（只读观察创作过程）',
     },
     eventContract: {
       table: 'state_events',
       fields: ['id', 'at', 'type', 'project_id', 'version_id', 'plan_id', 'job_id', 'execution_id', 'stage', 'attempt', 'status', 'error_code', 'actor', 'detail'],
-      types: ['project.created', 'script.created', 'plan.created', 'plan.reused', 'plan.status.changed', 'job.created', 'job.dispatched', 'job.stage.started', 'job.stage.succeeded', 'job.stage.failed', 'job.stage.reused', 'job.stage.discarded_late', 'job.cancelled', 'job.retry.requested', 'job.interrupted', 'review.recorded'],
+      types: ['project.created', 'project.active_version.changed', 'script.created', 'plan.created', 'plan.reused', 'plan.status.changed', 'job.created', 'job.dispatched', 'job.stage.started', 'job.stage.succeeded', 'job.stage.failed', 'job.stage.reused', 'job.stage.discarded_late', 'job.cancelled', 'job.retry.requested', 'job.interrupted', 'review.recorded'],
     },
     meta() {
       return {
         schemaVersion: STATE_SCHEMA, model: 'v1', enabled,
         authority: this.authority, eventContract: this.eventContract,
         entities: ['Project', 'Script', 'CreativeVersion', 'DirectorPlan', 'Shot', 'Job', 'StageExecution', 'Artifact', 'Review', 'ReworkRequest'],
-        entrypoints: ['GET /api/state/meta', 'GET /api/state/projects', 'GET /api/state/projects/:projectId', 'GET /api/state/versions/:planId', 'GET /api/state/jobs/:jobId', 'GET /api/state/reviews', 'GET /api/state/consistency'],
+        entrypoints: ['GET /api/state/meta', 'GET /api/state/projects', 'GET /api/state/projects/:projectId', 'GET /api/state/versions/:planId', 'GET /api/state/jobs/:jobId', 'GET /api/state/reviews', 'GET /api/state/consistency', 'PUT /api/projects/:projectId/active-version'],
         idSemantics: {
           projectId: 'studio.projects.id',
           scriptVersionId: 'studio.script_versions.id，必须与 projectId 一致',

@@ -1,11 +1,45 @@
 import { randomUUID, createHash } from 'node:crypto';
-import { appendEvent, getRecord, insertVersioned, listRecords, putRecord, saveVersioned, fail } from './db.mjs';
+import { appendEvent, getRecord, insertVersioned, listRecords, putRecord, saveVersioned, fail, transaction } from './db.mjs';
 import { PLAN_STATUSES, assertPlanTransition } from './businessState.mjs';
 
 const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/;
 const PLAN_STATUS = PLAN_STATUSES;
 
 function now() { return new Date().toISOString(); }
+
+function linkError(code, message, refs = {}) {
+  const error = fail(409, message);
+  error.code = code;
+  error.refs = refs;
+  return error;
+}
+
+/** 新写入方案↔任务关联的唯一校验：项目、方案、剧本、导演任务必须一致；历史孤立任务不得靠改 jobId 归入项目。 */
+export function validatePlanJobLink(db, plan, jobId) {
+  const job = getRecord(db, 'jobs', String(jobId));
+  if (!uuid.test(String(jobId)) || !job) {
+    const error = fail(400, 'jobId 无效：方案不能引用不存在的任务');
+    error.code = 'PLAN_JOB_NOT_FOUND';
+    throw error;
+  }
+  const input = job.input ?? {};
+  if (!input.projectId) {
+    throw linkError('PLAN_JOB_UNLINKED', '历史任务没有 projectId，不能通过修改 jobId 自动归入项目', { jobId, planId: plan.id });
+  }
+  if (input.projectId !== plan.projectId) {
+    throw linkError('PLAN_JOB_PROJECT_MISMATCH', '任务属于其他项目，不能挂到当前方案', { jobId, planId: plan.id, planProjectId: plan.projectId, jobProjectId: input.projectId });
+  }
+  if (!input.planVersionId || input.planVersionId !== plan.id) {
+    throw linkError('PLAN_JOB_VERSION_MISMATCH', '任务引用的方案版本与当前方案不一致', { jobId, planId: plan.id, jobPlanId: input.planVersionId ?? null });
+  }
+  if (input.scriptVersionId && plan.scriptVersionId && input.scriptVersionId !== plan.scriptVersionId) {
+    throw linkError('PLAN_JOB_SCRIPT_MISMATCH', '任务与方案引用了不同剧本版本', { jobId, planId: plan.id, planScriptVersionId: plan.scriptVersionId, jobScriptVersionId: input.scriptVersionId });
+  }
+  if (input.directorTaskId && plan.directorTaskId && input.directorTaskId !== plan.directorTaskId) {
+    throw linkError('PLAN_JOB_DIRECTOR_MISMATCH', '任务与方案引用了不同导演任务', { jobId, planId: plan.id, planDirectorTaskId: plan.directorTaskId, jobDirectorTaskId: input.directorTaskId });
+  }
+  return job;
+}
 
 function nextVersion(db, table, projectId) {
   const rows = listRecords(db, table).filter(r => r.projectId === projectId);
@@ -83,14 +117,16 @@ export async function projectApi(method, path, body, deps) {
     if (!name) throw fail(400, '请填写项目名称');
     const record = {
       id: randomUUID(), name, brief: String(body.brief ?? '').trim().slice(0, 10000),
-      archived: false, createdAt: now(), updatedAt: now(),
+      archived: false, activeVersionId: null, createdAt: now(), updatedAt: now(),
     };
-    insertVersioned(db, 'projects', record.id, record);
-    appendEvent(db, { type: 'project.created', projectId: record.id, detail: { name: record.name } });
+    transaction(db, () => {
+      insertVersioned(db, 'projects', record.id, record);
+      appendEvent(db, { type: 'project.created', projectId: record.id, detail: { name: record.name } });
+    });
     return { status: 201, body: record };
   }
 
-  const projectMatch = /^\/api\/projects\/([a-f0-9-]{36})(?:\/(scripts|plans))?$/.exec(path);
+  const projectMatch = /^\/api\/projects\/([a-f0-9-]{36})(?:\/(scripts|plans|active-version))?$/.exec(path);
   if (projectMatch) {
     const [, id, section] = projectMatch;
     const project = getRecord(db, 'projects', id);
@@ -103,6 +139,44 @@ export async function projectApi(method, path, body, deps) {
         plans: listRecords(db, 'plan_versions').filter(p => p.projectId === id).reverse(),
         jobs: jobSummary(db, id),
       } };
+    }
+
+    if (section === 'active-version') {
+      if (method === 'GET') {
+        const plans = listRecords(db, 'plan_versions').filter(plan => plan.projectId === id);
+        const latest = plans.slice().sort((a, b) => Number(b.versionNo ?? 0) - Number(a.versionNo ?? 0))[0] ?? null;
+        return {
+          status: 200,
+          body: {
+            projectId: id,
+            activeVersionId: project.activeVersionId ?? null,
+            latestVersionId: latest?.id ?? null,
+            activeVersionSource: project.activeVersionId ? 'project.activeVersionId' : 'latest_version_fallback',
+          },
+        };
+      }
+      if (method === 'POST' || method === 'PUT') {
+        const versionId = body.versionId === null ? null : String(body.versionId ?? '');
+        let plan = null;
+        if (versionId !== null) {
+          if (!uuid.test(versionId)) throw fail(400, 'versionId 无效');
+          plan = getRecord(db, 'plan_versions', versionId);
+          if (!plan || plan.projectId !== id) throw fail(400, 'versionId 不属于当前项目');
+        }
+        const next = { ...project, activeVersionId: versionId, updatedAt: now() };
+        const expectedRev = Number.isInteger(body.rev) ? body.rev : undefined;
+        const rev = transaction(db, () => {
+          const savedRev = saveVersioned(db, 'projects', id, next, expectedRev);
+          appendEvent(db, {
+            type: 'project.active_version.changed', projectId: id, planId: versionId, versionId,
+            actor: 'studio.projectApi',
+            detail: { from: project.activeVersionId ?? null, to: versionId, rev: savedRev, versionNo: plan?.versionNo ?? null },
+          });
+          return savedRev;
+        });
+        return { status: 200, body: { ...next, rev } };
+      }
+      throw fail(405, 'active-version 只支持 GET/POST/PUT');
     }
 
     if (section === 'scripts' && method === 'GET') {
@@ -122,8 +196,10 @@ export async function projectApi(method, path, body, deps) {
         source: ['manual', 'ai'].includes(body.source) ? body.source : 'manual',
         parentId, status: 'draft', createdAt: now(),
       };
-      putRecord(db, 'script_versions', record.id, record);
-      appendEvent(db, { type: 'script.created', projectId: id, detail: { scriptVersionId: record.id, versionNo: record.versionNo } });
+      transaction(db, () => {
+        putRecord(db, 'script_versions', record.id, record);
+        appendEvent(db, { type: 'script.created', projectId: id, detail: { scriptVersionId: record.id, versionNo: record.versionNo } });
+      });
       return { status: 201, body: record };
     }
 
@@ -146,7 +222,14 @@ export async function projectApi(method, path, body, deps) {
     if (!body.dsl || typeof body.dsl !== 'object') throw fail(400, '方案缺少 DSL 文档');
     if (body.plan !== undefined && (typeof body.plan !== 'object' || body.plan === null)) throw fail(400, '导演展示方案必须是 JSON 对象');
     if (body.jobId !== undefined && body.jobId !== null) {
-      if (!uuid.test(String(body.jobId)) || !getRecord(db, 'jobs', String(body.jobId))) throw fail(400, 'jobId 无效：方案不能引用不存在的任务');
+      const jobId = String(body.jobId);
+      const job = getRecord(db, 'jobs', jobId);
+      if (!uuid.test(jobId) || !job) throw fail(400, 'jobId 无效：方案不能引用不存在的任务');
+      const input = job.input ?? {};
+      if (!input.projectId) throw linkError('PLAN_JOB_UNLINKED', '历史任务没有 projectId，不能通过修改 jobId 自动归入项目', { jobId });
+      if (input.projectId !== projectId) throw linkError('PLAN_JOB_PROJECT_MISMATCH', '任务属于其他项目，不能挂到当前项目方案', { jobId, projectId, jobProjectId: input.projectId });
+      // 新方案尚无 id，不能让已有任务“事后认领”；必须先建方案，再由任务/方案更新显式绑定。
+      throw linkError('PLAN_JOB_VERSION_MISMATCH', '创建新方案时不能直接关联已有任务；请先创建方案，再在方案更新中按当前版本显式关联', { jobId, jobPlanId: input.planVersionId ?? null });
     }
     const directorTaskId = typeof body.directorTaskId === 'string' && body.directorTaskId.trim() ? body.directorTaskId.trim() : null;
     const dslSha256 = createHash('sha256').update(JSON.stringify(body.dsl)).digest('hex');
@@ -159,7 +242,7 @@ export async function projectApi(method, path, body, deps) {
         if (existing.dslSha256 && existing.dslSha256 !== dslSha256) {
           throw fail(409, '同一导演任务提交了不同 DSL；返工请创建新的导演任务与版本，不能覆盖已保存方案');
         }
-        appendEvent(db, { type: 'plan.reused', projectId, planId: existing.id, versionId: existing.id, directorTaskId, detail: { reason: 'duplicate directorTaskId' } });
+        transaction(db, () => appendEvent(db, { type: 'plan.reused', projectId, planId: existing.id, versionId: existing.id, directorTaskId, detail: { reason: 'duplicate directorTaskId' } }));
         return { status: 200, body: { ...existing, reused: true } };
       }
     }
@@ -187,10 +270,12 @@ export async function projectApi(method, path, body, deps) {
       toolUsage: Array.isArray(body.toolUsage) ? body.toolUsage.slice(0, 200) : [],
       createdAt: now(), updatedAt: now(),
     };
-    insertVersioned(db, 'plan_versions', record.id, record);
-    appendEvent(db, {
-      type: 'plan.created', projectId, planId: record.id, versionId: record.id,
-      status: record.status, detail: { versionNo: record.versionNo, parentId, directorTaskId, source: record.source },
+    transaction(db, () => {
+      insertVersioned(db, 'plan_versions', record.id, record);
+      appendEvent(db, {
+        type: 'plan.created', projectId, planId: record.id, versionId: record.id,
+        status: record.status, detail: { versionNo: record.versionNo, parentId, directorTaskId, source: record.source },
+      });
     });
     return { status: 201, body: record };
   }
@@ -216,9 +301,7 @@ export async function projectApi(method, path, body, deps) {
       }
       if (body.reviewNotes !== undefined) next.reviewNotes = String(body.reviewNotes).slice(0, 5000);
       if (body.jobId !== undefined) {
-        if (body.jobId !== null && (!uuid.test(String(body.jobId)) || !getRecord(db, 'jobs', String(body.jobId)))) {
-          throw fail(400, 'jobId 无效：方案不能引用不存在的任务');
-        }
+        if (body.jobId !== null) validatePlanJobLink(db, plan, String(body.jobId));
         next.jobId = body.jobId;
       }
       // 预演发生在方案保存之后：godot_preview 完成后把真实帧信息回填到同一方案版本。
@@ -226,13 +309,16 @@ export async function projectApi(method, path, body, deps) {
       next.updatedAt = now();
       // 可选乐观锁：调用方传 rev 时，版本不符直接 409，不覆盖并发写入。
       const expectedRev = Number.isInteger(body.rev) ? body.rev : undefined;
-      const rev = saveVersioned(db, 'plan_versions', id, next, expectedRev);
-      if (next.status !== previousStatus) {
-        appendEvent(db, {
-          type: 'plan.status.changed', projectId: plan.projectId, planId: id, versionId: id,
-          status: next.status, actor: 'studio.planApi', detail: { from: previousStatus, to: next.status, rev },
-        });
-      }
+      const rev = transaction(db, () => {
+        const savedRev = saveVersioned(db, 'plan_versions', id, next, expectedRev);
+        if (next.status !== previousStatus) {
+          appendEvent(db, {
+            type: 'plan.status.changed', projectId: plan.projectId, planId: id, versionId: id,
+            status: next.status, actor: 'studio.planApi', detail: { from: previousStatus, to: next.status, rev: savedRev },
+          });
+        }
+        return savedRev;
+      });
       return { status: 200, body: { ...next, rev } };
     }
   }

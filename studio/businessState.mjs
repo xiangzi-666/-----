@@ -143,11 +143,15 @@ export function reviewView(job, artifacts = {}, options = {}) {
   let humanAuthority = 'none';
   let humanNotes = null;
   let humanAt = null;
-  if (opsReview && ['approved', 'rejected'].includes(opsReview.decision)) {
+  const opsBound = opsReview?.bound === true;
+  if (opsReview && ['approved', 'rejected'].includes(opsReview.decision) && opsBound) {
     humanStatus = opsReview.decision;
     humanAuthority = 'ops.w5.confirm';
     humanNotes = opsReview.notes ?? null;
     humanAt = opsReview.decidedAt ?? null;
+  } else if (opsReview && Array.isArray(opsReview.conflicts) && opsReview.conflicts.length) {
+    humanAuthority = 'ops.w5.unbound';
+    for (const item of opsReview.conflicts) conflicts.push(item);
   }
   if (humanAuthority === 'none' && studioReview && REVIEW_HUMAN.includes(studioReview.humanStatus)) {
     humanStatus = studioReview.humanStatus;
@@ -159,24 +163,52 @@ export function reviewView(job, artifacts = {}, options = {}) {
     humanNotes = (humanFile.notes ?? []).map(note => note.text).filter(Boolean).join('\n') || null;
     humanAt = humanFile.reviewed_at ?? null;
   }
-  if (humanAuthority === 'ops.w5.confirm' && studioReview?.humanStatus && studioReview.humanStatus !== humanStatus) {
+  if (humanAuthority === 'ops.w5.confirm' && ['approved', 'rejected'].includes(studioReview?.humanStatus) && studioReview.humanStatus !== humanStatus) {
     conflicts.push(conflict('REVIEW_HUMAN_DIVERGENCE', 'error', '人工终审结论在 ops 与 studio 不一致', { job: job?.id, ops: humanStatus, studio: studioReview.humanStatus }));
   }
   if (humanAuthority === 'ops.w5.confirm' && !studioReview?.humanStatus) {
     conflicts.push(conflict('REVIEW_HUMAN_NOT_MIRRORED', 'warn', '人工终审结论只存在于 ops W5，studio 任务未记录', { job: job?.id, opsTask: opsReview?.taskId ?? null }));
   }
 
+  // 发布门禁：技术、艺术、人工、成片身份必须同时满足；人工通过不能单独发布。
+  const releaseBlockers = [];
+  if (techStatus !== 'pass') releaseBlockers.push('REVIEW_RELEASE_TECH_NOT_PASS');
+  if (artStatus === 'fail') releaseBlockers.push('REVIEW_RELEASE_ART_FAILED');
+  if (humanStatus !== 'approved') releaseBlockers.push('REVIEW_RELEASE_HUMAN_NOT_APPROVED');
+  if (humanAuthority !== 'ops.w5.confirm') releaseBlockers.push('REVIEW_RELEASE_HUMAN_AUTHORITY_NOT_OPS');
+  if (!opsBound) releaseBlockers.push('REVIEW_RELEASE_HUMAN_UNBOUND');
+  if (!artifacts?.final?.exists) releaseBlockers.push('REVIEW_RELEASE_ARTIFACT_MISSING');
+  const releaseEligible = releaseBlockers.length === 0;
+  if (humanStatus === 'approved' && !releaseEligible) {
+    conflicts.push(conflict('REVIEW_HUMAN_APPROVED_NOT_RELEASABLE', 'error',
+      '人工已通过，但技术/艺术/成片身份/审核绑定不满足发布资格，不得视为可发布',
+      { job: job?.id, blockers: releaseBlockers }));
+  }
+  if (artStatus === 'fail' && humanStatus === 'approved') {
+    conflicts.push(conflict('REVIEW_HUMAN_BYPASS_ART_FAILED', 'error', '人工通过不得绕过艺术评审失败', { job: job?.id }));
+  }
+
   let overall = 'pending';
-    if (techStatus === 'fail') overall = 'technical_failed';
-    else if (humanStatus === 'rejected') overall = 'rejected';
-    else if (humanStatus === 'approved') overall = 'approved';
-    else if (techStatus === 'pass') overall = 'human_pending';
+  if (techStatus === 'fail') overall = 'technical_failed';
+  else if (artStatus === 'fail') overall = 'art_failed';
+  else if (humanStatus === 'rejected') overall = 'rejected';
+  else if (humanStatus === 'approved' && releaseEligible) overall = 'approved';
+  else if (humanStatus === 'approved') overall = 'human_approved_not_releasable';
+  else if (techStatus === 'pass') overall = 'human_pending';
 
   return {
     techStatus, techAuthority, techDetail,
     artStatus, artAuthority,
     humanStatus, humanAuthority, humanNotes, humanAt,
     overall,
+    releaseEligible,
+    releaseBlockers,
+    humanEvidence: opsReview ? {
+      taskId: opsReview.taskId ?? null,
+      bound: opsBound,
+      artifact: opsReview.artifact ?? null,
+      decidedAt: opsReview.decidedAt ?? null,
+    } : null,
     verdict: studioReview?.verdict ?? l1?.verdict?.result ?? null,
     gateDecision: studioReview?.gate_decision ?? l1?.verdict?.gate_decision ?? null,
     blocking: studioReview?.blocking ?? (l1?.hard_fail?.items ?? []).map(item => item.basis) ?? [],
@@ -227,8 +259,16 @@ export function jobStatusView(job, artifacts = {}, options = {}) {
       businessStatus = 'failed';
       failureKind = 'technical_review_failed';
       conflicts.push(conflict('JOB_STATUS_REVIEW_CONFLICT', 'error', '任务记录为成功，但技术评审未通过', { job: job?.id }));
-    } else if (review.humanStatus === 'approved') {
+    } else if (review.artStatus === 'fail') {
+      businessStatus = 'failed';
+      failureKind = 'art_review_failed';
+      conflicts.push(conflict('JOB_STATUS_ART_CONFLICT', 'error', '任务记录为成功，但艺术评审失败；人工通过不得覆盖', { job: job?.id }));
+    } else if (review.humanStatus === 'approved' && review.releaseEligible) {
       businessStatus = 'approved';
+    } else if (review.humanStatus === 'approved') {
+      businessStatus = 'needs_review';
+      failureKind = 'review_not_releasable';
+      conflicts.push(conflict('JOB_APPROVED_NOT_RELEASABLE', 'error', '人工已通过，但发布门禁未全部满足，任务仍不可发布', { job: job?.id, blockers: review.releaseBlockers ?? [] }));
     } else if (review.humanStatus === 'rejected') {
       businessStatus = 'rejected';
       failureKind = 'human_rejected';
@@ -244,12 +284,7 @@ export function jobStatusView(job, artifacts = {}, options = {}) {
     conflicts.push(conflict('JOB_STATUS_UNKNOWN', 'error', '任务状态不在已知集合内', { job: job?.id, status }));
   }
 
-  if (status === 'succeeded' && review.techStatus === 'pass' && review.artStatus === 'fail' && businessStatus !== 'approved') {
-    businessStatus = 'failed';
-    failureKind = 'art_review_failed';
-  }
-
-  return { businessStatus, technicalStatus: status, failureKind, resumeFrom, review, conflicts, succeededStages: blockers.succeeded };
+  return { businessStatus, technicalStatus: status, failureKind, resumeFrom, review, conflicts: [...(review.conflicts ?? []), ...conflicts], succeededStages: blockers.succeeded };
 }
 
 /** 创作版本（= 方案版本）状态。 */
@@ -272,37 +307,63 @@ export function versionStatusView(plan, jobs = [], options = {}) {
   return { status, planStatus, jobCount: jobs.length, jobs: jobs.map(job => job.id ?? job.jobId) };
 }
 
-/** 项目状态：主生命周期 + 需要处理的告警分离，避免“有失败任务”覆盖正在生产的项目。 */
+/** 项目状态：只按 active version 聚合；历史版本告警单独保留，不决定当前主状态。 */
 export function projectStatusView(project, data = {}) {
   const scripts = data.scripts ?? [];
   const plans = data.plans ?? [];
   const jobs = data.jobs ?? [];
-  if (project?.archived) return { status: 'archived', alerts: [], nextAction: 'unarchive' };
-  if (!scripts.length) return { status: 'empty', alerts: [], nextAction: 'create_script' };
-  if (!plans.length) {
-    const directing = data.directorTasks?.some(task => ['running', 'queued', 'awaiting_review'].includes(task.state));
-    return { status: directing ? 'directing' : 'scripted', alerts: [], nextAction: directing ? 'wait_or_open_task' : 'submit_director' };
-  }
-  const latest = plans.slice().sort((a, b) => String(b.createdAt ?? '').localeCompare(String(a.createdAt ?? '')))[0];
-  const statuses = jobs.map(job => job.businessStatus ?? job.status);
+  const latest = plans.slice().sort((a, b) =>
+    Number(b.versionNo ?? 0) - Number(a.versionNo ?? 0) || String(b.createdAt ?? '').localeCompare(String(a.createdAt ?? '')))[0] ?? null;
+  const requested = project?.activeVersionId ?? null;
+  const explicit = requested ? plans.find(plan => plan.id === requested) ?? null : null;
+  const active = explicit ?? latest;
+  const activeVersionSource = explicit ? 'project.activeVersionId' : (latest ? 'latest_version_fallback' : 'none');
+  const versionIdOf = job => job.versionId ?? job.input?.planVersionId ?? null;
+  const activeJobs = active ? jobs.filter(job => versionIdOf(job) === active.id) : [];
+  const historyJobs = active ? jobs.filter(job => versionIdOf(job) !== active.id) : jobs;
+  const statuses = activeJobs.map(job => job.businessStatus ?? job.status);
+  const historyStatuses = historyJobs.map(job => job.businessStatus ?? job.status);
   const alerts = [];
+  const historyAlerts = [];
   if (statuses.some(value => ['failed', 'partial'].includes(value))) alerts.push({ kind: 'job_failed_or_partial' });
   if (statuses.some(value => value === 'rejected')) alerts.push({ kind: 'human_rejected' });
   if (statuses.some(value => value === 'cancelled')) alerts.push({ kind: 'job_cancelled' });
+  if (historyStatuses.some(value => ['failed', 'partial'].includes(value))) historyAlerts.push({ kind: 'historical_job_failed_or_partial' });
+  if (historyStatuses.some(value => value === 'rejected')) historyAlerts.push({ kind: 'historical_human_rejected' });
+  if (historyStatuses.some(value => value === 'cancelled')) historyAlerts.push({ kind: 'historical_job_cancelled' });
+
+  const base = {
+    activeVersionId: active?.id ?? null,
+    latestVersionId: latest?.id ?? null,
+    activeVersionSource,
+    activeVersionNo: active?.versionNo ?? null,
+    activeJobId: activeJobs.slice().sort((a, b) => String(b.created ?? '').localeCompare(String(a.created ?? '')))[0]?.jobId ?? null,
+    activeJobIds: activeJobs.map(job => job.jobId ?? job.id).filter(Boolean),
+    historyVersionCount: new Set(historyJobs.map(versionIdOf).filter(Boolean)).size,
+    historyJobCount: historyJobs.length,
+    historyAlerts,
+    releasableArtifacts: data.releasableArtifacts ?? [],
+  };
+  if (project?.archived) return { ...base, status: 'archived', alerts: [], nextAction: 'unarchive' };
+  if (!scripts.length) return { ...base, status: 'empty', alerts: [], nextAction: 'create_script' };
+  if (!plans.length) {
+    const directing = data.directorTasks?.some(task => ['running', 'queued', 'awaiting_review'].includes(task.state));
+    return { ...base, status: directing ? 'directing' : 'scripted', alerts: [], nextAction: directing ? 'wait_or_open_task' : 'submit_director' };
+  }
 
   if (statuses.some(value => value === 'running' || value === 'queued')) {
-    return { status: 'producing', alerts, nextAction: 'watch_job' };
+    return { ...base, status: 'producing', alerts, nextAction: 'watch_job' };
   }
   if (statuses.some(value => value === 'needs_review')) {
-    return { status: 'needs_review', alerts, nextAction: 'open_review' };
+    return { ...base, status: 'needs_review', alerts, nextAction: 'open_review' };
   }
   if (statuses.some(value => value === 'approved')) {
-    return { status: 'approved_release', alerts, nextAction: 'release' };
+    return { ...base, status: 'approved_release', alerts, nextAction: 'release' };
   }
-  if (alerts.length) return { status: 'attention', alerts, nextAction: 'handle_task' };
-  if (latest?.status === 'approved') return { status: 'approved', alerts, nextAction: 'start_production' };
-  if (latest?.status === 'revised') return { status: 'plan_review', alerts, nextAction: 'revise_plan' };
-  return { status: 'plan_review', alerts, nextAction: 'confirm_plan' };
+  if (alerts.length) return { ...base, status: 'attention', alerts, nextAction: 'handle_task' };
+  if (active?.status === 'approved') return { ...base, status: 'approved', alerts, nextAction: 'start_production' };
+  if (active?.status === 'revised') return { ...base, status: 'plan_review', alerts, nextAction: 'revise_plan' };
+  return { ...base, status: 'plan_review', alerts, nextAction: 'confirm_plan' };
 }
 
 /** 镜头投影：当前只从方案 DSL 的 timeline 派生，尚未生成镜头级产物（P3 才实现）。 */
@@ -399,6 +460,24 @@ export function planConflicts(plan, ctx = {}) {
   }
   if (plan?.jobId && !(ctx.jobIds ?? new Set()).has(plan.jobId)) {
     conflicts.push(conflict('PLAN_JOB_ID_UNKNOWN', 'error', '方案引用的 jobId 不存在', { planId: plan.id, jobId: plan.jobId }));
+  }
+  const linkedJob = plan?.jobId ? (ctx.jobs ?? []).find(job => job.id === plan.jobId) ?? null : null;
+  if (linkedJob) {
+    const input = linkedJob.input ?? {};
+    if (!input.projectId) {
+      conflicts.push(conflict('PLAN_JOB_UNLINKED', 'error', '方案关联了没有 projectId 的历史孤立任务，只读报冲突，不回写', { planId: plan.id, jobId: plan.jobId }));
+    } else if (plan.projectId && input.projectId !== plan.projectId) {
+      conflicts.push(conflict('PLAN_JOB_PROJECT_MISMATCH', 'error', '方案关联的任务属于另一个项目', { planId: plan.id, jobId: plan.jobId, planProjectId: plan.projectId, jobProjectId: input.projectId }));
+    }
+    if (input.planVersionId && input.planVersionId !== plan.id) {
+      conflicts.push(conflict('PLAN_JOB_VERSION_MISMATCH', 'error', '方案关联的任务引用了另一个方案版本', { planId: plan.id, jobId: plan.jobId, jobPlanId: input.planVersionId }));
+    }
+    if (input.scriptVersionId && plan.scriptVersionId && input.scriptVersionId !== plan.scriptVersionId) {
+      conflicts.push(conflict('PLAN_JOB_SCRIPT_MISMATCH', 'error', '方案与关联任务引用了不同剧本版本', { planId: plan.id, jobId: plan.jobId, planScriptVersionId: plan.scriptVersionId, jobScriptVersionId: input.scriptVersionId }));
+    }
+    if (input.directorTaskId && plan.directorTaskId && input.directorTaskId !== plan.directorTaskId) {
+      conflicts.push(conflict('PLAN_JOB_DIRECTOR_MISMATCH', 'error', '方案与关联任务引用了不同导演任务', { planId: plan.id, jobId: plan.jobId, planDirectorTaskId: plan.directorTaskId, jobDirectorTaskId: input.directorTaskId }));
+    }
   }
   if (plan?.parentId && !(ctx.planIds ?? new Set()).has(plan.parentId)) {
     conflicts.push(conflict('PLAN_PARENT_MISSING', 'error', '方案声明的父版本不存在', { planId: plan.id, parentId: plan.parentId }));

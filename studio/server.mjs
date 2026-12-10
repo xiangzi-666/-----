@@ -8,7 +8,7 @@ import { promisify } from 'node:util';
 import { setTimeout as delay } from 'node:timers/promises';
 import { chat, createPipeline, request } from './pipeline.mjs';
 import { stages } from './workflow.mjs';
-import { openDatabase, tableCounts, createSealer, fail, getRecord, listRecords, appendEvent, insertVersioned, saveVersioned, listStateEvents } from './db.mjs';
+import { openDatabase, tableCounts, createSealer, fail, getRecord, listRecords, appendEvent, insertVersioned, saveVersioned, listStateEvents, transaction, armEventWriteFailure } from './db.mjs';
 import { modelApi, resolveAgentConfig, recordUsage, freezeModelSnapshot } from './models.mjs';
 import { projectApi, productionPlanInput } from './projects.mjs';
 import { directorApi } from './directorClient.mjs';
@@ -72,6 +72,15 @@ function store(job, expectedRev) {
   return rev;
 }
 
+/** 状态写入与事件追加必须在同一 SQLite 事务提交；失败一起回滚，不留下“状态已变但无事件”。 */
+function commitJob(job, expectedRev, events = []) {
+  return transaction(db, () => {
+    const rev = store(job, expectedRev);
+    for (const event of events) appendEvent(db, typeof event === 'function' ? event(rev) : event);
+    return rev;
+  });
+}
+
 /**
  * 读修复：queued/running 长时间没有推进 → interrupted。
  * 只在“读”入口显式调用；CAS 失败说明另一写入刚发生，重新读取返回最新值，不覆盖。
@@ -85,13 +94,12 @@ function reapStalled(job) {
   job.error = 'n8n 长时间没有推进任务，已保留完成步骤';
   for (const stage of Object.values(job.stages ?? {})) if (stage?.status === 'running') stage.status = 'interrupted';
   try {
-    store(job);
-    appendEvent(db, {
+    commitJob(job, job.rev, [{
       type: 'job.interrupted', projectId: job.input?.projectId ?? null, planId: job.input?.planVersionId ?? null,
       versionId: job.input?.planVersionId ?? null, jobId: job.id, executionId: job.execution ?? null,
       status: job.status, errorCode: 'STALE_EXECUTION', actor: 'studio.reaper',
       detail: { reason: 'idle_timeout', previousStatus: previous, allowanceMs: allowance },
-    });
+    }]);
     return job;
   } catch (error) {
     if (error.code === 'STATE_CONFLICT') return readJob(job.id);
@@ -122,20 +130,18 @@ function errorText(error, job) {
 
 const active = new Map();
 let gpuOwner = null;
-for (const row of db.prepare('SELECT id FROM jobs').all()) {
-  const job = readJob(row.id);
+for (const row of db.prepare('SELECT id FROM jobs').all()) {  const job = readJob(row.id);
   if (!['running', 'queued'].includes(job.status)) continue;
   const previous = job.status;
   job.status = 'interrupted';
   for (const stage of Object.values(job.stages ?? {})) if (stage.status === 'running') stage.status = 'interrupted';
   job.error = '服务曾重启，已保留完成步骤，可从中断处重跑';
-  store(job);
-  appendEvent(db, {
+  commitJob(job, job.rev, [{
     type: 'job.interrupted', projectId: job.input?.projectId ?? null, planId: job.input?.planVersionId ?? null,
     versionId: job.input?.planVersionId ?? null, jobId: job.id, executionId: job.execution ?? null,
     status: 'interrupted', errorCode: 'SERVICE_RESTART', actor: 'studio.startup',
     detail: { previousStatus: previous },
-  });
+  }]);
 }
 
 const fakePipeline = String(process.env.STUDIO_TEST_PIPELINE ?? '') === 'fake';
@@ -250,18 +256,20 @@ const resources = async (include = 'production') => [
   ...references(),
 ];
 
-async function enqueue(job) {
+async function enqueue(job, extraEvents = []) {
   job.status = 'queued';
   job.error = '';
   job.errorCode = null;
   job.dispatch = randomUUID();
   job.execution = null;
-  store(job);
-  appendEvent(db, {
-    type: 'job.dispatched', projectId: job.input?.projectId ?? null, planId: job.input?.planVersionId ?? null,
-    versionId: job.input?.planVersionId ?? null, jobId: job.id, executionId: null, status: 'queued',
-    detail: { dispatch: job.dispatch, retryCount: job.retryCount ?? 0 },
-  });
+  commitJob(job, job.rev, [
+    ...extraEvents,
+    {
+      type: 'job.dispatched', projectId: job.input?.projectId ?? null, planId: job.input?.planVersionId ?? null,
+      versionId: job.input?.planVersionId ?? null, jobId: job.id, executionId: null, status: 'queued',
+      detail: { dispatch: job.dispatch, retryCount: job.retryCount ?? 0, batch: job.batch ?? 1 },
+    },
+  ]);
   try {
     if (!urls.n8n) throw new Error('没有配置 n8n 入口');
     await request(urls.n8n, { data: { id: job.id, dispatch: job.dispatch }, timeout: 12000 });
@@ -271,12 +279,15 @@ async function enqueue(job) {
       current.status = 'failed';
       current.error = `提交给 n8n 失败：${errorText(error)}`;
       current.errorCode = 'N8N_DISPATCH_FAILED';
-      store(current);
-      appendEvent(db, {
-        type: 'job.stage.failed', projectId: current.input?.projectId ?? null, planId: current.input?.planVersionId ?? null,
-        jobId: current.id, executionId: null, stage: null, status: 'failed', errorCode: 'N8N_DISPATCH_FAILED',
-        detail: { phase: 'dispatch', message: current.error },
-      });
+      try {
+        commitJob(current, current.rev, [{
+          type: 'job.stage.failed', projectId: current.input?.projectId ?? null, planId: current.input?.planVersionId ?? null,
+          jobId: current.id, executionId: null, stage: null, status: 'failed', errorCode: 'N8N_DISPATCH_FAILED',
+          detail: { phase: 'dispatch', message: current.error },
+        }]);
+      } catch (writeError) {
+        if (writeError.code !== 'STATE_CONFLICT') throw writeError;
+      }
     }
   }
   return clean(loadJob(job.id));
@@ -387,7 +398,8 @@ async function createJob(id, input, parent) {
       };
     }
   }
-  const job = { id, input: value, config, status: 'queued', created: new Date().toISOString(), stages: {}, notes: [] };
+  const job = { id, input: value, config, status: 'queued', created: new Date().toISOString(), stages: {}, notes: [],
+    batch: 1, finalArtifact: null, artifactHistory: [], reviewHistory: [] };
   const directory = join(runtime, 'jobs', id);
   if (parent && parent.stages.render?.status !== 'succeeded') throw fail(409, '原任务需要先完成渲染');
   await mkdir(directory);
@@ -411,6 +423,38 @@ async function createJob(id, input, parent) {
   return enqueue(job);
 }
 
+async function artifactIdentity(job, { attempt = null, executionId = null, batch = null } = {}) {
+  const path = join(runtime, 'video', 'videos', `${job.id}.mp4`);
+  const details = await stat(path).catch(() => null);
+  if (!details?.isFile() || details.size <= 0) return null;
+  const digest = await new Promise((resolve, reject) => {
+    const hash = createHash('sha256');
+    createReadStream(path).on('error', reject).on('data', chunk => hash.update(chunk)).on('end', () => resolve(hash.digest('hex')));
+  });
+  return {
+    path: `video/videos/${job.id}.mp4`,
+    bytes: details.size,
+    mtime: details.mtime.toISOString(),
+    sha256: digest,
+    capturedAt: new Date().toISOString(),
+    batch: batch ?? job.batch ?? 1,
+    attempt,
+    executionId,
+  };
+}
+
+async function archiveFinalArtifact(job) {
+  const identity = await artifactIdentity(job, { attempt: job.stages?.compose?.attempt ?? null, executionId: job.execution ?? null, batch: job.batch ?? 1 });
+  if (!identity) return null;
+  const historyDir = join(runtime, 'video', 'history');
+  await mkdir(historyDir, { recursive: true });
+  const target = join(historyDir, `${job.id}-batch${identity.batch}-${identity.sha256.slice(0, 12)}.mp4`);
+  await copyFile(join(runtime, identity.path), target).catch(async error => {
+    if (error.code !== 'EEXIST') throw error;
+  });
+  return { ...identity, archivedPath: `video/history/${target.split(/[\\/]/).at(-1)}`, archivedAt: new Date().toISOString() };
+}
+
 async function stage(name, input) {
   const job = readJob(input.id);
   if (!job.dispatch || input.dispatch !== job.dispatch) {
@@ -421,8 +465,47 @@ async function stage(name, input) {
     });
     throw fail(409, '此执行批次已失效');
   }
-  if (job.stages[name]?.status === 'succeeded') {
-    // 重复回调是幂等的：记录事件后直接返回，不再执行业务函数，也不重复覆盖结果。
+  const storedExecution = job.stages[name]?.executionId ?? null;
+  const stageAlreadySucceeded = job.stages[name]?.status === 'succeeded';
+  // 重试后 n8n 会带新 executionId 重放已完成阶段；dispatch 已换新且任务回到 queued，
+  // 这是合法复用，不是迟到的旧回调。旧 dispatch 的回调仍会在上面被拒绝。
+  const retryReuse = stageAlreadySucceeded && job.status === 'queued' && !job.execution
+    && input.execution && storedExecution && input.execution !== storedExecution;
+  const newBatchStart = job.status === 'queued' && !job.execution && Boolean(input.execution);
+  const executionMismatch = Boolean(
+    (job.execution && input.execution && input.execution !== job.execution)
+    || (storedExecution && input.execution && input.execution !== storedExecution)
+    || (storedExecution && !input.execution)
+  );
+  if (executionMismatch && !retryReuse && !newBatchStart) {
+    appendEvent(db, {
+      type: 'job.stage.discarded_late', projectId: job.input?.projectId ?? null, planId: job.input?.planVersionId ?? null,
+      jobId: job.id, executionId: input.execution ?? null, stage: name, status: 'discarded', errorCode: 'STALE_EXECUTION',
+      detail: { reason: 'executionId 与当前批次不一致', currentExecution: job.execution ?? null, stageExecution: storedExecution },
+    });
+    throw fail(409, '此执行批次已失效');
+  }
+  if (stageAlreadySucceeded) {
+    if (['cancelled', 'failed', 'interrupted'].includes(job.status)) {
+      appendEvent(db, {
+        type: 'job.stage.discarded_late', projectId: job.input?.projectId ?? null, planId: job.input?.planVersionId ?? null,
+        jobId: job.id, executionId: input.execution ?? null, stage: name, status: 'discarded', errorCode: 'LATE_AFTER_TERMINAL',
+        detail: { reason: '任务已终止', jobStatus: job.status },
+      });
+      throw fail(409, '任务已终止，迟到的重复回调已丢弃');
+    }
+    if (retryReuse) {
+      // 阶段记录归入新批次，attempts 里仍保留旧执行历史。
+      job.stages[name] = { ...job.stages[name], executionId: input.execution };
+      commitJob(job, job.rev, [{
+        type: 'job.stage.reused', projectId: job.input?.projectId ?? null, planId: job.input?.planVersionId ?? null,
+        jobId: job.id, executionId: input.execution, stage: name,
+        attempt: job.stages[name].attempt ?? null, status: 'succeeded',
+        detail: { reason: 'retry_reuse', previousExecution: storedExecution, batch: job.batch ?? 1 },
+      }]);
+      return { reused: true, stage: name, status: 'succeeded' };
+    }
+    // 同一 dispatch + 同一 executionId 的重复回调：记录事件后直接返回，不再执行业务函数或覆盖结果。
     appendEvent(db, {
       type: 'job.stage.reused', projectId: job.input?.projectId ?? null, planId: job.input?.planVersionId ?? null,
       jobId: job.id, executionId: input.execution ?? job.execution ?? null, stage: name,
@@ -430,7 +513,7 @@ async function stage(name, input) {
     });
     return { reused: true, stage: name, status: 'succeeded' };
   }
-  if (!['queued', 'running'].includes(job.status) || active.has(job.id) || (job.execution && job.execution !== input.execution)) {
+  if (!['queued', 'running'].includes(job.status) || active.has(job.id)) {
     throw fail(409, '此任务无法开始该步骤');
   }
   const previous = stages[stages.indexOf(name) - 1];
@@ -445,12 +528,11 @@ async function stage(name, input) {
   const attempts = [...(Array.isArray(prior.attempts) ? prior.attempts : []),
     { attempt, status: 'running', started, executionId: input.execution ?? null }].slice(-20);
   job.stages[name] = { status: 'running', started, attempt, executionId: input.execution ?? null, attempts };
-  store(job);
-  appendEvent(db, {
+  commitJob(job, job.rev, [{
     type: 'job.stage.started', projectId: job.input?.projectId ?? null, planId: job.input?.planVersionId ?? null,
     versionId: job.input?.planVersionId ?? null, jobId: job.id, executionId: input.execution ?? null,
     stage: name, attempt, status: 'running', detail: { dispatch: job.dispatch },
-  });
+  }]);
   try {
     if (name === 'render' || (name === 'voice' && job.input.lines.length)) {
       const waitUntil = Date.now() + 120000;
@@ -477,17 +559,11 @@ async function stage(name, input) {
         { attempt, status: 'succeeded', started, ended, executionId: input.execution ?? null }].slice(-20),
     };
     current.stages[name] = stageRecord;
-    if (name === 'direct' || name === 'review') {
-      const agentKey = name === 'direct' ? 'director' : 'reviewer';
-      const stageResult = current.stages[name].result ?? {};
-      recordUsage(db, {
-        jobId: current.id, projectId: current.input?.projectId ?? null, agentKey,
-        modelId: current.config[agentKey]?.modelId ?? null, providerId: current.config[agentKey]?.providerId ?? null,
-        calls: 1, totalTokens: Number.isFinite(stageResult.tokens) ? stageResult.tokens : 0,
-        durationMs: new Date(ended).getTime() - new Date(started).getTime(), status: 'ok',
-      });
+    if (name === 'compose' || name === stages.at(-1)) {
+      const identity = await artifactIdentity(current, { attempt, executionId: input.execution ?? null, batch: current.batch ?? 1 });
+      if (identity) current.finalArtifact = identity;
+      if (name === 'compose' && !identity) throw fail(422, '合成阶段未生成最终成片，不能记录为成功');
     }
-    if (name === stages.at(-1)) current.status = 'succeeded';
     if (name === 'quality') {
       // L1（D）返回的结构化终审结论；没有返回时按“技术未通过”记，不默认放行。
       const verdict = result ?? {};
@@ -505,14 +581,37 @@ async function stage(name, input) {
         humanStatus: current.review?.humanStatus ?? 'pending',
       };
     }
-    store(current, current.rev);
-    appendEvent(db, {
+    if (name === 'direct' || name === 'review') {
+      const agentKey = name === 'direct' ? 'director' : 'reviewer';
+      const stageResult = current.stages[name].result ?? {};
+      const usage = {
+        jobId: current.id, projectId: current.input?.projectId ?? null, agentKey,
+        modelId: current.config[agentKey]?.modelId ?? null, providerId: current.config[agentKey]?.providerId ?? null,
+        calls: 1, totalTokens: Number.isFinite(stageResult.tokens) ? stageResult.tokens : 0,
+        durationMs: new Date(ended).getTime() - new Date(started).getTime(), status: 'ok',
+      };
+      if (name === stages.at(-1)) current.status = 'succeeded';
+      transaction(db, () => {
+        recordUsage(db, usage);
+        const rev = store(current, current.rev);
+        appendEvent(db, {
+          type: name === 'quality' ? 'review.recorded' : 'job.stage.succeeded',
+          projectId: current.input?.projectId ?? null, planId: current.input?.planVersionId ?? null,
+          versionId: current.input?.planVersionId ?? null, jobId: current.id, executionId: input.execution ?? null,
+          stage: name, attempt, status: 'succeeded',
+          detail: name === 'quality' ? { technicalPass: current.review?.technical_pass ?? null, semantic: current.review?.semantic ?? null } : { finalStage: name === stages.at(-1), rev },
+        });
+      });
+      return { ok: true, stage: name, attempt };
+    }
+    if (name === stages.at(-1)) current.status = 'succeeded';
+    commitJob(current, current.rev, [{
       type: name === 'quality' ? 'review.recorded' : 'job.stage.succeeded',
       projectId: current.input?.projectId ?? null, planId: current.input?.planVersionId ?? null,
       versionId: current.input?.planVersionId ?? null, jobId: current.id, executionId: input.execution ?? null,
       stage: name, attempt, status: 'succeeded',
-      detail: name === 'quality' ? { technicalPass: current.review?.technical_pass ?? null, semantic: current.review?.semantic ?? null } : { finalStage: name === stages.at(-1) },
-    });
+      detail: name === 'quality' ? { technicalPass: current.review?.technical_pass ?? null, semantic: current.review?.semantic ?? null } : { finalStage: name === stages.at(-1), finalArtifactSha256: current.finalArtifact?.sha256 ?? null },
+    }]);
     return { ok: true, stage: name, attempt };
   } catch (error) {
     const current = readJob(job.id);
@@ -536,7 +635,14 @@ async function stage(name, input) {
     // 终审失败也保留结构化结论（拦截项/报告路径），失败态页面据此显示原因，不必去翻文件。
     if (error.review) current.review = error.review;
     try {
-      store(current, current.rev);
+      transaction(db, () => {
+        store(current, current.rev);
+        appendEvent(db, {
+          type: 'job.stage.failed', projectId: current.input?.projectId ?? null, planId: current.input?.planVersionId ?? null,
+          jobId: current.id, executionId: input.execution ?? null, stage: name, attempt, status: 'failed',
+          errorCode: current.errorCode, detail: { message: current.error.slice(0, 800) },
+        });
+      });
     } catch (conflictError) {
       if (conflictError.code !== 'STATE_CONFLICT') throw conflictError;
       // 取消与失败并发：以取消为准，失败结果丢弃。
@@ -548,11 +654,6 @@ async function stage(name, input) {
       }
       throw conflictError;
     }
-    appendEvent(db, {
-      type: 'job.stage.failed', projectId: current.input?.projectId ?? null, planId: current.input?.planVersionId ?? null,
-      jobId: current.id, executionId: input.execution ?? null, stage: name, attempt, status: 'failed',
-      errorCode: current.errorCode, detail: { message: current.error.slice(0, 800) },
-    });
     throw fail(error.status ?? 422, current.error);
   } finally {
     if (gpuOwner === job.id) gpuOwner = null;
@@ -595,6 +696,11 @@ async function handle(requestIn, response) {
     const supplied = Buffer.from(requestIn.headers['x-studio-key'] ?? '');
     const expected = Buffer.from(key);
     if (supplied.length !== expected.length || !timingSafeEqual(supplied, expected)) throw fail(401, '执行密钥无效');
+    if (path === '/internal/test/fail-next-event') {
+      if (!fakePipeline && process.env.STUDIO_TEST_HOOKS !== '1') throw fail(404, '测试钩子未启用');
+      armEventWriteFailure();
+      return reply({ armed: true });
+    }
     // 调度器取导演模型绑定：只返回一次解析后的配置，密钥不出现在任务记录与日志里。
     if (path === '/internal/agents/director-config') {
       if (method !== 'POST') throw fail(405, '仅支持 POST');
@@ -803,38 +909,53 @@ async function handle(requestIn, response) {
       // 取消要立刻释放执行资源：中止本任务的控制器、归还显卡占用，后续排队任务才能在本轮被调度（UI-04）。
       active.get(id)?.abort();
       if (ownedGpu) gpuOwner = null;
-      store(job, job.rev);
-      appendEvent(db, {
+      commitJob(job, job.rev, [{
         type: 'job.cancelled', projectId: job.input?.projectId ?? null, planId: job.input?.planVersionId ?? null,
         versionId: job.input?.planVersionId ?? null, jobId: job.id, executionId: job.execution ?? null,
         stage: runningStage, status: 'cancelled', actor: 'studio.workbench',
         detail: { release: { gpu: ownedGpu, stage: runningStage, controller: active.has(id) }, completedStages: Object.entries(job.stages ?? {}).filter(([, value]) => value?.status === 'succeeded').map(([name]) => name) },
-      });
+      }]);
       return reply({ ...clean(job), release: { gpu: ownedGpu, stage: runningStage, controller: active.has(id) } });
     }
     if (method === 'POST' && action === 'retry') {
       if (!['failed', 'interrupted', 'cancelled'].includes(job.status) || active.has(id)) throw fail(409, '当前任务无法重试');
       const { latest } = payload;
       const retriedFrom = job.status;
+      // 先把旧成片复制到 history，并保留旧评审/旧指纹；新批次不得复用旧审核结论。
+      const archived = await archiveFinalArtifact(job);
+      const previousReview = job.review ? { ...job.review, archivedAt: new Date().toISOString(), batch: job.batch ?? 1 } : null;
+      const previousFinal = archived ?? (job.finalArtifact ? { ...job.finalArtifact, archivedPath: null } : null);
       job.statusHistory = [...(Array.isArray(job.statusHistory) ? job.statusHistory : []),
         { status: job.status, at: new Date().toISOString(), error: job.error ?? '', execution: job.execution ?? null, event: 'retry' }].slice(-50);
       job.retryCount = (Number.isInteger(job.retryCount) ? job.retryCount : 0) + 1;
+      job.batch = (Number.isInteger(job.batch) ? job.batch : 1) + 1;
       job.cancelledAt = null;
+      job.reviewHistory = [...(Array.isArray(job.reviewHistory) ? job.reviewHistory : []), ...(previousReview ? [previousReview] : [])].slice(-20);
+      job.artifactHistory = [...(Array.isArray(job.artifactHistory) ? job.artifactHistory : []), ...(previousFinal ? [previousFinal] : [])].slice(-20);
+      job.finalArtifact = null;
       // 技术评审结论随质量阶段重建；未完成质量阶段时清空旧结论，避免重试后仍显示上一次失败/通过。
-      if (job.stages.quality?.status !== 'succeeded') delete job.review;
+      delete job.review;
       if (latest) {
         for (const [step, name] of [['direct', 'director'], ['review', 'reviewer'], ['voice', 'voice']]) {
           if (job.stages[step]?.status !== 'succeeded') job.config[name] = getSetting(name);
         }
       }
-      // 重试沿用同一 jobId（工作台当前详情页依赖它），但保留 statusHistory / stage.attempts / state_events 三层历史。
-      appendEvent(db, {
+      // 若 compose 已成功，成片文件仍是本批次输入；重新采集本批次身份，但不继承旧人工结论。
+      if (job.stages.compose?.status === 'succeeded') {
+        const identity = await artifactIdentity(job, {
+          attempt: job.stages.compose.attempt ?? null,
+          executionId: job.stages.compose.executionId ?? job.execution ?? null,
+          batch: job.batch,
+        });
+        if (identity) job.finalArtifact = identity;
+      }
+      // 重试沿用同一 jobId（工作台当前详情页依赖它），但保留 statusHistory / stage.attempts / state_events / reviewHistory / artifactHistory 多层历史。
+      return reply(await enqueue(job, [{
         type: 'job.retry.requested', projectId: job.input?.projectId ?? null, planId: job.input?.planVersionId ?? null,
         versionId: job.input?.planVersionId ?? null, jobId: job.id, executionId: job.execution ?? null,
         status: 'queued', actor: 'studio.workbench',
-        detail: { fromStatus: retriedFrom, latestModel: Boolean(latest), retryCount: job.retryCount, succeededStages: Object.entries(job.stages ?? {}).filter(([, value]) => value?.status === 'succeeded').map(([name]) => name) },
-      });
-      return reply(await enqueue(job));
+        detail: { fromStatus: retriedFrom, latestModel: Boolean(latest), retryCount: job.retryCount, batch: job.batch, archived: archived?.archivedPath ?? null, succeededStages: Object.entries(job.stages ?? {}).filter(([, value]) => value?.status === 'succeeded').map(([name]) => name) },
+      }]));
     }
     if (method === 'POST' && action === 'revise') return reply(await start(payload, job), 202);
     if (method === 'POST' && action === 'notes') {
@@ -843,9 +964,8 @@ async function handle(requestIn, response) {
       if (!text) throw fail(400, '请填写审片意见');
       job.notes = Array.isArray(job.notes) ? job.notes : [];
       job.notes.push({ text, at: String(input.at ?? '').slice(0, 40), created: new Date().toISOString() });
-      store(job, job.rev);
-      appendEvent(db, { type: 'review.note', projectId: job.input?.projectId ?? null, planId: job.input?.planVersionId ?? null,
-        jobId: job.id, status: job.status, actor: 'studio.workbench', detail: { text: text.slice(0, 500) } });
+      commitJob(job, job.rev, [{ type: 'review.note', projectId: job.input?.projectId ?? null, planId: job.input?.planVersionId ?? null,
+        jobId: job.id, status: job.status, actor: 'studio.workbench', detail: { text: text.slice(0, 500) } }]);
       return reply(clean(job));
     }
     if (['GET', 'HEAD'].includes(method) && action === 'files') {
