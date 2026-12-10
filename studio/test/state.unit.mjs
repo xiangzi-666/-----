@@ -288,6 +288,7 @@ test('方案关联：导演任务冲突拒绝，合法关联通过', () => {
     db = openDatabase(dir);
     const target = { id: '11111111-1111-1111-1111-111111111111', projectId: 'project-1', scriptVersionId: 'script-1', directorTaskId: 'task-1' };
     insertVersioned(db, 'plan_versions', target.id, target);
+    assert.throws(() => validatePlanJobLink(db, target, '33333333-3333-3333-3333-333333333333'), error => error.code === 'PLAN_JOB_NOT_FOUND');
     const job = { id: '22222222-2222-2222-2222-222222222222', input: { projectId: 'project-1', planVersionId: '11111111-1111-1111-1111-111111111111', scriptVersionId: 'script-1', directorTaskId: 'task-2' } };
     insertVersioned(db, 'jobs', job.id, job);
     assert.throws(() => validatePlanJobLink(db, target, job.id), error => error.code === 'PLAN_JOB_DIRECTOR_MISMATCH');
