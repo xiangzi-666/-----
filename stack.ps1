@@ -579,8 +579,15 @@ function Invoke-Ports {
 }
 
 function Invoke-Test {
-    $nodeTests = @(Get-ChildItem -LiteralPath $CodeRoot -Recurse -File -Filter '*.test.mjs' -ErrorAction SilentlyContinue | Where-Object { $_.FullName -notmatch '[\\/]\.git[\\/]' } | Select-Object -ExpandProperty FullName)
-    $pythonTests = @(Get-ChildItem -LiteralPath $CodeRoot -Recurse -File -Filter 'test_*.py' -ErrorAction SilentlyContinue | Where-Object { $_.FullName -notmatch '[\\/]\.git[\\/]' } | Select-Object -ExpandProperty FullName)
+    # 回归只测当前工作树；当前根下的 .worktrees 是其他任务，递归扫描会共享 runtime 互相污染。
+    $nodeTests = @(Get-ChildItem -LiteralPath $CodeRoot -Recurse -File -Filter '*.test.mjs' -ErrorAction SilentlyContinue | Where-Object {
+        $relative = $_.FullName.Substring($CodeRoot.Length)
+        $relative -notmatch '^[\\/]\.(git|worktrees)[\\/]' -and $relative -notmatch '^[\\/]node_modules[\\/]'
+    } | Select-Object -ExpandProperty FullName)
+    $pythonTests = @(Get-ChildItem -LiteralPath $CodeRoot -Recurse -File -Filter 'test_*.py' -ErrorAction SilentlyContinue | Where-Object {
+        $relative = $_.FullName.Substring($CodeRoot.Length)
+        $relative -notmatch '^[\\/]\.(git|worktrees)[\\/]' -and $relative -notmatch '^[\\/](node_modules|site-packages)[\\/]'
+    } | Select-Object -ExpandProperty FullName)
     & $NodeExe --test @nodeTests
     $nodeExit = $LASTEXITCODE
     $pythonExe = 'E:/AnimationLab/.venv-contracts/Scripts/python.exe'
