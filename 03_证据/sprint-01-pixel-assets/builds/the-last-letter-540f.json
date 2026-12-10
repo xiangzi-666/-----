@@ -1,0 +1,701 @@
+{
+  "ir": "production-ir/1",
+  "ir_version": 1,
+  "project": {
+    "id": "the-last-letter-540f",
+    "title": "最后一封信 · Sprint 01 共同测试剧本（室外院落段，540 帧 / 18 秒）",
+    "fps": 30,
+    "canvas": {
+      "width": 320,
+      "height": 180
+    },
+    "frame_count": 540,
+    "duration_ms": 18000
+  },
+  "provenance": {
+    "source_kind": "manual",
+    "source": {
+      "path": "E:\\AnimationLab\\tools\\ir-runtime\\specs\\the-last-letter.spec.json",
+      "sha256": "fa624b747b2180f84c397f79327bd3573d455cf9899cc69f6d7999b77e2817ef"
+    },
+    "compiler": {
+      "name": "ir-authoring-tool",
+      "version": "1.0.0"
+    },
+    "warnings": []
+  },
+  "assets": [
+    {
+      "ref": "scene/courtyard_day@1",
+      "kind": "scene",
+      "version": 1,
+      "descriptor": {
+        "path": "E:\\AnimationLab\\assets\\descriptors\\scene\\courtyard_day@1.json",
+        "sha256": "f39ef8af0f1bfcf0a8956702549360b501950055aaa297828dcb8010f45ed909"
+      },
+      "clip": {
+        "sheet_png": "res://assets/delivered/scene/courtyard_day/v1/courtyard_day_sheet.png",
+        "sheet_json": "res://assets/delivered/scene/courtyard_day/v1/courtyard_day_sheet.json"
+      }
+    },
+    {
+      "ref": "character/postman_eli@1",
+      "kind": "character",
+      "version": 1,
+      "descriptor": {
+        "path": "E:\\AnimationLab\\assets\\descriptors\\character\\postman_eli@1.json",
+        "sha256": "0d986d44f1c0a26c13b482532d099f4d1216f67ab72ec6e7d48d48048a415506"
+      }
+    },
+    {
+      "ref": "character/grandma_mira@1",
+      "kind": "character",
+      "version": 1,
+      "descriptor": {
+        "path": "E:\\AnimationLab\\assets\\descriptors\\character\\grandma_mira@1.json",
+        "sha256": "8dca17e250f9e3277914ba849ee5e9c7eebdeae41fdf6931fb1bd2446799283b"
+      }
+    },
+    {
+      "ref": "prop/letter_env@1",
+      "kind": "prop",
+      "version": 1,
+      "descriptor": {
+        "path": "E:\\AnimationLab\\assets\\descriptors\\prop\\letter_env@1.json",
+        "sha256": "c344496d7cdf04395da13fd1ab41727b6cbb401e232c6fb02b5be508e126e683"
+      },
+      "clip": {
+        "sheet_png": "res://assets/delivered/prop/letter_env/v1/letter_env_sheet.png",
+        "sheet_json": "res://assets/delivered/prop/letter_env/v1/letter_env_sheet.json"
+      }
+    },
+    {
+      "ref": "prop/wood_crate@1",
+      "kind": "prop",
+      "version": 1,
+      "descriptor": {
+        "path": "E:\\AnimationLab\\assets\\descriptors\\prop\\wood_crate@1.json",
+        "sha256": "91c3b9ae7c9d3c0e1ed2d73d3f151d35cb70ee7e636e98de817ce9afdd202028"
+      },
+      "clip": {
+        "sheet_png": "res://assets/delivered/prop/wood_crate/v1/wood_crate_sheet.png",
+        "sheet_json": "res://assets/delivered/prop/wood_crate/v1/wood_crate_sheet.json"
+      }
+    },
+    {
+      "ref": "prop/signpost_wood@1",
+      "kind": "prop",
+      "version": 1,
+      "descriptor": {
+        "path": "E:\\AnimationLab\\assets\\descriptors\\prop\\signpost_wood@1.json",
+        "sha256": "32d4c1d9bff4b8ae20b513efa77bd47c930aa0d14699498b57df8b37d16fb477"
+      },
+      "clip": {
+        "sheet_png": "res://assets/delivered/prop/signpost_wood/v1/signpost_wood_sheet.png",
+        "sheet_json": "res://assets/delivered/prop/signpost_wood/v1/signpost_wood_sheet.json"
+      }
+    }
+  ],
+  "scenes": [
+    {
+      "id": "courtyard-day",
+      "stage": {
+        "width": 320,
+        "height": 180
+      },
+      "ground_y": 139,
+      "walk_bounds": {
+        "left": 8,
+        "right": 288
+      },
+      "obstacles": [
+        {
+          "id": "fence_left",
+          "rect": [
+            0,
+            112,
+            58,
+            139
+          ],
+          "blocking": true
+        },
+        {
+          "id": "tree_trunk",
+          "rect": [
+            72,
+            96,
+            86,
+            139
+          ],
+          "blocking": true
+        },
+        {
+          "id": "mailbox",
+          "rect": [
+            292,
+            94,
+            312,
+            139
+          ],
+          "blocking": true
+        },
+        {
+          "id": "fence_right",
+          "rect": [
+            294,
+            108,
+            319,
+            139
+          ],
+          "blocking": true
+        }
+      ],
+      "backdrop": {
+        "color": "#4e7c3e",
+        "asset_ref": "scene/courtyard_day@1"
+      },
+      "actors": [
+        {
+          "id": "mailer",
+          "asset_ref": "character/postman_eli@1",
+          "position": {
+            "x": 30,
+            "y": 139
+          },
+          "facing": "right",
+          "initial_action": "idle",
+          "z_index": 1,
+          "foot_anchor": {
+            "x": 16,
+            "y": 31
+          }
+        },
+        {
+          "id": "mira",
+          "asset_ref": "character/grandma_mira@1",
+          "position": {
+            "x": 240,
+            "y": 139
+          },
+          "facing": "left",
+          "initial_action": "wait",
+          "z_index": 1,
+          "foot_anchor": {
+            "x": 16,
+            "y": 31
+          }
+        }
+      ],
+      "props": [
+        {
+          "id": "letter",
+          "asset_ref": "prop/letter_env@1",
+          "position": {
+            "x": 224,
+            "y": 125
+          },
+          "facing": "right",
+          "initial_state": "idle",
+          "z_index": 0
+        },
+        {
+          "id": "crate",
+          "asset_ref": "prop/wood_crate@1",
+          "position": {
+            "x": 224,
+            "y": 139
+          },
+          "facing": "right",
+          "initial_state": "idle",
+          "z_index": 0
+        },
+        {
+          "id": "signpost",
+          "asset_ref": "prop/signpost_wood@1",
+          "position": {
+            "x": 100,
+            "y": 139
+          },
+          "facing": "right",
+          "initial_state": "idle",
+          "z_index": 0
+        }
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "id": "shot-01",
+      "scene_id": "courtyard-day",
+      "start_frame": 0,
+      "end_frame": 540,
+      "intent": "米拉奶奶在院中眺望等待 → 邮差伊莱从左侧入场走向她 → 弯腰递信（第310帧接触，信件转 in_hand）→ 奶奶作出惊喜反应（react）→ 信件转 read → 广角镜头收尾",
+      "camera": {
+        "cues": [
+          {
+            "id": "cam-fixed-a",
+            "start_frame": 0,
+            "duration_frames": 60,
+            "mode": "fixed",
+            "position": {
+              "x": 160,
+              "y": 90
+            },
+            "zoom": 1
+          },
+          {
+            "id": "cam-follow-a",
+            "start_frame": 60,
+            "duration_frames": 236,
+            "mode": "follow",
+            "target": "mailer",
+            "offset": {
+              "x": 0,
+              "y": -29
+            },
+            "clamp": {
+              "x": [
+                80,
+                260
+              ],
+              "y": [
+                45,
+                135
+              ]
+            },
+            "zoom": 2
+          },
+          {
+            "id": "cam-close-a",
+            "start_frame": 296,
+            "duration_frames": 40,
+            "mode": "close_up",
+            "position": {
+              "x": 226,
+              "y": 118
+            },
+            "zoom": 2
+          },
+          {
+            "id": "cam-fixed-b",
+            "start_frame": 336,
+            "duration_frames": 204,
+            "mode": "fixed",
+            "position": {
+              "x": 160,
+              "y": 90
+            },
+            "zoom": 1
+          }
+        ]
+      },
+      "events": [
+        {
+          "id": "letter-in-hand",
+          "kind": "set_state",
+          "subject": "letter",
+          "start_frame": 310,
+          "duration_frames": 0,
+          "end_frame": 310,
+          "source_ref": "the-last-letter.spec.json#props[letter].state_writes[letter-in-hand]",
+          "state": {
+            "fields": [
+              {
+                "field": "state",
+                "value": "in_hand"
+              }
+            ]
+          }
+        },
+        {
+          "id": "letter-read",
+          "kind": "set_state",
+          "subject": "letter",
+          "start_frame": 330,
+          "duration_frames": 0,
+          "end_frame": 330,
+          "source_ref": "the-last-letter.spec.json#props[letter].state_writes[letter-read]",
+          "state": {
+            "fields": [
+              {
+                "field": "state",
+                "value": "read"
+              }
+            ]
+          }
+        },
+        {
+          "id": "walk-in",
+          "kind": "move",
+          "subject": "mailer",
+          "start_frame": 60,
+          "duration_frames": 240,
+          "end_frame": 300,
+          "source_ref": "the-last-letter.spec.json#actors[mailer].moves[walk-in]",
+          "from": {
+            "x": 30,
+            "y": 139
+          },
+          "to": {
+            "x": 214,
+            "y": 139
+          },
+          "facing": "right"
+        },
+        {
+          "id": "deliver-letter",
+          "kind": "interact",
+          "subject": "mailer",
+          "start_frame": 300,
+          "duration_frames": 22,
+          "end_frame": 322,
+          "source_ref": "the-last-letter.spec.json#actors[mailer].interacts[deliver-letter]",
+          "interact": {
+            "prop": "letter",
+            "point": "take",
+            "action_id": "deliver",
+            "contact_frame": 310,
+            "stand_x": 214,
+            "point_world": {
+              "x": 224,
+              "y": 123
+            }
+          }
+        },
+        {
+          "id": "mailer-settle-idle",
+          "kind": "set_state",
+          "subject": "mailer",
+          "start_frame": 322,
+          "duration_frames": 0,
+          "end_frame": 322,
+          "source_ref": "the-last-letter.spec.json#actors[mailer].state_writes[mailer-settle-idle]",
+          "state": {
+            "fields": [
+              {
+                "field": "action",
+                "value": "idle"
+              }
+            ]
+          }
+        },
+        {
+          "id": "mira-settle-idle",
+          "kind": "set_state",
+          "subject": "mira",
+          "start_frame": 330,
+          "duration_frames": 0,
+          "end_frame": 330,
+          "source_ref": "the-last-letter.spec.json#actors[mira].state_writes[mira-settle-idle]",
+          "state": {
+            "fields": [
+              {
+                "field": "action",
+                "value": "idle"
+              }
+            ]
+          }
+        }
+      ],
+      "tracks": [
+        {
+          "subject": "mailer",
+          "kind": "actor",
+          "channels": [
+            {
+              "channel": "motion.x",
+              "keys": [
+                {
+                  "frame": 0,
+                  "value": 30,
+                  "interp": "hold"
+                },
+                {
+                  "frame": 60,
+                  "value": 30,
+                  "interp": "linear"
+                },
+                {
+                  "frame": 300,
+                  "value": 214,
+                  "interp": "hold"
+                },
+                {
+                  "frame": 540,
+                  "value": 214,
+                  "interp": "hold"
+                }
+              ]
+            },
+            {
+              "channel": "motion.y",
+              "keys": [
+                {
+                  "frame": 0,
+                  "value": 139,
+                  "interp": "hold"
+                }
+              ]
+            },
+            {
+              "channel": "action",
+              "keys": [
+                {
+                  "frame": 0,
+                  "value": "idle",
+                  "interp": "step"
+                },
+                {
+                  "frame": 60,
+                  "value": "walk",
+                  "interp": "step"
+                },
+                {
+                  "frame": 300,
+                  "value": "deliver",
+                  "interp": "step"
+                },
+                {
+                  "frame": 322,
+                  "value": "idle",
+                  "interp": "step"
+                },
+                {
+                  "frame": 540,
+                  "value": "idle",
+                  "interp": "step"
+                }
+              ]
+            },
+            {
+              "channel": "facing",
+              "keys": [
+                {
+                  "frame": 0,
+                  "value": "right",
+                  "interp": "step"
+                },
+                {
+                  "frame": 540,
+                  "value": "right",
+                  "interp": "step"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "mira",
+          "kind": "actor",
+          "channels": [
+            {
+              "channel": "motion.x",
+              "keys": [
+                {
+                  "frame": 0,
+                  "value": 240,
+                  "interp": "hold"
+                },
+                {
+                  "frame": 540,
+                  "value": 240,
+                  "interp": "hold"
+                }
+              ]
+            },
+            {
+              "channel": "motion.y",
+              "keys": [
+                {
+                  "frame": 0,
+                  "value": 139,
+                  "interp": "hold"
+                }
+              ]
+            },
+            {
+              "channel": "action",
+              "keys": [
+                {
+                  "frame": 0,
+                  "value": "wait",
+                  "interp": "step"
+                },
+                {
+                  "frame": 310,
+                  "value": "react",
+                  "interp": "step"
+                },
+                {
+                  "frame": 330,
+                  "value": "idle",
+                  "interp": "step"
+                },
+                {
+                  "frame": 540,
+                  "value": "idle",
+                  "interp": "step"
+                }
+              ]
+            },
+            {
+              "channel": "facing",
+              "keys": [
+                {
+                  "frame": 0,
+                  "value": "left",
+                  "interp": "step"
+                },
+                {
+                  "frame": 540,
+                  "value": "left",
+                  "interp": "step"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "letter",
+          "kind": "prop",
+          "channels": [
+            {
+              "channel": "state.state",
+              "keys": [
+                {
+                  "frame": 0,
+                  "value": "idle",
+                  "interp": "step"
+                },
+                {
+                  "frame": 310,
+                  "value": "in_hand",
+                  "interp": "step"
+                },
+                {
+                  "frame": 330,
+                  "value": "read",
+                  "interp": "step"
+                },
+                {
+                  "frame": 540,
+                  "value": "read",
+                  "interp": "step"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "crate",
+          "kind": "prop",
+          "channels": [
+            {
+              "channel": "state.state",
+              "keys": [
+                {
+                  "frame": 0,
+                  "value": "idle",
+                  "interp": "step"
+                },
+                {
+                  "frame": 540,
+                  "value": "idle",
+                  "interp": "step"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "signpost",
+          "kind": "prop",
+          "channels": [
+            {
+              "channel": "state.state",
+              "keys": [
+                {
+                  "frame": 0,
+                  "value": "idle",
+                  "interp": "step"
+                },
+                {
+                  "frame": 540,
+                  "value": "idle",
+                  "interp": "step"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "timeline": {
+    "shot_order": [
+      "shot-01"
+    ],
+    "total_frames": 540
+  },
+  "sync": [
+    {
+      "id": "sync-contact-310",
+      "frame": 310,
+      "kind": "contact",
+      "subjects": [
+        "mailer",
+        "letter"
+      ],
+      "note": "contact_frame = interact.start(300) + deliver.contact_frame(10) = 310"
+    },
+    {
+      "id": "sync-state-310",
+      "frame": 310,
+      "kind": "state",
+      "subjects": [
+        "letter"
+      ],
+      "note": "信件 idle→in_hand 与接触同帧"
+    },
+    {
+      "id": "sync-react-310",
+      "frame": 310,
+      "kind": "beat",
+      "subjects": [
+        "mira"
+      ],
+      "note": "等待者在接触同帧开始 react 惊喜反应"
+    }
+  ],
+  "render": {
+    "renderer": "godot-2d",
+    "engine": {
+      "name": "godot",
+      "version": "4.7.2",
+      "binary": "E:\\AnimationLab\\tools\\Godot\\Godot_v4.7.2-stable_win64_console.exe",
+      "project_path": "E:\\AnimationLab\\projects\\godot-asset-lab"
+    },
+    "spec": {
+      "width": 320,
+      "height": 180,
+      "fps": 30,
+      "frame_range": {
+        "start": 0,
+        "end": 540
+      },
+      "pixel_format": "RGBA8",
+      "texture_filter": "nearest",
+      "scale_mode": "integer"
+    },
+    "output": {
+      "root": "E:\\AnimationLab\\renders\\i3-ir\\the-last-letter-540f",
+      "format": "png",
+      "pattern": "frame%08d.png"
+    },
+    "determinism": {
+      "double_run": true,
+      "compare": "sha256"
+    },
+    "quality_profile": "quality-profile-pixel-animation-v1"
+  }
+}
