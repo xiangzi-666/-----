@@ -1,0 +1,127 @@
+{
+  "schema": "audio-plan/1",
+  "mode": "plan",
+  "timestamp": "2026-12-10T13:17:08.579Z",
+  "checks": [
+    {
+      "name": "dialogue_coverage",
+      "status": "pass",
+      "detail": "3/3 句有字幕，缺 0 句",
+      "metrics": {
+        "lineRatio": 1,
+        "missing": []
+      }
+    },
+    {
+      "name": "speech_subtitle_fit",
+      "status": "pass",
+      "detail": "字幕时长/发声时长 1",
+      "metrics": {
+        "speechRatio": 1,
+        "gaps": [
+          {
+            "line": 0,
+            "start": 0.028,
+            "end": 4.214
+          },
+          {
+            "line": 1,
+            "start": 6.228,
+            "end": 10.13
+          },
+          {
+            "line": 2,
+            "start": 10.64,
+            "end": 14.388
+          }
+        ]
+      }
+    },
+    {
+      "name": "anchor_alignment",
+      "status": "pass",
+      "detail": "3 句台词最大提前量 0.567 秒（上限 0.6）",
+      "metrics": {
+        "early": 0,
+        "overrun": 0,
+        "maxLead": 0.6
+      }
+    },
+    {
+      "name": "non_design_silence",
+      "status": "pending",
+      "detail": "混音轨不直接做静音分析（视频服务只接受视频容器），改在成片阶段用同一服务复检",
+      "metrics": {
+        "threshold": 1.5,
+        "unexpected": null
+      }
+    },
+    {
+      "name": "designed_silence",
+      "status": "skipped",
+      "detail": "本任务没有声明的设计留白",
+      "metrics": {
+        "intervals": []
+      }
+    },
+    {
+      "name": "subtitle_within_video",
+      "status": "pass",
+      "detail": "最后一条字幕结束于 14.76 秒，片长 15 秒",
+      "metrics": {
+        "last": 14.76,
+        "duration": 15
+      }
+    }
+  ],
+  "verdict": "pass",
+  "silence": null,
+  "coverage": {
+    "lines": 3,
+    "cues": 3,
+    "lineRatio": 1,
+    "speechSeconds": 11.836,
+    "cueSeconds": 12.6,
+    "speechRatio": 1,
+    "span": {
+      "start": 0,
+      "end": 14.76
+    },
+    "spanRatio": 0.854,
+    "missing": [],
+    "gaps": [
+      {
+        "line": 0,
+        "start": 0.028,
+        "end": 4.214
+      },
+      {
+        "line": 1,
+        "start": 6.228,
+        "end": 10.13
+      },
+      {
+        "line": 2,
+        "start": 10.64,
+        "end": 14.388
+      }
+    ],
+    "captions": []
+  },
+  "issues": [
+    {
+      "line": 1,
+      "code": "CROSS_SHOT",
+      "shot": "S02",
+      "message": "第 2 句 6.2–10.44 秒跨出镜头 S02 的 6.5–10.733 秒",
+      "severity": "note"
+    },
+    {
+      "line": 2,
+      "code": "CROSS_SHOT",
+      "shot": "S03",
+      "message": "第 3 句 10.64–14.76 秒跨出镜头 S03 的 10.733–15 秒",
+      "severity": "note"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Sprint-2 接口交接清单
 
-> 版本：2026-12-10 · 集成分支 `integ/sprint-02-production`（主仓部署点 `a97ed96` 起，最终以 `git log` 为准）
+> 版本：2026-12-10 · 集成分支 `integ/sprint-02-production`（运行代码部署点 `2e46332`，最终以 `git log` 为准）
 > 适用方：Studio（制作台）、n8n 调度、导演框架、渲染工作器、评审 Runner、视频服务
 
 ## 1. 端口与地址（权威表 `stack/ports.json`）
@@ -97,10 +97,15 @@ plan 模式输入（`POST /api/jobs`，Header `x-studio-request: 1`）：
   "directorInput": { "schema": "director-input/1", "...": "..." },
   "directorModel": "none",
   "script": "第 1 句\n第 2 句\n第 3 句",
+  "starts": [0, 6.2, 10.4],
+  "lineAnchors": ["S01-move-courier", "S02-interact-letter", "S03"],
   "voice": "请用温和、克制的成年男声，语速偏慢，句间留半拍。",
   "outputLayout": "native"
 }
 ```
+
+- `starts`：人工指定每句起播秒数；早于锚点超过 0.6s 会被 voice 阶段拒绝。
+- `lineAnchors`：每句的视觉锚点，取 `binding.event_map` 的事件 id 或 `timeline.shots[].shotId`；`null` 表示该句不绑定锚点。长度不得超过句数。
 
 阶段行为：
 
@@ -123,4 +128,4 @@ plan 模式输入（`POST /api/jobs`，Header `x-studio-request: 1`）：
 - 任一阶段失败：任务 `failed`，`stages.<name>.error` 保留原始错误；不自动重跑、不静默换模型。
 - 重试：`POST /api/jobs/<id>/retry`（失败/中断/取消状态），已成功阶段复用；`latest:true` 才重解析模型绑定。
 - 回滚：主 worktree 回到上一部署点（`git checkout --detach <上一 SHA>`），`stack.ps1 restart studio`；导演回滚到上一 production worktree 提交并重启 `director`。
-- 证据：每次真实渲染写 `evidence/sprint-02/<story>-vN/`，至少含 plan/binding/timeline/ir/compile-report/verify/render-manifest。
+- 证据：每次真实验收写 `evidence/sprint-02/<story>-final/`，至少含 plan/binding/timeline/validation/findings、ir/compile-report/render-manifest/render-verify、audio-plan/audio-audit/subtitles、quality-review/review-l1/review-evidence 与 `artifact.json`。本轮终版：`last-letter-final/`、`rainy-watchshop-final/`。

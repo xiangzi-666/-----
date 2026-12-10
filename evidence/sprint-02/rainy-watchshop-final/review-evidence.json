@@ -1,0 +1,360 @@
+{
+  "schema_version": "review-evidence-index/1.0",
+  "report_id": "3a42cc48-ba97-495d-9ddb-b42296d059b3",
+  "job_id": "bd9a0630-e2dc-3998-f172-bb1f53c760c1",
+  "generated_at": "2026-12-10T13:19:20.988Z",
+  "base_dir": "E:\\抖音流水线\\.studio-runtime\\jobs\\bd9a0630-e2dc-3998-f172-bb1f53c760c1\\review",
+  "items": [
+    {
+      "id": "EV-001",
+      "role": "artifact_video",
+      "layer": 0,
+      "path": "E:\\抖音流水线\\.studio-runtime\\video\\videos\\bd9a0630-e2dc-3998-f172-bb1f53c760c1.mp4",
+      "relative_to": "E:\\抖音流水线\\.studio-runtime\\jobs\\bd9a0630-e2dc-3998-f172-bb1f53c760c1\\review",
+      "sha256": "17cc28bc7e38bc98f0210386a7aa28ac289dba18a373bd37336d1240f709ebaa",
+      "bytes": 400074,
+      "description": "被评成片",
+      "exists": true
+    },
+    {
+      "id": "EV-002",
+      "role": "render_manifest",
+      "layer": 1,
+      "path": "E:\\抖音流水线\\.studio-runtime\\jobs\\bd9a0630-e2dc-3998-f172-bb1f53c760c1\\render-manifest.json",
+      "relative_to": "E:\\抖音流水线\\.studio-runtime\\jobs\\bd9a0630-e2dc-3998-f172-bb1f53c760c1\\review",
+      "sha256": "f49fbf051dc290f0d22c812a96eebbfcc748887e286d63412aa62d5483a737f7",
+      "bytes": 118819,
+      "description": "渲染清单（帧数/帧哈希根）",
+      "exists": true
+    },
+    {
+      "id": "EV-003",
+      "role": "l1_report",
+      "layer": 1,
+      "path": "E:\\抖音流水线\\.studio-runtime\\jobs\\bd9a0630-e2dc-3998-f172-bb1f53c760c1\\review\\l1\\review.json",
+      "relative_to": "E:\\抖音流水线\\.studio-runtime\\jobs\\bd9a0630-e2dc-3998-f172-bb1f53c760c1\\review",
+      "sha256": "8e39a3513c8a3b9849389cd9d2336811460688ca1548f3472629a883fd0566e6",
+      "bytes": 1605,
+      "description": "review-report/1.0.0 原始报告",
+      "exists": true
+    },
+    {
+      "id": "EV-004",
+      "role": "l1_sidecar",
+      "layer": 1,
+      "path": "E:\\抖音流水线\\.studio-runtime\\jobs\\bd9a0630-e2dc-3998-f172-bb1f53c760c1\\review\\l1\\review.sidecar.json",
+      "relative_to": "E:\\抖音流水线\\.studio-runtime\\jobs\\bd9a0630-e2dc-3998-f172-bb1f53c760c1\\review",
+      "sha256": "efc17247dcbb0eee12c8afad419b765d08e4108ba1b3521047cc7c01ad7dab2a",
+      "bytes": 13248,
+      "description": "L1 关联信息与证据路径",
+      "exists": true
+    },
+    {
+      "id": "EV-005",
+      "role": "subtitle_srt",
+      "layer": 1,
+      "path": "E:\\抖音流水线\\.studio-runtime\\jobs\\bd9a0630-e2dc-3998-f172-bb1f53c760c1\\review\\subtitles.srt",
+      "relative_to": "E:\\抖音流水线\\.studio-runtime\\jobs\\bd9a0630-e2dc-3998-f172-bb1f53c760c1\\review",
+      "sha256": "683dcb7c7d9a90a946398fb3c8c58bc8706c207e83c51fa21fa4aff11e0dcf49",
+      "bytes": 200,
+      "description": "烧录/外挂所用字幕",
+      "exists": true
+    },
+    {
+      "id": "EV-006",
+      "role": "semantic_bundle",
+      "layer": 2,
+      "path": "E:\\抖音流水线\\.studio-runtime\\jobs\\bd9a0630-e2dc-3998-f172-bb1f53c760c1\\review\\semantic\\bundle.json",
+      "relative_to": "E:\\抖音流水线\\.studio-runtime\\jobs\\bd9a0630-e2dc-3998-f172-bb1f53c760c1\\review",
+      "sha256": "b6dd073a8a05d08d7e44d8d28ee7663e2a10739e933d222814f618085071736b",
+      "bytes": 4943,
+      "description": "实际模态清单",
+      "exists": true
+    },
+    {
+      "id": "EV-007",
+      "role": "semantic_result",
+      "layer": 2,
+      "path": "E:\\抖音流水线\\.studio-runtime\\jobs\\bd9a0630-e2dc-3998-f172-bb1f53c760c1\\review\\semantic\\semantic-result.json",
+      "relative_to": "E:\\抖音流水线\\.studio-runtime\\jobs\\bd9a0630-e2dc-3998-f172-bb1f53c760c1\\review",
+      "sha256": "ad2345ea6ebff71135dc52813ca1a75b772df8a5741261369f44102b364bbf14",
+      "bytes": 897,
+      "description": "语义评审状态（含受阻原因）",
+      "exists": true
+    },
+    {
+      "id": "EV-008",
+      "role": "quality_report",
+      "layer": 1,
+      "path": "E:\\抖音流水线\\.studio-runtime\\video\\analysis\\review\\75bb515b\\quality-check.json",
+      "relative_to": "E:\\抖音流水线\\.studio-runtime\\jobs\\bd9a0630-e2dc-3998-f172-bb1f53c760c1\\review",
+      "sha256": "4d73c9cde4cf323abf2a04ab53a72dc13bf7b4c7cffef66aff10f19f5b9ae081",
+      "bytes": 4196,
+      "description": "video-service 分析证据",
+      "exists": true
+    },
+    {
+      "id": "EV-009",
+      "role": "scenes_json",
+      "layer": 1,
+      "path": "E:\\抖音流水线\\.studio-runtime\\video\\analysis\\review\\75bb515b\\scenes\\scenes.json",
+      "relative_to": "E:\\抖音流水线\\.studio-runtime\\jobs\\bd9a0630-e2dc-3998-f172-bb1f53c760c1\\review",
+      "sha256": "5c6b67dc2f28cf3d8a57e222795fe8d3d6c541dd6c59722a565177cb171ed949",
+      "bytes": 1138,
+      "description": "video-service 分析证据",
+      "exists": true
+    },
+    {
+      "id": "EV-010",
+      "role": "full_report",
+      "layer": 1,
+      "path": "E:\\抖音流水线\\.studio-runtime\\video\\analysis\\review\\75bb515b\\full\\report.json",
+      "relative_to": "E:\\抖音流水线\\.studio-runtime\\jobs\\bd9a0630-e2dc-3998-f172-bb1f53c760c1\\review",
+      "sha256": "044516582baa8a7cbdc8a32283133eddf72d38c4ea41c6fe425f7b6dc889928f",
+      "bytes": 11915,
+      "description": "video-service 分析证据",
+      "exists": true
+    },
+    {
+      "id": "EV-011",
+      "role": "contact_sheet_full",
+      "layer": 1,
+      "path": "E:\\抖音流水线\\.studio-runtime\\video\\analysis\\review\\75bb515b\\full\\contact-sheets\\contact-sheet.jpg",
+      "relative_to": "E:\\抖音流水线\\.studio-runtime\\jobs\\bd9a0630-e2dc-3998-f172-bb1f53c760c1\\review",
+      "sha256": "e70db8ebf54848a63301256441f3b013e19b9727f92ace87021d5dcd15840608",
+      "bytes": 30919,
+      "description": "video-service 分析证据",
+      "exists": true
+    },
+    {
+      "id": "EV-012",
+      "role": "audio_track",
+      "layer": 1,
+      "path": "E:\\抖音流水线\\.studio-runtime\\video\\analysis\\review\\75bb515b\\full\\audio\\track.wav",
+      "relative_to": "E:\\抖音流水线\\.studio-runtime\\jobs\\bd9a0630-e2dc-3998-f172-bb1f53c760c1\\review",
+      "sha256": "35440131de14a669aa9c19cd146f21138d43f21db48c8ca759b8d99e765deeef",
+      "bytes": 2113614,
+      "description": "video-service 分析证据",
+      "exists": true
+    },
+    {
+      "id": "EV-013",
+      "role": "contact_sheet_keyframes",
+      "layer": 1,
+      "path": "E:\\抖音流水线\\.studio-runtime\\video\\analysis\\review\\75bb515b\\keyframes\\contact-sheets\\contact-sheet-55737d2b.jpg",
+      "relative_to": "E:\\抖音流水线\\.studio-runtime\\jobs\\bd9a0630-e2dc-3998-f172-bb1f53c760c1\\review",
+      "sha256": "2a1be8acdf5c5131619927c26728674a75463c191173be52cb219b4f971d8499",
+      "bytes": 225551,
+      "description": "video-service 分析证据",
+      "exists": true
+    },
+    {
+      "id": "EV-014",
+      "role": "keyframe",
+      "layer": 1,
+      "path": "E:\\抖音流水线\\.studio-runtime\\video\\analysis\\review\\75bb515b\\keyframes\\keyframes\\kf_000_00-00-00.647.png",
+      "relative_to": "E:\\抖音流水线\\.studio-runtime\\jobs\\bd9a0630-e2dc-3998-f172-bb1f53c760c1\\review",
+      "sha256": "8659b6bb3de40b583874f6b053d2a25b34600498dbc21305aab04481a9e0ee76",
+      "bytes": 41084,
+      "description": "video-service 分析证据",
+      "exists": true
+    },
+    {
+      "id": "EV-015",
+      "role": "keyframe",
+      "layer": 1,
+      "path": "E:\\抖音流水线\\.studio-runtime\\video\\analysis\\review\\75bb515b\\keyframes\\keyframes\\kf_001_00-00-01.294.png",
+      "relative_to": "E:\\抖音流水线\\.studio-runtime\\jobs\\bd9a0630-e2dc-3998-f172-bb1f53c760c1\\review",
+      "sha256": "eda49eb9ecda2827f361defdf2ba4b3aecabc1cd35027a57a4cf63ed565e87fe",
+      "bytes": 40988,
+      "description": "video-service 分析证据",
+      "exists": true
+    },
+    {
+      "id": "EV-016",
+      "role": "keyframe",
+      "layer": 1,
+      "path": "E:\\抖音流水线\\.studio-runtime\\video\\analysis\\review\\75bb515b\\keyframes\\keyframes\\kf_002_00-00-01.941.png",
+      "relative_to": "E:\\抖音流水线\\.studio-runtime\\jobs\\bd9a0630-e2dc-3998-f172-bb1f53c760c1\\review",
+      "sha256": "5a7438f51372937aced4d71cb08110464dedd61d44ca7cedd5513b476ec3779b",
+      "bytes": 41132,
+      "description": "video-service 分析证据",
+      "exists": true
+    },
+    {
+      "id": "EV-017",
+      "role": "keyframe",
+      "layer": 1,
+      "path": "E:\\抖音流水线\\.studio-runtime\\video\\analysis\\review\\75bb515b\\keyframes\\keyframes\\kf_003_00-00-02.588.png",
+      "relative_to": "E:\\抖音流水线\\.studio-runtime\\jobs\\bd9a0630-e2dc-3998-f172-bb1f53c760c1\\review",
+      "sha256": "04c646c4d44a2f3f221c45e2d960546b4a53a559954888b1f6d2de116bbfb1f9",
+      "bytes": 40983,
+      "description": "video-service 分析证据",
+      "exists": true
+    },
+    {
+      "id": "EV-018",
+      "role": "keyframe",
+      "layer": 1,
+      "path": "E:\\抖音流水线\\.studio-runtime\\video\\analysis\\review\\75bb515b\\keyframes\\keyframes\\kf_004_00-00-03.235.png",
+      "relative_to": "E:\\抖音流水线\\.studio-runtime\\jobs\\bd9a0630-e2dc-3998-f172-bb1f53c760c1\\review",
+      "sha256": "07eb0b7a3d106dd4699f99f094aabbf3cc3778ac1b404f10a1d9eece90226691",
+      "bytes": 40999,
+      "description": "video-service 分析证据",
+      "exists": true
+    },
+    {
+      "id": "EV-019",
+      "role": "keyframe",
+      "layer": 1,
+      "path": "E:\\抖音流水线\\.studio-runtime\\video\\analysis\\review\\75bb515b\\keyframes\\keyframes\\kf_005_00-00-03.882.png",
+      "relative_to": "E:\\抖音流水线\\.studio-runtime\\jobs\\bd9a0630-e2dc-3998-f172-bb1f53c760c1\\review",
+      "sha256": "ab9a1450bacb766d8ea400b2dd562e4884d0bb472657b44119c5c8f72be37333",
+      "bytes": 23966,
+      "description": "video-service 分析证据",
+      "exists": true
+    },
+    {
+      "id": "EV-020",
+      "role": "keyframe",
+      "layer": 1,
+      "path": "E:\\抖音流水线\\.studio-runtime\\video\\analysis\\review\\75bb515b\\keyframes\\keyframes\\kf_006_00-00-04.529.png",
+      "relative_to": "E:\\抖音流水线\\.studio-runtime\\jobs\\bd9a0630-e2dc-3998-f172-bb1f53c760c1\\review",
+      "sha256": "92e97729d2290574e8b145a926662981638272a0135c437e5d257da1c61376b2",
+      "bytes": 24030,
+      "description": "video-service 分析证据",
+      "exists": true
+    },
+    {
+      "id": "EV-021",
+      "role": "keyframe",
+      "layer": 1,
+      "path": "E:\\抖音流水线\\.studio-runtime\\video\\analysis\\review\\75bb515b\\keyframes\\keyframes\\kf_007_00-00-05.176.png",
+      "relative_to": "E:\\抖音流水线\\.studio-runtime\\jobs\\bd9a0630-e2dc-3998-f172-bb1f53c760c1\\review",
+      "sha256": "61fbc5269e7c27ba942c9d5579c17a10e8ee77296920ea0d784c624855ef29bd",
+      "bytes": 38908,
+      "description": "video-service 分析证据",
+      "exists": true
+    },
+    {
+      "id": "EV-022",
+      "role": "keyframe",
+      "layer": 1,
+      "path": "E:\\抖音流水线\\.studio-runtime\\video\\analysis\\review\\75bb515b\\keyframes\\keyframes\\kf_008_00-00-05.824.png",
+      "relative_to": "E:\\抖音流水线\\.studio-runtime\\jobs\\bd9a0630-e2dc-3998-f172-bb1f53c760c1\\review",
+      "sha256": "07169b299b075a29a26a06f782cbbf50e17859823feb37c83f41ded63c6a320b",
+      "bytes": 38859,
+      "description": "video-service 分析证据",
+      "exists": true
+    },
+    {
+      "id": "EV-023",
+      "role": "keyframe",
+      "layer": 1,
+      "path": "E:\\抖音流水线\\.studio-runtime\\video\\analysis\\review\\75bb515b\\keyframes\\keyframes\\kf_009_00-00-06.471.png",
+      "relative_to": "E:\\抖音流水线\\.studio-runtime\\jobs\\bd9a0630-e2dc-3998-f172-bb1f53c760c1\\review",
+      "sha256": "7fb1e7d84d02a64648c746a5ab7b8b78fd3dbfdb16fcaf8995c95ca93150569d",
+      "bytes": 38944,
+      "description": "video-service 分析证据",
+      "exists": true
+    },
+    {
+      "id": "EV-024",
+      "role": "keyframe",
+      "layer": 1,
+      "path": "E:\\抖音流水线\\.studio-runtime\\video\\analysis\\review\\75bb515b\\keyframes\\keyframes\\kf_010_00-00-07.118.png",
+      "relative_to": "E:\\抖音流水线\\.studio-runtime\\jobs\\bd9a0630-e2dc-3998-f172-bb1f53c760c1\\review",
+      "sha256": "f27bfd2dd63020d569309a1613761d5695dc88b19e0d4dcadfa9ebb756e24071",
+      "bytes": 38831,
+      "description": "video-service 分析证据",
+      "exists": true
+    },
+    {
+      "id": "EV-025",
+      "role": "keyframe",
+      "layer": 1,
+      "path": "E:\\抖音流水线\\.studio-runtime\\video\\analysis\\review\\75bb515b\\keyframes\\keyframes\\kf_011_00-00-07.765.png",
+      "relative_to": "E:\\抖音流水线\\.studio-runtime\\jobs\\bd9a0630-e2dc-3998-f172-bb1f53c760c1\\review",
+      "sha256": "cfbc3410a2f035068c0792442fb7b29121066f83709a354ee415824452796fc5",
+      "bytes": 23458,
+      "description": "video-service 分析证据",
+      "exists": true
+    },
+    {
+      "id": "EV-026",
+      "role": "keyframe",
+      "layer": 1,
+      "path": "E:\\抖音流水线\\.studio-runtime\\video\\analysis\\review\\75bb515b\\keyframes\\keyframes\\kf_012_00-00-08.412.png",
+      "relative_to": "E:\\抖音流水线\\.studio-runtime\\jobs\\bd9a0630-e2dc-3998-f172-bb1f53c760c1\\review",
+      "sha256": "06e0188e85612c50fc5bf89416f1cdf073655d7bdcd88a55226ae9758798bc24",
+      "bytes": 27992,
+      "description": "video-service 分析证据",
+      "exists": true
+    },
+    {
+      "id": "EV-027",
+      "role": "keyframe",
+      "layer": 1,
+      "path": "E:\\抖音流水线\\.studio-runtime\\video\\analysis\\review\\75bb515b\\keyframes\\keyframes\\kf_013_00-00-09.059.png",
+      "relative_to": "E:\\抖音流水线\\.studio-runtime\\jobs\\bd9a0630-e2dc-3998-f172-bb1f53c760c1\\review",
+      "sha256": "d4dbf67656d577a574bf97ad47eb5c4aa983d8ad1a388f1446deb10c18baeaae",
+      "bytes": 27968,
+      "description": "video-service 分析证据",
+      "exists": true
+    },
+    {
+      "id": "EV-028",
+      "role": "keyframe",
+      "layer": 1,
+      "path": "E:\\抖音流水线\\.studio-runtime\\video\\analysis\\review\\75bb515b\\keyframes\\keyframes\\kf_014_00-00-09.706.png",
+      "relative_to": "E:\\抖音流水线\\.studio-runtime\\jobs\\bd9a0630-e2dc-3998-f172-bb1f53c760c1\\review",
+      "sha256": "597b56856dd6eedc1db58e61475bf6e502fe7551f2e2a570bc7f6544c6dcb4c6",
+      "bytes": 28051,
+      "description": "video-service 分析证据",
+      "exists": true
+    },
+    {
+      "id": "EV-029",
+      "role": "keyframe",
+      "layer": 1,
+      "path": "E:\\抖音流水线\\.studio-runtime\\video\\analysis\\review\\75bb515b\\keyframes\\keyframes\\kf_015_00-00-10.353.png",
+      "relative_to": "E:\\抖音流水线\\.studio-runtime\\jobs\\bd9a0630-e2dc-3998-f172-bb1f53c760c1\\review",
+      "sha256": "e6ebe17de3297617209d53a0a5870a78cdc57cbd0ea09f9519b02f79d92ab032",
+      "bytes": 13593,
+      "description": "video-service 分析证据",
+      "exists": true
+    },
+    {
+      "id": "EV-030",
+      "role": "contact_sheet_evidence",
+      "layer": 1,
+      "path": "E:\\抖音流水线\\.studio-runtime\\video\\analysis\\review\\75bb515b\\contact-sheets\\evidence.jpg",
+      "relative_to": "E:\\抖音流水线\\.studio-runtime\\jobs\\bd9a0630-e2dc-3998-f172-bb1f53c760c1\\review",
+      "sha256": "b86987062b85f1b02b028ef7fea587ebb338fe3083eb66ffc10e2b04d6304ed0",
+      "bytes": 173648,
+      "description": "video-service 分析证据",
+      "exists": true
+    },
+    {
+      "id": "EV-031",
+      "role": "anchor_expectation",
+      "layer": 1,
+      "path": "E:\\抖音流水线\\.studio-runtime\\jobs\\bd9a0630-e2dc-3998-f172-bb1f53c760c1\\audio-plan.json",
+      "relative_to": "E:\\抖音流水线\\.studio-runtime\\jobs\\bd9a0630-e2dc-3998-f172-bb1f53c760c1\\review",
+      "sha256": "266ce8b6eb6728c6ede194fb7bf45b358b6ffc026345cef279ff2da8aeac482c",
+      "bytes": 10714,
+      "description": "预期台词/时间锚点",
+      "exists": true
+    }
+  ],
+  "missing": [],
+  "counts": {
+    "total": 31,
+    "missing": 0,
+    "by_layer": {
+      "0": 1,
+      "1": 28,
+      "2": 2
+    }
+  }
+}

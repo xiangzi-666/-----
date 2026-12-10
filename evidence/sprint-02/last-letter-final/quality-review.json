@@ -1,0 +1,436 @@
+{
+  "schema_version": "production-review/1.0",
+  "report_id": "72c56ddd-f3b9-43b0-b46c-892eed31598c",
+  "job_id": "1c6286b3-daa4-fd89-58e1-938d2605cc4c",
+  "project_id": "production",
+  "created_at": "2026-12-10T13:17:31.999Z",
+  "artifact": {
+    "path": "E:\\抖音流水线\\.studio-runtime\\video\\videos\\1c6286b3-daa4-fd89-58e1-938d2605cc4c.mp4",
+    "sha256": "e5d4123c2af248091334bd82cfbcbeb1fc15e0406f9c6a3cb609b01320214056",
+    "bytes": 548993,
+    "duration_ms": 15000,
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "frames": 450,
+    "subtitle_streams": 0
+  },
+  "inputs": {
+    "video": "E:\\抖音流水线\\.studio-runtime\\video\\videos\\1c6286b3-daa4-fd89-58e1-938d2605cc4c.mp4",
+    "subtitle": {
+      "path": "E:\\抖音流水线\\.studio-runtime\\video\\subtitles\\1c6286b3-daa4-fd89-58e1-938d2605cc4c.srt",
+      "sha256": "84fcd3d51033ea7ae24f1b88bd1007c144d3f87901b5f001dcdcf0780b0e1c30",
+      "burn_in": true,
+      "cue_count": 3
+    },
+    "render_manifest": {
+      "path": "E:\\抖音流水线\\.studio-runtime\\jobs\\1c6286b3-daa4-fd89-58e1-938d2605cc4c\\render-manifest.json",
+      "sha256": "d37f035659f5a49b0077d6cb5bd512d41d9db35b70c83b3a858b1a041c9c8534",
+      "total_frames": 450
+    },
+    "gaps": [],
+    "anchors": {
+      "path": "E:\\抖音流水线\\.studio-runtime\\jobs\\1c6286b3-daa4-fd89-58e1-938d2605cc4c\\audio-plan.json",
+      "source": "audio_plan_mapping",
+      "count": 3
+    },
+    "expected": {
+      "fps": 30,
+      "duration": 15,
+      "frames": 450,
+      "width": 1920,
+      "height": 1080,
+      "lines": [
+        "傍晚，邮差伊莱走进了院子。",
+        "他把最后一封信，递到米拉奶奶手里。",
+        "米拉把信按在胸口，没有松开。"
+      ]
+    },
+    "model": {
+      "capabilities": null
+    },
+    "human_review": null
+  },
+  "rules_effective": {
+    "source": "02_模块交付/评审系统/03_评审标准与锚点_v1.0.md（v1.0）、02_评审报告_schema_v1.0.json",
+    "layer1": "video-service QC + review-runtime L1（未改动检测实现）",
+    "dimensions": [
+      {
+        "key": "visual_narrative",
+        "name": "视觉叙事",
+        "weight": 0.12,
+        "anchors": [
+          "5 每个镜头推进叙事、关键信息靠画面",
+          "4 大部分镜头有叙事功能",
+          "3 有说明性空镜或信息重复",
+          "2 多处画面与叙事脱节",
+          "1 叙事主要靠旁白/字幕"
+        ]
+      },
+      {
+        "key": "plot_logic",
+        "name": "剧情逻辑",
+        "weight": 0.15,
+        "anchors": [
+          "5 因果完整、伏笔回收",
+          "4 逻辑通顺、个别动机略弱",
+          "3 1 处因果断裂",
+          "2 多处漏洞",
+          "1 因果不成立"
+        ]
+      },
+      {
+        "key": "character_performance",
+        "name": "角色表演",
+        "weight": 0.12,
+        "anchors": [
+          "5 贴合设定、情绪有层次",
+          "4 基本贴合",
+          "3 及格但同质化",
+          "2 机械感明显",
+          "1 角色失真"
+        ]
+      },
+      {
+        "key": "action_plausibility",
+        "name": "动作合理性",
+        "weight": 0.1,
+        "anchors": [
+          "5 符合物理与能力",
+          "4 基本合理",
+          "3 可见不合理但可理解",
+          "2 多处穿帮",
+          "1 违背常识"
+        ]
+      },
+      {
+        "key": "cinematography",
+        "name": "镜头语言",
+        "weight": 0.1,
+        "anchors": [
+          "5 构图有意图、景别服务叙事",
+          "4 成熟、个别机位平淡",
+          "3 合格但缺设计感",
+          "2 机位/景别混乱",
+          "1 镜头语言失控"
+        ]
+      },
+      {
+        "key": "visual_continuity",
+        "name": "画面连贯性",
+        "weight": 0.12,
+        "anchors": [
+          "5 跨镜头完全一致",
+          "4 个别细节差异",
+          "3 可察觉不一致",
+          "2 多处穿帮",
+          "1 连贯性崩溃"
+        ]
+      },
+      {
+        "key": "rhythm_emotion",
+        "name": "节奏与情绪",
+        "weight": 0.12,
+        "anchors": [
+          "5 张弛有度、高潮有力",
+          "4 整体合理",
+          "3 平淡/拖沓/仓促",
+          "2 节奏失衡",
+          "1 节奏失控"
+        ]
+      },
+      {
+        "key": "dubbing_sync",
+        "name": "配音与画面配合",
+        "weight": 0.1,
+        "anchors": [
+          "5 口型/语气/语义都匹配",
+          "4 基本同步",
+          "3 可察觉不同步",
+          "2 多处不匹配",
+          "1 严重脱节"
+        ]
+      },
+      {
+        "key": "ai_originality",
+        "name": "AI 味与原创性",
+        "weight": 0.07,
+        "anchors": [
+          "5 无 AI 痕迹、风格统一",
+          "4 轻微痕迹",
+          "3 可察觉 AI 痕迹",
+          "2 明显模板化",
+          "1 严重 AI 味"
+        ]
+      }
+    ],
+    "hard_fail_rules": [
+      "RULE-FORMAT",
+      "RULE-RES",
+      "RULE-BLACK",
+      "RULE-FREEZE",
+      "RULE-SILENCE",
+      "RULE-SYNC",
+      "RULE-SUB",
+      "RULE-DUR",
+      "RULE-SHOT",
+      "RULE-CORRUPT",
+      "RULE-NAR-MISS"
+    ],
+    "rule_severity": {
+      "RULE-SILENCE": "critical（≥1.5s 非设计静音）",
+      "RULE-SYNC": "critical（漂移 >100ms；台词-事件锚点 >1000ms）",
+      "RULE-SUB": "blocker（无字幕）/ critical（预期台词缺失、事件错位）/ major（覆盖率不足）",
+      "RULE-NAR-MISS": "critical（需 L3+人工）"
+    },
+    "thresholds": {
+      "silence_seconds": 1.5,
+      "sync_drift_ms": 100,
+      "subtitle_anchor_tolerance_ms": 1000,
+      "subtitle_coverage_min_ratio": 0.5
+    },
+    "threshold_status": "上列为生产生效初值；silence/sync 来自 03 标准，字幕锚点容差与覆盖率下限为本轮新增初值，待 06_测试与校准 标定",
+    "aesthetic_pass_weighted": 3.5,
+    "aesthetic_pass_note": "3.5/5 是建议初值，未标定；只影响建议分级，不参与硬失败判定",
+    "weights": {
+      "visual_narrative": 0.12,
+      "plot_logic": 0.15,
+      "character_performance": 0.12,
+      "action_plausibility": 0.1,
+      "cinematography": 0.1,
+      "visual_continuity": 0.12,
+      "rhythm_emotion": 0.12,
+      "dubbing_sync": 0.1,
+      "ai_originality": 0.07
+    },
+    "score_policy": "同一维度取最差镜头锚点为主导分；模型 temperature=0；未评分不得记 3.5",
+    "final_gate": "技术通过不等于交付通过：成片初始状态恒为 pending_human_final，人工终审后才能 human_approved"
+  },
+  "layers": {
+    "l1": {
+      "report_id": "c12379e2-1134-49a3-bc53-1e3d65f2d3c7",
+      "path": "review-l1.json",
+      "verdict": "conditional_pass",
+      "technical_pass": true,
+      "reviewer": {
+        "system": "animationlab-review",
+        "version": "1.0.0",
+        "layer1": "video-service@1.0.0/ffmpeg-7.1.6 + review-runtime@1.0.0"
+      },
+      "issue_count": 1,
+      "runtime": {
+        "dir": "E:\\AnimationLab\\review-runtime",
+        "version": "1.0.0",
+        "python": "E:/AnimationLab/.venv-review/Scripts/python.exe",
+        "args": [
+          "-m",
+          "review_runtime",
+          "--config",
+          "E:\\抖音流水线\\.studio-runtime\\jobs\\1c6286b3-daa4-fd89-58e1-938d2605cc4c\\review\\l1\\review.config.generated.json",
+          "review",
+          "--input",
+          "E:\\抖音流水线\\.studio-runtime\\video\\videos\\1c6286b3-daa4-fd89-58e1-938d2605cc4c.mp4",
+          "--profile",
+          "production-final",
+          "--work-id",
+          "1c6286b3-daa4-fd89-58e1-938d2605cc4c",
+          "--project-id",
+          "production",
+          "--out-dir",
+          "E:\\抖音流水线\\.studio-runtime\\jobs\\1c6286b3-daa4-fd89-58e1-938d2605cc4c\\review\\l1",
+          "--with-evidence",
+          "--expect-width",
+          "1920",
+          "--expect-height",
+          "1080",
+          "--expect-fps",
+          "30",
+          "--expect-duration",
+          "15",
+          "--expect-frames",
+          "450",
+          "--require-audio",
+          "--subtitle",
+          "E:\\抖音流水线\\.studio-runtime\\video\\subtitles\\1c6286b3-daa4-fd89-58e1-938d2605cc4c.srt",
+          "--quiet"
+        ],
+        "config_path": "E:\\抖音流水线\\.studio-runtime\\jobs\\1c6286b3-daa4-fd89-58e1-938d2605cc4c\\review\\l1\\review.config.generated.json",
+        "exit_code": 1
+      }
+    },
+    "subtitle": {
+      "path": "subtitles.srt",
+      "presence": {
+        "present": true,
+        "source": "burned_srt",
+        "burn_in": true,
+        "stream_count": 0,
+        "visual_verification": "not_ocr"
+      },
+      "coverage": {
+        "duration_ms": 15000,
+        "covered_ms": 12600,
+        "ratio": 0.84,
+        "gaps": [
+          {
+            "start": 4240,
+            "end": 6200,
+            "duration": 1960
+          }
+        ],
+        "largest_gap_ms": 1960
+      },
+      "matched_lines": [
+        {
+          "line": 0,
+          "cueIndex": 0,
+          "start": 0,
+          "text": "傍晚，邮差伊莱走进了院子。"
+        },
+        {
+          "line": 1,
+          "cueIndex": 1,
+          "start": 6200,
+          "text": "他把最后一封信，递到米拉奶奶手里。"
+        },
+        {
+          "line": 2,
+          "cueIndex": 2,
+          "start": 10640,
+          "text": "米拉把信按在胸口，没有松开。"
+        }
+      ],
+      "unmatched_lines": [],
+      "issue_count": 0
+    },
+    "semantic": {
+      "status": "blocked",
+      "counts_as_multimodal": false,
+      "modality": {
+        "actual": [
+          "video_file",
+          "audio_track",
+          "subtitle_text",
+          "frames"
+        ],
+        "frames": 12,
+        "audio": true,
+        "subtitle": true,
+        "video": true,
+        "model": {
+          "reachable": false,
+          "multimodal": false,
+          "model": null
+        }
+      },
+      "probe": {
+        "configured": false,
+        "reachable": false,
+        "multimodal": false,
+        "reason": "MODEL_NOT_CONFIGURED",
+        "detail": "未配置评审模型 Base URL/模型名"
+      },
+      "reasons": [
+        {
+          "code": "MODEL_NOT_CONFIGURED",
+          "detail": "未配置评审模型 Base URL/模型名",
+          "effect": "语义/艺术维度未评，aesthetic_scores 保持空对象；不能视为通过"
+        }
+      ],
+      "text_only": null,
+      "model": null,
+      "issue_count": 0
+    },
+    "human": {
+      "layer": 4,
+      "status": "none",
+      "note": "本任务没有可用的九维人工评分",
+      "conflicts": []
+    }
+  },
+  "issues": [
+    {
+      "id": "ISS-001",
+      "severity": "major",
+      "category": "video",
+      "layer": 1,
+      "location": {
+        "track": "video",
+        "time_start_ms": 6200,
+        "time_end_ms": 10467,
+        "frame_start": 186,
+        "frame_end": 313,
+        "shot_id": "S00"
+      },
+      "description": "检测到 4.267s 画面冻结（6.200s–10.467s）（像素动画可能为设计定格，需人工确认）。",
+      "evidence": {
+        "rule": "RULE-FREEZE",
+        "freeze_duration_ms": 4267,
+        "detector": "freezedetect",
+        "thresholds": {
+          "enabled": true,
+          "noise_db": -60,
+          "min_duration": 3,
+          "max_ratio": 0.45
+        }
+      },
+      "basis": "RULE-FREEZE",
+      "suggestion": "若为设计定格，在镜头清单标注并豁免；否则检查渲染循环与丢帧。",
+      "needs_human": true,
+      "confidence": 0.9
+    }
+  ],
+  "hard_fail": {
+    "failed": false,
+    "items": []
+  },
+  "aesthetic_scores": {},
+  "aesthetic_weighted": null,
+  "aesthetic_total": null,
+  "verdict": {
+    "result": "conditional_pass",
+    "technical_pass": true,
+    "final_state": "pending_human_final",
+    "gate_decision": "hold_for_human",
+    "delivery_blocked": true,
+    "delivery_blocks": [
+      "semantic_not_scored",
+      "human_final_review"
+    ],
+    "summary": "L1 技术检查通过（video-service@1.0.0/ffmpeg-7.1.6 + review-runtime@1.0.0）；问题 1 项（blocker 0 / critical 0 / major 1 / minor 0 / info 0）；语义/艺术评审未完成（MODEL_NOT_CONFIGURED）；成片初始状态：待人工终审",
+    "next_action": "技术检查已过，语义评分与人工终审未完成前不得发布：请在审片工作台完成九维评分与终审。"
+  },
+  "workbench": {
+    "display_status": "pending_final_review",
+    "status_label": "技术通过 · 待人工终审",
+    "badge": "pending",
+    "technical_pass": true,
+    "aesthetic_state": "blocked",
+    "aesthetic_weighted": null,
+    "blocking_count": 0,
+    "issue_count": 1,
+    "top_issues": [
+      {
+        "id": "ISS-001",
+        "severity": "major",
+        "basis": "RULE-FREEZE",
+        "time": "00:06.20",
+        "shot_id": "S00",
+        "text": "检测到 4.267s 画面冻结（6.200s–10.467s）（像素动画可能为设计定格，需人工确认）。"
+      }
+    ],
+    "links": {
+      "report": "quality-review.json",
+      "evidence": "review-evidence.json",
+      "video": "final.mp4",
+      "l1": "review-l1.json",
+      "l1_sidecar": "review-l1.sidecar.json",
+      "human_notes": "review-human.json"
+    }
+  },
+  "validation": {
+    "schema": "production-review/1.0",
+    "valid": true,
+    "checked_at": "2026-12-10T13:17:32.006Z"
+  }
+}

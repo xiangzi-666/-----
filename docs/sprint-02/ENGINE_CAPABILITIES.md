@@ -56,6 +56,7 @@ v2 文件全部保留，并且：
 
 ## 6. 验证入口
 
-- 证据：`evidence/sprint-02/last-letter-v1/`、`evidence/sprint-02/rainy-watchshop-v1/`。
+- 证据：`evidence/sprint-02/last-letter-final/`（450/450 帧一致，接触误差 0.542px，信件 43px 状态变化）、`evidence/sprint-02/rainy-watchshop-final/`（330/330 帧一致，接触误差 0.0px，旋钮 200px 状态变化）。
+- 历史证据：`last-letter-v1/`、`rainy-watchshop-v1/`。
 - 复跑：`Invoke-IRRender.ps1 -IrPath <ir.json> -RunRoot <dir>`（双跑 + 逐像素 + manifest 校验）。
 - 能力文件改动后：同步到 `E:/AnimationLab/engine/engine-capabilities.json`，重启导演服务；否则导演仍读旧文件。

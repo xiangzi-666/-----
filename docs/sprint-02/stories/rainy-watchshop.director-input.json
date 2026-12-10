@@ -2,7 +2,7 @@
   "schema": "director-input/1",
   "title": "雨夜修表铺",
   "brief": "深夜的修表铺里，学徒按下旧钟旁的铜旋钮，停摆的齿轮重新亮起微光。",
-  "script": "镜头一：室内修表铺，学徒阿岚从门口走到工作台前。\n镜头二：他伸手按下旧钟旁的铜旋钮，齿轮亮起微光。\n镜头三：阿岚停手看着重新走动的钟，暖光稳定下来。",
+  "script": "镜头一：室内修表铺，学徒阿岚从门口走到工作台前。\n镜头二：他伸手按下旧钟旁的铜旋钮，齿轮亮起微光。\n镜头三：阿岚停手，抬头看向重新走动的钟。",
   "scriptPath": "docs/sprint-02/stories/rainy-watchshop.script.md",
   "cast": [
     {
@@ -30,7 +30,7 @@
       "features": ["室内", "暖光", "工作台"]
     }
   ],
-  "durationTargetSeconds": { "min": 9, "max": 13 },
+  "durationTargetSeconds": { "min": 11, "max": 13 },
   "production": true,
   "adjustments": [
     {

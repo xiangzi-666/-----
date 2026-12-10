@@ -1,0 +1,66 @@
+[
+  {
+    "code": "SCRIPT_FRAGMENT_UNPARSED",
+    "severity": "warning",
+    "message": "剧本片段未被词表解释：「齿轮亮起微光」（词表未命中：无法把这一句映射为已验证的动作语义）",
+    "hint": "需要更细的表演/画面语义时，请人工补一句可执行描述或改用结构化输入。",
+    "scope": {
+      "stage": "script",
+      "shotId": "S02",
+      "field": "unparsed"
+    },
+    "fix": null,
+    "autoFixable": false
+  },
+  {
+    "code": "SCRIPT_FRAGMENT_UNPARSED",
+    "severity": "warning",
+    "message": "剧本片段未被词表解释：「阿岚停手」（词表未命中：无法把这一句映射为已验证的动作语义）",
+    "hint": "需要更细的表演/画面语义时，请人工补一句可执行描述或改用结构化输入。",
+    "scope": {
+      "stage": "script",
+      "shotId": "S03",
+      "field": "unparsed"
+    },
+    "fix": null,
+    "autoFixable": false
+  },
+  {
+    "code": "CAPABILITY_UNCONFIRMED",
+    "severity": "warning",
+    "message": "Sprint-1 的布局只解算一个道具（收到 2 个：knob、prop-重新走动的钟），其余道具按未验证能力处理",
+    "hint": "多道具布局属于 draft 字段，等引擎能力清单确认后再冻结。",
+    "scope": {
+      "stage": "scene",
+      "sceneId": "SC1",
+      "field": "layout"
+    },
+    "fix": null,
+    "autoFixable": false
+  },
+  {
+    "code": "PROP_SUBSTITUTED",
+    "severity": "info",
+    "message": "道具「铜旋钮」用 prop/button_l@1 替代（人工批准：用已交付的铜色按钮资产表达旧钟旋钮：外观为铜色圆形，交互语义同为 press，观感一致）",
+    "hint": null,
+    "scope": {
+      "stage": "scene",
+      "sceneId": "SC1",
+      "instanceId": "knob"
+    },
+    "fix": null,
+    "autoFixable": false
+  },
+  {
+    "code": "ACTION_APPROXIMATION",
+    "severity": "info",
+    "message": "「看向」没有面部/视线动作：用朝向切换 + 停顿表达（已在镜头内落为 set_state facing）",
+    "hint": null,
+    "scope": {
+      "stage": "performance",
+      "shotId": "S03"
+    },
+    "fix": null,
+    "autoFixable": false
+  }
+]

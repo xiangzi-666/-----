@@ -1,0 +1,390 @@
+{
+  "schema_version": "production-review/1.0",
+  "report_id": "3a42cc48-ba97-495d-9ddb-b42296d059b3",
+  "job_id": "bd9a0630-e2dc-3998-f172-bb1f53c760c1",
+  "project_id": "production",
+  "created_at": "2026-12-10T13:19:20.980Z",
+  "artifact": {
+    "path": "E:\\抖音流水线\\.studio-runtime\\video\\videos\\bd9a0630-e2dc-3998-f172-bb1f53c760c1.mp4",
+    "sha256": "17cc28bc7e38bc98f0210386a7aa28ac289dba18a373bd37336d1240f709ebaa",
+    "bytes": 400074,
+    "duration_ms": 11000,
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "frames": 330,
+    "subtitle_streams": 0
+  },
+  "inputs": {
+    "video": "E:\\抖音流水线\\.studio-runtime\\video\\videos\\bd9a0630-e2dc-3998-f172-bb1f53c760c1.mp4",
+    "subtitle": {
+      "path": "E:\\抖音流水线\\.studio-runtime\\video\\subtitles\\bd9a0630-e2dc-3998-f172-bb1f53c760c1.srt",
+      "sha256": "683dcb7c7d9a90a946398fb3c8c58bc8706c207e83c51fa21fa4aff11e0dcf49",
+      "burn_in": true,
+      "cue_count": 3
+    },
+    "render_manifest": {
+      "path": "E:\\抖音流水线\\.studio-runtime\\jobs\\bd9a0630-e2dc-3998-f172-bb1f53c760c1\\render-manifest.json",
+      "sha256": "f49fbf051dc290f0d22c812a96eebbfcc748887e286d63412aa62d5483a737f7",
+      "total_frames": 330
+    },
+    "gaps": [],
+    "anchors": {
+      "path": "E:\\抖音流水线\\.studio-runtime\\jobs\\bd9a0630-e2dc-3998-f172-bb1f53c760c1\\audio-plan.json",
+      "source": "audio_plan_mapping",
+      "count": 3
+    },
+    "expected": {
+      "fps": 30,
+      "duration": 11,
+      "frames": 330,
+      "width": 1920,
+      "height": 1080,
+      "lines": [
+        "深夜，修表铺只剩一盏暖灯。",
+        "阿岚按下旧钟的铜旋钮。",
+        "齿轮重新亮起微光。"
+      ]
+    },
+    "model": {
+      "capabilities": null
+    },
+    "human_review": null
+  },
+  "rules_effective": {
+    "source": "02_模块交付/评审系统/03_评审标准与锚点_v1.0.md（v1.0）、02_评审报告_schema_v1.0.json",
+    "layer1": "video-service QC + review-runtime L1（未改动检测实现）",
+    "dimensions": [
+      {
+        "key": "visual_narrative",
+        "name": "视觉叙事",
+        "weight": 0.12,
+        "anchors": [
+          "5 每个镜头推进叙事、关键信息靠画面",
+          "4 大部分镜头有叙事功能",
+          "3 有说明性空镜或信息重复",
+          "2 多处画面与叙事脱节",
+          "1 叙事主要靠旁白/字幕"
+        ]
+      },
+      {
+        "key": "plot_logic",
+        "name": "剧情逻辑",
+        "weight": 0.15,
+        "anchors": [
+          "5 因果完整、伏笔回收",
+          "4 逻辑通顺、个别动机略弱",
+          "3 1 处因果断裂",
+          "2 多处漏洞",
+          "1 因果不成立"
+        ]
+      },
+      {
+        "key": "character_performance",
+        "name": "角色表演",
+        "weight": 0.12,
+        "anchors": [
+          "5 贴合设定、情绪有层次",
+          "4 基本贴合",
+          "3 及格但同质化",
+          "2 机械感明显",
+          "1 角色失真"
+        ]
+      },
+      {
+        "key": "action_plausibility",
+        "name": "动作合理性",
+        "weight": 0.1,
+        "anchors": [
+          "5 符合物理与能力",
+          "4 基本合理",
+          "3 可见不合理但可理解",
+          "2 多处穿帮",
+          "1 违背常识"
+        ]
+      },
+      {
+        "key": "cinematography",
+        "name": "镜头语言",
+        "weight": 0.1,
+        "anchors": [
+          "5 构图有意图、景别服务叙事",
+          "4 成熟、个别机位平淡",
+          "3 合格但缺设计感",
+          "2 机位/景别混乱",
+          "1 镜头语言失控"
+        ]
+      },
+      {
+        "key": "visual_continuity",
+        "name": "画面连贯性",
+        "weight": 0.12,
+        "anchors": [
+          "5 跨镜头完全一致",
+          "4 个别细节差异",
+          "3 可察觉不一致",
+          "2 多处穿帮",
+          "1 连贯性崩溃"
+        ]
+      },
+      {
+        "key": "rhythm_emotion",
+        "name": "节奏与情绪",
+        "weight": 0.12,
+        "anchors": [
+          "5 张弛有度、高潮有力",
+          "4 整体合理",
+          "3 平淡/拖沓/仓促",
+          "2 节奏失衡",
+          "1 节奏失控"
+        ]
+      },
+      {
+        "key": "dubbing_sync",
+        "name": "配音与画面配合",
+        "weight": 0.1,
+        "anchors": [
+          "5 口型/语气/语义都匹配",
+          "4 基本同步",
+          "3 可察觉不同步",
+          "2 多处不匹配",
+          "1 严重脱节"
+        ]
+      },
+      {
+        "key": "ai_originality",
+        "name": "AI 味与原创性",
+        "weight": 0.07,
+        "anchors": [
+          "5 无 AI 痕迹、风格统一",
+          "4 轻微痕迹",
+          "3 可察觉 AI 痕迹",
+          "2 明显模板化",
+          "1 严重 AI 味"
+        ]
+      }
+    ],
+    "hard_fail_rules": [
+      "RULE-FORMAT",
+      "RULE-RES",
+      "RULE-BLACK",
+      "RULE-FREEZE",
+      "RULE-SILENCE",
+      "RULE-SYNC",
+      "RULE-SUB",
+      "RULE-DUR",
+      "RULE-SHOT",
+      "RULE-CORRUPT",
+      "RULE-NAR-MISS"
+    ],
+    "rule_severity": {
+      "RULE-SILENCE": "critical（≥1.5s 非设计静音）",
+      "RULE-SYNC": "critical（漂移 >100ms；台词-事件锚点 >1000ms）",
+      "RULE-SUB": "blocker（无字幕）/ critical（预期台词缺失、事件错位）/ major（覆盖率不足）",
+      "RULE-NAR-MISS": "critical（需 L3+人工）"
+    },
+    "thresholds": {
+      "silence_seconds": 1.5,
+      "sync_drift_ms": 100,
+      "subtitle_anchor_tolerance_ms": 1000,
+      "subtitle_coverage_min_ratio": 0.5
+    },
+    "threshold_status": "上列为生产生效初值；silence/sync 来自 03 标准，字幕锚点容差与覆盖率下限为本轮新增初值，待 06_测试与校准 标定",
+    "aesthetic_pass_weighted": 3.5,
+    "aesthetic_pass_note": "3.5/5 是建议初值，未标定；只影响建议分级，不参与硬失败判定",
+    "weights": {
+      "visual_narrative": 0.12,
+      "plot_logic": 0.15,
+      "character_performance": 0.12,
+      "action_plausibility": 0.1,
+      "cinematography": 0.1,
+      "visual_continuity": 0.12,
+      "rhythm_emotion": 0.12,
+      "dubbing_sync": 0.1,
+      "ai_originality": 0.07
+    },
+    "score_policy": "同一维度取最差镜头锚点为主导分；模型 temperature=0；未评分不得记 3.5",
+    "final_gate": "技术通过不等于交付通过：成片初始状态恒为 pending_human_final，人工终审后才能 human_approved"
+  },
+  "layers": {
+    "l1": {
+      "report_id": "75bb515b-fc8f-4de1-aacb-2f95270ab2b1",
+      "path": "review-l1.json",
+      "verdict": "pass",
+      "technical_pass": true,
+      "reviewer": {
+        "system": "animationlab-review",
+        "version": "1.0.0",
+        "layer1": "video-service@1.0.0/ffmpeg-7.1.6 + review-runtime@1.0.0"
+      },
+      "issue_count": 0,
+      "runtime": {
+        "dir": "E:\\AnimationLab\\review-runtime",
+        "version": "1.0.0",
+        "python": "E:/AnimationLab/.venv-review/Scripts/python.exe",
+        "args": [
+          "-m",
+          "review_runtime",
+          "--config",
+          "E:\\抖音流水线\\.studio-runtime\\jobs\\bd9a0630-e2dc-3998-f172-bb1f53c760c1\\review\\l1\\review.config.generated.json",
+          "review",
+          "--input",
+          "E:\\抖音流水线\\.studio-runtime\\video\\videos\\bd9a0630-e2dc-3998-f172-bb1f53c760c1.mp4",
+          "--profile",
+          "production-final",
+          "--work-id",
+          "bd9a0630-e2dc-3998-f172-bb1f53c760c1",
+          "--project-id",
+          "production",
+          "--out-dir",
+          "E:\\抖音流水线\\.studio-runtime\\jobs\\bd9a0630-e2dc-3998-f172-bb1f53c760c1\\review\\l1",
+          "--with-evidence",
+          "--expect-width",
+          "1920",
+          "--expect-height",
+          "1080",
+          "--expect-fps",
+          "30",
+          "--expect-duration",
+          "11",
+          "--expect-frames",
+          "330",
+          "--require-audio",
+          "--subtitle",
+          "E:\\抖音流水线\\.studio-runtime\\video\\subtitles\\bd9a0630-e2dc-3998-f172-bb1f53c760c1.srt",
+          "--quiet"
+        ],
+        "config_path": "E:\\抖音流水线\\.studio-runtime\\jobs\\bd9a0630-e2dc-3998-f172-bb1f53c760c1\\review\\l1\\review.config.generated.json",
+        "exit_code": 0
+      }
+    },
+    "subtitle": {
+      "path": "subtitles.srt",
+      "presence": {
+        "present": true,
+        "source": "burned_srt",
+        "burn_in": true,
+        "stream_count": 0,
+        "visual_verification": "not_ocr"
+      },
+      "coverage": {
+        "duration_ms": 11000,
+        "covered_ms": 8680,
+        "ratio": 0.7890909090909091,
+        "gaps": [],
+        "largest_gap_ms": 910
+      },
+      "matched_lines": [
+        {
+          "line": 0,
+          "cueIndex": 0,
+          "start": 0,
+          "text": "深夜，修表铺只剩一盏暖灯。"
+        },
+        {
+          "line": 1,
+          "cueIndex": 1,
+          "start": 4550,
+          "text": "阿岚按下旧钟的铜旋钮。"
+        },
+        {
+          "line": 2,
+          "cueIndex": 2,
+          "start": 8100,
+          "text": "齿轮重新亮起微光。"
+        }
+      ],
+      "unmatched_lines": [],
+      "issue_count": 0
+    },
+    "semantic": {
+      "status": "blocked",
+      "counts_as_multimodal": false,
+      "modality": {
+        "actual": [
+          "video_file",
+          "audio_track",
+          "subtitle_text",
+          "frames"
+        ],
+        "frames": 12,
+        "audio": true,
+        "subtitle": true,
+        "video": true,
+        "model": {
+          "reachable": false,
+          "multimodal": false,
+          "model": null
+        }
+      },
+      "probe": {
+        "configured": false,
+        "reachable": false,
+        "multimodal": false,
+        "reason": "MODEL_NOT_CONFIGURED",
+        "detail": "未配置评审模型 Base URL/模型名"
+      },
+      "reasons": [
+        {
+          "code": "MODEL_NOT_CONFIGURED",
+          "detail": "未配置评审模型 Base URL/模型名",
+          "effect": "语义/艺术维度未评，aesthetic_scores 保持空对象；不能视为通过"
+        }
+      ],
+      "text_only": null,
+      "model": null,
+      "issue_count": 0
+    },
+    "human": {
+      "layer": 4,
+      "status": "none",
+      "note": "本任务没有可用的九维人工评分",
+      "conflicts": []
+    }
+  },
+  "issues": [],
+  "hard_fail": {
+    "failed": false,
+    "items": []
+  },
+  "aesthetic_scores": {},
+  "aesthetic_weighted": null,
+  "aesthetic_total": null,
+  "verdict": {
+    "result": "conditional_pass",
+    "technical_pass": true,
+    "final_state": "pending_human_final",
+    "gate_decision": "hold_for_human",
+    "delivery_blocked": true,
+    "delivery_blocks": [
+      "semantic_not_scored",
+      "human_final_review"
+    ],
+    "summary": "L1 技术检查通过（video-service@1.0.0/ffmpeg-7.1.6 + review-runtime@1.0.0）；问题 0 项（blocker 0 / critical 0 / major 0 / minor 0 / info 0）；语义/艺术评审未完成（MODEL_NOT_CONFIGURED）；成片初始状态：待人工终审",
+    "next_action": "技术检查已过，语义评分与人工终审未完成前不得发布：请在审片工作台完成九维评分与终审。"
+  },
+  "workbench": {
+    "display_status": "pending_final_review",
+    "status_label": "技术通过 · 待人工终审",
+    "badge": "pending",
+    "technical_pass": true,
+    "aesthetic_state": "blocked",
+    "aesthetic_weighted": null,
+    "blocking_count": 0,
+    "issue_count": 0,
+    "top_issues": [],
+    "links": {
+      "report": "quality-review.json",
+      "evidence": "review-evidence.json",
+      "video": "final.mp4",
+      "l1": "review-l1.json",
+      "l1_sidecar": "review-l1.sidecar.json",
+      "human_notes": "review-human.json"
+    }
+  },
+  "validation": {
+    "schema": "production-review/1.0",
+    "valid": true,
+    "checked_at": "2026-12-10T13:19:20.988Z"
+  }
+}

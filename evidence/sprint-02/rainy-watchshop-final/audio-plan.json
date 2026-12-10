@@ -1,0 +1,451 @@
+{
+  "schema": "audio-plan/1",
+  "job": "bd9a0630-e2dc-3998-f172-bb1f53c760c1",
+  "duration": 11,
+  "fps": 30,
+  "frames": 330,
+  "anchors": [
+    {
+      "id": "S01-move-apprentice",
+      "kind": "move",
+      "shot": "S01",
+      "frame": 0,
+      "time": 0
+    },
+    {
+      "id": "S02-interact-knob",
+      "kind": "press",
+      "shot": "S02",
+      "frame": 151,
+      "time": 5.033333333333333
+    },
+    {
+      "id": "S02-state-knob",
+      "kind": "state",
+      "shot": "S02",
+      "frame": 159,
+      "time": 5.3
+    },
+    {
+      "id": "S02-recover-apprentice",
+      "kind": "state",
+      "shot": "S02",
+      "frame": 179,
+      "time": 5.966666666666667
+    }
+  ],
+  "mapping": [
+    {
+      "line": 0,
+      "text": "深夜，修表铺只剩一盏暖灯。",
+      "anchor": "S01",
+      "source": "explicit"
+    },
+    {
+      "line": 1,
+      "text": "阿岚按下旧钟的铜旋钮。",
+      "anchor": "S02-interact-knob",
+      "source": "explicit"
+    },
+    {
+      "line": 2,
+      "text": "齿轮重新亮起微光。",
+      "anchor": "S03",
+      "source": "explicit"
+    }
+  ],
+  "takes": [
+    {
+      "line": 0,
+      "file": "voice-1.wav",
+      "origin": "generated",
+      "parent": null,
+      "sha256": "ad36d609d35f1465fe6338a6e222db9cfc86bb6782aa11f73d8eeee88c9d2f17",
+      "duration": 3.64,
+      "rate": 24000
+    },
+    {
+      "line": 1,
+      "file": "voice-2.wav",
+      "origin": "generated",
+      "parent": null,
+      "sha256": "8f38f87655e69a557e0b3e4cd1dd059fd909000a8f793c7a996a79d095df3b9c",
+      "duration": 2.84,
+      "rate": 24000
+    },
+    {
+      "line": 2,
+      "file": "voice-3.wav",
+      "origin": "generated",
+      "parent": null,
+      "sha256": "428970c7970b9142d2611a899aff8c1dca7da1d091e16acc58438479a641dffb",
+      "duration": 2.2,
+      "rate": 24000
+    }
+  ],
+  "cues": [
+    {
+      "line": 0,
+      "text": "深夜，修表铺只剩一盏暖灯。",
+      "start": 0,
+      "end": 3.64,
+      "duration": 3.64,
+      "anchor": "S01",
+      "anchorKind": "shot",
+      "anchorStart": 0,
+      "lead": 0,
+      "shot": "S01",
+      "source": "explicit",
+      "crossShot": false
+    },
+    {
+      "line": 1,
+      "text": "阿岚按下旧钟的铜旋钮。",
+      "start": 4.55,
+      "end": 7.39,
+      "duration": 2.84,
+      "anchor": "S02-interact-knob",
+      "anchorKind": "press",
+      "anchorStart": 5.033,
+      "lead": 0.483,
+      "shot": "S02",
+      "source": "explicit",
+      "crossShot": true
+    },
+    {
+      "line": 2,
+      "text": "齿轮重新亮起微光。",
+      "start": 8.1,
+      "end": 10.3,
+      "duration": 2.2,
+      "anchor": "S03",
+      "anchorKind": "shot",
+      "anchorStart": 7.867,
+      "lead": -0.233,
+      "shot": "S03",
+      "source": "explicit",
+      "crossShot": false
+    }
+  ],
+  "infoCues": [],
+  "designedSilence": {
+    "intervals": [],
+    "totalSeconds": 0
+  },
+  "mix": {
+    "path": "audio/bd9a0630-e2dc-3998-f172-bb1f53c760c1-mix.wav",
+    "layers": [
+      {
+        "path": "audio/bd9a0630-e2dc-3998-f172-bb1f53c760c1.wav",
+        "volume": 1,
+        "offset": 0
+      },
+      {
+        "path": "audio/sfx/step@1.wav",
+        "volume": 0.55,
+        "offset": 0.12
+      },
+      {
+        "path": "audio/sfx/step@1.wav",
+        "volume": 0.55,
+        "offset": 0.67
+      },
+      {
+        "path": "audio/sfx/step@1.wav",
+        "volume": 0.55,
+        "offset": 1.22
+      },
+      {
+        "path": "audio/sfx/step@1.wav",
+        "volume": 0.55,
+        "offset": 1.77
+      },
+      {
+        "path": "audio/sfx/step@1.wav",
+        "volume": 0.55,
+        "offset": 2.32
+      },
+      {
+        "path": "audio/sfx/button-press@1.wav",
+        "volume": 1,
+        "offset": 5.033
+      },
+      {
+        "path": "audio/sfx/ambience-11.00-solid.wav",
+        "volume": 1,
+        "offset": 0,
+        "fade_in": 0.8,
+        "fade_out": 1.2
+      }
+    ],
+    "library": {
+      "sfx/button-press@1": {
+        "path": "audio/sfx/button-press@1.wav",
+        "sha256": "c52cc2f63d2dcfe18fa0dee0ae007a61038408a8d29df76d6b63ff55c3c1d3b1",
+        "source": "synthetic:studio/audio-sfx.mjs@1",
+        "license": "项目原创（studio/audio-sfx.mjs 合成，自有版权，可用于本项目成片）",
+        "duration": 0.22
+      },
+      "sfx/signal-on@1": {
+        "path": "audio/sfx/signal-on@1.wav",
+        "sha256": "00aec645e826987f2d7517a8db0efc4927c1159e475cea13a597bf3ae8486e84",
+        "source": "synthetic:studio/audio-sfx.mjs@1",
+        "license": "项目原创（studio/audio-sfx.mjs 合成，自有版权，可用于本项目成片）",
+        "duration": 1.1
+      },
+      "sfx/step@1": {
+        "path": "audio/sfx/step@1.wav",
+        "sha256": "46f97e3004e694c86adfe7f150d4a1f886505374904bd0ff8431cf384860dbc6",
+        "source": "synthetic:studio/audio-sfx.mjs@1",
+        "license": "项目原创（studio/audio-sfx.mjs 合成，自有版权，可用于本项目成片）",
+        "duration": 0.26
+      },
+      "ambience/platform-dusk": {
+        "path": "audio/sfx/ambience-11.00-solid.wav",
+        "sha256": "dea48a7d36699a4b94c1a8d8276f0af6892cb0fe280a11f7a92986e34c21ed03",
+        "source": "synthetic:studio/audio-sfx.mjs@1#ambience",
+        "license": "项目原创（studio/audio-sfx.mjs 合成，自有版权，可用于本项目成片）",
+        "duration": 11
+      }
+    }
+  },
+  "keyTimes": {
+    "fps": 30,
+    "rows": [
+      {
+        "event": "S01-move-apprentice",
+        "kind": "move",
+        "frame": 0,
+        "time": 0,
+        "shot": "S01",
+        "sfx": [
+          {
+            "asset": "sfx/step@1",
+            "at": 0.12
+          },
+          {
+            "asset": "sfx/step@1",
+            "at": 0.67
+          },
+          {
+            "asset": "sfx/step@1",
+            "at": 1.22
+          },
+          {
+            "asset": "sfx/step@1",
+            "at": 1.77
+          },
+          {
+            "asset": "sfx/step@1",
+            "at": 2.32
+          }
+        ],
+        "lines": []
+      },
+      {
+        "event": "S02-interact-knob",
+        "kind": "press",
+        "frame": 151,
+        "time": 5.033,
+        "shot": "S02",
+        "sfx": [
+          {
+            "asset": "sfx/button-press@1",
+            "at": 5.033
+          }
+        ],
+        "lines": [
+          {
+            "line": 1,
+            "start": 4.55,
+            "end": 7.39,
+            "delta": -0.483
+          }
+        ]
+      }
+    ],
+    "library": [
+      {
+        "id": "sfx/button-press@1",
+        "path": "audio/sfx/button-press@1.wav",
+        "sha256": "c52cc2f63d2dcfe18fa0dee0ae007a61038408a8d29df76d6b63ff55c3c1d3b1"
+      },
+      {
+        "id": "sfx/signal-on@1",
+        "path": "audio/sfx/signal-on@1.wav",
+        "sha256": "00aec645e826987f2d7517a8db0efc4927c1159e475cea13a597bf3ae8486e84"
+      },
+      {
+        "id": "sfx/step@1",
+        "path": "audio/sfx/step@1.wav",
+        "sha256": "46f97e3004e694c86adfe7f150d4a1f886505374904bd0ff8431cf384860dbc6"
+      },
+      {
+        "id": "ambience/platform-dusk",
+        "path": "audio/sfx/ambience-11.00-solid.wav",
+        "sha256": "dea48a7d36699a4b94c1a8d8276f0af6892cb0fe280a11f7a92986e34c21ed03"
+      }
+    ]
+  },
+  "issues": [
+    {
+      "line": 1,
+      "code": "CROSS_SHOT",
+      "shot": "S02",
+      "message": "第 2 句 4.55–7.39 秒跨出镜头 S02 的 4.767–7.867 秒",
+      "severity": "note"
+    }
+  ],
+  "coverage": {
+    "lines": 3,
+    "cues": 3,
+    "lineRatio": 1,
+    "speechSeconds": 7.732,
+    "cueSeconds": 8.68,
+    "speechRatio": 1,
+    "span": {
+      "start": 0,
+      "end": 10.3
+    },
+    "spanRatio": 0.843,
+    "missing": [],
+    "gaps": [
+      {
+        "line": 0,
+        "start": 0.032,
+        "end": 3.524
+      },
+      {
+        "line": 1,
+        "start": 4.58,
+        "end": 7.022
+      },
+      {
+        "line": 2,
+        "start": 8.124,
+        "end": 9.923
+      }
+    ],
+    "captions": []
+  },
+  "audit": {
+    "schema": "audio-plan/1",
+    "mode": "plan",
+    "timestamp": "2026-12-10T13:19:00.200Z",
+    "checks": [
+      {
+        "name": "dialogue_coverage",
+        "status": "pass",
+        "detail": "3/3 句有字幕，缺 0 句",
+        "metrics": {
+          "lineRatio": 1,
+          "missing": []
+        }
+      },
+      {
+        "name": "speech_subtitle_fit",
+        "status": "pass",
+        "detail": "字幕时长/发声时长 1",
+        "metrics": {
+          "speechRatio": 1,
+          "gaps": [
+            {
+              "line": 0,
+              "start": 0.032,
+              "end": 3.524
+            },
+            {
+              "line": 1,
+              "start": 4.58,
+              "end": 7.022
+            },
+            {
+              "line": 2,
+              "start": 8.124,
+              "end": 9.923
+            }
+          ]
+        }
+      },
+      {
+        "name": "anchor_alignment",
+        "status": "pass",
+        "detail": "3 句台词最大提前量 0.483 秒（上限 0.6）",
+        "metrics": {
+          "early": 0,
+          "overrun": 0,
+          "maxLead": 0.6
+        }
+      },
+      {
+        "name": "non_design_silence",
+        "status": "pending",
+        "detail": "混音轨不直接做静音分析（视频服务只接受视频容器），改在成片阶段用同一服务复检",
+        "metrics": {
+          "threshold": 1.5,
+          "unexpected": null
+        }
+      },
+      {
+        "name": "designed_silence",
+        "status": "skipped",
+        "detail": "本任务没有声明的设计留白",
+        "metrics": {
+          "intervals": []
+        }
+      },
+      {
+        "name": "subtitle_within_video",
+        "status": "pass",
+        "detail": "最后一条字幕结束于 10.3 秒，片长 11 秒",
+        "metrics": {
+          "last": 10.3,
+          "duration": 11
+        }
+      }
+    ],
+    "verdict": "pass",
+    "silence": null,
+    "coverage": {
+      "lines": 3,
+      "cues": 3,
+      "lineRatio": 1,
+      "speechSeconds": 7.732,
+      "cueSeconds": 8.68,
+      "speechRatio": 1,
+      "span": {
+        "start": 0,
+        "end": 10.3
+      },
+      "spanRatio": 0.843,
+      "missing": [],
+      "gaps": [
+        {
+          "line": 0,
+          "start": 0.032,
+          "end": 3.524
+        },
+        {
+          "line": 1,
+          "start": 4.58,
+          "end": 7.022
+        },
+        {
+          "line": 2,
+          "start": 8.124,
+          "end": 9.923
+        }
+      ],
+      "captions": []
+    },
+    "issues": [
+      {
+        "line": 1,
+        "code": "CROSS_SHOT",
+        "shot": "S02",
+        "message": "第 2 句 4.55–7.39 秒跨出镜头 S02 的 4.767–7.867 秒",
+        "severity": "note"
+      }
+    ]
+  }
+}
