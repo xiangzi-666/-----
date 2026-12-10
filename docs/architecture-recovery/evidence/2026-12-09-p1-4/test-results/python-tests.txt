@@ -1,0 +1,11 @@
+python : ......
+所在位置 行:1 字符: 558
++ ... -4\studio'; python test_portrait_geometry.py *> "$ev\test-results\pyt ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (......:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.000s
+
+OK

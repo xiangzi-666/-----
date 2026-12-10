@@ -1,43 +1,83 @@
 import { createHash } from 'node:crypto';
 
 /**
- * 模型能力矩阵（MOD-01 / D-08）。
+ * 模型能力矩阵（T1-4 收敛版）。
  *
  * 设计约束：
  * 1. 声明（model.capabilities）与实测（model.probe）分开保存，展示时并列，不互相覆盖；
- * 2. 实测三态：supported / unsupported / unknown（未探测 ≠ 不支持）；
+ * 2. 实测四态：supported / unsupported / unknown / error。
+ *    - unknown：尚未验证，或验证过程无法得出能力结论（例如工具没返回就无法验证回填）；
+ *    - error：测试本身异常（超时、限流、5xx、响应格式非法），不能据此说模型支持或不支持；
+ *    - unsupported：模型/接口给出确定的不支持答复。
  * 3. 探测带指纹（接入地址 + 模型名 + 版本 + 探测 schema）。模型名、地址或版本变更，
- *    或旧 schema 的探测记录，一律标记 stale，旧结论降级为「历史值」，不复用。
+ *    或旧 schema 的探测记录，一律标记 stale，旧结论降级为「历史值」，不复用；
+ * 4. 结构化输出区分原生协议（json_schema / json_mode）与仅提示词 JSON，不合并成一个布尔。
  */
 
-export const PROBE_SCHEMA = 2;
+export const PROBE_SCHEMA = 3;
+
+export const PROBE_STATUS_LABELS = {
+  supported: '实测支持',
+  unsupported: '实测不支持',
+  unknown: '未验证/无法判断',
+  error: '探测异常（不能判断）',
+};
 
 export const CAPABILITY_ITEMS = [
-  { id: 'text', label: '文本', probe: true, legacyKey: 'text' },
-  { id: 'structuredOutput', label: '结构化输出', probe: true, legacyKey: 'structuredOutput' },
+  { id: 'text', label: '文本生成', probe: true, legacyKey: 'text' },
   { id: 'tools', label: '工具调用', probe: true, legacyKey: 'tools' },
   { id: 'toolResult', label: '工具结果回填', probe: true, legacyKey: 'toolResult' },
-  { id: 'imageInput', label: '图片输入', probe: true, legacyKey: null },
-  { id: 'videoInput', label: '视频输入', probe: true, legacyKey: null },
+  { id: 'structuredOutput', label: '结构化输出（原生协议）', probe: true, legacyKey: 'structuredOutput' },
+  { id: 'jsonPrompt', label: '提示词 JSON 遵循（非原生）', probe: true, legacyKey: null },
+  { id: 'imageInput', label: '图片输入理解', probe: true, legacyKey: null },
+  { id: 'videoInput', label: '视频输入理解', probe: true, legacyKey: null },
   { id: 'streaming', label: '流式输出', probe: true, legacyKey: 'streaming' },
   { id: 'image', label: '图片/视觉（旧字段，未区分输入与生成）', probe: false, legacyKey: 'image' },
   { id: 'multimodal', label: '多模态（旧字段，含义未定义）', probe: false, legacyKey: 'multimodal' },
 ];
 
-/** 最小探测覆盖文本、结构化、工具、图片、视频；流式随文本一并测。 */
-export const PROBE_SET = CAPABILITY_ITEMS.filter(item => item.probe).map(item => item.id);
+/** 默认探测集合：文本、工具、结构化、图片、视频、流式；均为极小测试载荷。 */
+export const PROBE_SET = ['text', 'tools', 'toolResult', 'structuredOutput', 'imageInput', 'videoInput', 'streaming'];
 
-export const ROLE_REQUIREMENTS = {
-  director: ['text', 'structuredOutput', 'tools', 'toolResult'],
-  reviewer: ['text', 'structuredOutput'],
-  script_writer: ['text', 'structuredOutput'],
-  // 资产生成属「图片输出」，当前没有输出探测项，只记文本；图像生成能力标未知。
-  asset_generator: ['text'],
-  video_reviewer: ['text', 'imageInput', 'videoInput'],
-  optimizer: ['text', 'structuredOutput'],
-  // 语音由本地 CosyVoice 服务承担，不走通用 chat 接口。
-  voice_tts: [],
+/**
+ * 角色能力契约（来自当前真实实现，不提前冻结 P2 导演重构）：
+ * - director：当前导演 Agent 走 OpenAI tools 协议，必须有 tool_calls 与工具结果回填；结构化输出可选；
+ * - reviewer：当前复核只要求模型按提示词返回 JSON，因此 text 必需，structuredOutput 可选；
+ * - script_writer：执行链路尚未接入，只要求 text；状态标 configured-but-not-wired；
+ * - video_reviewer：需要真实图片理解；视频输入可选（当前评审链路未使用视频）。
+ */
+export const ROLE_PROFILES = {
+  director: {
+    label: '导演', required: ['text', 'tools', 'toolResult'], optional: ['structuredOutput', 'streaming'],
+    wired: true, wiring: 'studio.pipeline.direct + director-agent /v1/tasks modelConfig',
+  },
+  reviewer: {
+    label: '复核', required: ['text'], optional: ['structuredOutput', 'streaming'],
+    wired: true, wiring: 'studio.pipeline.review',
+  },
+  script_writer: {
+    label: '编剧', required: ['text'], optional: ['structuredOutput'],
+    wired: false, wiring: 'configured-but-not-wired：现有编剧执行链路尚未接入模型调用',
+  },
+  asset_generator: {
+    label: '资产生成', required: ['text'], optional: ['imageInput'],
+    wired: false, wiring: 'configured-but-not-wired：资产生成执行链路未接入',
+  },
+  video_reviewer: {
+    label: '视频内容评审', required: ['text', 'imageInput'], optional: ['videoInput'],
+    wired: false, wiring: 'configured-but-not-wired：视频内容评审链路未接入',
+  },
+  optimizer: {
+    label: '导演优化', required: ['text'], optional: ['structuredOutput'],
+    wired: false, wiring: 'configured-but-not-wired：优化工作区未接入',
+  },
+  voice_tts: {
+    label: '配音 TTS', required: [], optional: [],
+    wired: false, wiring: '由本地 CosyVoice 服务承担，不走通用 chat 接口',
+  },
 };
+
+export const ROLE_REQUIREMENTS = Object.fromEntries(Object.entries(ROLE_PROFILES).map(([key, profile]) => [key, profile.required]));
 
 export const STATUS_LABELS = {
   verified: '实测可用（与声明一致）',
@@ -46,8 +86,13 @@ export const STATUS_LABELS = {
   unsupported: '实测不支持',
   conflict: '声明与实测冲突',
   unknown: '未知（未探测）',
+  error: '探测异常（不能判断）',
   stale: '探测已失效，需复测',
 };
+
+export function roleProfile(role) {
+  return ROLE_PROFILES[role] ?? { label: String(role ?? ''), required: ['text'], optional: [], wired: false, wiring: '未知角色' };
+}
 
 /** 同一台机器上的 loopback 别名归一，容器与宿主机探测指纹才会一致。 */
 export function normalizeEndpoint(raw) {
@@ -137,8 +182,9 @@ export function probeState(model, provider, { now = Date.now(), maxAgeMs = 30 * 
   };
 }
 
-function statusOf({ declared, probed, stale }) {
+function statusOf({ declared, probed, probeStatus, stale }) {
   if (stale) return declared === null && probed === undefined ? 'unknown' : 'stale';
+  if (probeStatus === 'error') return 'error';
   if (probed === true) return declared === true ? 'verified' : (declared === false ? 'conflict' : 'probe-only');
   if (probed === false) return declared === true ? 'conflict' : 'unsupported';
   return declared === true ? 'declared-only' : 'unknown';
@@ -147,63 +193,113 @@ function statusOf({ declared, probed, stale }) {
 /**
  * 输出并列能力矩阵：
  * - declared：模型记录里的声明（true / false / null=未声明）
- * - probed：最新可信探测（true / false / null=未探测）
+ * - probed：最新可信探测（true / false / null=未探测或探测异常）
  * - status：逐项标记（见 STATUS_LABELS）
  * - previous：探测失效时保留的历史值，明确标注不可复用
  */
 export function capabilityMatrix(model, provider, options = {}) {
   const state = probeState(model, provider, options);
+  const stale = state.state === 'stale';
   const items = probeItemsOf(model?.probe);
   const role = model?.role ?? null;
-  const required = ROLE_REQUIREMENTS[role] ?? [];
+  const profile = roleProfile(role);
+  const required = profile.required;
+  const optional = profile.optional;
   const rows = CAPABILITY_ITEMS.map(item => {
     const declared = declarationOf(model, item);
     const probeItem = items.get(item.id);
     const probed = probeItem && ['supported', 'unsupported'].includes(probeItem.status)
       ? probeItem.status === 'supported'
       : null;
-    const status = item.probe ? statusOf({ declared, probed, stale: state.stale }) : (declared === null ? 'unknown' : (state.stale ? 'stale' : 'declared-only'));
+    const status = item.probe
+      ? statusOf({ declared, probed, probeStatus: probeItem?.status, stale })
+      : (declared === null ? 'unknown' : (stale ? 'stale' : 'declared-only'));
     return {
       id: item.id,
       label: item.label,
       probeable: item.probe,
       requiredForRole: required.includes(item.id),
+      optionalForRole: optional.includes(item.id),
       declared,
       probed,
       status,
       statusLabel: STATUS_LABELS[status],
       detail: probeItem?.detail ?? null,
-      testedAt: state.stale ? null : (probeItem?.at ?? state.testedAt ?? null),
-      previous: state.stale && probeItem ? { status: probeItem.status, detail: probeItem.detail ?? null, at: probeItem.at ?? state.testedAt ?? null } : null,
+      testedAt: stale ? null : (probeItem?.at ?? state.testedAt ?? null),
+      previous: stale && probeItem ? { status: probeItem.status, detail: probeItem.detail ?? null, at: probeItem.at ?? state.testedAt ?? null } : null,
       note: item.probe ? null : '旧字段没有对应探测项，只能显示声明',
     };
   });
   // 探测失效时，声明与旧结论的差异只作为历史信息，不计入「当前冲突」。
-  const conflicts = state.stale ? [] : rows.filter(row => row.status === 'conflict' || (row.declared === false && row.probed === true));
-  const gaps = rows.filter(row => row.requiredForRole && row.status !== 'verified');
+  const conflicts = stale ? [] : rows.filter(row => row.status === 'conflict' || (row.declared === false && row.probed === true));
+  // 未知、异常、仅声明都不算满足角色要求；实测支持即使未声明（probe-only）也算通过。
+  const gaps = rows.filter(row => row.requiredForRole && !['verified', 'probe-only'].includes(row.status));
   return {
     model: {
       id: model?.id ?? null, modelName: model?.modelName ?? null, role,
+      roleLabel: profile.label, roleWired: profile.wired, roleWiring: profile.wiring,
       modelVersion: model?.modelVersion ?? null,
       providerId: provider?.id ?? null, providerName: provider?.name ?? null,
       protocol: provider?.protocol ?? null, baseUrl: provider?.baseUrl ?? null,
     },
     probe: state,
     required,
+    optional,
     items: rows,
     conflicts: conflicts.map(row => ({
       id: row.id, label: row.label, declared: row.declared, probed: row.probed,
       note: row.declared === false ? '记录声明不支持，但实测可用' : '记录声明支持，但实测未通过',
     })),
-    gaps: gaps.map(row => ({ id: row.id, status: row.status, statusLabel: row.statusLabel })),
+    gaps: gaps.map(row => ({ id: row.id, label: row.label, status: row.status, statusLabel: row.statusLabel })),
     readyForRole: gaps.length === 0 && state.state === 'fresh',
     summary: {
       declared: rows.filter(row => row.declared === true).length,
-      verified: rows.filter(row => row.status === 'verified').length,
+      verified: rows.filter(row => row.status === 'verified' || row.status === 'probe-only').length,
       unsupported: rows.filter(row => row.status === 'unsupported').length,
       unknown: rows.filter(row => row.status === 'unknown' || row.status === 'declared-only').length,
+      error: rows.filter(row => row.status === 'error').length,
       conflicts: conflicts.length,
       stale: state.stale,
     },
   };
+}
+
+/** 模型支持的推理参数（未声明一律不发送，避免无条件传 reasoning_effort 导致 400）。 */
+export const PARAM_SUPPORT = {
+  temperature: 'standard',
+  topP: 'standard',
+  maxTokens: 'standard',
+  timeoutMs: 'client',
+  retries: 'client',
+  contextWindowTokens: 'standard',
+  reasoningEffort: 'optional',
+};
+
+/**
+ * 把本系统模型参数字典转换成实际请求体。只输出明确支持的字段：
+ * - reasoningEffort 仅在 model.paramSupport.reasoningEffort === true 时发送；
+ * - 未声明支持时绝不发送，并返回 skipped 供界面和台账记录。
+ */
+export function requestBodyFor(model, params = {}) {
+  const merged = { ...(model?.params ?? {}), ...(params ?? {}) };
+  const body = {};
+  const applied = [];
+  const skipped = [];
+  const add = (key, field, value) => {
+    if (value === undefined || value === null || value === '') return;
+    body[field] = value;
+    applied.push(key);
+  };
+  add('temperature', 'temperature', Number.isFinite(Number(merged.temperature)) ? Number(merged.temperature) : undefined);
+  add('topP', 'top_p', Number.isFinite(Number(merged.topP)) ? Number(merged.topP) : undefined);
+  add('maxTokens', 'max_tokens', Number.isFinite(Number(merged.maxTokens)) ? Number(merged.maxTokens) : undefined);
+  if (merged.reasoningEffort !== undefined && merged.reasoningEffort !== null && merged.reasoningEffort !== '') {
+    if (model?.paramSupport?.reasoningEffort === true) {
+      body.reasoning_effort = String(merged.reasoningEffort);
+      applied.push('reasoningEffort');
+    } else {
+      skipped.push({ key: 'reasoningEffort', reason: '该模型未声明支持 reasoningEffort，未发送' });
+    }
+  }
+  return { body, applied, skipped };
 }

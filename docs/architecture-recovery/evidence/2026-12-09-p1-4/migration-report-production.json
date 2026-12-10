@@ -1,0 +1,57 @@
+{
+  "generatedAt": "2026-12-10T07:36:13.280Z",
+  "runtime": "E:\\抖音流水线\\.studio-runtime",
+  "readOnly": true,
+  "report": {
+    "schema": "model-migration-report/1",
+    "generatedAt": "2026-12-10T07:36:13.279Z",
+    "legacySources": [],
+    "legacySettingsStillPresent": false,
+    "inventory": {
+      "providers": 1,
+      "models": 1,
+      "bindings": 1,
+      "jobs": 22
+    },
+    "integrity": {
+      "modelsWithoutProvider": [],
+      "providersWithoutModels": [],
+      "bindingsPointingToMissingModel": []
+    },
+    "rolesWithoutBinding": [
+      "reviewer",
+      "script_writer",
+      "asset_generator",
+      "video_reviewer",
+      "optimizer",
+      "voice_tts"
+    ],
+    "bindingsWithDisabled": [],
+    "jobsWithoutSnapshot": [
+      {
+        "jobId": "c9a1289f-1b91-44a9-baff-f07cebb3fb6c",
+        "status": "failed",
+        "created": "2026-12-09T16:13:48.368Z",
+        "directorSnapshot": true,
+        "reviewerSnapshot": false,
+        "directorModelId": "220ec212-0e2b-42e7-977e-ebdb1331570c",
+        "reviewerModelId": null
+      },
+      {
+        "jobId": "05a46270-1e71-4937-ad81-bbf13bfd2312",
+        "status": "failed",
+        "created": "2026-12-09T16:26:45.703Z",
+        "directorSnapshot": true,
+        "reviewerSnapshot": false,
+        "directorModelId": "220ec212-0e2b-42e7-977e-ebdb1331570c",
+        "reviewerModelId": null
+      }
+    ],
+    "rules": [
+      "settings 只读保留，不删除、不改写；导演/复核不再从旧 settings 静默兜底。",
+      "供应商按“归一化 baseUrl + 协议”复用，模型按“providerId + providerModelName + role”复用。",
+      "已有角色绑定绝不覆盖；迁移模型没有探测结论，绑定会明确标 needsProbe，不能直接执行任务。",
+      "历史任务不做破坏性回填；缺少快照的任务只在报告中列出。"
+    ]
+  }
+}

@@ -234,25 +234,25 @@ test('探测引擎：文本模型逐项标记，图片/视频被接口拒绝记�
   });
 });
 
-test('探测引擎：429 限流记「未知」而不是「不支持」，并标 failure 类型', async () => {
+test('探测引擎：429 限流记「探测异常」而不是「不支持」，并标 failure 类型', async () => {
   await withStub({ rateLimitImage: true }, async ({ baseUrl }) => {
     const db = memoryDb();
     const { modelId } = await seedModel(db, baseUrl);
     const result = await modelApi('POST', `/api/models/${modelId}/test`, { capabilities: ['text', 'imageInput'] }, { db, sealer });
     const image = result.body.probe.items.find(item => item.id === 'imageInput');
-    assert.equal(image.status, 'unknown');
+    assert.equal(image.status, 'error');
     assert.equal(image.httpStatus, 429);
     assert.equal(image.failure.kind, 'rate_limited');
   });
 });
 
-test('探测引擎：超时记「未知」+ timeout，不冒充不支持', async () => {
+test('探测引擎：超时记「探测异常」+ timeout，不冒充不支持', async () => {
   await withStub({ hang: 4000 }, async ({ baseUrl }) => {
     const db = memoryDb();
     const { modelId } = await seedModel(db, baseUrl, { params: { timeoutMs: 3000 } });
     const result = await modelApi('POST', `/api/models/${modelId}/test`, { capabilities: ['text'], timeoutMs: 600 } , { db, sealer });
     const text = result.body.probe.items.find(item => item.id === 'text');
-    assert.equal(text.status, 'unknown');
+    assert.equal(text.status, 'error');
     assert.equal(text.failure.kind, 'timeout');
   });
 });
@@ -270,7 +270,7 @@ test('供应商测试不再凭空给出模型能力结论', async () => {
 });
 
 test('导演绑定只接受最新可信探测（stale 拒绝，fresh 通过）', async () => {
-  await withStub({}, async ({ baseUrl }) => {
+  await withStub({ tools: true }, async ({ baseUrl }) => {
     const db = memoryDb();
     const { modelId } = await seedModel(db, baseUrl);
     await modelApi('POST', `/api/models/${modelId}/test`, {}, { db, sealer });
@@ -279,7 +279,7 @@ test('导演绑定只接受最新可信探测（stale 拒绝，fresh 通过）',
 
     // 改模型名 → 指纹失效 → 旧探测不可再用
     await modelApi('PUT', `/api/models/${modelId}`, { modelName: 'stub-model-v2' }, { db, sealer });
-    await assert.rejects(() => modelApi('PUT', '/api/agent-bindings/director', { modelId }, { db, sealer }), /重新运行能力测试/);
+    await assert.rejects(() => modelApi('PUT', '/api/agent-bindings/director', { modelId }, { db, sealer }), /能力探测/);
   });
 });
 

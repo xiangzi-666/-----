@@ -1,0 +1,394 @@
+{
+  "generatedAt": "2026-12-10T07:36:13.137Z",
+  "api": "http://127.0.0.1:8899/api/models/79de8d10-15a5-4a37-9a65-1a162b8ec100/test",
+  "modelId": "79de8d10-15a5-4a37-9a65-1a162b8ec100",
+  "providerId": "584f2503-5aad-4528-9ce8-d663cac41cc6",
+  "providerModelName": "qwen3-4b-instruct",
+  "status": 200,
+  "elapsedMs": 1244,
+  "probe": {
+    "ok": true,
+    "okDetail": "ok 仅表示文本探测成功，不代表其他能力通过",
+    "latencyMs": 1237,
+    "detail": "text 实测支持；tools 实测支持；toolResult 实测支持；structuredOutput 实测支持；jsonPrompt 实测支持；imageInput 实测不支持；videoInput 实测不支持；streaming 实测支持",
+    "capabilities": {
+      "text": true,
+      "image": null,
+      "multimodal": null,
+      "tools": true,
+      "toolResult": true,
+      "structuredOutput": true,
+      "jsonPrompt": true,
+      "streaming": true,
+      "imageInput": false,
+      "videoInput": false
+    },
+    "items": [
+      {
+        "id": "text",
+        "status": "supported",
+        "detail": "可用",
+        "at": "2026-12-10T07:36:12.208Z",
+        "httpStatus": 200,
+        "latencyMs": 310,
+        "protocol": null
+      },
+      {
+        "id": "tools",
+        "status": "supported",
+        "detail": "tool_calls: get_server_time({})",
+        "at": "2026-12-10T07:36:12.470Z",
+        "httpStatus": 200,
+        "latencyMs": 262,
+        "protocol": null
+      },
+      {
+        "id": "toolResult",
+        "status": "supported",
+        "detail": "当前服务器时间是：2026-12-08 12:00:00。",
+        "at": "2026-12-10T07:36:12.865Z",
+        "httpStatus": 200,
+        "latencyMs": 395,
+        "protocol": null
+      },
+      {
+        "id": "structuredOutput",
+        "status": "supported",
+        "detail": "原生结构化输出可用：response_format=json_schema",
+        "at": "2026-12-10T07:36:13.030Z",
+        "protocol": "json_schema"
+      },
+      {
+        "id": "jsonPrompt",
+        "status": "supported",
+        "detail": "提示词 JSON 可解析（非原生协议）",
+        "at": "2026-12-10T07:36:13.030Z"
+      },
+      {
+        "id": "imageInput",
+        "status": "unsupported",
+        "detail": "127.0.0.1 HTTP 500：image input is not supported - hint: if this is unexpected, you may need to provide the mmproj（unsupported_payload）",
+        "at": "2026-12-10T07:36:13.032Z",
+        "httpStatus": 500,
+        "latencyMs": 2,
+        "failure": {
+          "kind": "unsupported_payload",
+          "status": 500,
+          "retryable": false
+        }
+      },
+      {
+        "id": "videoInput",
+        "status": "unsupported",
+        "detail": "127.0.0.1 HTTP 500：video input is not supported - hint: if this is unexpected, you may need to provide the mmproj（unsupported_payload）",
+        "at": "2026-12-10T07:36:13.034Z",
+        "httpStatus": 500,
+        "latencyMs": 2,
+        "failure": {
+          "kind": "unsupported_payload",
+          "status": 500,
+          "retryable": false
+        }
+      },
+      {
+        "id": "streaming",
+        "status": "supported",
+        "detail": "7 个 SSE 数据块",
+        "at": "2026-12-10T07:36:13.135Z",
+        "httpStatus": 200,
+        "latencyMs": 101
+      }
+    ],
+    "evidence": [
+      {
+        "capability": "text",
+        "ok": true,
+        "status": "supported",
+        "detail": "可用"
+      },
+      {
+        "capability": "tools",
+        "ok": true,
+        "status": "supported",
+        "detail": "tool_calls: get_server_time({})"
+      },
+      {
+        "capability": "toolResult",
+        "ok": true,
+        "status": "supported",
+        "detail": "当前服务器时间是：2026-12-08 12:00:00。"
+      },
+      {
+        "capability": "structuredOutput",
+        "ok": true,
+        "status": "supported",
+        "detail": "原生结构化输出可用：response_format=json_schema"
+      },
+      {
+        "capability": "jsonPrompt",
+        "ok": true,
+        "status": "supported",
+        "detail": "提示词 JSON 可解析（非原生协议）"
+      },
+      {
+        "capability": "imageInput",
+        "ok": false,
+        "status": "unsupported",
+        "detail": "127.0.0.1 HTTP 500：image input is not supported - hint: if this is unexpected, you may need to provide the mmproj（unsupported_payload）"
+      },
+      {
+        "capability": "videoInput",
+        "ok": false,
+        "status": "unsupported",
+        "detail": "127.0.0.1 HTTP 500：video input is not supported - hint: if this is unexpected, you may need to provide the mmproj（unsupported_payload）"
+      },
+      {
+        "capability": "streaming",
+        "ok": true,
+        "status": "supported",
+        "detail": "7 个 SSE 数据块"
+      }
+    ],
+    "protocols": {
+      "structuredOutput": {
+        "native": true,
+        "protocol": "json_schema",
+        "attempts": [
+          {
+            "protocol": "json_schema",
+            "ok": true,
+            "detail": "{\"ok\":true,\"n\":3}"
+          }
+        ]
+      }
+    },
+    "summary": {
+      "supported": 6,
+      "unsupported": 2,
+      "unknown": 0,
+      "error": 0
+    },
+    "testedAt": "2026-12-10T07:36:13.135Z",
+    "probeSchema": 3,
+    "fingerprint": "7d63508a841f44e36c873535c1d97d47",
+    "serverModel": "qwen3-4b-instruct",
+    "previousServerModel": "qwen3-4b-instruct",
+    "serverModelChanged": false,
+    "requested": [
+      "text",
+      "tools",
+      "toolResult",
+      "structuredOutput",
+      "imageInput",
+      "videoInput",
+      "streaming",
+      "jsonPrompt"
+    ],
+    "fixtures": {
+      "image": "8×8 纯色 PNG（红/蓝）data URI",
+      "video": "16×16 单帧 MP4 data URI"
+    },
+    "startedAt": "2026-12-10T07:36:11.898Z",
+    "finishedAt": "2026-12-10T07:36:13.135Z",
+    "providerBaseUrl": "http://127.0.0.1:18080/v1"
+  },
+  "capabilityMatrix": {
+    "model": {
+      "id": "79de8d10-15a5-4a37-9a65-1a162b8ec100",
+      "modelName": "qwen3-4b-instruct",
+      "role": "director",
+      "roleLabel": "导演",
+      "roleWired": true,
+      "roleWiring": "studio.pipeline.direct + director-agent /v1/tasks modelConfig",
+      "modelVersion": null,
+      "providerId": "584f2503-5aad-4528-9ce8-d663cac41cc6",
+      "providerName": "????",
+      "protocol": "openai-compatible",
+      "baseUrl": "http://127.0.0.1:18080/v1"
+    },
+    "probe": {
+      "state": "fresh",
+      "stale": false,
+      "testedAt": "2026-12-10T07:36:13.135Z",
+      "ageMs": 1,
+      "reasons": [],
+      "fingerprint": "7d63508a841f44e36c873535c1d97d47",
+      "recordedFingerprint": "7d63508a841f44e36c873535c1d97d47",
+      "probeSchema": 3,
+      "serverModel": "qwen3-4b-instruct"
+    },
+    "required": [
+      "text",
+      "tools",
+      "toolResult"
+    ],
+    "optional": [
+      "structuredOutput",
+      "streaming"
+    ],
+    "items": [
+      {
+        "id": "text",
+        "label": "文本生成",
+        "probeable": true,
+        "requiredForRole": true,
+        "optionalForRole": false,
+        "declared": true,
+        "probed": true,
+        "status": "verified",
+        "statusLabel": "实测可用（与声明一致）",
+        "detail": "可用",
+        "testedAt": "2026-12-10T07:36:12.208Z",
+        "previous": null,
+        "note": null
+      },
+      {
+        "id": "tools",
+        "label": "工具调用",
+        "probeable": true,
+        "requiredForRole": true,
+        "optionalForRole": false,
+        "declared": null,
+        "probed": true,
+        "status": "probe-only",
+        "statusLabel": "实测可用（未声明）",
+        "detail": "tool_calls: get_server_time({})",
+        "testedAt": "2026-12-10T07:36:12.470Z",
+        "previous": null,
+        "note": null
+      },
+      {
+        "id": "toolResult",
+        "label": "工具结果回填",
+        "probeable": true,
+        "requiredForRole": true,
+        "optionalForRole": false,
+        "declared": null,
+        "probed": true,
+        "status": "probe-only",
+        "statusLabel": "实测可用（未声明）",
+        "detail": "当前服务器时间是：2026-12-08 12:00:00。",
+        "testedAt": "2026-12-10T07:36:12.865Z",
+        "previous": null,
+        "note": null
+      },
+      {
+        "id": "structuredOutput",
+        "label": "结构化输出（原生协议）",
+        "probeable": true,
+        "requiredForRole": false,
+        "optionalForRole": true,
+        "declared": null,
+        "probed": true,
+        "status": "probe-only",
+        "statusLabel": "实测可用（未声明）",
+        "detail": "原生结构化输出可用：response_format=json_schema",
+        "testedAt": "2026-12-10T07:36:13.030Z",
+        "previous": null,
+        "note": null
+      },
+      {
+        "id": "jsonPrompt",
+        "label": "提示词 JSON 遵循（非原生）",
+        "probeable": true,
+        "requiredForRole": false,
+        "optionalForRole": false,
+        "declared": null,
+        "probed": true,
+        "status": "probe-only",
+        "statusLabel": "实测可用（未声明）",
+        "detail": "提示词 JSON 可解析（非原生协议）",
+        "testedAt": "2026-12-10T07:36:13.030Z",
+        "previous": null,
+        "note": null
+      },
+      {
+        "id": "imageInput",
+        "label": "图片输入理解",
+        "probeable": true,
+        "requiredForRole": false,
+        "optionalForRole": false,
+        "declared": null,
+        "probed": false,
+        "status": "unsupported",
+        "statusLabel": "实测不支持",
+        "detail": "127.0.0.1 HTTP 500：image input is not supported - hint: if this is unexpected, you may need to provide the mmproj（unsupported_payload）",
+        "testedAt": "2026-12-10T07:36:13.032Z",
+        "previous": null,
+        "note": null
+      },
+      {
+        "id": "videoInput",
+        "label": "视频输入理解",
+        "probeable": true,
+        "requiredForRole": false,
+        "optionalForRole": false,
+        "declared": null,
+        "probed": false,
+        "status": "unsupported",
+        "statusLabel": "实测不支持",
+        "detail": "127.0.0.1 HTTP 500：video input is not supported - hint: if this is unexpected, you may need to provide the mmproj（unsupported_payload）",
+        "testedAt": "2026-12-10T07:36:13.034Z",
+        "previous": null,
+        "note": null
+      },
+      {
+        "id": "streaming",
+        "label": "流式输出",
+        "probeable": true,
+        "requiredForRole": false,
+        "optionalForRole": true,
+        "declared": null,
+        "probed": true,
+        "status": "probe-only",
+        "statusLabel": "实测可用（未声明）",
+        "detail": "7 个 SSE 数据块",
+        "testedAt": "2026-12-10T07:36:13.135Z",
+        "previous": null,
+        "note": null
+      },
+      {
+        "id": "image",
+        "label": "图片/视觉（旧字段，未区分输入与生成）",
+        "probeable": false,
+        "requiredForRole": false,
+        "optionalForRole": false,
+        "declared": false,
+        "probed": null,
+        "status": "declared-only",
+        "statusLabel": "仅声明，未实测",
+        "detail": null,
+        "testedAt": "2026-12-10T07:36:13.135Z",
+        "previous": null,
+        "note": "旧字段没有对应探测项，只能显示声明"
+      },
+      {
+        "id": "multimodal",
+        "label": "多模态（旧字段，含义未定义）",
+        "probeable": false,
+        "requiredForRole": false,
+        "optionalForRole": false,
+        "declared": false,
+        "probed": null,
+        "status": "declared-only",
+        "statusLabel": "仅声明，未实测",
+        "detail": null,
+        "testedAt": "2026-12-10T07:36:13.135Z",
+        "previous": null,
+        "note": "旧字段没有对应探测项，只能显示声明"
+      }
+    ],
+    "conflicts": [],
+    "gaps": [],
+    "readyForRole": true,
+    "summary": {
+      "declared": 1,
+      "verified": 6,
+      "unsupported": 2,
+      "unknown": 2,
+      "error": 0,
+      "conflicts": 0,
+      "stale": false
+    }
+  }
+}

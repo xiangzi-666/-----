@@ -28,10 +28,16 @@ export async function request(url, { data, headers, timeout = 30000, signal, met
   return response;
 }
 
-export async function chat(config, messages, signal) {  if (!config?.url || !config?.model) throw new Error('请先为这个节点设置 Base URL 和模型');
+export async function chat(config, messages, signal) {
+  if (!config?.url || !config?.model) throw new Error('请先为这个节点设置 Base URL 和模型');
   const url = `${config.url.replace(/\/+$/, '').replace(/\/chat\/completions$/, '')}/chat/completions`;
-  const response = await request(url, { data: { model: config.model, messages, stream: false },
-    headers: config.key ? { authorization: `Bearer ${config.key}` } : {}, timeout: 150000, signal });
+  const response = await request(url, {
+    // 只发送解析阶段生成的白名单参数（temperature/top_p/max_tokens/reasoning_effort），
+    // 不支持的参数已在模型配置层剔除，避免误发导致 400。
+    data: { model: config.model, messages, stream: false, ...(config.body ?? {}) },
+    headers: config.key ? { authorization: `Bearer ${config.key}` } : {},
+    timeout: Number(config.timeoutMs ?? 0) || 150000, signal,
+  });
   const payload = await response.json();
   const text = payload.choices?.[0]?.message?.content;
   if (typeof text !== 'string' || !text.trim()) throw new Error('模型返回空内容');
