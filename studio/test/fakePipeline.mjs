@@ -16,7 +16,11 @@ export function createFakePipeline({ runtime }) {
     const failOnce = brief.includes(`[fail:${name}]`) && attempt === 1;
     const slow = brief.includes(`[slow:${name}]`);
     await delay(slow ? 800 : (name === 'direct' ? 250 : 40), undefined, { signal });
-    if (failOnce) throw Object.assign(new Error(`受控测试失败：${name} 第 ${attempt} 次`), { code: 'TEST_STAGE_FAILED', status: 422 });
+    if (failOnce) {
+      const error = Object.assign(new Error(`受控测试失败：${name} 第 ${attempt} 次`), { code: 'TEST_STAGE_FAILED', status: 422 });
+      if (name === 'quality') error.review = { status: 'fail', technical_pass: false, verdict: 'fail', semantic: 'blocked', blocking: ['test_fail'], report: 'quality-review.json' };
+      throw error;
+    }
     if (name === 'compose') {
       await mkdir(join(runtime, 'video', 'videos'), { recursive: true });
       await writeFile(join(runtime, 'video', 'videos', `${job.id}.mp4`), Buffer.from('T1-2-FAKE-VIDEO'));

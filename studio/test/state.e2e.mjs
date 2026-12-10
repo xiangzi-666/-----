@@ -169,6 +169,9 @@ try {
   });
   assert.equal(planAResponse.status, 201);
   const planAId = planAResponse.body.id;
+  const setActiveA = await api('PUT', `/api/projects/${projectAId}/active-version`, { versionId: planAId });
+  assert.equal(setActiveA.status, 200);
+  assert.equal(setActiveA.body.activeVersionId, planAId);
   const duplicatePlan = await api('POST', '/api/plans', {
     projectId: projectAId, scriptVersionId: scriptA.body.id, dsl: dslA, status: 'approved',
     directorTaskId: 'task-t12-a', productionId: 'director-workspace-a',
