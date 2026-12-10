@@ -2,7 +2,15 @@
 
 抖音 AI 动画生产系统（n8n + Godot 2D + video-service + CosyVoice + 导演 Agent），本地使用，制作台入口 `http://127.0.0.1:8787`。
 
-## 当前状态（2026-12-09，P0 完成后）
+## 当前状态（2026-12-10，Sprint 1 集成完成）
+
+**集成分支 `integ/sprint-01-foundation`，基点 `f02b980`，已并入 T1-3 `63ec4b5` 与 T1-4 `0aa0b45`；Studio 全量测试 148/148 通过；统一 AI 执行适配层已落地（OpenAI 兼容 / llama.cpp / 自定义端点可用，Codex / Antigravity / 豆包 CLI 为 `not_installed`）。本轮证据与验收口径见 `docs/architecture-recovery/evidence/2026-12-10-p1-sprint1/`（先看 `README.md` 与 `acceptance.md`）；第二轮开工卡与依赖见 `docs/architecture-recovery/16_P1_第二轮开工卡与依赖_2026-12-10.md`。**
+
+需求基线本轮明确：主成片 **16:9 横屏**，抖音为**发布渠道**，二维像素动画按**舞台式**演绎，竖屏（9:16）仅作可选扩展；细则见 `evidence/2026-12-10-p1-sprint1/requirements-baseline.md`。未完成项（端到端出片、导演静态检查 K8、16:9 上采样）见同目录 `backlog.md`，不得表述为已通过。
+
+以下为 **2026-12-09 P0 完成时** 的状态基线，保留作追溯。
+
+## 2026-12-09 状态（P0 完成后）
 
 **当前唯一基线以 `docs/architecture-recovery/11_P0_正式基线收敛验收_2026-12-09.md` 为准；P1 起的执行计划以 `docs/architecture-recovery/13_架构计划修订_2026-12-09.md` 为准；任务卡/依赖/并行窗口/共享文件锁以 `docs/architecture-recovery/08_并行开发任务与AI分工.md` §8.2 为唯一映射，`tasks.json` 是执行任务卡。P1-0/P1-1/P1-5 的启动条件、文件边界和回滚见 `15_P1_开工卡_2026-12-09.md`；任务计划校验用 `node docs/architecture-recovery/verify/validate-tasks.mjs`（必须通过）。**
 

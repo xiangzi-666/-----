@@ -1,0 +1,398 @@
+
+> animationlab-director-agent@0.1.0 test
+> node --test dist/test/*.test.js
+
+TAP version 13
+# Subtest: HTTP API: auth, submit, poll, result, events, idempotency
+ok 1 - HTTP API: auth, submit, poll, result, events, idempotency
+  ---
+  duration_ms: 552.0034
+  type: 'test'
+  ...
+# Subtest: HTTP API: review approve completes a draft
+ok 2 - HTTP API: review approve completes a draft
+  ---
+  duration_ms: 571.6136
+  type: 'test'
+  ...
+# Subtest: budget: 24 calls are sent, the 25th is blocked and not counted
+ok 3 - budget: 24 calls are sent, the 25th is blocked and not counted
+  ---
+  duration_ms: 3.6188
+  type: 'test'
+  ...
+# Subtest: budget: concurrent reservations cannot exceed the call limit
+ok 4 - budget: concurrent reservations cannot exceed the call limit
+  ---
+  duration_ms: 0.7872
+  type: 'test'
+  ...
+# Subtest: budget: retries consume slots like real requests
+ok 5 - budget: retries consume slots like real requests
+  ---
+  duration_ms: 0.3
+  type: 'test'
+  ...
+# Subtest: budget: a resumed attempt is seeded from the task totals
+ok 6 - budget: a resumed attempt is seeded from the task totals
+  ---
+  duration_ms: 0.265
+  type: 'test'
+  ...
+# Subtest: budget: unknown usage never becomes zero tokens
+ok 7 - budget: unknown usage never becomes zero tokens
+  ---
+  duration_ms: 0.4286
+  type: 'test'
+  ...
+# Subtest: budget: total-only provider usage is known, not zero
+ok 8 - budget: total-only provider usage is known, not zero
+  ---
+  duration_ms: 0.2231
+  type: 'test'
+  ...
+# Subtest: budget: one-sided usage is a lower bound, not complete
+ok 9 - budget: one-sided usage is a lower bound, not complete
+  ---
+  duration_ms: 0.2452
+  type: 'test'
+  ...
+# Subtest: budget: token limit blocks the next request after exceeding it
+ok 10 - budget: token limit blocks the next request after exceeding it
+  ---
+  duration_ms: 0.185
+  type: 'test'
+  ...
+# Subtest: budget: wall clock limit blocks before sending
+ok 11 - budget: wall clock limit blocks before sending
+  ---
+  duration_ms: 8.4906
+  type: 'test'
+  ...
+# Subtest: golden fixture satisfies the frozen DirectorPlan schema
+ok 12 - golden fixture satisfies the frozen DirectorPlan schema
+  ---
+  duration_ms: 3.7783
+  type: 'test'
+  ...
+# Subtest: golden fixture satisfies the project conventions
+ok 13 - golden fixture satisfies the project conventions
+  ---
+  duration_ms: 2.4672
+  type: 'test'
+  ...
+# Subtest: schema rejects a missing reviewResponse
+ok 14 - schema rejects a missing reviewResponse
+  ---
+  duration_ms: 1.1624
+  type: 'test'
+  ...
+# Subtest: schema enforces numeric ranges
+ok 15 - schema enforces numeric ranges
+  ---
+  duration_ms: 0.9516
+  type: 'test'
+  ...
+# Subtest: convention checker catches vocabulary and reference violations
+ok 16 - convention checker catches vocabulary and reference violations
+  ---
+  duration_ms: 1.2563
+  type: 'test'
+  ...
+# Subtest: executor telemetry: one real HTTP request produces one call record with provider usage
+ok 17 - executor telemetry: one real HTTP request produces one call record with provider usage
+  ---
+  duration_ms: 446.43
+  type: 'test'
+  ...
+# Subtest: executor telemetry: response without usage is unknown, never zero
+ok 18 - executor telemetry: response without usage is unknown, never zero
+  ---
+  duration_ms: 393.2629
+  type: 'test'
+  ...
+# Subtest: executor telemetry: 429 is a rate-limit error, not an unknown failure
+ok 19 - executor telemetry: 429 is a rate-limit error, not an unknown failure
+  ---
+  duration_ms: 247.0613
+  type: 'test'
+  ...
+# Subtest: executor telemetry: timeout is recorded as MODEL_TIMEOUT with a callId
+ok 20 - executor telemetry: timeout is recorded as MODEL_TIMEOUT with a callId
+  ---
+  duration_ms: 4353.3019
+  type: 'test'
+  ...
+# Subtest: executor telemetry: retry is counted as a separate request linked by retryOf
+ok 21 - executor telemetry: retry is counted as a separate request linked by retryOf
+  ---
+  duration_ms: 943.0608
+  type: 'test'
+  ...
+# Subtest: executor budget: 24 sent calls, 25th blocked, failed task still reports real usage
+ok 22 - executor budget: 24 sent calls, 25th blocked, failed task still reports real usage
+  ---
+  duration_ms: 468.485
+  type: 'test'
+  ...
+# Subtest: executor telemetry: cancellation is distinguishable from timeout
+ok 23 - executor telemetry: cancellation is distinguishable from timeout
+  ---
+  duration_ms: 4241.5938
+  type: 'test'
+  ...
+# Subtest: wall-clock timeout aborts a running mock task
+ok 24 - wall-clock timeout aborts a running mock task
+  ---
+  duration_ms: 363.904
+  type: 'test'
+  ...
+# Subtest: cancel a running task reaches cancelled quickly
+ok 25 - cancel a running task reaches cancelled quickly
+  ---
+  duration_ms: 297.4552
+  type: 'test'
+  ...
+# Subtest: cancel a queued task does not start it
+ok 26 - cancel a queued task does not start it
+  ---
+  duration_ms: 272.6253
+  type: 'test'
+  ...
+# Subtest: tool-call budget blocks the third call and fails the task
+ok 27 - tool-call budget blocks the third call and fails the task
+  ---
+  duration_ms: 245.0697
+  type: 'test'
+  ...
+# Subtest: service restart marks an interrupted running task as failed, never success
+ok 28 - service restart marks an interrupted running task as failed, never success
+  ---
+  duration_ms: 332.7251
+  type: 'test'
+  ...
+# Subtest: idempotency key returns the same task
+ok 29 - idempotency key returns the same task
+  ---
+  duration_ms: 234.5977
+  type: 'test'
+  ...
+# Subtest: queue limit rejects extra queued work
+ok 30 - queue limit rejects extra queued work
+  ---
+  duration_ms: 116.8744
+  type: 'test'
+  ...
+# Subtest: mock lifecycle: draft -> revise -> approve with artifacts and tool audit
+ok 31 - mock lifecycle: draft -> revise -> approve with artifacts and tool audit
+  ---
+  duration_ms: 942.723
+  type: 'test'
+  ...
+# Subtest: reject ends the task as failed with review_rejected
+ok 32 - reject ends the task as failed with review_rejected
+  ---
+  duration_ms: 383.4639
+  type: 'test'
+  ...
+# Subtest: MCP stdio server exposes tools and writes only inside the run workspace
+ok 33 - MCP stdio server exposes tools and writes only inside the run workspace
+  ---
+  duration_ms: 481.9245
+  type: 'test'
+  ...
+# Subtest: director prompt keeps the reasoning contract
+ok 34 - director prompt keeps the reasoning contract
+  ---
+  duration_ms: 19.8061
+  type: 'test'
+  ...
+# Subtest: knowledge digest covers every document without inlining them
+ok 35 - knowledge digest covers every document without inlining them
+  ---
+  duration_ms: 9.247
+  type: 'test'
+  ...
+# Subtest: revision prompt asks for the four-part response
+ok 36 - revision prompt asks for the four-part response
+  ---
+  duration_ms: 0.5223
+  type: 'test'
+  ...
+# Subtest: classifyExecution separates real / simulated / test runs
+ok 37 - classifyExecution separates real / simulated / test runs
+  ---
+  duration_ms: 5.8057
+  type: 'test'
+  ...
+# Subtest: a mock run writes provenance.json and classifies itself
+ok 38 - a mock run writes provenance.json and classifies itself
+  ---
+  duration_ms: 464.4469
+  type: 'test'
+  ...
+# Subtest: parseReworkPatch accepts patch, partial shot and full plan shapes
+ok 39 - parseReworkPatch accepts patch, partial shot and full plan shapes
+  ---
+  duration_ms: 3.565
+  type: 'test'
+  ...
+# Subtest: parseReworkPatch rejects wrong target and unsupported fields
+ok 40 - parseReworkPatch rejects wrong target and unsupported fields
+  ---
+  duration_ms: 1.8287
+  type: 'test'
+  ...
+# Subtest: parseTargetShotId reads explicit and ordinal instructions
+ok 41 - parseTargetShotId reads explicit and ordinal instructions
+  ---
+  duration_ms: 0.6108
+  type: 'test'
+  ...
+# Subtest: mergeReworkPatch only changes the target shot and keeps siblings byte-identical
+ok 42 - mergeReworkPatch only changes the target shot and keeps siblings byte-identical
+  ---
+  duration_ms: 1.289
+  type: 'test'
+  ...
+# Subtest: mergeReworkPatch rejects a duration that is not an integer frame count
+ok 43 - mergeReworkPatch rejects a duration that is not an integer frame count
+  ---
+  duration_ms: 1.04
+  type: 'test'
+  ...
+# Subtest: retime 8s -> 3s keeps press/signal semantics and shifts later shots
+ok 44 - retime 8s -> 3s keeps press/signal semantics and shifts later shots
+  ---
+  duration_ms: 3.2439
+  type: 'test'
+  ...
+# Subtest: retime 8s -> 12s lengthens the walk and shifts later shots by +120
+ok 45 - retime 8s -> 12s lengthens the walk and shifts later shots by +120
+  ---
+  duration_ms: 0.9762
+  type: 'test'
+  ...
+# Subtest: retime refuses a shorten that cannot preserve the interaction
+ok 46 - retime refuses a shorten that cannot preserve the interaction
+  ---
+  duration_ms: 0.5944
+  type: 'test'
+  ...
+# Subtest: retime refuses non-integer frame durations with a locatable error
+ok 47 - retime refuses non-integer frame durations with a locatable error
+  ---
+  duration_ms: 0.8489
+  type: 'test'
+  ...
+# Subtest: old out-of-range cue [135,180) is detected as overlap/out-of-shot
+ok 48 - old out-of-range cue [135,180) is detected as overlap/out-of-shot
+  ---
+  duration_ms: 0.9607
+  type: 'test'
+  ...
+# Subtest: context budget compacts an oversized conversation below the window
+ok 49 - context budget compacts an oversized conversation below the window
+  ---
+  duration_ms: 24.7597
+  type: 'test'
+  ...
+# Subtest: max token clamp never allows input + output to exceed the window
+ok 50 - max token clamp never allows input + output to exceed the window
+  ---
+  duration_ms: 0.5464
+  type: 'test'
+  ...
+# Subtest: rework is idempotent per content and conflicts on same key with different content
+ok 51 - rework is idempotent per content and conflicts on same key with different content
+  ---
+  duration_ms: 732.0342
+  type: 'test'
+  ...
+# Subtest: cancel releases the slot and a later task still runs
+ok 52 - cancel releases the slot and a later task still runs
+  ---
+  duration_ms: 2351.8806
+  type: 'test'
+  ...
+# Subtest: usage: full provider payload is copied verbatim
+ok 53 - usage: full provider payload is copied verbatim
+  ---
+  duration_ms: 2.258
+  type: 'test'
+  ...
+# Subtest: usage: missing payload is unknown, not zero
+ok 54 - usage: missing payload is unknown, not zero
+  ---
+  duration_ms: 0.3855
+  type: 'test'
+  ...
+# Subtest: usage: partial payload is provider_partial
+ok 55 - usage: partial payload is provider_partial
+  ---
+  duration_ms: 0.5047
+  type: 'test'
+  ...
+# Subtest: errors: 429 / 401 / timeout / network / context / invalid JSON are distinguishable
+ok 56 - errors: 429 / 401 / timeout / network / context / invalid JSON are distinguishable
+  ---
+  duration_ms: 2.7298
+  type: 'test'
+  ...
+# Subtest: call records: full identity is persisted and null tokens stay null
+ok 57 - call records: full identity is persisted and null tokens stay null
+  ---
+  duration_ms: 20.2332
+  type: 'test'
+  ...
+# Subtest: call records: replaying the same callId does not double count
+ok 58 - call records: replaying the same callId does not double count
+  ---
+  duration_ms: 30.4844
+  type: 'test'
+  ...
+# Subtest: call records: blocked calls are recorded but excluded from sent totals
+ok 59 - call records: blocked calls are recorded but excluded from sent totals
+  ---
+  duration_ms: 19.474
+  type: 'test'
+  ...
+# Subtest: knowledge and asset search return grounded results
+ok 60 - knowledge and asset search return grounded results
+  ---
+  duration_ms: 128.4444
+  type: 'test'
+  ...
+# Subtest: write_artifact enforces path whitelist and traversal protection
+ok 61 - write_artifact enforces path whitelist and traversal protection
+  ---
+  duration_ms: 105.691
+  type: 'test'
+  ...
+# Subtest: tool budget denies calls beyond the limit
+ok 62 - tool budget denies calls beyond the limit
+  ---
+  duration_ms: 87.1033
+  type: 'test'
+  ...
+# Subtest: unknown tool is denied, not executed
+ok 63 - unknown tool is denied, not executed
+  ---
+  duration_ms: 83.0018
+  type: 'test'
+  ...
+# Subtest: dsl_validate uses the existing read-only validator
+ok 64 - dsl_validate uses the existing read-only validator
+  ---
+  duration_ms: 542.928
+  type: 'test'
+  ...
+1..64
+# tests 64
+# suites 0
+# pass 64
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11463.4671

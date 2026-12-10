@@ -1,0 +1,81 @@
+{
+  "checkedAt": "2026-12-10T09:17:47.094Z",
+  "base": "http://127.0.0.1:18994",
+  "meta": {
+    "status": 200,
+    "enabled": true,
+    "schema": "state-read-model/1",
+    "testPipeline": false
+  },
+  "adapters": {
+    "status": 200,
+    "ids": [
+      "openai-compatible:available",
+      "llama-cpp:available",
+      "custom-endpoint:available",
+      "codex:not_installed",
+      "antigravity:not_installed",
+      "doubao-cli:not_installed",
+      "agent-cli:unavailable"
+    ]
+  },
+  "usage": {
+    "status": 200,
+    "aggregate": {
+      "calls": 15,
+      "modelCalls": 9,
+      "toolCalls": 0,
+      "totalTokens": 0,
+      "durationMs": 169,
+      "knownCostUsd": 0,
+      "unknownCostRows": 15,
+      "freeRows": 0,
+      "failedRows": 0,
+      "simulatedRows": 0,
+      "costStatus": "unknown",
+      "costUsd": null
+    }
+  },
+  "jobs": {
+    "status": 200,
+    "count": 22
+  },
+  "details": [
+    {
+      "path": "/api/state/jobs/05a46270-1e71-4937-ad81-bbf13bfd2312",
+      "status": 200,
+      "verdict": "failed",
+      "error": null
+    },
+    {
+      "path": "/api/observability/jobs/05a46270-1e71-4937-ad81-bbf13bfd2312",
+      "status": 200,
+      "verdict": "failed",
+      "error": null
+    },
+    {
+      "path": "/api/state/jobs/c9a1289f-1b91-44a9-baff-f07cebb3fb6c",
+      "status": 200,
+      "verdict": "failed",
+      "error": null
+    },
+    {
+      "path": "/api/observability/jobs/c9a1289f-1b91-44a9-baff-f07cebb3fb6c",
+      "status": 200,
+      "verdict": "failed",
+      "error": null
+    },
+    {
+      "path": "/api/state/jobs/b376588a-ac54-af79-9486-76147ad2f43c",
+      "status": 200,
+      "verdict": "failed",
+      "error": null
+    },
+    {
+      "path": "/api/observability/jobs/b376588a-ac54-af79-9486-76147ad2f43c",
+      "status": 200,
+      "verdict": "failed",
+      "error": null
+    }
+  ]
+}

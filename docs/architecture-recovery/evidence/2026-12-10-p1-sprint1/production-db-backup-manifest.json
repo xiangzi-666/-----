@@ -1,0 +1,50 @@
+{
+  "generatedAt": "2026-12-10T09:17:29.973Z",
+  "runtimeDir": "E:\\抖音流水线\\.studio-runtime",
+  "outDir": "E:\\抖音流水线\\.studio-runtime\\backups\\sprint1-2026-12-10T09-17-29-926Z",
+  "studio": {
+    "name": "studio.sqlite",
+    "source": "E:\\抖音流水线\\.studio-runtime\\studio.sqlite",
+    "target": "E:\\抖音流水线\\.studio-runtime\\backups\\sprint1-2026-12-10T09-17-29-926Z\\studio.sqlite",
+    "bytes": 299008,
+    "sha256": "fae401aad1a3c1cd849a07ce1598c168591e7477e142e6be46c6a42e1d0969f1",
+    "integrity": "ok",
+    "tables": 11,
+    "counts": {
+      "agent_bindings": 1,
+      "jobs": 22,
+      "models": 1,
+      "plan_versions": 6,
+      "projects": 6,
+      "providers": 1,
+      "resources": 0,
+      "script_versions": 8,
+      "settings": 0,
+      "state_events": 0,
+      "usage_log": 15
+    },
+    "copiedAt": "2026-12-10T09:17:29.953Z"
+  },
+  "ops": {
+    "name": "ops.sqlite",
+    "source": "E:\\抖音流水线\\06_n8n调度\\data\\ops.sqlite",
+    "target": "E:\\抖音流水线\\.studio-runtime\\backups\\sprint1-2026-12-10T09-17-29-926Z\\ops.sqlite",
+    "bytes": 225280,
+    "sha256": "b754da61abedd2180c1f22a0092c20b9793778aa09c9fbbdf0c85ff139e28b82",
+    "integrity": "ok",
+    "tables": 5,
+    "counts": {
+      "collected_items": 11,
+      "events": 262,
+      "schedules": 1,
+      "tasks": 26
+    },
+    "copiedAt": "2026-12-10T09:17:29.969Z"
+  },
+  "restoreCheck": {
+    "quickCheck": "ok",
+    "jobs": 22,
+    "usageRows": 15,
+    "callRows": 0
+  }
+}
