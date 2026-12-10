@@ -1,0 +1,592 @@
+{
+  "id": "9097cee2-cc5b-45f1-9cde-ee3882fe7a2c",
+  "projectId": "39b9e887-b07b-42bd-a569-34f2cdf611fd",
+  "scriptVersionId": "f39ec75c-a6af-45dd-84f9-17aa414cf11c",
+  "versionNo": 2,
+  "dsl": {
+    "dsl": "director-dsl",
+    "schemaVersion": "0.1",
+    "kind": "document",
+    "project": {
+      "id": "the-last-letter",
+      "title": "最后一封信",
+      "fps": 30,
+      "width": 320,
+      "height": 180,
+      "script": {
+        "title": "最后一封信",
+        "summary": "黄昏月台，邮差把最后一封信送到等待的人手里。",
+        "beats": [
+          "邮差进入场景",
+          "等待者停留在原地等待",
+          "邮差缩短与对方的距离",
+          "邮差与信件发生一次接触/交付",
+          "切镜头，改变观察方式",
+          "等待者把视线转向信件",
+          "等待者保持当前状态一小段时间"
+        ]
+      }
+    },
+    "scenes": [
+      {
+        "id": "platform_dusk",
+        "name": "月台",
+        "width": 320,
+        "height": 180,
+        "groundY": 139,
+        "bounds": {
+          "left": 8,
+          "right": 306
+        },
+        "backdrop": "#151433",
+        "actors": [
+          {
+            "id": "courier",
+            "name": "邮差",
+            "assetId": "character/pilot_scout",
+            "assetVersion": "1",
+            "position": {
+              "x": 102,
+              "y": 139
+            },
+            "facing": "right",
+            "state": {
+              "action": "idle"
+            }
+          },
+          {
+            "id": "waiter",
+            "name": "等待者",
+            "assetId": "character/pilot_scout",
+            "assetVersion": "1",
+            "position": {
+              "x": 217,
+              "y": 139
+            },
+            "facing": "right",
+            "state": {
+              "action": "idle"
+            }
+          }
+        ],
+        "props": [
+          {
+            "id": "letter",
+            "name": "信件",
+            "assetId": "prop/button_l",
+            "assetVersion": "1",
+            "position": {
+              "x": 193,
+              "y": 139
+            },
+            "facing": "right",
+            "state": {
+              "signal": "off"
+            }
+          }
+        ],
+        "obstacles": [
+          {
+            "id": "crate",
+            "rect": [
+              56,
+              121,
+              82,
+              139
+            ],
+            "blocking": true
+          },
+          {
+            "id": "panel_box",
+            "rect": [
+              24,
+              109,
+              44,
+              139
+            ],
+            "blocking": true
+          },
+          {
+            "id": "lamp_post",
+            "rect": [
+              239,
+              46,
+              255,
+              139
+            ],
+            "blocking": true
+          }
+        ]
+      }
+    ],
+    "timeline": [
+      {
+        "id": "S01",
+        "scene": "platform_dusk",
+        "start": 0,
+        "end": 123,
+        "intent": "邮差进入场景；等待者停留在原地等待",
+        "camera": [
+          {
+            "id": "S01-cam",
+            "start": 0,
+            "duration": 123,
+            "action": "fixed",
+            "position": {
+              "x": 160,
+              "y": 90
+            },
+            "zoom": 1
+          }
+        ],
+        "events": [
+          {
+            "id": "S01-move-courier",
+            "type": "move",
+            "subject": "courier",
+            "start_frame": 0,
+            "duration_frames": 56,
+            "to": {
+              "x": 158,
+              "y": 139
+            },
+            "facing": "right",
+            "start": 0,
+            "duration": 56
+          }
+        ]
+      },
+      {
+        "id": "S02",
+        "scene": "platform_dusk",
+        "start": 123,
+        "end": 263,
+        "intent": "邮差缩短与对方的距离；邮差与信件发生一次接触/交付",
+        "camera": [
+          {
+            "id": "S02-cam",
+            "start": 123,
+            "duration": 127,
+            "action": "fixed",
+            "position": {
+              "x": 160,
+              "y": 90
+            },
+            "zoom": 1
+          }
+        ],
+        "events": [
+          {
+            "id": "S02-move-courier",
+            "type": "move",
+            "subject": "courier",
+            "start_frame": 0,
+            "duration_frames": 24,
+            "to": {
+              "x": 182,
+              "y": 139
+            },
+            "facing": "right",
+            "start": 123,
+            "duration": 24
+          },
+          {
+            "id": "S02-interact-letter",
+            "type": "interact",
+            "subject": "courier",
+            "start_frame": 32,
+            "duration_frames": 26,
+            "target": "letter",
+            "point": "press",
+            "kind": "press",
+            "pose": "press_stand",
+            "start": 155,
+            "duration": 26
+          },
+          {
+            "id": "S02-state-letter",
+            "type": "set_state",
+            "subject": "letter",
+            "start_frame": 40,
+            "duration_frames": 0,
+            "state": {
+              "signal": "on"
+            },
+            "start": 163,
+            "duration": 0
+          },
+          {
+            "id": "S02-recover-courier",
+            "type": "set_state",
+            "subject": "courier",
+            "start_frame": 60,
+            "duration_frames": 0,
+            "state": {
+              "action": "idle"
+            },
+            "start": 183,
+            "duration": 0
+          }
+        ]
+      },
+      {
+        "id": "S03",
+        "scene": "platform_dusk",
+        "start": 263,
+        "end": 373,
+        "intent": "切镜头，改变观察方式；等待者把视线转向信件；等待者保持当前状态一小段时间",
+        "camera": [
+          {
+            "id": "S03-cam",
+            "start": 263,
+            "duration": 110,
+            "action": "close_up",
+            "position": {
+              "x": 217,
+              "y": 119
+            },
+            "zoom": 2
+          }
+        ],
+        "events": [
+          {
+            "id": "S03-turn-waiter",
+            "type": "move",
+            "subject": "waiter",
+            "start_frame": 4,
+            "duration_frames": 6,
+            "to": {
+              "x": 216,
+              "y": 139
+            },
+            "facing": "left",
+            "start": 267,
+            "duration": 6
+          }
+        ]
+      }
+    ],
+    "meta": {
+      "sourceRun": "E:/AnimationLab/director-runs/20261210090748-441d57f6",
+      "builtFrom": [
+        "plan.json",
+        "binding.json"
+      ],
+      "sceneAsset": {
+        "id": "scene/platform_dusk",
+        "version": "1"
+      }
+    }
+  },
+  "plan": {
+    "title": "最后一封信",
+    "logline": "黄昏月台，邮差把最后一封信送到等待的人手里。",
+    "visualThesis": "景别序列 wide → medium → close-up（wide/medium/close-up），用特写收束到反应；机位只做有动机的切换。",
+    "narrativeBeats": [
+      {
+        "id": "B1-1",
+        "purpose": "建立空间与入场",
+        "tension": 4,
+        "description": "邮差进入场景"
+      },
+      {
+        "id": "B1-2",
+        "purpose": "等待与停顿",
+        "tension": 3,
+        "description": "等待者停留在原地等待"
+      },
+      {
+        "id": "B2-1",
+        "purpose": "缩短距离，积累期待",
+        "tension": 5,
+        "description": "邮差缩短与对方的距离"
+      },
+      {
+        "id": "B2-2",
+        "purpose": "完成动作/接触",
+        "tension": 8,
+        "description": "邮差与信件发生一次接触/交付"
+      },
+      {
+        "id": "B3-1",
+        "purpose": "切换观察角度",
+        "tension": 1,
+        "description": "切镜头，改变观察方式"
+      },
+      {
+        "id": "B3-2",
+        "purpose": "转移注意力",
+        "tension": 5,
+        "description": "等待者把视线转向信件"
+      },
+      {
+        "id": "B3-3",
+        "purpose": "留白",
+        "tension": 2,
+        "description": "等待者保持当前状态一小段时间"
+      }
+    ],
+    "scenes": [
+      {
+        "id": "SC1",
+        "name": "月台",
+        "dramaticPurpose": "把注意力固定在一次可执行的动作上",
+        "staging": "scene/platform_dusk@1：groundY=139，walk_bounds=[8,306]，障碍物 crate[56,121,82,139](blocking)、panel_box[24,109,44,139](blocking)、lamp_post[239,46,255,139](blocking)；邮差 初始 x=102，facing=right，动作=idle；等待者 初始 x=217，facing=right，动作=idle；信件 固定在 x=193，初始状态=idle",
+        "characters": [
+          "邮差",
+          "等待者"
+        ],
+        "props": [
+          "信件"
+        ]
+      }
+    ],
+    "shots": [
+      {
+        "id": "S01",
+        "sceneId": "SC1",
+        "shotSize": "wide",
+        "angle": "eye-level",
+        "lensMm": 28,
+        "movement": "fixed",
+        "durationSeconds": 4.1,
+        "description": "邮差进入场景；等待者停留在原地等待",
+        "action": "邮差进入场景；等待者停留在原地等待",
+        "cameraMotivation": "固定机位把入场距离完整交代",
+        "transition": "硬切"
+      },
+      {
+        "id": "S02",
+        "sceneId": "SC1",
+        "shotSize": "medium",
+        "angle": "eye-level",
+        "lensMm": 50,
+        "movement": "fixed",
+        "durationSeconds": 4.233333,
+        "description": "邮差缩短与对方的距离；邮差与信件发生一次接触/交付",
+        "action": "邮差缩短与对方的距离；邮差与信件发生一次接触/交付",
+        "cameraMotivation": "固定机位让接触动作不被镜头运动稀释",
+        "transition": "硬切"
+      },
+      {
+        "id": "S03",
+        "sceneId": "SC1",
+        "shotSize": "close-up",
+        "angle": "eye-level",
+        "lensMm": 85,
+        "movement": "close_up",
+        "durationSeconds": 3.666667,
+        "description": "切镜头，改变观察方式；等待者把视线转向信件；等待者保持当前状态一小段时间",
+        "action": "切镜头，改变观察方式；等待者把视线转向信件；等待者保持当前状态一小段时间",
+        "cameraMotivation": "机位贴近，把视线落点交代清楚",
+        "transition": "硬切"
+      }
+    ],
+    "soundPlan": [
+      "v0.1 只标注不渲染：接触瞬间给一次短促机械声（不进入 IR）"
+    ],
+    "toolUsage": [
+      {
+        "tool": "asset_index",
+        "purpose": "按动作/交互能力解析真实资产，避免硬编码资产 ID",
+        "result": "角色 courier → character/pilot_scout@1；角色 waiter → character/pilot_scout@1；道具 letter → prop/button_l@1；场景 SC1 → scene/platform_dusk@1"
+      },
+      {
+        "tool": "dsl_validate",
+        "purpose": "编译前用确定性规则校验站位/事件/时间轴",
+        "result": "见 validation.json（与编译器同口径的闭区间像素几何）"
+      }
+    ],
+    "risks": [
+      "CAPABILITY_UNCONFIRMED: 引擎能力清单缺失或未确认（status=baseline-unconfirmed），以下字段按 draft 处理：walkSpeedPxPerFrame、characterActions、camera.close_up.zoom、scene.depth、prop.stateAliases",
+      "SCENE_SEMANTIC_MISMATCH: 剧本要求「月台」，可用场景是 scene/platform_dusk@1（platform_dusk）：无法从资产元数据证明空间语义一致",
+      "CAPABILITY_UNCONFIRMED: 动作 waiter 的转向用 1px 位移替代 set_state facing：引擎能力清单标记 set-state-facing 不受支持",
+      "CAPABILITY_UNCONFIRMED: engine-capabilities.json 未确认（status=baseline-unconfirmed），本轮只保证与现有引擎/描述符一致",
+      "人工批准 ACTION_APPROXIMATION(courier)：已验证动作里没有递交/接触传递，用 press_stand 的接触帧近似把信送入信箱的动作",
+      "人工批准 PROP_SUBSTITUTION(letter)：生产资产里没有信件道具；用月台上可交互的按压装置代表信箱机构，只验证执行链路"
+    ],
+    "reviewResponse": "本方案由分阶段导演框架产出：散文仅作人读说明，执行语义全部来自 binding；镜头帧区间由整数帧时长累加。",
+    "rework": {
+      "targetShotId": "S02",
+      "instruction": "第二镜头把信递出后多停 13 帧，让等待者看清信件；只延长该镜头，其他镜头内容保持不变。",
+      "changes": [
+        {
+          "field": "durationFrames",
+          "from": 127,
+          "to": 140
+        }
+      ],
+      "parentVersionNo": 1
+    }
+  },
+  "dslSha256": "88045987afebb7996d6281d38a453e792e4449b6be02cdf20d5766ce15412d73",
+  "source": "manual",
+  "parentId": "73905a4c-a0a4-4afd-ad43-e2d3f2accd61",
+  "diff": {
+    "added": [],
+    "removed": [],
+    "changed": [
+      "S02",
+      "S03"
+    ],
+    "note": "第一阶段整帧重新渲染；尚未实现镜头级增量渲染。"
+  },
+  "status": "approved",
+  "reviewNotes": "审片台确认返工子方案：只延长 S02 13 帧",
+  "jobId": null,
+  "directorTaskId": null,
+  "productionId": null,
+  "preview": null,
+  "toolUsage": [],
+  "rework": {
+    "schema": "studio.rework/1",
+    "requestId": "21e7b5d12ac4127955d65e4a",
+    "source": "manual-structured",
+    "parentPlanId": "73905a4c-a0a4-4afd-ad43-e2d3f2accd61",
+    "parentVersionNo": 1,
+    "parentJobId": "5158dafa-5000-6b66-e11e-b704d680871f",
+    "parentFinal": {
+      "sha256": "cca3803ed9d36460023425e89c71e8d6bde1e0b85c7e0b3c6872af8c747d6814",
+      "bytes": 256399,
+      "batch": 4
+    },
+    "targetShotId": "S02",
+    "instruction": "第二镜头把信递出后多停 13 帧，让等待者看清信件；只延长该镜头，其他镜头内容保持不变。",
+    "changes": [
+      {
+        "field": "durationFrames",
+        "from": 127,
+        "to": 140
+      }
+    ],
+    "impact": {
+      "targetShot": "S02",
+      "laterShots": [
+        "S03"
+      ],
+      "fullRender": true,
+      "renderReason": "Engine 只支持整片编译/渲染，不做单镜头文件级复用",
+      "voiceReuse": "台词未修改，配音按句复用",
+      "subtitleRegenerate": true,
+      "invalidated": [
+        "compile",
+        "render",
+        "voice-mix",
+        "subtitle",
+        "compose",
+        "quality",
+        "technical-review",
+        "human-review"
+      ],
+      "reused": [
+        "script",
+        "scenes",
+        "actors",
+        "props",
+        "audio-library",
+        "unchanged-shot-content"
+      ]
+    },
+    "otherShotsUnchanged": true,
+    "parentUntouched": true,
+    "annotations": [
+      "a8120ea3-f2a4-4d3a-b4e7-e067c62b3da9"
+    ],
+    "requestedBy": "human.reviewer",
+    "requestedAt": "2026-12-10T10:18:29.849Z",
+    "report": {
+      "schema": "studio.rework/1",
+      "algorithm": "director-sprint1-retime@1",
+      "generatedAt": "2026-12-10T10:18:29.849Z",
+      "engine": {
+        "name": "AnimationLab dslcompiler/IR",
+        "same_capability_source": "director-agent@54d660e:src/director/frames.ts#retimeShot"
+      },
+      "targetShotId": "S02",
+      "targetShotIndex": 1,
+      "instruction": "第二镜头把信递出后多停 13 帧，让等待者看清信件；只延长该镜头，其他镜头内容保持不变。",
+      "requestedBy": "human.reviewer",
+      "changes": [
+        {
+          "field": "durationFrames",
+          "from": 127,
+          "to": 140
+        }
+      ],
+      "warnings": [],
+      "frameDelta": 13,
+      "framesBefore": 360,
+      "framesAfter": 373,
+      "durationBefore": 12,
+      "durationAfter": 12.433,
+      "changedShots": [
+        "S02",
+        "S03"
+      ],
+      "shiftedShots": [
+        "S03"
+      ],
+      "otherShotsUnchanged": true,
+      "parentUntouched": true,
+      "shotHashes": {
+        "before": {
+          "S01": "37cf175afc5753f87a354ab7e5ed1eb1fa341fd884c78148c1eac7bea331fb39",
+          "S02": "9883d1dfab74b610cae30749557b42d3a5a0de2a364fdc99229186e4591be7d3",
+          "S03": "f71c870f0a92f0631508173e431e80f5745c1d4ca91ab48ab8cd62cb046774cd"
+        },
+        "after": {
+          "S01": "37cf175afc5753f87a354ab7e5ed1eb1fa341fd884c78148c1eac7bea331fb39",
+          "S02": "27621405aa26f4b5d8dd7e2dbff1516ddacefddd164754c82a9285aa77caad6d",
+          "S03": "5ade78cbc4e82f4df2b1842c8e3c8c823f85e2e587bf60b7c425e2290c5c12cc"
+        },
+        "contentBefore": {
+          "S01": "98653dd2d6bd208f9ecd2e273717163c23b712fc3fed6e8d7a64adb6b1614aad",
+          "S02": "b6d74e0714968a0a44fb436c9cc9eb3ceb6e924279758fc28ddcc0e643767eda",
+          "S03": "e23a7681d0bda85865b45fb827a5d6e7f77729f4a50b19b312409bbbf5e50cb2"
+        },
+        "contentAfter": {
+          "S01": "98653dd2d6bd208f9ecd2e273717163c23b712fc3fed6e8d7a64adb6b1614aad",
+          "S02": "b6d74e0714968a0a44fb436c9cc9eb3ceb6e924279758fc28ddcc0e643767eda",
+          "S03": "e23a7681d0bda85865b45fb827a5d6e7f77729f4a50b19b312409bbbf5e50cb2"
+        }
+      },
+      "impact": {
+        "targetShot": "S02",
+        "laterShots": [
+          "S03"
+        ],
+        "fullRender": true,
+        "renderReason": "Engine 只支持整片编译/渲染，不做单镜头文件级复用",
+        "voiceReuse": "台词未修改，配音按句复用",
+        "subtitleRegenerate": true,
+        "invalidated": [
+          "compile",
+          "render",
+          "voice-mix",
+          "subtitle",
+          "compose",
+          "quality",
+          "technical-review",
+          "human-review"
+        ],
+        "reused": [
+          "script",
+          "scenes",
+          "actors",
+          "props",
+          "audio-library",
+          "unchanged-shot-content"
+        ]
+      },
+      "evidence": {
+        "schema": "studio.rework-report/1",
+        "shotContentStable": true,
+        "laterShotsShiftedBy": 13,
+        "targetEvents": 4,
+        "targetCues": 1
+      }
+    }
+  },
+  "createdAt": "2026-12-10T10:18:29.85Z",
+  "updatedAt": "2026-12-10T10:18:36.358Z"
+}

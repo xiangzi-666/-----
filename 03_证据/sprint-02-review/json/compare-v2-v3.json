@@ -1,0 +1,288 @@
+{
+  "schema": "studio.rework-compare/1",
+  "generatedAt": "2026-12-10T10:32:01.599Z",
+  "parent": {
+    "id": "9097cee2-cc5b-45f1-9cde-ee3882fe7a2c",
+    "versionNo": 2,
+    "status": "approved",
+    "dslSha256": "88045987afebb7996d6281d38a453e792e4449b6be02cdf20d5766ce15412d73",
+    "jobs": [
+      {
+        "id": "0ea87c0a-fd4b-bbee-fc49-3c054e7087de",
+        "status": "succeeded",
+        "batch": 1,
+        "final": {
+          "sha256": "9bc8ac83bd25d46824103240e4335c5ec95f7bdef3d87bea19ec7bc8d7874c37",
+          "bytes": 274809
+        }
+      }
+    ]
+  },
+  "child": {
+    "id": "b2c05a21-6000-4c39-af36-8f2905e4038c",
+    "versionNo": 3,
+    "status": "approved",
+    "dslSha256": "0f0ab6eea0c3132c4d0965bd70ab9fc0ee824b1d5838255b116fcc112a3b2fa9",
+    "jobs": [
+      {
+        "id": "a66f713f-169c-5873-22c9-7e1c0760fea3",
+        "status": "succeeded",
+        "batch": 1,
+        "final": {
+          "sha256": "e8e7e5cb32008a9e0ecf57914c79f5e00781f6a5a7f1bb677cd8f025432614d8",
+          "bytes": 274391
+        }
+      },
+      {
+        "id": "a136efcb-dcf1-6264-274a-6b0f5cae875e",
+        "status": "cancelled",
+        "batch": 1,
+        "final": null
+      }
+    ]
+  },
+  "targetShotId": "S01",
+  "rework": {
+    "schema": "studio.rework/1",
+    "requestId": "54d3325ed85862911203d516",
+    "source": "manual-structured",
+    "parentPlanId": "9097cee2-cc5b-45f1-9cde-ee3882fe7a2c",
+    "parentVersionNo": 2,
+    "parentJobId": "0ea87c0a-fd4b-bbee-fc49-3c054e7087de",
+    "parentFinal": {
+      "sha256": "9bc8ac83bd25d46824103240e4335c5ec95f7bdef3d87bea19ec7bc8d7874c37",
+      "bytes": 274809,
+      "batch": 1
+    },
+    "targetShotId": "S01",
+    "instruction": "S01 邮差进场后停得离等待者更近一些，落点向右移动到 170,139；不改镜头时长和其他镜头。",
+    "changes": [
+      {
+        "field": "move",
+        "eventId": "S01-move-courier",
+        "from": {
+          "to": {
+            "x": 158,
+            "y": 139
+          },
+          "duration": 56
+        },
+        "to": {
+          "to": {
+            "x": 170,
+            "y": 139
+          },
+          "duration": 56
+        }
+      }
+    ],
+    "impact": {
+      "targetShot": "S01",
+      "laterShots": [
+        "S02",
+        "S03"
+      ],
+      "fullRender": true,
+      "renderReason": "Engine 只支持整片编译/渲染，不做单镜头文件级复用",
+      "voiceReuse": "台词未修改，配音按句复用",
+      "subtitleRegenerate": true,
+      "invalidated": [
+        "compile",
+        "render",
+        "voice-mix",
+        "subtitle",
+        "compose",
+        "quality",
+        "technical-review",
+        "human-review"
+      ],
+      "reused": [
+        "script",
+        "scenes",
+        "actors",
+        "props",
+        "audio-library",
+        "unchanged-shot-content"
+      ]
+    },
+    "otherShotsUnchanged": true,
+    "parentUntouched": true,
+    "annotations": [],
+    "requestedBy": "human.reviewer",
+    "requestedAt": "2026-12-10T10:22:30.128Z",
+    "report": {
+      "schema": "studio.rework/1",
+      "algorithm": "director-sprint1-retime@1",
+      "generatedAt": "2026-12-10T10:22:30.128Z",
+      "engine": {
+        "name": "AnimationLab dslcompiler/IR",
+        "same_capability_source": "director-agent@54d660e:src/director/frames.ts#retimeShot"
+      },
+      "targetShotId": "S01",
+      "targetShotIndex": 0,
+      "instruction": "S01 邮差进场后停得离等待者更近一些，落点向右移动到 170,139；不改镜头时长和其他镜头。",
+      "requestedBy": "human.reviewer",
+      "changes": [
+        {
+          "field": "move",
+          "eventId": "S01-move-courier",
+          "from": {
+            "to": {
+              "x": 158,
+              "y": 139
+            },
+            "duration": 56
+          },
+          "to": {
+            "to": {
+              "x": 170,
+              "y": 139
+            },
+            "duration": 56
+          }
+        }
+      ],
+      "warnings": [],
+      "frameDelta": 0,
+      "framesBefore": 373,
+      "framesAfter": 373,
+      "durationBefore": 12.433,
+      "durationAfter": 12.433,
+      "changedShots": [
+        "S01"
+      ],
+      "shiftedShots": [],
+      "otherShotsUnchanged": true,
+      "parentUntouched": true,
+      "shotHashes": {
+        "before": {
+          "S01": "37cf175afc5753f87a354ab7e5ed1eb1fa341fd884c78148c1eac7bea331fb39",
+          "S02": "27621405aa26f4b5d8dd7e2dbff1516ddacefddd164754c82a9285aa77caad6d",
+          "S03": "5ade78cbc4e82f4df2b1842c8e3c8c823f85e2e587bf60b7c425e2290c5c12cc"
+        },
+        "after": {
+          "S01": "2dde18e0d966299ec78e5e8115ab8b68e58ad95ab554bed7ed7379a31f2d4855",
+          "S02": "27621405aa26f4b5d8dd7e2dbff1516ddacefddd164754c82a9285aa77caad6d",
+          "S03": "5ade78cbc4e82f4df2b1842c8e3c8c823f85e2e587bf60b7c425e2290c5c12cc"
+        },
+        "contentBefore": {
+          "S01": "98653dd2d6bd208f9ecd2e273717163c23b712fc3fed6e8d7a64adb6b1614aad",
+          "S02": "b6d74e0714968a0a44fb436c9cc9eb3ceb6e924279758fc28ddcc0e643767eda",
+          "S03": "e23a7681d0bda85865b45fb827a5d6e7f77729f4a50b19b312409bbbf5e50cb2"
+        },
+        "contentAfter": {
+          "S01": "26cefcf6b165f6d6c1cc689e62d6767c909eaf6818115b0fca0d566bdecb0317",
+          "S02": "b6d74e0714968a0a44fb436c9cc9eb3ceb6e924279758fc28ddcc0e643767eda",
+          "S03": "e23a7681d0bda85865b45fb827a5d6e7f77729f4a50b19b312409bbbf5e50cb2"
+        }
+      },
+      "impact": {
+        "targetShot": "S01",
+        "laterShots": [
+          "S02",
+          "S03"
+        ],
+        "fullRender": true,
+        "renderReason": "Engine 只支持整片编译/渲染，不做单镜头文件级复用",
+        "voiceReuse": "台词未修改，配音按句复用",
+        "subtitleRegenerate": true,
+        "invalidated": [
+          "compile",
+          "render",
+          "voice-mix",
+          "subtitle",
+          "compose",
+          "quality",
+          "technical-review",
+          "human-review"
+        ],
+        "reused": [
+          "script",
+          "scenes",
+          "actors",
+          "props",
+          "audio-library",
+          "unchanged-shot-content"
+        ]
+      },
+      "evidence": {
+        "schema": "studio.rework-report/1",
+        "shotContentStable": true,
+        "laterShotsShiftedBy": 0,
+        "targetEvents": 1,
+        "targetCues": 1
+      }
+    }
+  },
+  "shots": [
+    {
+      "id": "S01",
+      "index": 0,
+      "parent": {
+        "startFrame": 0,
+        "endFrame": 123,
+        "durationFrames": 123,
+        "contentHash": "98653dd2d6bd208f9ecd2e273717163c23b712fc3fed6e8d7a64adb6b1614aad"
+      },
+      "child": {
+        "startFrame": 0,
+        "endFrame": 123,
+        "durationFrames": 123,
+        "contentHash": "26cefcf6b165f6d6c1cc689e62d6767c909eaf6818115b0fca0d566bdecb0317"
+      },
+      "startDelta": 0,
+      "durationDelta": 0,
+      "contentChanged": true,
+      "role": "target"
+    },
+    {
+      "id": "S02",
+      "index": 1,
+      "parent": {
+        "startFrame": 123,
+        "endFrame": 263,
+        "durationFrames": 140,
+        "contentHash": "b6d74e0714968a0a44fb436c9cc9eb3ceb6e924279758fc28ddcc0e643767eda"
+      },
+      "child": {
+        "startFrame": 123,
+        "endFrame": 263,
+        "durationFrames": 140,
+        "contentHash": "b6d74e0714968a0a44fb436c9cc9eb3ceb6e924279758fc28ddcc0e643767eda"
+      },
+      "startDelta": 0,
+      "durationDelta": 0,
+      "contentChanged": false,
+      "role": "unchanged"
+    },
+    {
+      "id": "S03",
+      "index": 2,
+      "parent": {
+        "startFrame": 263,
+        "endFrame": 373,
+        "durationFrames": 110,
+        "contentHash": "e23a7681d0bda85865b45fb827a5d6e7f77729f4a50b19b312409bbbf5e50cb2"
+      },
+      "child": {
+        "startFrame": 263,
+        "endFrame": 373,
+        "durationFrames": 110,
+        "contentHash": "e23a7681d0bda85865b45fb827a5d6e7f77729f4a50b19b312409bbbf5e50cb2"
+      },
+      "startDelta": 0,
+      "durationDelta": 0,
+      "contentChanged": false,
+      "role": "unchanged"
+    }
+  ],
+  "summary": {
+    "frameDelta": 0,
+    "contentChanged": [
+      "S01"
+    ],
+    "shifted": [],
+    "otherShotsUnchanged": true,
+    "parentUntouched": true
+  }
+}

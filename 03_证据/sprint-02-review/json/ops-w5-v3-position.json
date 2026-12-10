@@ -1,0 +1,637 @@
+{
+  "task": {
+    "task_id": "d6430a37-99dc-4317-af50-c9df103aa859",
+    "workflow_id": "W5",
+    "project_id": "39b9e887-b07b-42bd-a569-34f2cdf611fd",
+    "schedule_id": null,
+    "trigger_type": "manual",
+    "status": "succeeded",
+    "current_stage": null,
+    "started_at": "2026-12-10T10:23:48.7Z",
+    "finished_at": "2026-12-10T10:23:48.971Z",
+    "retry_count": 0,
+    "error_code": null,
+    "error": null,
+    "warnings": [],
+    "input": {
+      "job_id": "a66f713f-169c-5873-22c9-7e1c0760fea3",
+      "plan_version_id": "b2c05a21-6000-4c39-af36-8f2905e4038c",
+      "project_id": "39b9e887-b07b-42bd-a569-34f2cdf611fd",
+      "director_task_id": null
+    },
+    "artifact_refs": [
+      {
+        "stage": "tech_gate",
+        "at": "2026-12-10T10:23:48.705Z",
+        "name": "tech-gate.json",
+        "path": "E:\\sprint02-review-runtime\\ops\\tasks\\d6430a37-99dc-4317-af50-c9df103aa859\\tech-gate.json",
+        "bytes": 13338,
+        "sha256": "01fbbddca9c48baca9371f7506ab28f68ef14a11698b94adc1c5511c578eeb38"
+      },
+      {
+        "stage": "feedback_save",
+        "at": "2026-12-10T10:23:48.968Z",
+        "name": "feedback.json",
+        "path": "E:\\sprint02-review-runtime\\ops\\tasks\\d6430a37-99dc-4317-af50-c9df103aa859\\feedback.json",
+        "bytes": 306,
+        "sha256": "dc8e83cf50d16716a66ebf60664ebc17f5e1748fb142709e176602f55397d347"
+      }
+    ],
+    "confirm": {
+      "stage": "human_gate",
+      "prompt": "人工审片：通过则进入反馈归档；不通过请在意见中写清返工点",
+      "requested_at": "2026-12-10T10:23:48.719Z",
+      "decision": "approved",
+      "by": "human.reviewer",
+      "notes": "S01 邮差落点右移至 (170,139)，帧数不变；v3 已完整重编译/渲染/合成，技术检查 technical_pass=true；S02/S03 内容哈希保持，旧 v2 审核不继承。人工终审通过。",
+      "decided_at": "2026-12-10T10:23:48.747Z"
+    },
+    "parent_task_id": null,
+    "stages": {
+      "tech_gate": {
+        "status": "succeeded",
+        "code": null,
+        "message": null,
+        "started": "2026-12-10T10:23:48.7Z",
+        "ended": "2026-12-10T10:23:48.705Z",
+        "artifact_count": 0,
+        "data": {
+          "overall_verdict": "conditional_pass",
+          "technical_pass": true,
+          "blocking": [],
+          "final": {
+            "path": "E:\\sprint02-review-runtime\\video\\videos\\a66f713f-169c-5873-22c9-7e1c0760fea3.mp4",
+            "bytes": 274391,
+            "sha256": "e8e7e5cb32008a9e0ecf57914c79f5e00781f6a5a7f1bb677cd8f025432614d8",
+            "modified": "2026-12-10T10:23:25.027Z"
+          },
+          "report": {
+            "schema_version": "production-review/1.0",
+            "report_id": "52da0a09-6e7c-4b6f-b3b7-fcc9315ce061",
+            "job_id": "a66f713f-169c-5873-22c9-7e1c0760fea3",
+            "project_id": "39b9e887-b07b-42bd-a569-34f2cdf611fd",
+            "created_at": "2026-12-10T10:23:37.379Z",
+            "artifact": {
+              "path": "E:\\sprint02-review-runtime\\video\\videos\\a66f713f-169c-5873-22c9-7e1c0760fea3.mp4",
+              "sha256": "e8e7e5cb32008a9e0ecf57914c79f5e00781f6a5a7f1bb677cd8f025432614d8",
+              "bytes": 274391,
+              "duration_ms": 12433,
+              "width": 320,
+              "height": 180,
+              "fps": 30,
+              "frames": 372,
+              "subtitle_streams": 0
+            },
+            "inputs": {
+              "video": "E:\\sprint02-review-runtime\\video\\videos\\a66f713f-169c-5873-22c9-7e1c0760fea3.mp4",
+              "subtitle": null,
+              "render_manifest": {
+                "path": "E:\\sprint02-review-runtime\\jobs\\a66f713f-169c-5873-22c9-7e1c0760fea3\\render-manifest.json",
+                "sha256": "66600c92354edfe448e8b933d3330c2d207dad9924c22e247833301c8fd09176",
+                "total_frames": 373
+              },
+              "gaps": [],
+              "anchors": {
+                "path": null,
+                "source": "none",
+                "count": 0
+              },
+              "expected": {
+                "fps": 30,
+                "duration": 12.433333333333334,
+                "frames": 373,
+                "width": 320,
+                "height": 180,
+                "lines": []
+              },
+              "model": {
+                "capabilities": null
+              },
+              "human_review": null
+            },
+            "rules_effective": {
+              "source": "02_模块交付/评审系统/03_评审标准与锚点_v1.0.md（v1.0）、02_评审报告_schema_v1.0.json",
+              "layer1": "video-service QC + review-runtime L1（未改动检测实现）",
+              "dimensions": [
+                {
+                  "key": "visual_narrative",
+                  "name": "视觉叙事",
+                  "weight": 0.12,
+                  "anchors": [
+                    "5 每个镜头推进叙事、关键信息靠画面",
+                    "4 大部分镜头有叙事功能",
+                    "3 有说明性空镜或信息重复",
+                    "2 多处画面与叙事脱节",
+                    "1 叙事主要靠旁白/字幕"
+                  ]
+                },
+                {
+                  "key": "plot_logic",
+                  "name": "剧情逻辑",
+                  "weight": 0.15,
+                  "anchors": [
+                    "5 因果完整、伏笔回收",
+                    "4 逻辑通顺、个别动机略弱",
+                    "3 1 处因果断裂",
+                    "2 多处漏洞",
+                    "1 因果不成立"
+                  ]
+                },
+                {
+                  "key": "character_performance",
+                  "name": "角色表演",
+                  "weight": 0.12,
+                  "anchors": [
+                    "5 贴合设定、情绪有层次",
+                    "4 基本贴合",
+                    "3 及格但同质化",
+                    "2 机械感明显",
+                    "1 角色失真"
+                  ]
+                },
+                {
+                  "key": "action_plausibility",
+                  "name": "动作合理性",
+                  "weight": 0.1,
+                  "anchors": [
+                    "5 符合物理与能力",
+                    "4 基本合理",
+                    "3 可见不合理但可理解",
+                    "2 多处穿帮",
+                    "1 违背常识"
+                  ]
+                },
+                {
+                  "key": "cinematography",
+                  "name": "镜头语言",
+                  "weight": 0.1,
+                  "anchors": [
+                    "5 构图有意图、景别服务叙事",
+                    "4 成熟、个别机位平淡",
+                    "3 合格但缺设计感",
+                    "2 机位/景别混乱",
+                    "1 镜头语言失控"
+                  ]
+                },
+                {
+                  "key": "visual_continuity",
+                  "name": "画面连贯性",
+                  "weight": 0.12,
+                  "anchors": [
+                    "5 跨镜头完全一致",
+                    "4 个别细节差异",
+                    "3 可察觉不一致",
+                    "2 多处穿帮",
+                    "1 连贯性崩溃"
+                  ]
+                },
+                {
+                  "key": "rhythm_emotion",
+                  "name": "节奏与情绪",
+                  "weight": 0.12,
+                  "anchors": [
+                    "5 张弛有度、高潮有力",
+                    "4 整体合理",
+                    "3 平淡/拖沓/仓促",
+                    "2 节奏失衡",
+                    "1 节奏失控"
+                  ]
+                },
+                {
+                  "key": "dubbing_sync",
+                  "name": "配音与画面配合",
+                  "weight": 0.1,
+                  "anchors": [
+                    "5 口型/语气/语义都匹配",
+                    "4 基本同步",
+                    "3 可察觉不同步",
+                    "2 多处不匹配",
+                    "1 严重脱节"
+                  ]
+                },
+                {
+                  "key": "ai_originality",
+                  "name": "AI 味与原创性",
+                  "weight": 0.07,
+                  "anchors": [
+                    "5 无 AI 痕迹、风格统一",
+                    "4 轻微痕迹",
+                    "3 可察觉 AI 痕迹",
+                    "2 明显模板化",
+                    "1 严重 AI 味"
+                  ]
+                }
+              ],
+              "hard_fail_rules": [
+                "RULE-FORMAT",
+                "RULE-RES",
+                "RULE-BLACK",
+                "RULE-FREEZE",
+                "RULE-SILENCE",
+                "RULE-SYNC",
+                "RULE-SUB",
+                "RULE-DUR",
+                "RULE-SHOT",
+                "RULE-CORRUPT",
+                "RULE-NAR-MISS"
+              ],
+              "rule_severity": {
+                "RULE-SILENCE": "critical（≥1.5s 非设计静音）",
+                "RULE-SYNC": "critical（漂移 >100ms；台词-事件锚点 >1000ms）",
+                "RULE-SUB": "blocker（无字幕）/ critical（预期台词缺失、事件错位）/ major（覆盖率不足）",
+                "RULE-NAR-MISS": "critical（需 L3+人工）"
+              },
+              "thresholds": {
+                "silence_seconds": 1.5,
+                "sync_drift_ms": 100,
+                "subtitle_anchor_tolerance_ms": 1000,
+                "subtitle_coverage_min_ratio": 0.5
+              },
+              "threshold_status": "上列为生产生效初值；silence/sync 来自 03 标准，字幕锚点容差与覆盖率下限为本轮新增初值，待 06_测试与校准 标定",
+              "aesthetic_pass_weighted": 3.5,
+              "aesthetic_pass_note": "3.5/5 是建议初值，未标定；只影响建议分级，不参与硬失败判定",
+              "weights": {
+                "visual_narrative": 0.12,
+                "plot_logic": 0.15,
+                "character_performance": 0.12,
+                "action_plausibility": 0.1,
+                "cinematography": 0.1,
+                "visual_continuity": 0.12,
+                "rhythm_emotion": 0.12,
+                "dubbing_sync": 0.1,
+                "ai_originality": 0.07
+              },
+              "score_policy": "同一维度取最差镜头锚点为主导分；模型 temperature=0；未评分不得记 3.5",
+              "final_gate": "技术通过不等于交付通过：成片初始状态恒为 pending_human_final，人工终审后才能 human_approved"
+            },
+            "layers": {
+              "l1": {
+                "report_id": "16e4c4f0-6aae-4a2f-adcb-75e767a3201a",
+                "path": "review-l1.json",
+                "verdict": "conditional_pass",
+                "technical_pass": true,
+                "reviewer": {
+                  "system": "animationlab-review",
+                  "version": "1.0.0",
+                  "layer1": "video-service@1.0.0/ffmpeg-7.1.6 + review-runtime@1.0.0"
+                },
+                "issue_count": 1,
+                "runtime": {
+                  "dir": "E:\\sprint02-review-runtime\\review-runtime",
+                  "version": "1.0.0",
+                  "python": "C:\\Users\\10839\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\ca52cca8393ceb2a8741a52854fa7fa0\\python\\python.exe",
+                  "args": [
+                    "-m",
+                    "review_runtime",
+                    "--config",
+                    "E:\\sprint02-review-runtime\\jobs\\a66f713f-169c-5873-22c9-7e1c0760fea3\\review\\l1\\review.config.generated.json",
+                    "review",
+                    "--input",
+                    "E:\\sprint02-review-runtime\\video\\videos\\a66f713f-169c-5873-22c9-7e1c0760fea3.mp4",
+                    "--profile",
+                    "production-final",
+                    "--work-id",
+                    "a66f713f-169c-5873-22c9-7e1c0760fea3",
+                    "--project-id",
+                    "39b9e887-b07b-42bd-a569-34f2cdf611fd",
+                    "--out-dir",
+                    "E:\\sprint02-review-runtime\\jobs\\a66f713f-169c-5873-22c9-7e1c0760fea3\\review\\l1",
+                    "--with-evidence",
+                    "--expect-width",
+                    "320",
+                    "--expect-height",
+                    "180",
+                    "--expect-fps",
+                    "30",
+                    "--expect-duration",
+                    "12.433333333333334",
+                    "--expect-frames",
+                    "373",
+                    "--require-audio",
+                    "--quiet"
+                  ],
+                  "config_path": "E:\\sprint02-review-runtime\\jobs\\a66f713f-169c-5873-22c9-7e1c0760fea3\\review\\l1\\review.config.generated.json",
+                  "exit_code": 1
+                }
+              },
+              "subtitle": {
+                "path": "subtitles.srt",
+                "presence": {
+                  "present": false,
+                  "source": "none",
+                  "burn_in": false,
+                  "stream_count": 0,
+                  "visual_verification": "none"
+                },
+                "coverage": null,
+                "matched_lines": [],
+                "unmatched_lines": [],
+                "issue_count": 0
+              },
+              "semantic": {
+                "status": "blocked",
+                "counts_as_multimodal": false,
+                "modality": {
+                  "actual": [
+                    "video_file",
+                    "audio_track",
+                    "frames"
+                  ],
+                  "frames": 12,
+                  "audio": true,
+                  "subtitle": false,
+                  "video": true,
+                  "model": {
+                    "reachable": false,
+                    "multimodal": false,
+                    "model": null
+                  }
+                },
+                "probe": {
+                  "configured": false,
+                  "reachable": false,
+                  "multimodal": false,
+                  "reason": "MODEL_NOT_CONFIGURED",
+                  "detail": "未配置评审模型 Base URL/模型名"
+                },
+                "reasons": [
+                  {
+                    "code": "MODEL_NOT_CONFIGURED",
+                    "detail": "未配置评审模型 Base URL/模型名",
+                    "effect": "语义/艺术维度未评，aesthetic_scores 保持空对象；不能视为通过"
+                  }
+                ],
+                "text_only": null,
+                "model": null,
+                "issue_count": 0
+              },
+              "human": {
+                "layer": 4,
+                "status": "none",
+                "note": "本任务没有可用的九维人工评分",
+                "conflicts": []
+              }
+            },
+            "issues": [
+              {
+                "id": "ISS-001",
+                "severity": "major",
+                "category": "video",
+                "layer": 1,
+                "location": {
+                  "track": "video",
+                  "time_start_ms": 5233,
+                  "time_end_ms": 8333,
+                  "frame_start": 157,
+                  "frame_end": 249,
+                  "shot_id": "S00"
+                },
+                "description": "检测到 3.100s 画面冻结（5.233s–8.333s）（像素动画可能为设计定格，需人工确认）。",
+                "evidence": {
+                  "rule": "RULE-FREEZE",
+                  "freeze_duration_ms": 3100,
+                  "detector": "freezedetect",
+                  "thresholds": {
+                    "enabled": true,
+                    "noise_db": -60,
+                    "min_duration": 3,
+                    "max_ratio": 0.45
+                  }
+                },
+                "basis": "RULE-FREEZE",
+                "suggestion": "若为设计定格，在镜头清单标注并豁免；否则检查渲染循环与丢帧。",
+                "needs_human": true,
+                "confidence": 0.9
+              }
+            ],
+            "hard_fail": {
+              "failed": false,
+              "items": []
+            },
+            "aesthetic_scores": {},
+            "aesthetic_weighted": null,
+            "aesthetic_total": null,
+            "verdict": {
+              "result": "conditional_pass",
+              "technical_pass": true,
+              "final_state": "pending_human_final",
+              "gate_decision": "hold_for_human",
+              "delivery_blocked": true,
+              "delivery_blocks": [
+                "semantic_not_scored",
+                "human_final_review"
+              ],
+              "summary": "L1 技术检查通过（video-service@1.0.0/ffmpeg-7.1.6 + review-runtime@1.0.0）；问题 1 项（blocker 0 / critical 0 / major 1 / minor 0 / info 0）；语义/艺术评审未完成（MODEL_NOT_CONFIGURED）；成片初始状态：待人工终审",
+              "next_action": "技术检查已过，语义评分与人工终审未完成前不得发布：请在审片工作台完成九维评分与终审。"
+            },
+            "workbench": {
+              "display_status": "pending_final_review",
+              "status_label": "技术通过 · 待人工终审",
+              "badge": "pending",
+              "technical_pass": true,
+              "aesthetic_state": "blocked",
+              "aesthetic_weighted": null,
+              "blocking_count": 0,
+              "issue_count": 1,
+              "top_issues": [
+                {
+                  "id": "ISS-001",
+                  "severity": "major",
+                  "basis": "RULE-FREEZE",
+                  "time": "00:05.23",
+                  "shot_id": "S00",
+                  "text": "检测到 3.100s 画面冻结（5.233s–8.333s）（像素动画可能为设计定格，需人工确认）。"
+                }
+              ],
+              "links": {
+                "report": "quality-review.json",
+                "evidence": "review-evidence.json",
+                "video": "final.mp4",
+                "l1": "review-l1.json",
+                "l1_sidecar": "review-l1.sidecar.json",
+                "human_notes": "review-human.json"
+              }
+            },
+            "validation": {
+              "schema": "production-review/1.0",
+              "valid": true,
+              "checked_at": "2026-12-10T10:23:37.385Z"
+            }
+          }
+        }
+      },
+      "ai_review": {
+        "status": "skipped",
+        "code": "MODEL_NOT_CONFIGURED",
+        "message": "AI-2 未绑定 video_reviewer 模型，AI 内容评审未执行；后续仅有人工审片",
+        "started": "2026-12-10T10:23:48.707Z",
+        "ended": "2026-12-10T10:23:48.714Z",
+        "artifact_count": 0,
+        "data": {}
+      },
+      "human_gate": {
+        "status": "succeeded",
+        "code": null,
+        "message": null,
+        "started": "2026-12-10T10:23:48.717Z",
+        "ended": "2026-12-10T10:23:48.747Z",
+        "artifact_count": 0,
+        "data": {
+          "prompt": "人工审片：通过则进入反馈归档；不通过请在意见中写清返工点",
+          "decision": "approved",
+          "notes": "S01 邮差落点右移至 (170,139)，帧数不变；v3 已完整重编译/渲染/合成，技术检查 technical_pass=true；S02/S03 内容哈希保持，旧 v2 审核不继承。人工终审通过。"
+        }
+      },
+      "feedback_save": {
+        "status": "succeeded",
+        "code": null,
+        "message": null,
+        "started": "2026-12-10T10:23:48.949Z",
+        "ended": "2026-12-10T10:23:48.968Z",
+        "artifact_count": 0,
+        "data": {
+          "job_id": "a66f713f-169c-5873-22c9-7e1c0760fea3",
+          "notes": "S01 邮差落点右移至 (170,139)，帧数不变；v3 已完整重编译/渲染/合成，技术检查 technical_pass=true；S02/S03 内容哈希保持，旧 v2 审核不继承。人工终审通过。"
+        }
+      },
+      "rework": {
+        "status": "skipped",
+        "code": "NO_REWORK",
+        "message": "审片未要求返工",
+        "started": "2026-12-10T10:23:48.97Z",
+        "ended": "2026-12-10T10:23:48.971Z",
+        "artifact_count": 0,
+        "data": {}
+      }
+    },
+    "created_at": "2026-12-10T10:23:48.685Z",
+    "updated_at": "2026-12-10T10:23:48.972Z"
+  },
+  "events": [
+    {
+      "id": 34,
+      "task_id": "d6430a37-99dc-4317-af50-c9df103aa859",
+      "at": "2026-12-10T10:23:48.687Z",
+      "type": "task_created",
+      "stage": null,
+      "detail": {
+        "workflow_id": "W5",
+        "trigger": "manual",
+        "key": "studio-review:a66f713f-169c-5873-22c9-7e1c0760fea3:1:e8e7e5cb32008a9e0ecf57914c79f5e00781f6a5a7f1bb677cd8f025432614d8"
+      }
+    },
+    {
+      "id": 35,
+      "task_id": "d6430a37-99dc-4317-af50-c9df103aa859",
+      "at": "2026-12-10T10:23:48.701Z",
+      "type": "stage_start",
+      "stage": "tech_gate",
+      "detail": null
+    },
+    {
+      "id": 36,
+      "task_id": "d6430a37-99dc-4317-af50-c9df103aa859",
+      "at": "2026-12-10T10:23:48.706Z",
+      "type": "stage_succeeded",
+      "stage": "tech_gate",
+      "detail": {
+        "keys": [
+          "overall_verdict",
+          "technical_pass",
+          "blocking",
+          "final",
+          "report"
+        ]
+      }
+    },
+    {
+      "id": 37,
+      "task_id": "d6430a37-99dc-4317-af50-c9df103aa859",
+      "at": "2026-12-10T10:23:48.708Z",
+      "type": "stage_start",
+      "stage": "ai_review",
+      "detail": null
+    },
+    {
+      "id": 38,
+      "task_id": "d6430a37-99dc-4317-af50-c9df103aa859",
+      "at": "2026-12-10T10:23:48.716Z",
+      "type": "stage_succeeded",
+      "stage": "ai_review",
+      "detail": null
+    },
+    {
+      "id": 39,
+      "task_id": "d6430a37-99dc-4317-af50-c9df103aa859",
+      "at": "2026-12-10T10:23:48.718Z",
+      "type": "stage_start",
+      "stage": "human_gate",
+      "detail": null
+    },
+    {
+      "id": 40,
+      "task_id": "d6430a37-99dc-4317-af50-c9df103aa859",
+      "at": "2026-12-10T10:23:48.721Z",
+      "type": "gate_waiting",
+      "stage": "human_gate",
+      "detail": {
+        "prompt": "人工审片：通过则进入反馈归档；不通过请在意见中写清返工点"
+      }
+    },
+    {
+      "id": 41,
+      "task_id": "d6430a37-99dc-4317-af50-c9df103aa859",
+      "at": "2026-12-10T10:23:48.748Z",
+      "type": "gate_approved",
+      "stage": "human_gate",
+      "detail": {
+        "by": "human.reviewer"
+      }
+    },
+    {
+      "id": 42,
+      "task_id": "d6430a37-99dc-4317-af50-c9df103aa859",
+      "at": "2026-12-10T10:23:48.95Z",
+      "type": "stage_start",
+      "stage": "feedback_save",
+      "detail": null
+    },
+    {
+      "id": 43,
+      "task_id": "d6430a37-99dc-4317-af50-c9df103aa859",
+      "at": "2026-12-10T10:23:48.969Z",
+      "type": "stage_succeeded",
+      "stage": "feedback_save",
+      "detail": {
+        "keys": [
+          "job_id",
+          "notes"
+        ]
+      }
+    },
+    {
+      "id": 44,
+      "task_id": "d6430a37-99dc-4317-af50-c9df103aa859",
+      "at": "2026-12-10T10:23:48.971Z",
+      "type": "stage_start",
+      "stage": "rework",
+      "detail": null
+    },
+    {
+      "id": 45,
+      "task_id": "d6430a37-99dc-4317-af50-c9df103aa859",
+      "at": "2026-12-10T10:23:48.972Z",
+      "type": "stage_succeeded",
+      "stage": "rework",
+      "detail": null
+    },
+    {
+      "id": 46,
+      "task_id": "d6430a37-99dc-4317-af50-c9df103aa859",
+      "at": "2026-12-10T10:23:48.973Z",
+      "type": "task_succeeded",
+      "stage": null,
+      "detail": null
+    }
+  ]
+}

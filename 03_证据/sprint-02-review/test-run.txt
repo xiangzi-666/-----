@@ -1,0 +1,389 @@
+Sprint 2 自动化测试（最终代码）
+运行时间: 2026-12-10T18:31:41.8077415+08:00
+
+=== studio unit tests ===
+TAP version 13
+# (node:4236) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: 注册表：可用适配器有实现，未实现的一律 not_installed / unavailable
+ok 1 - 注册表：可用适配器有实现，未实现的一律 not_installed / unavailable
+  ---
+  duration_ms: 2.7084
+  type: 'test'
+  ...
+# Subtest: 动态配置字段：按适配器返回不同字段，且不泄漏密钥默认值
+ok 2 - 动态配置字段：按适配器返回不同字段，且不泄漏密钥默认值
+  ---
+  duration_ms: 1.4968
+  type: 'test'
+  ...
+# Subtest: 扩展接口：新适配器只需注册一条 descriptor 即可被选中
+ok 3 - 扩展接口：新适配器只需注册一条 descriptor 即可被选中
+  ---
+  duration_ms: 0.357
+  type: 'test'
+  ...
+# Subtest: 模型请求：参数/响应格式/工具声明真实下发，遥测一条请求一行
+ok 4 - 模型请求：参数/响应格式/工具声明真实下发，遥测一条请求一行
+  ---
+  duration_ms: 107.0083
+  type: 'test'
+  ...
+# Subtest: 模型请求：供应商不返回 usage 时记 unknown，不写 0
+ok 5 - 模型请求：供应商不返回 usage 时记 unknown，不写 0
+  ---
+  duration_ms: 55.863
+  type: 'test'
+  ...
+# Subtest: 能力不足：执行前拒绝，不发请求
+ok 6 - 能力不足：执行前拒绝，不发请求
+  ---
+  duration_ms: 2.7781
+  type: 'test'
+  ...
+# Subtest: 未安装的智能体适配器：调用前明确报 ADAPTER_NOT_INSTALLED
+ok 7 - 未安装的智能体适配器：调用前明确报 ADAPTER_NOT_INSTALLED
+  ---
+  duration_ms: 3.0065
+  type: 'test'
+  ...
+# Subtest: 智能体任务契约：工作目录越界、shell 元字符、缺超时一律拒绝
+ok 8 - 智能体任务契约：工作目录越界、shell 元字符、缺超时一律拒绝
+  ---
+  duration_ms: 2.0469
+  type: 'test'
+  ...
+# (node:24860) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: 导演同步：未知任务/跨项目/跨方案/未链接/错链接一律拒绝
+ok 9 - 导演同步：未知任务/跨项目/跨方案/未链接/错链接一律拒绝
+  ---
+  duration_ms: 42.8029
+  type: 'test'
+  ...
+# Subtest: 导演同步：合法关联只补空不覆盖，调用自带的其他项目归属整条拒绝
+ok 10 - 导演同步：合法关联只补空不覆盖，调用自带的其他项目归属整条拒绝
+  ---
+  duration_ms: 76.6768
+  type: 'test'
+  ...
+# Subtest: cleanup
+ok 11 - cleanup
+  ---
+  duration_ms: 3.0668
+  type: 'test'
+  ...
+# [studio] (node:30908) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# [studio] (node:16672) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: T1-3 端到端：调用明细、阶段关联、重试、隔离、重启与诊断
+ok 12 - T1-3 端到端：调用明细、阶段关联、重试、隔离、重启与诊断
+  ---
+  duration_ms: 2067.4153
+  type: 'test'
+  ...
+# (node:32472) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: usage 归一化：完整、缺失、部分都不伪造 0
+ok 13 - usage 归一化：完整、缺失、部分都不伪造 0
+  ---
+  duration_ms: 2.3244
+  type: 'test'
+  ...
+# Subtest: 错误分类：模型侧与服务侧、429/401/超时/上下文/DSL 各自可辨
+ok 14 - 错误分类：模型侧与服务侧、429/401/超时/上下文/DSL 各自可辨
+  ---
+  duration_ms: 1.5036
+  type: 'test'
+  ...
+# Subtest: 调用明细：callId 幂等、敏感字段不入库、blocked 不计 sent
+ok 15 - 调用明细：callId 幂等、敏感字段不入库、blocked 不计 sent
+  ---
+  duration_ms: 53.091
+  type: 'test'
+  ...
+# Subtest: 阶段用量兼容层：真实 sent 计数、无 usage 记 unknown、写 usage_log 幂等
+ok 16 - 阶段用量兼容层：真实 sent 计数、无 usage 记 unknown、写 usage_log 幂等
+  ---
+  duration_ms: 43.5676
+  type: 'test'
+  ...
+# Subtest: 诊断：成功、失败、取消仍在跑、排队未启动、人工等待、停滞、证据不足
+ok 17 - 诊断：成功、失败、取消仍在跑、排队未启动、人工等待、停滞、证据不足
+  ---
+  duration_ms: 2.317
+  type: 'test'
+  ...
+# Subtest: 导演同步：缺少强标识必须拒绝，不允许凭 projectId 猜测
+ok 18 - 导演同步：缺少强标识必须拒绝，不允许凭 projectId 猜测
+  ---
+  duration_ms: 32.8089
+  type: 'test'
+  ...
+# Subtest: chat 埋点：一次真实请求 = 一条调用记录，usage 完整
+ok 19 - chat 埋点：一次真实请求 = 一条调用记录，usage 完整
+  ---
+  duration_ms: 86.6975
+  type: 'test'
+  ...
+# Subtest: chat 埋点：供应商不返回 usage 记为 unknown，不写 0
+ok 20 - chat 埋点：供应商不返回 usage 记为 unknown，不写 0
+  ---
+  duration_ms: 43.9479
+  type: 'test'
+  ...
+# Subtest: chat 埋点：429/超时/取消/空响应分别落为可区分错误码
+ok 21 - chat 埋点：429/超时/取消/空响应分别落为可区分错误码
+  ---
+  duration_ms: 141.5783
+  type: 'test'
+  ...
+# Subtest: 加长目标镜头：总帧数、后移镜头、事件与相机全部按帧差平移，父 DSL 不变
+ok 22 - 加长目标镜头：总帧数、后移镜头、事件与相机全部按帧差平移，父 DSL 不变
+  ---
+  duration_ms: 8.1843
+  type: 'test'
+  ...
+# Subtest: 缩短目标镜头会夹紧目标镜头相机，但不越过事件边界
+ok 23 - 缩短目标镜头会夹紧目标镜头相机，但不越过事件边界
+  ---
+  duration_ms: 1.4661
+  type: 'test'
+  ...
+# Subtest: 改走位只改目标镜头内容；其它镜头内容哈希不变
+ok 24 - 改走位只改目标镜头内容；其它镜头内容哈希不变
+  ---
+  duration_ms: 3.8103
+  type: 'test'
+  ...
+# Subtest: 改固定机位/特写：只允许单 cue 镜头，close_up 必须给合法 zoom
+ok 25 - 改固定机位/特写：只允许单 cue 镜头，close_up 必须给合法 zoom
+  ---
+  duration_ms: 6.0092
+  type: 'test'
+  ...
+# Subtest: 不认识的返工字段直接拒绝，不做静默忽略
+ok 26 - 不认识的返工字段直接拒绝，不做静默忽略
+  ---
+  duration_ms: 1.4399
+  type: 'test'
+  ...
+# Subtest: 缩短到事件越界时拒绝，不生成半截子方案
+ok 27 - 缩短到事件越界时拒绝，不生成半截子方案
+  ---
+  duration_ms: 0.8202
+  type: 'test'
+  ...
+# Subtest: 走位目标超出场景边界时拒绝
+ok 28 - 走位目标超出场景边界时拒绝
+  ---
+  duration_ms: 1.6595
+  type: 'test'
+  ...
+# Subtest: 时间轴不连续的 DSL 不会被返工写入
+ok 29 - 时间轴不连续的 DSL 不会被返工写入
+  ---
+  duration_ms: 0.7851
+  type: 'test'
+  ...
+# (node:31288) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: 方案状态机：合法迁移与回退拦截
+ok 30 - 方案状态机：合法迁移与回退拦截
+  ---
+  duration_ms: 2.3063
+  type: 'test'
+  ...
+# Subtest: 业务状态：技术通过 + 人工待审 = needs_review，不等于完成
+ok 31 - 业务状态：技术通过 + 人工待审 = needs_review，不等于完成
+  ---
+  duration_ms: 1.3339
+  type: 'test'
+  ...
+# Subtest: 业务状态：ops W5 人工通过 + 成片存在 = approved
+ok 32 - 业务状态：ops W5 人工通过 + 成片存在 = approved
+  ---
+  duration_ms: 0.3828
+  type: 'test'
+  ...
+# Subtest: 发布门禁：人工通过但成片缺失 = needs_review，不得 approved
+ok 33 - 发布门禁：人工通过但成片缺失 = needs_review，不得 approved
+  ---
+  duration_ms: 0.3443
+  type: 'test'
+  ...
+# Subtest: 发布门禁：人工通过不得绕过艺术评审失败
+ok 34 - 发布门禁：人工通过不得绕过艺术评审失败
+  ---
+  duration_ms: 0.3043
+  type: 'test'
+  ...
+# Subtest: 业务状态：技术评审失败不能被技术成功掩盖
+ok 35 - 业务状态：技术评审失败不能被技术成功掩盖
+  ---
+  duration_ms: 0.485
+  type: 'test'
+  ...
+# Subtest: 业务状态：取消但仍保留已成功阶段 = cancelled + partial 提示
+ok 36 - 业务状态：取消但仍保留已成功阶段 = cancelled + partial 提示
+  ---
+  duration_ms: 0.4626
+  type: 'test'
+  ...
+# Subtest: 业务状态：记录成功但成片缺失 = failed
+ok 37 - 业务状态：记录成功但成片缺失 = failed
+  ---
+  duration_ms: 0.2147
+  type: 'test'
+  ...
+# Subtest: 业务状态：完成但没有任何评审记录 = done + 明确冲突
+ok 38 - 业务状态：完成但没有任何评审记录 = done + 明确冲突
+  ---
+  duration_ms: 0.6532
+  type: 'test'
+  ...
+# Subtest: 创作版本状态：approved 方案 + queued 任务 = producing
+ok 39 - 创作版本状态：approved 方案 + queued 任务 = producing
+  ---
+  duration_ms: 0.83
+  type: 'test'
+  ...
+# Subtest: 项目状态：只按 active version 聚合，历史成功不传给当前版本
+ok 40 - 项目状态：只按 active version 聚合，历史成功不传给当前版本
+  ---
+  duration_ms: 0.9478
+  type: 'test'
+  ...
+# Subtest: 项目状态：同一版本失败不掩盖另一版本成功，当前版本失败 = attention
+ok 41 - 项目状态：同一版本失败不掩盖另一版本成功，当前版本失败 = attention
+  ---
+  duration_ms: 0.2683
+  type: 'test'
+  ...
+# Subtest: 项目状态：无显式 activeVersionId 时 latest 兜底并标记来源
+ok 42 - 项目状态：无显式 activeVersionId 时 latest 兜底并标记来源
+  ---
+  duration_ms: 0.165
+  type: 'test'
+  ...
+# Subtest: 镜头投影：从 DSL timeline 派生，不伪造镜头产物
+ok 43 - 镜头投影：从 DSL timeline 派生，不伪造镜头产物
+  ---
+  duration_ms: 1.2275
+  type: 'test'
+  ...
+# Subtest: 关联冲突：剧本/方案跨项目错配必须报错
+ok 44 - 关联冲突：剧本/方案跨项目错配必须报错
+  ---
+  duration_ms: 0.5417
+  type: 'test'
+  ...
+# Subtest: 方案冲突：productionId 不是 jobId 不得当任务关联
+ok 45 - 方案冲突：productionId 不是 jobId 不得当任务关联
+  ---
+  duration_ms: 0.4238
+  type: 'test'
+  ...
+# Subtest: 方案冲突：关联任务的 project/plan/script/director 错配必须报错
+ok 46 - 方案冲突：关联任务的 project/plan/script/director 错配必须报错
+  ---
+  duration_ms: 0.5629
+  type: 'test'
+  ...
+# Subtest: 方案冲突：历史孤立任务只读报 UNLINKED，不自动归属
+ok 47 - 方案冲突：历史孤立任务只读报 UNLINKED，不自动归属
+  ---
+  duration_ms: 0.3351
+  type: 'test'
+  ...
+# Subtest: 条件更新：过期 rev 返回 STATE_CONFLICT，不覆盖新写入
+ok 48 - 条件更新：过期 rev 返回 STATE_CONFLICT，不覆盖新写入
+  ---
+  duration_ms: 36.3343
+  type: 'test'
+  ...
+# Subtest: 事件表：追加后可按 jobId 查询，detail 保留 JSON
+ok 49 - 事件表：追加后可按 jobId 查询，detail 保留 JSON
+  ---
+  duration_ms: 32.1231
+  type: 'test'
+  ...
+# Subtest: 评审权威：studio 记录与 quality.json 冲突必须显式报错
+ok 50 - 评审权威：studio 记录与 quality.json 冲突必须显式报错
+  ---
+  duration_ms: 0.631
+  type: 'test'
+  ...
+# Subtest: 事务：事件写入失败时状态与事件一起回滚
+ok 51 - 事务：事件写入失败时状态与事件一起回滚
+  ---
+  duration_ms: 29.4597
+  type: 'test'
+  ...
+# Subtest: 事务：嵌套调用加入外层事务，外层回滚时内层状态一并回滚
+ok 52 - 事务：嵌套调用加入外层事务，外层回滚时内层状态一并回滚
+  ---
+  duration_ms: 27.8692
+  type: 'test'
+  ...
+# Subtest: 事件 detail 超长截断仍是合法 JSON，不产生半截字符串
+ok 53 - 事件 detail 超长截断仍是合法 JSON，不产生半截字符串
+  ---
+  duration_ms: 28.8413
+  type: 'test'
+  ...
+# Subtest: 方案关联：导演任务冲突拒绝，合法关联通过
+ok 54 - 方案关联：导演任务冲突拒绝，合法关联通过
+  ---
+  duration_ms: 28.0556
+  type: 'test'
+  ...
+1..54
+# tests 54
+# suites 0
+# pass 54
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4729.6235
+
+=== T1-2 一致性验收 (isolated fake pipeline) ===
+TAP version 13
+# (node:33256) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# [studio] (node:22364) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# [PASS] 一致性验收服务启动（fake pipeline + 独立 ops.sqlite） — {"port":62542,"ops":"E:\\\\t1-2-consistency\\\\ops.sqlite"}
+# [PASS] BUG-01：严格 job_id 的 W5 只批准 A1，同方案 A2 仍待审 — {"jobA1":"approved","jobA2":"needs_review"}
+# [PASS] BUG-01：plan-only W5 只作为 unbound 历史证据，不自动批准 — {"conflicts":["PLAN_PRODUCTION_ID_NOT_JOB","REVIEW_HUMAN_OTHER_JOB","REVIEW_HUMAN_PLAN_ONLY_UNBOUND"]}
+# [PASS] BUG-01：W5 sha256 与当前成片不一致 → 旧审核不得批准 — {"task":"b35d36be-e99f-49f9-9263-87e2ebfcd728"}
+# [PASS] BUG-01：审核时间早于当前成片捕获时间 → 过期审核 — {"decidedAt":"2000-01-01"}
+# [PASS] BUG-01：W5 project_id 与任务项目冲突 → 跨项目结论拒绝 — {"job":"needs_review"}
+# [PASS] BUG-01/05：重试后旧 W5 失效，成片/评审历史保留 — {"batch":2,"oldW5":"a6927c0f-34bc-4498-8287-983b1c656d70","reviewHistory":1}
+# [PASS] BUG-02：显式 activeVersion 优先；手动切到 V2 draft 后项目回 plan_review — {"active":"049f65e8-61a1-46c5-8d55-fd310bae224f"}
+# [PASS] BUG-02：V2 producing 时项目 producing，当前版本无发布产物 — {"activeJob":"dff200c2-e3bd-4ee7-9464-22c300df30a3"}
+# [PASS] BUG-02：切回 V1 后恢复 approved_release，V2 失败只进历史告警 — {"historyAlerts":[{"kind":"historical_job_cancelled"}]}
+# [PASS] BUG-02：历史 V1 失败不污染当前 V2 发布 — {"status":"approved_release"}
+# [PASS] BUG-02：同版本多任务，releasableArtifacts 精确到 job，不按方案整体继承 — {"first":"needs_review","all":"approved_release"}
+# [PASS] BUG-03：事件写入失败 → 任务创建/状态/事件全部回滚 — {"status":500}
+# [PASS] BUG-03：阶段成功事件失败 → 不产生虚假 succeeded 状态/事件 — {}
+# [PASS] BUG-03：CAS 失败不留下状态事件 — {"events":0}
+# [PASS] BUG-04：跨版本/跨项目/孤立任务拒绝，正确关联与清除关联可用 — {"version":"PLAN_JOB_VERSION_MISMATCH","project":"PLAN_JOB_PROJECT_MISMATCH","orphan":"PLAN_JOB_UNLINKED"}
+# [PASS] 最终一致性：无 error 级冲突 — {"projects":5,"scripts":5,"plans":9,"jobs":13,"conflicts":22}
+# Subtest: test\\state.consistency.e2e.mjs
+ok 1 - test\\state.consistency.e2e.mjs
+  ---
+  duration_ms: 9310.9959
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9322.6656

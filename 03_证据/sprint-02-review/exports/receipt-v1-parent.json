@@ -1,0 +1,30 @@
+{
+  "schema": "studio.export-receipt/1",
+  "exportId": "72f8389d-600c-4715-a8bd-c0d9c2814c48",
+  "exportedAt": "2026-12-10T10:18:17.943Z",
+  "exportedBy": "human.reviewer",
+  "jobId": "5158dafa-5000-6b66-e11e-b704d680871f",
+  "projectId": "39b9e887-b07b-42bd-a569-34f2cdf611fd",
+  "versionId": "73905a4c-a0a4-4afd-ad43-e2d3f2accd61",
+  "versionNo": 1,
+  "batch": 4,
+  "file": "exports/39b9e887-b07b-42bd-a569-34f2cdf611fd/v1/5158dafa-5000-6b66-e11e-b704d680871f-b4-cca3803ed9d3.mp4",
+  "artifact": {
+    "sha256": "cca3803ed9d36460023425e89c71e8d6bde1e0b85c7e0b3c6872af8c747d6814",
+    "bytes": 256399,
+    "path": "video/videos/5158dafa-5000-6b66-e11e-b704d680871f.mp4",
+    "mtime": "2026-12-10T10:13:03.276Z"
+  },
+  "review": {
+    "authority": "ops.w5.confirm",
+    "opsTaskId": "38da5fa2-c477-408f-816e-f3555b38ab27",
+    "decidedAt": "2026-12-10T10:18:13.834Z",
+    "decidedBy": "human.reviewer",
+    "reviewedSha256": "cca3803ed9d36460023425e89c71e8d6bde1e0b85c7e0b3c6872af8c747d6814",
+    "technical": "pass",
+    "artistic": "blocked"
+  },
+  "note": "手动导出：文件与 W5 审核时的成片 SHA 逐字节一致；未触发自动发布。",
+  "receiptSha256": "e7173eee792ade4ad2a1535ddd2980ab82bb5f148401cf61102e1e0b0f3e9b59",
+  "download": "/api/review/exports/72f8389d-600c-4715-a8bd-c0d9c2814c48/file"
+}

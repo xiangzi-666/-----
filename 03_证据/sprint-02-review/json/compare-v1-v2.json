@@ -1,0 +1,259 @@
+{
+  "schema": "studio.rework-compare/1",
+  "generatedAt": "2026-12-10T10:32:01.592Z",
+  "parent": {
+    "id": "73905a4c-a0a4-4afd-ad43-e2d3f2accd61",
+    "versionNo": 1,
+    "status": "approved",
+    "dslSha256": "37d3b98aa4f909074e686ee797c879323df6ce86cc254eed9b7db41518324517",
+    "jobs": [
+      {
+        "id": "5158dafa-5000-6b66-e11e-b704d680871f",
+        "status": "succeeded",
+        "batch": 4,
+        "final": {
+          "sha256": "cca3803ed9d36460023425e89c71e8d6bde1e0b85c7e0b3c6872af8c747d6814",
+          "bytes": 256399
+        }
+      }
+    ]
+  },
+  "child": {
+    "id": "9097cee2-cc5b-45f1-9cde-ee3882fe7a2c",
+    "versionNo": 2,
+    "status": "approved",
+    "dslSha256": "88045987afebb7996d6281d38a453e792e4449b6be02cdf20d5766ce15412d73",
+    "jobs": [
+      {
+        "id": "0ea87c0a-fd4b-bbee-fc49-3c054e7087de",
+        "status": "succeeded",
+        "batch": 1,
+        "final": {
+          "sha256": "9bc8ac83bd25d46824103240e4335c5ec95f7bdef3d87bea19ec7bc8d7874c37",
+          "bytes": 274809
+        }
+      }
+    ]
+  },
+  "targetShotId": "S02",
+  "rework": {
+    "schema": "studio.rework/1",
+    "requestId": "21e7b5d12ac4127955d65e4a",
+    "source": "manual-structured",
+    "parentPlanId": "73905a4c-a0a4-4afd-ad43-e2d3f2accd61",
+    "parentVersionNo": 1,
+    "parentJobId": "5158dafa-5000-6b66-e11e-b704d680871f",
+    "parentFinal": {
+      "sha256": "cca3803ed9d36460023425e89c71e8d6bde1e0b85c7e0b3c6872af8c747d6814",
+      "bytes": 256399,
+      "batch": 4
+    },
+    "targetShotId": "S02",
+    "instruction": "第二镜头把信递出后多停 13 帧，让等待者看清信件；只延长该镜头，其他镜头内容保持不变。",
+    "changes": [
+      {
+        "field": "durationFrames",
+        "from": 127,
+        "to": 140
+      }
+    ],
+    "impact": {
+      "targetShot": "S02",
+      "laterShots": [
+        "S03"
+      ],
+      "fullRender": true,
+      "renderReason": "Engine 只支持整片编译/渲染，不做单镜头文件级复用",
+      "voiceReuse": "台词未修改，配音按句复用",
+      "subtitleRegenerate": true,
+      "invalidated": [
+        "compile",
+        "render",
+        "voice-mix",
+        "subtitle",
+        "compose",
+        "quality",
+        "technical-review",
+        "human-review"
+      ],
+      "reused": [
+        "script",
+        "scenes",
+        "actors",
+        "props",
+        "audio-library",
+        "unchanged-shot-content"
+      ]
+    },
+    "otherShotsUnchanged": true,
+    "parentUntouched": true,
+    "annotations": [
+      "a8120ea3-f2a4-4d3a-b4e7-e067c62b3da9"
+    ],
+    "requestedBy": "human.reviewer",
+    "requestedAt": "2026-12-10T10:18:29.849Z",
+    "report": {
+      "schema": "studio.rework/1",
+      "algorithm": "director-sprint1-retime@1",
+      "generatedAt": "2026-12-10T10:18:29.849Z",
+      "engine": {
+        "name": "AnimationLab dslcompiler/IR",
+        "same_capability_source": "director-agent@54d660e:src/director/frames.ts#retimeShot"
+      },
+      "targetShotId": "S02",
+      "targetShotIndex": 1,
+      "instruction": "第二镜头把信递出后多停 13 帧，让等待者看清信件；只延长该镜头，其他镜头内容保持不变。",
+      "requestedBy": "human.reviewer",
+      "changes": [
+        {
+          "field": "durationFrames",
+          "from": 127,
+          "to": 140
+        }
+      ],
+      "warnings": [],
+      "frameDelta": 13,
+      "framesBefore": 360,
+      "framesAfter": 373,
+      "durationBefore": 12,
+      "durationAfter": 12.433,
+      "changedShots": [
+        "S02",
+        "S03"
+      ],
+      "shiftedShots": [
+        "S03"
+      ],
+      "otherShotsUnchanged": true,
+      "parentUntouched": true,
+      "shotHashes": {
+        "before": {
+          "S01": "37cf175afc5753f87a354ab7e5ed1eb1fa341fd884c78148c1eac7bea331fb39",
+          "S02": "9883d1dfab74b610cae30749557b42d3a5a0de2a364fdc99229186e4591be7d3",
+          "S03": "f71c870f0a92f0631508173e431e80f5745c1d4ca91ab48ab8cd62cb046774cd"
+        },
+        "after": {
+          "S01": "37cf175afc5753f87a354ab7e5ed1eb1fa341fd884c78148c1eac7bea331fb39",
+          "S02": "27621405aa26f4b5d8dd7e2dbff1516ddacefddd164754c82a9285aa77caad6d",
+          "S03": "5ade78cbc4e82f4df2b1842c8e3c8c823f85e2e587bf60b7c425e2290c5c12cc"
+        },
+        "contentBefore": {
+          "S01": "98653dd2d6bd208f9ecd2e273717163c23b712fc3fed6e8d7a64adb6b1614aad",
+          "S02": "b6d74e0714968a0a44fb436c9cc9eb3ceb6e924279758fc28ddcc0e643767eda",
+          "S03": "e23a7681d0bda85865b45fb827a5d6e7f77729f4a50b19b312409bbbf5e50cb2"
+        },
+        "contentAfter": {
+          "S01": "98653dd2d6bd208f9ecd2e273717163c23b712fc3fed6e8d7a64adb6b1614aad",
+          "S02": "b6d74e0714968a0a44fb436c9cc9eb3ceb6e924279758fc28ddcc0e643767eda",
+          "S03": "e23a7681d0bda85865b45fb827a5d6e7f77729f4a50b19b312409bbbf5e50cb2"
+        }
+      },
+      "impact": {
+        "targetShot": "S02",
+        "laterShots": [
+          "S03"
+        ],
+        "fullRender": true,
+        "renderReason": "Engine 只支持整片编译/渲染，不做单镜头文件级复用",
+        "voiceReuse": "台词未修改，配音按句复用",
+        "subtitleRegenerate": true,
+        "invalidated": [
+          "compile",
+          "render",
+          "voice-mix",
+          "subtitle",
+          "compose",
+          "quality",
+          "technical-review",
+          "human-review"
+        ],
+        "reused": [
+          "script",
+          "scenes",
+          "actors",
+          "props",
+          "audio-library",
+          "unchanged-shot-content"
+        ]
+      },
+      "evidence": {
+        "schema": "studio.rework-report/1",
+        "shotContentStable": true,
+        "laterShotsShiftedBy": 13,
+        "targetEvents": 4,
+        "targetCues": 1
+      }
+    }
+  },
+  "shots": [
+    {
+      "id": "S01",
+      "index": 0,
+      "parent": {
+        "startFrame": 0,
+        "endFrame": 123,
+        "durationFrames": 123,
+        "contentHash": "98653dd2d6bd208f9ecd2e273717163c23b712fc3fed6e8d7a64adb6b1614aad"
+      },
+      "child": {
+        "startFrame": 0,
+        "endFrame": 123,
+        "durationFrames": 123,
+        "contentHash": "98653dd2d6bd208f9ecd2e273717163c23b712fc3fed6e8d7a64adb6b1614aad"
+      },
+      "startDelta": 0,
+      "durationDelta": 0,
+      "contentChanged": false,
+      "role": "unchanged"
+    },
+    {
+      "id": "S02",
+      "index": 1,
+      "parent": {
+        "startFrame": 123,
+        "endFrame": 250,
+        "durationFrames": 127,
+        "contentHash": "b6d74e0714968a0a44fb436c9cc9eb3ceb6e924279758fc28ddcc0e643767eda"
+      },
+      "child": {
+        "startFrame": 123,
+        "endFrame": 263,
+        "durationFrames": 140,
+        "contentHash": "b6d74e0714968a0a44fb436c9cc9eb3ceb6e924279758fc28ddcc0e643767eda"
+      },
+      "startDelta": 0,
+      "durationDelta": 13,
+      "contentChanged": false,
+      "role": "target"
+    },
+    {
+      "id": "S03",
+      "index": 2,
+      "parent": {
+        "startFrame": 250,
+        "endFrame": 360,
+        "durationFrames": 110,
+        "contentHash": "e23a7681d0bda85865b45fb827a5d6e7f77729f4a50b19b312409bbbf5e50cb2"
+      },
+      "child": {
+        "startFrame": 263,
+        "endFrame": 373,
+        "durationFrames": 110,
+        "contentHash": "e23a7681d0bda85865b45fb827a5d6e7f77729f4a50b19b312409bbbf5e50cb2"
+      },
+      "startDelta": 13,
+      "durationDelta": 0,
+      "contentChanged": false,
+      "role": "shifted"
+    }
+  ],
+  "summary": {
+    "frameDelta": 13,
+    "contentChanged": [],
+    "shifted": [
+      "S03"
+    ],
+    "otherShotsUnchanged": true,
+    "parentUntouched": true
+  }
+}

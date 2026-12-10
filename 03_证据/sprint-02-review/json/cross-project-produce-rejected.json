@@ -1,0 +1,4 @@
+{
+  "status": 403,
+  "body": "\r\n{\r\n  \"error\": \"\\u7236\\u4EFB\\u52A1\\u4E0D\\u5C5E\\u4E8E\\u8BE5\\u65B9\\u6848\\u9879\\u76EE\",\r\n  \"code\": \"PROJECT_ISOLATION\"\r\n}"
+}

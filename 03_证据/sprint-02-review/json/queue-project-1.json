@@ -1,0 +1,112 @@
+{
+  "schema": "studio.review-queue/1",
+  "generatedAt": "2026-12-10T10:25:14.732Z",
+  "count": 3,
+  "items": [
+    {
+      "jobId": "a66f713f-169c-5873-22c9-7e1c0760fea3",
+      "projectId": "39b9e887-b07b-42bd-a569-34f2cdf611fd",
+      "projectName": "最后一封信 · 审片验收",
+      "versionId": "b2c05a21-6000-4c39-af36-8f2905e4038c",
+      "versionLabel": "v3",
+      "businessStatus": "succeeded",
+      "batch": 1,
+      "techStatus": "pass",
+      "technicalLabel": "已通过",
+      "artStatus": "blocked",
+      "humanStatus": "approved",
+      "humanAuthority": "ops.w5.confirm",
+      "releaseEligible": true,
+      "final": {
+        "kind": "final_video",
+        "path": "video/videos/a66f713f-169c-5873-22c9-7e1c0760fea3.mp4",
+        "absolutePath": "E:\\sprint02-review-runtime\\video\\videos\\a66f713f-169c-5873-22c9-7e1c0760fea3.mp4",
+        "sha256": "e8e7e5cb32008a9e0ecf57914c79f5e00781f6a5a7f1bb677cd8f025432614d8",
+        "bytes": 274391,
+        "mtime": "2026-12-10T10:23:25.027Z",
+        "capturedAt": "2026-12-10T10:23:37.446Z",
+        "recordedSha256": "e8e7e5cb32008a9e0ecf57914c79f5e00781f6a5a7f1bb677cd8f025432614d8",
+        "batch": 1,
+        "url": "/api/jobs/a66f713f-169c-5873-22c9-7e1c0760fea3/files/final.mp4"
+      },
+      "annotationCount": 0,
+      "blockerCount": 0,
+      "latestDecision": {
+        "decision": "approved",
+        "at": "2026-12-10T10:23:48.756Z"
+      },
+      "updatedAt": "2026-12-10T10:23:52.112Z",
+      "createdAt": "2026-12-10T10:22:38.646Z"
+    },
+    {
+      "jobId": "0ea87c0a-fd4b-bbee-fc49-3c054e7087de",
+      "projectId": "39b9e887-b07b-42bd-a569-34f2cdf611fd",
+      "projectName": "最后一封信 · 审片验收",
+      "versionId": "9097cee2-cc5b-45f1-9cde-ee3882fe7a2c",
+      "versionLabel": "v2",
+      "businessStatus": "succeeded",
+      "batch": 1,
+      "techStatus": "pass",
+      "technicalLabel": "已通过",
+      "artStatus": "blocked",
+      "humanStatus": "approved",
+      "humanAuthority": "ops.w5.confirm",
+      "releaseEligible": true,
+      "final": {
+        "kind": "final_video",
+        "path": "video/videos/0ea87c0a-fd4b-bbee-fc49-3c054e7087de.mp4",
+        "absolutePath": "E:\\sprint02-review-runtime\\video\\videos\\0ea87c0a-fd4b-bbee-fc49-3c054e7087de.mp4",
+        "sha256": "9bc8ac83bd25d46824103240e4335c5ec95f7bdef3d87bea19ec7bc8d7874c37",
+        "bytes": 274809,
+        "mtime": "2026-12-10T10:19:36.872Z",
+        "capturedAt": "2026-12-10T10:19:50.026Z",
+        "recordedSha256": "9bc8ac83bd25d46824103240e4335c5ec95f7bdef3d87bea19ec7bc8d7874c37",
+        "batch": 1,
+        "url": "/api/jobs/0ea87c0a-fd4b-bbee-fc49-3c054e7087de/files/final.mp4"
+      },
+      "annotationCount": 0,
+      "blockerCount": 0,
+      "latestDecision": {
+        "decision": "approved",
+        "at": "2026-12-10T10:20:43.699Z"
+      },
+      "updatedAt": "2026-12-10T10:20:46.975Z",
+      "createdAt": "2026-12-10T10:18:40.599Z"
+    },
+    {
+      "jobId": "5158dafa-5000-6b66-e11e-b704d680871f",
+      "projectId": "39b9e887-b07b-42bd-a569-34f2cdf611fd",
+      "projectName": "最后一封信 · 审片验收",
+      "versionId": "73905a4c-a0a4-4afd-ad43-e2d3f2accd61",
+      "versionLabel": "v1",
+      "businessStatus": "succeeded",
+      "batch": 4,
+      "techStatus": "pass",
+      "technicalLabel": "已通过",
+      "artStatus": "blocked",
+      "humanStatus": "approved",
+      "humanAuthority": "ops.w5.confirm",
+      "releaseEligible": true,
+      "final": {
+        "kind": "final_video",
+        "path": "video/videos/5158dafa-5000-6b66-e11e-b704d680871f.mp4",
+        "absolutePath": "E:\\sprint02-review-runtime\\video\\videos\\5158dafa-5000-6b66-e11e-b704d680871f.mp4",
+        "sha256": "cca3803ed9d36460023425e89c71e8d6bde1e0b85c7e0b3c6872af8c747d6814",
+        "bytes": 256399,
+        "mtime": "2026-12-10T10:13:03.276Z",
+        "capturedAt": "2026-12-10T10:14:21.495Z",
+        "recordedSha256": "cca3803ed9d36460023425e89c71e8d6bde1e0b85c7e0b3c6872af8c747d6814",
+        "batch": 4,
+        "url": "/api/jobs/5158dafa-5000-6b66-e11e-b704d680871f/files/final.mp4"
+      },
+      "annotationCount": 1,
+      "blockerCount": 0,
+      "latestDecision": {
+        "decision": "approved",
+        "at": "2026-12-10T10:18:13.846Z"
+      },
+      "updatedAt": "2026-12-10T10:18:17.945Z",
+      "createdAt": "2026-12-10T10:10:57.277Z"
+    }
+  ]
+}

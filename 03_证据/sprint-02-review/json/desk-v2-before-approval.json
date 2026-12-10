@@ -1,0 +1,498 @@
+{
+  "schema": "studio.review-desk/1",
+  "generatedAt": "2026-12-10T10:20:22.825Z",
+  "job": {
+    "id": "0ea87c0a-fd4b-bbee-fc49-3c054e7087de",
+    "status": "succeeded",
+    "businessStatus": "needs_review",
+    "batch": 1,
+    "created": "2026-12-10T10:18:40.599Z",
+    "updated": "2026-12-10T10:19:50.026Z",
+    "error": "",
+    "errorCode": null,
+    "mode": "import",
+    "execution": "e2e-1796897942261"
+  },
+  "refs": {
+    "projectId": "39b9e887-b07b-42bd-a569-34f2cdf611fd",
+    "projectName": "最后一封信 · 审片验收",
+    "scriptVersionId": "f39ec75c-a6af-45dd-84f9-17aa414cf11c",
+    "versionId": "9097cee2-cc5b-45f1-9cde-ee3882fe7a2c",
+    "versionNo": 2,
+    "versionLabel": "v2",
+    "directorTaskId": null
+  },
+  "artifact": {
+    "kind": "final_video",
+    "path": "video/videos/0ea87c0a-fd4b-bbee-fc49-3c054e7087de.mp4",
+    "absolutePath": "E:\\sprint02-review-runtime\\video\\videos\\0ea87c0a-fd4b-bbee-fc49-3c054e7087de.mp4",
+    "sha256": "9bc8ac83bd25d46824103240e4335c5ec95f7bdef3d87bea19ec7bc8d7874c37",
+    "bytes": 274809,
+    "mtime": "2026-12-10T10:19:36.872Z",
+    "capturedAt": "2026-12-10T10:19:50.026Z",
+    "recordedSha256": "9bc8ac83bd25d46824103240e4335c5ec95f7bdef3d87bea19ec7bc8d7874c37",
+    "batch": 1,
+    "url": "/api/jobs/0ea87c0a-fd4b-bbee-fc49-3c054e7087de/files/final.mp4",
+    "reviewSha256": null,
+    "matchesReview": null
+  },
+  "technical": {
+    "status": "pass",
+    "label": "已通过",
+    "authority": "studio.job.review",
+    "executed": true,
+    "executedAt": "2026-12-10T10:19:50.025Z",
+    "summary": "L1 技术检查通过（video-service@1.0.0/ffmpeg-7.1.6 + review-runtime@1.0.0）；问题 1 项（blocker 0 / critical 0 / major 1 / minor 0 / info 0）；语义/艺术评审未完成（MODEL_NOT_CONFIGURED）；成片初始状态：待人工终审",
+    "verdict": {
+      "result": "conditional_pass",
+      "technical_pass": true,
+      "final_state": "pending_human_final",
+      "gate_decision": "hold_for_human",
+      "delivery_blocked": true,
+      "delivery_blocks": [
+        "semantic_not_scored",
+        "human_final_review"
+      ],
+      "summary": "L1 技术检查通过（video-service@1.0.0/ffmpeg-7.1.6 + review-runtime@1.0.0）；问题 1 项（blocker 0 / critical 0 / major 1 / minor 0 / info 0）；语义/艺术评审未完成（MODEL_NOT_CONFIGURED）；成片初始状态：待人工终审",
+      "next_action": "技术检查已过，语义评分与人工终审未完成前不得发布：请在审片工作台完成九维评分与终审。"
+    },
+    "checks": [],
+    "issues": [
+      {
+        "id": "ISS-001",
+        "severity": "major",
+        "category": "video",
+        "basis": "RULE-FREEZE",
+        "description": "检测到 3.267s 画面冻结（5.067s–8.333s）（像素动画可能为设计定格，需人工确认）。",
+        "shotId": "S00",
+        "timeStart": 5.067,
+        "timeEnd": 8.333,
+        "frameStart": 152,
+        "frameEnd": 249,
+        "suggestion": "若为设计定格，在镜头清单标注并豁免；否则检查渲染循环与丢帧。",
+        "source": "review-l1"
+      }
+    ],
+    "hardFail": {
+      "failed": false,
+      "count": null,
+      "items": []
+    },
+    "semantic": {
+      "status": "blocked",
+      "countsAsMultimodal": false,
+      "label": "未执行（模型未配置或不可达）"
+    },
+    "notes": [
+      "多模态艺术评审未形成有效分数，只作为阻断/提示，不冒充通过。"
+    ],
+    "stage": {
+      "status": "succeeded",
+      "error": null,
+      "attempt": 1
+    },
+    "files": {
+      "quality": false,
+      "l1": true,
+      "productionReview": true
+    }
+  },
+  "artistic": {
+    "status": "blocked",
+    "label": "已阻断（未执行多模态）",
+    "authority": "studio.job.review.semantic",
+    "summary": "未执行（模型未配置或不可达）",
+    "semantic": {
+      "status": "blocked",
+      "countsAsMultimodal": false,
+      "label": "未执行（模型未配置或不可达）"
+    }
+  },
+  "human": {
+    "status": "pending",
+    "authority": "studio.job.review",
+    "taskId": null,
+    "bound": false,
+    "decidedAt": null,
+    "by": null,
+    "notes": null,
+    "artifact": null,
+    "conflicts": []
+  },
+  "release": {
+    "eligible": false,
+    "studioEligible": false,
+    "blockers": [
+      "REVIEW_RELEASE_HUMAN_NOT_APPROVED",
+      "REVIEW_RELEASE_HUMAN_AUTHORITY_NOT_OPS",
+      "REVIEW_RELEASE_HUMAN_UNBOUND"
+    ],
+    "automaticPublication": false,
+    "manualExport": true,
+    "note": "发布未启用自动执行；批准后仅允许手动导出，且导出文件必须与审核 SHA 一致。"
+  },
+  "plan": {
+    "id": "9097cee2-cc5b-45f1-9cde-ee3882fe7a2c",
+    "versionNo": 2,
+    "status": "approved",
+    "parentId": "73905a4c-a0a4-4afd-ad43-e2d3f2accd61",
+    "dslSha256": "88045987afebb7996d6281d38a453e792e4449b6be02cdf20d5766ce15412d73",
+    "title": "最后一封信",
+    "rework": {
+      "schema": "studio.rework/1",
+      "requestId": "21e7b5d12ac4127955d65e4a",
+      "source": "manual-structured",
+      "parentPlanId": "73905a4c-a0a4-4afd-ad43-e2d3f2accd61",
+      "parentVersionNo": 1,
+      "parentJobId": "5158dafa-5000-6b66-e11e-b704d680871f",
+      "parentFinal": {
+        "sha256": "cca3803ed9d36460023425e89c71e8d6bde1e0b85c7e0b3c6872af8c747d6814",
+        "bytes": 256399,
+        "batch": 4
+      },
+      "targetShotId": "S02",
+      "instruction": "第二镜头把信递出后多停 13 帧，让等待者看清信件；只延长该镜头，其他镜头内容保持不变。",
+      "changes": [
+        {
+          "field": "durationFrames",
+          "from": 127,
+          "to": 140
+        }
+      ],
+      "impact": {
+        "targetShot": "S02",
+        "laterShots": [
+          "S03"
+        ],
+        "fullRender": true,
+        "renderReason": "Engine 只支持整片编译/渲染，不做单镜头文件级复用",
+        "voiceReuse": "台词未修改，配音按句复用",
+        "subtitleRegenerate": true,
+        "invalidated": [
+          "compile",
+          "render",
+          "voice-mix",
+          "subtitle",
+          "compose",
+          "quality",
+          "technical-review",
+          "human-review"
+        ],
+        "reused": [
+          "script",
+          "scenes",
+          "actors",
+          "props",
+          "audio-library",
+          "unchanged-shot-content"
+        ]
+      },
+      "otherShotsUnchanged": true,
+      "parentUntouched": true,
+      "annotations": [
+        "a8120ea3-f2a4-4d3a-b4e7-e067c62b3da9"
+      ],
+      "requestedBy": "human.reviewer",
+      "requestedAt": "2026-12-10T10:18:29.849Z",
+      "report": {
+        "schema": "studio.rework/1",
+        "algorithm": "director-sprint1-retime@1",
+        "generatedAt": "2026-12-10T10:18:29.849Z",
+        "engine": {
+          "name": "AnimationLab dslcompiler/IR",
+          "same_capability_source": "director-agent@54d660e:src/director/frames.ts#retimeShot"
+        },
+        "targetShotId": "S02",
+        "targetShotIndex": 1,
+        "instruction": "第二镜头把信递出后多停 13 帧，让等待者看清信件；只延长该镜头，其他镜头内容保持不变。",
+        "requestedBy": "human.reviewer",
+        "changes": [
+          {
+            "field": "durationFrames",
+            "from": 127,
+            "to": 140
+          }
+        ],
+        "warnings": [],
+        "frameDelta": 13,
+        "framesBefore": 360,
+        "framesAfter": 373,
+        "durationBefore": 12,
+        "durationAfter": 12.433,
+        "changedShots": [
+          "S02",
+          "S03"
+        ],
+        "shiftedShots": [
+          "S03"
+        ],
+        "otherShotsUnchanged": true,
+        "parentUntouched": true,
+        "shotHashes": {
+          "before": {
+            "S01": "37cf175afc5753f87a354ab7e5ed1eb1fa341fd884c78148c1eac7bea331fb39",
+            "S02": "9883d1dfab74b610cae30749557b42d3a5a0de2a364fdc99229186e4591be7d3",
+            "S03": "f71c870f0a92f0631508173e431e80f5745c1d4ca91ab48ab8cd62cb046774cd"
+          },
+          "after": {
+            "S01": "37cf175afc5753f87a354ab7e5ed1eb1fa341fd884c78148c1eac7bea331fb39",
+            "S02": "27621405aa26f4b5d8dd7e2dbff1516ddacefddd164754c82a9285aa77caad6d",
+            "S03": "5ade78cbc4e82f4df2b1842c8e3c8c823f85e2e587bf60b7c425e2290c5c12cc"
+          },
+          "contentBefore": {
+            "S01": "98653dd2d6bd208f9ecd2e273717163c23b712fc3fed6e8d7a64adb6b1614aad",
+            "S02": "b6d74e0714968a0a44fb436c9cc9eb3ceb6e924279758fc28ddcc0e643767eda",
+            "S03": "e23a7681d0bda85865b45fb827a5d6e7f77729f4a50b19b312409bbbf5e50cb2"
+          },
+          "contentAfter": {
+            "S01": "98653dd2d6bd208f9ecd2e273717163c23b712fc3fed6e8d7a64adb6b1614aad",
+            "S02": "b6d74e0714968a0a44fb436c9cc9eb3ceb6e924279758fc28ddcc0e643767eda",
+            "S03": "e23a7681d0bda85865b45fb827a5d6e7f77729f4a50b19b312409bbbf5e50cb2"
+          }
+        },
+        "impact": {
+          "targetShot": "S02",
+          "laterShots": [
+            "S03"
+          ],
+          "fullRender": true,
+          "renderReason": "Engine 只支持整片编译/渲染，不做单镜头文件级复用",
+          "voiceReuse": "台词未修改，配音按句复用",
+          "subtitleRegenerate": true,
+          "invalidated": [
+            "compile",
+            "render",
+            "voice-mix",
+            "subtitle",
+            "compose",
+            "quality",
+            "technical-review",
+            "human-review"
+          ],
+          "reused": [
+            "script",
+            "scenes",
+            "actors",
+            "props",
+            "audio-library",
+            "unchanged-shot-content"
+          ]
+        },
+        "evidence": {
+          "schema": "studio.rework-report/1",
+          "shotContentStable": true,
+          "laterShotsShiftedBy": 13,
+          "targetEvents": 4,
+          "targetCues": 1
+        }
+      }
+    }
+  },
+  "parentVersion": {
+    "id": "73905a4c-a0a4-4afd-ad43-e2d3f2accd61",
+    "versionNo": 1,
+    "status": "approved"
+  },
+  "childVersions": [],
+  "shots": [
+    {
+      "id": "S01",
+      "index": 0,
+      "scene": "platform_dusk",
+      "intent": "邮差进入场景；等待者停留在原地等待",
+      "startFrame": 0,
+      "endFrame": 123,
+      "durationFrames": 123,
+      "timeStart": 0,
+      "timeEnd": 4.1,
+      "camera": [
+        {
+          "id": "S01-cam",
+          "start": 0,
+          "duration": 123,
+          "action": "fixed",
+          "position": {
+            "x": 160,
+            "y": 90
+          },
+          "zoom": 1
+        }
+      ],
+      "events": [
+        {
+          "id": "S01-move-courier",
+          "type": "move",
+          "subject": "courier",
+          "start_frame": 0,
+          "duration_frames": 56,
+          "to": {
+            "x": 158,
+            "y": 139
+          },
+          "facing": "right",
+          "start": 0,
+          "duration": 56
+        }
+      ],
+      "contentHash": "98653dd2d6bd208f9ecd2e273717163c23b712fc3fed6e8d7a64adb6b1614aad",
+      "annotationCount": 0,
+      "blockerCount": 0,
+      "reworkRole": null
+    },
+    {
+      "id": "S02",
+      "index": 1,
+      "scene": "platform_dusk",
+      "intent": "邮差缩短与对方的距离；邮差与信件发生一次接触/交付",
+      "startFrame": 123,
+      "endFrame": 263,
+      "durationFrames": 140,
+      "timeStart": 4.1,
+      "timeEnd": 8.767,
+      "camera": [
+        {
+          "id": "S02-cam",
+          "start": 123,
+          "duration": 127,
+          "action": "fixed",
+          "position": {
+            "x": 160,
+            "y": 90
+          },
+          "zoom": 1
+        }
+      ],
+      "events": [
+        {
+          "id": "S02-move-courier",
+          "type": "move",
+          "subject": "courier",
+          "start_frame": 0,
+          "duration_frames": 24,
+          "to": {
+            "x": 182,
+            "y": 139
+          },
+          "facing": "right",
+          "start": 123,
+          "duration": 24
+        },
+        {
+          "id": "S02-interact-letter",
+          "type": "interact",
+          "subject": "courier",
+          "start_frame": 32,
+          "duration_frames": 26,
+          "target": "letter",
+          "point": "press",
+          "kind": "press",
+          "pose": "press_stand",
+          "start": 155,
+          "duration": 26
+        },
+        {
+          "id": "S02-state-letter",
+          "type": "set_state",
+          "subject": "letter",
+          "start_frame": 40,
+          "duration_frames": 0,
+          "state": {
+            "signal": "on"
+          },
+          "start": 163,
+          "duration": 0
+        },
+        {
+          "id": "S02-recover-courier",
+          "type": "set_state",
+          "subject": "courier",
+          "start_frame": 60,
+          "duration_frames": 0,
+          "state": {
+            "action": "idle"
+          },
+          "start": 183,
+          "duration": 0
+        }
+      ],
+      "contentHash": "b6d74e0714968a0a44fb436c9cc9eb3ceb6e924279758fc28ddcc0e643767eda",
+      "annotationCount": 0,
+      "blockerCount": 0,
+      "reworkRole": "target"
+    },
+    {
+      "id": "S03",
+      "index": 2,
+      "scene": "platform_dusk",
+      "intent": "切镜头，改变观察方式；等待者把视线转向信件；等待者保持当前状态一小段时间",
+      "startFrame": 263,
+      "endFrame": 373,
+      "durationFrames": 110,
+      "timeStart": 8.767,
+      "timeEnd": 12.433,
+      "camera": [
+        {
+          "id": "S03-cam",
+          "start": 263,
+          "duration": 110,
+          "action": "close_up",
+          "position": {
+            "x": 217,
+            "y": 119
+          },
+          "zoom": 2
+        }
+      ],
+      "events": [
+        {
+          "id": "S03-turn-waiter",
+          "type": "move",
+          "subject": "waiter",
+          "start_frame": 4,
+          "duration_frames": 6,
+          "to": {
+            "x": 216,
+            "y": 139
+          },
+          "facing": "left",
+          "start": 267,
+          "duration": 6
+        }
+      ],
+      "contentHash": "e23a7681d0bda85865b45fb827a5d6e7f77729f4a50b19b312409bbbf5e50cb2",
+      "annotationCount": 0,
+      "blockerCount": 0,
+      "reworkRole": "shifted"
+    }
+  ],
+  "annotations": [],
+  "decisions": [],
+  "exports": [],
+  "ops": {
+    "base": "http://127.0.0.1:8789",
+    "tasks": []
+  },
+  "capabilities": {
+    "annotation": true,
+    "decisions": [
+      "approved",
+      "rejected"
+    ],
+    "rework": [
+      "durationFrames",
+      "move",
+      "pacing",
+      "camera",
+      "propState"
+    ],
+    "renderScope": "full-film",
+    "voiceReuse": "per-line",
+    "manualExport": true,
+    "autoPublish": false,
+    "notes": [
+      "镜头返工只生成子方案，父方案与父成片保留。",
+      "Engine 只支持整片渲染；未受影响镜头的“内容哈希”保持不变，但不产生单镜头视频文件。",
+      "多模态艺术评审未执行时，release 允许人工导出，但界面必须显示“未执行”，不能显示为通过。"
+    ]
+  }
+}

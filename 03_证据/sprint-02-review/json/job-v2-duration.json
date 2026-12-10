@@ -1,0 +1,929 @@
+{
+  "id": "0ea87c0a-fd4b-bbee-fc49-3c054e7087de",
+  "input": {
+    "mode": "import",
+    "brief": "《最后一封信》端到端审片验收：黄昏月台，邮差把最后一封信送到等待者手里。",
+    "assets": [],
+    "lines": [],
+    "starts": [],
+    "tones": [],
+    "outputLayout": "native",
+    "voice": "请以自然的普通话叙述。",
+    "assetVersions": [],
+    "dsl": {
+      "dsl": "director-dsl",
+      "schemaVersion": "0.1",
+      "kind": "document",
+      "project": {
+        "id": "the-last-letter",
+        "title": "最后一封信",
+        "fps": 30,
+        "width": 320,
+        "height": 180,
+        "script": {
+          "title": "最后一封信",
+          "summary": "黄昏月台，邮差把最后一封信送到等待的人手里。",
+          "beats": [
+            "邮差进入场景",
+            "等待者停留在原地等待",
+            "邮差缩短与对方的距离",
+            "邮差与信件发生一次接触/交付",
+            "切镜头，改变观察方式",
+            "等待者把视线转向信件",
+            "等待者保持当前状态一小段时间"
+          ]
+        }
+      },
+      "scenes": [
+        {
+          "id": "platform_dusk",
+          "name": "月台",
+          "width": 320,
+          "height": 180,
+          "groundY": 139,
+          "bounds": {
+            "left": 8,
+            "right": 306
+          },
+          "backdrop": "#151433",
+          "actors": [
+            {
+              "id": "courier",
+              "name": "邮差",
+              "assetId": "character/pilot_scout",
+              "assetVersion": "1",
+              "position": {
+                "x": 102,
+                "y": 139
+              },
+              "facing": "right",
+              "state": {
+                "action": "idle"
+              }
+            },
+            {
+              "id": "waiter",
+              "name": "等待者",
+              "assetId": "character/pilot_scout",
+              "assetVersion": "1",
+              "position": {
+                "x": 217,
+                "y": 139
+              },
+              "facing": "right",
+              "state": {
+                "action": "idle"
+              }
+            }
+          ],
+          "props": [
+            {
+              "id": "letter",
+              "name": "信件",
+              "assetId": "prop/button_l",
+              "assetVersion": "1",
+              "position": {
+                "x": 193,
+                "y": 139
+              },
+              "facing": "right",
+              "state": {
+                "signal": "off"
+              }
+            }
+          ],
+          "obstacles": [
+            {
+              "id": "crate",
+              "rect": [
+                56,
+                121,
+                82,
+                139
+              ],
+              "blocking": true
+            },
+            {
+              "id": "panel_box",
+              "rect": [
+                24,
+                109,
+                44,
+                139
+              ],
+              "blocking": true
+            },
+            {
+              "id": "lamp_post",
+              "rect": [
+                239,
+                46,
+                255,
+                139
+              ],
+              "blocking": true
+            }
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "id": "S01",
+          "scene": "platform_dusk",
+          "start": 0,
+          "end": 123,
+          "intent": "邮差进入场景；等待者停留在原地等待",
+          "camera": [
+            {
+              "id": "S01-cam",
+              "start": 0,
+              "duration": 123,
+              "action": "fixed",
+              "position": {
+                "x": 160,
+                "y": 90
+              },
+              "zoom": 1
+            }
+          ],
+          "events": [
+            {
+              "id": "S01-move-courier",
+              "type": "move",
+              "subject": "courier",
+              "start_frame": 0,
+              "duration_frames": 56,
+              "to": {
+                "x": 158,
+                "y": 139
+              },
+              "facing": "right",
+              "start": 0,
+              "duration": 56
+            }
+          ]
+        },
+        {
+          "id": "S02",
+          "scene": "platform_dusk",
+          "start": 123,
+          "end": 263,
+          "intent": "邮差缩短与对方的距离；邮差与信件发生一次接触/交付",
+          "camera": [
+            {
+              "id": "S02-cam",
+              "start": 123,
+              "duration": 127,
+              "action": "fixed",
+              "position": {
+                "x": 160,
+                "y": 90
+              },
+              "zoom": 1
+            }
+          ],
+          "events": [
+            {
+              "id": "S02-move-courier",
+              "type": "move",
+              "subject": "courier",
+              "start_frame": 0,
+              "duration_frames": 24,
+              "to": {
+                "x": 182,
+                "y": 139
+              },
+              "facing": "right",
+              "start": 123,
+              "duration": 24
+            },
+            {
+              "id": "S02-interact-letter",
+              "type": "interact",
+              "subject": "courier",
+              "start_frame": 32,
+              "duration_frames": 26,
+              "target": "letter",
+              "point": "press",
+              "kind": "press",
+              "pose": "press_stand",
+              "start": 155,
+              "duration": 26
+            },
+            {
+              "id": "S02-state-letter",
+              "type": "set_state",
+              "subject": "letter",
+              "start_frame": 40,
+              "duration_frames": 0,
+              "state": {
+                "signal": "on"
+              },
+              "start": 163,
+              "duration": 0
+            },
+            {
+              "id": "S02-recover-courier",
+              "type": "set_state",
+              "subject": "courier",
+              "start_frame": 60,
+              "duration_frames": 0,
+              "state": {
+                "action": "idle"
+              },
+              "start": 183,
+              "duration": 0
+            }
+          ]
+        },
+        {
+          "id": "S03",
+          "scene": "platform_dusk",
+          "start": 263,
+          "end": 373,
+          "intent": "切镜头，改变观察方式；等待者把视线转向信件；等待者保持当前状态一小段时间",
+          "camera": [
+            {
+              "id": "S03-cam",
+              "start": 263,
+              "duration": 110,
+              "action": "close_up",
+              "position": {
+                "x": 217,
+                "y": 119
+              },
+              "zoom": 2
+            }
+          ],
+          "events": [
+            {
+              "id": "S03-turn-waiter",
+              "type": "move",
+              "subject": "waiter",
+              "start_frame": 4,
+              "duration_frames": 6,
+              "to": {
+                "x": 216,
+                "y": 139
+              },
+              "facing": "left",
+              "start": 267,
+              "duration": 6
+            }
+          ]
+        }
+      ],
+      "meta": {
+        "sourceRun": "E:/AnimationLab/director-runs/20261210090748-441d57f6",
+        "builtFrom": [
+          "plan.json",
+          "binding.json"
+        ],
+        "sceneAsset": {
+          "id": "scene/platform_dusk",
+          "version": "1"
+        }
+      }
+    },
+    "projectId": "39b9e887-b07b-42bd-a569-34f2cdf611fd",
+    "scriptVersionId": "f39ec75c-a6af-45dd-84f9-17aa414cf11c",
+    "planVersionId": "9097cee2-cc5b-45f1-9cde-ee3882fe7a2c",
+    "directorTaskId": null,
+    "parentPlanVersionId": null,
+    "modelOverrides": {},
+    "budget": null
+  },
+  "status": "succeeded",
+  "created": "2026-12-10T10:18:40.599Z",
+  "stages": {
+    "direct": {
+      "status": "succeeded",
+      "result": {
+        "source": "导入的导演 DSL"
+      },
+      "started": "2026-12-10T10:19:02.267Z",
+      "ended": "2026-12-10T10:19:02.27Z",
+      "attempt": 1,
+      "executionId": "e2e-1796897942261",
+      "error": null,
+      "errorCode": null,
+      "model": null,
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "running",
+          "started": "2026-12-10T10:19:02.267Z",
+          "executionId": "e2e-1796897942261",
+          "model": null
+        },
+        {
+          "attempt": 1,
+          "status": "succeeded",
+          "started": "2026-12-10T10:19:02.267Z",
+          "ended": "2026-12-10T10:19:02.27Z",
+          "executionId": "e2e-1796897942261",
+          "model": null
+        }
+      ]
+    },
+    "review": {
+      "status": "succeeded",
+      "result": {
+        "source": "仅运行编译契约校验"
+      },
+      "started": "2026-12-10T10:19:02.278Z",
+      "ended": "2026-12-10T10:19:02.28Z",
+      "attempt": 1,
+      "executionId": "e2e-1796897942261",
+      "error": null,
+      "errorCode": null,
+      "model": null,
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "running",
+          "started": "2026-12-10T10:19:02.278Z",
+          "executionId": "e2e-1796897942261",
+          "model": null
+        },
+        {
+          "attempt": 1,
+          "status": "succeeded",
+          "started": "2026-12-10T10:19:02.278Z",
+          "ended": "2026-12-10T10:19:02.28Z",
+          "executionId": "e2e-1796897942261",
+          "model": null
+        }
+      ]
+    },
+    "compile": {
+      "status": "succeeded",
+      "result": {
+        "fps": 30,
+        "frames": 373,
+        "canvas": {
+          "width": 320,
+          "height": 180
+        },
+        "assets": [
+          "character/pilot_scout@1",
+          "prop/button_l@1",
+          "scene/platform_dusk@1"
+        ],
+        "portraitSafety": null
+      },
+      "started": "2026-12-10T10:19:02.3Z",
+      "ended": "2026-12-10T10:19:03.658Z",
+      "attempt": 1,
+      "executionId": "e2e-1796897942261",
+      "error": null,
+      "errorCode": null,
+      "model": null,
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "running",
+          "started": "2026-12-10T10:19:02.3Z",
+          "executionId": "e2e-1796897942261",
+          "model": null
+        },
+        {
+          "attempt": 1,
+          "status": "succeeded",
+          "started": "2026-12-10T10:19:02.3Z",
+          "ended": "2026-12-10T10:19:03.658Z",
+          "executionId": "e2e-1796897942261",
+          "model": null
+        }
+      ]
+    },
+    "render": {
+      "status": "succeeded",
+      "result": {
+        "frames": 373,
+        "hash": "ba43e0790224deeb28aea0e85a42d7e311594a1bf58d7a04dabffe6dfb41fd50",
+        "directory": "renders/0ea87c0a-fd4b-bbee-fc49-3c054e7087de/attempt-1796897947013/run-a/frames"
+      },
+      "started": "2026-12-10T10:19:07.006Z",
+      "ended": "2026-12-10T10:19:31.737Z",
+      "attempt": 1,
+      "executionId": "e2e-1796897942261",
+      "error": null,
+      "errorCode": null,
+      "model": null,
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "running",
+          "started": "2026-12-10T10:19:07.006Z",
+          "executionId": "e2e-1796897942261",
+          "model": null
+        },
+        {
+          "attempt": 1,
+          "status": "succeeded",
+          "started": "2026-12-10T10:19:07.006Z",
+          "ended": "2026-12-10T10:19:31.737Z",
+          "executionId": "e2e-1796897942261",
+          "model": null
+        }
+      ]
+    },
+    "voice": {
+      "status": "succeeded",
+      "result": {
+        "cues": [],
+        "audio": "audio/0ea87c0a-fd4b-bbee-fc49-3c054e7087de-mix.wav",
+        "voiceTrack": null,
+        "subtitle": null,
+        "calls": 0,
+        "cache": {
+          "hits": 0,
+          "calls": 0
+        },
+        "mix": {
+          "path": "audio/0ea87c0a-fd4b-bbee-fc49-3c054e7087de-mix.wav",
+          "layers": 10,
+          "library": [
+            {
+              "id": "sfx/button-press@1",
+              "path": "audio/sfx/button-press@1.wav",
+              "sha256": "c52cc2f63d2dcfe18fa0dee0ae007a61038408a8d29df76d6b63ff55c3c1d3b1"
+            },
+            {
+              "id": "sfx/signal-on@1",
+              "path": "audio/sfx/signal-on@1.wav",
+              "sha256": "00aec645e826987f2d7517a8db0efc4927c1159e475cea13a597bf3ae8486e84"
+            },
+            {
+              "id": "sfx/step@1",
+              "path": "audio/sfx/step@1.wav",
+              "sha256": "46f97e3004e694c86adfe7f150d4a1f886505374904bd0ff8431cf384860dbc6"
+            },
+            {
+              "id": "ambience/platform-dusk",
+              "path": "audio/sfx/ambience-12.43-solid.wav",
+              "sha256": "970489ff4ebaa90a91143779b0cdca49a50cfc293ad2760ec5803239e4fb9362"
+            }
+          ]
+        },
+        "designedSilence": [],
+        "audit": {
+          "verdict": "pass",
+          "report": "audio-audit.json",
+          "coverage": {
+            "lines": 0,
+            "cues": 0,
+            "lineRatio": 1,
+            "speechSeconds": 0,
+            "cueSeconds": 0,
+            "speechRatio": 1,
+            "span": {
+              "start": 0,
+              "end": 0
+            },
+            "spanRatio": 0,
+            "missing": [],
+            "gaps": [],
+            "captions": []
+          },
+          "issues": [
+            {
+              "code": "NO_DIALOGUE",
+              "message": "本任务没有台词，字幕按信息条目与音效编排",
+              "severity": "note"
+            }
+          ]
+        },
+        "anchors": [
+          {
+            "id": "S01-move-courier",
+            "kind": "move",
+            "frame": 0,
+            "time": 0
+          },
+          {
+            "id": "S02-move-courier",
+            "kind": "move",
+            "frame": 123,
+            "time": 4.1
+          },
+          {
+            "id": "S02-interact-letter",
+            "kind": "press",
+            "frame": 155,
+            "time": 5.166666666666667
+          },
+          {
+            "id": "S02-state-letter",
+            "kind": "signal",
+            "frame": 163,
+            "time": 5.433333333333334
+          },
+          {
+            "id": "S02-recover-courier",
+            "kind": "state",
+            "frame": 183,
+            "time": 6.1
+          },
+          {
+            "id": "S03-turn-waiter",
+            "kind": "move",
+            "frame": 267,
+            "time": 8.9
+          }
+        ]
+      },
+      "started": "2026-12-10T10:19:31.744Z",
+      "ended": "2026-12-10T10:19:35.092Z",
+      "attempt": 1,
+      "executionId": "e2e-1796897942261",
+      "error": null,
+      "errorCode": null,
+      "model": null,
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "running",
+          "started": "2026-12-10T10:19:31.744Z",
+          "executionId": "e2e-1796897942261",
+          "model": null
+        },
+        {
+          "attempt": 1,
+          "status": "succeeded",
+          "started": "2026-12-10T10:19:31.744Z",
+          "ended": "2026-12-10T10:19:35.092Z",
+          "executionId": "e2e-1796897942261",
+          "model": null
+        }
+      ]
+    },
+    "compose": {
+      "status": "succeeded",
+      "result": {
+        "output": "videos/0ea87c0a-fd4b-bbee-fc49-3c054e7087de.mp4",
+        "audio": {
+          "mix": "audio/0ea87c0a-fd4b-bbee-fc49-3c054e7087de-mix.wav",
+          "verdict": "pass",
+          "report": "audio-film-audit.json",
+          "subtitle": null
+        }
+      },
+      "started": "2026-12-10T10:19:35.098Z",
+      "ended": "2026-12-10T10:19:38.3Z",
+      "attempt": 1,
+      "executionId": "e2e-1796897942261",
+      "error": null,
+      "errorCode": null,
+      "model": null,
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "running",
+          "started": "2026-12-10T10:19:35.098Z",
+          "executionId": "e2e-1796897942261",
+          "model": null
+        },
+        {
+          "attempt": 1,
+          "status": "succeeded",
+          "started": "2026-12-10T10:19:35.098Z",
+          "ended": "2026-12-10T10:19:38.3Z",
+          "executionId": "e2e-1796897942261",
+          "model": null
+        }
+      ]
+    },
+    "quality": {
+      "status": "succeeded",
+      "result": {
+        "report": "quality-review.json",
+        "evidence": "review-evidence.json",
+        "l1": "review-l1.json",
+        "verdict": "conditional_pass",
+        "technicalPass": true,
+        "finalStatus": "pending_human_final",
+        "gateDecision": "hold_for_human",
+        "blocking": [],
+        "semantic": "blocked",
+        "aestheticWeighted": null
+      },
+      "started": "2026-12-10T10:19:38.307Z",
+      "ended": "2026-12-10T10:19:50.025Z",
+      "attempt": 1,
+      "executionId": "e2e-1796897942261",
+      "error": null,
+      "errorCode": null,
+      "model": null,
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "running",
+          "started": "2026-12-10T10:19:38.307Z",
+          "executionId": "e2e-1796897942261",
+          "model": null
+        },
+        {
+          "attempt": 1,
+          "status": "succeeded",
+          "started": "2026-12-10T10:19:38.307Z",
+          "ended": "2026-12-10T10:19:50.025Z",
+          "executionId": "e2e-1796897942261",
+          "model": null
+        }
+      ]
+    }
+  },
+  "notes": [
+    {
+      "text": "S02 按批注 a8120ea3 由 127 帧延长到 140 帧，子版本 v2 已完整重编译/渲染/合成；L1 唯一 major 为设计定格（5.067–8.333s，固定机位等待信件的静帧），非渲染丢帧，确认豁免；技术检查 technical_pass=true，人工终审通过。",
+      "at": "",
+      "created": "2026-12-10T10:20:43.909Z"
+    }
+  ],
+  "batch": 1,
+  "finalArtifact": {
+    "path": "video/videos/0ea87c0a-fd4b-bbee-fc49-3c054e7087de.mp4",
+    "bytes": 274809,
+    "mtime": "2026-12-10T10:19:36.872Z",
+    "sha256": "9bc8ac83bd25d46824103240e4335c5ec95f7bdef3d87bea19ec7bc8d7874c37",
+    "capturedAt": "2026-12-10T10:19:50.026Z",
+    "batch": 1,
+    "attempt": 1,
+    "executionId": "e2e-1796897942261"
+  },
+  "artifactHistory": [],
+  "reviewHistory": [],
+  "configHistory": [],
+  "rework": {
+    "schema": "studio.rework/1",
+    "requestId": "21e7b5d12ac4127955d65e4a",
+    "source": "manual-structured",
+    "parentPlanId": "73905a4c-a0a4-4afd-ad43-e2d3f2accd61",
+    "parentVersionNo": 1,
+    "parentJobId": "5158dafa-5000-6b66-e11e-b704d680871f",
+    "parentFinal": {
+      "sha256": "cca3803ed9d36460023425e89c71e8d6bde1e0b85c7e0b3c6872af8c747d6814",
+      "bytes": 256399,
+      "batch": 4
+    },
+    "targetShotId": "S02",
+    "instruction": "第二镜头把信递出后多停 13 帧，让等待者看清信件；只延长该镜头，其他镜头内容保持不变。",
+    "changes": [
+      {
+        "field": "durationFrames",
+        "from": 127,
+        "to": 140
+      }
+    ],
+    "impact": {
+      "targetShot": "S02",
+      "laterShots": [
+        "S03"
+      ],
+      "fullRender": true,
+      "renderReason": "Engine 只支持整片编译/渲染，不做单镜头文件级复用",
+      "voiceReuse": "台词未修改，配音按句复用",
+      "subtitleRegenerate": true,
+      "invalidated": [
+        "compile",
+        "render",
+        "voice-mix",
+        "subtitle",
+        "compose",
+        "quality",
+        "technical-review",
+        "human-review"
+      ],
+      "reused": [
+        "script",
+        "scenes",
+        "actors",
+        "props",
+        "audio-library",
+        "unchanged-shot-content"
+      ]
+    },
+    "otherShotsUnchanged": true,
+    "parentUntouched": true,
+    "annotations": [
+      "a8120ea3-f2a4-4d3a-b4e7-e067c62b3da9"
+    ],
+    "requestedBy": "human.reviewer",
+    "requestedAt": "2026-12-10T10:18:29.849Z",
+    "report": {
+      "schema": "studio.rework/1",
+      "algorithm": "director-sprint1-retime@1",
+      "generatedAt": "2026-12-10T10:18:29.849Z",
+      "engine": {
+        "name": "AnimationLab dslcompiler/IR",
+        "same_capability_source": "director-agent@54d660e:src/director/frames.ts#retimeShot"
+      },
+      "targetShotId": "S02",
+      "targetShotIndex": 1,
+      "instruction": "第二镜头把信递出后多停 13 帧，让等待者看清信件；只延长该镜头，其他镜头内容保持不变。",
+      "requestedBy": "human.reviewer",
+      "changes": [
+        {
+          "field": "durationFrames",
+          "from": 127,
+          "to": 140
+        }
+      ],
+      "warnings": [],
+      "frameDelta": 13,
+      "framesBefore": 360,
+      "framesAfter": 373,
+      "durationBefore": 12,
+      "durationAfter": 12.433,
+      "changedShots": [
+        "S02",
+        "S03"
+      ],
+      "shiftedShots": [
+        "S03"
+      ],
+      "otherShotsUnchanged": true,
+      "parentUntouched": true,
+      "shotHashes": {
+        "before": {
+          "S01": "37cf175afc5753f87a354ab7e5ed1eb1fa341fd884c78148c1eac7bea331fb39",
+          "S02": "9883d1dfab74b610cae30749557b42d3a5a0de2a364fdc99229186e4591be7d3",
+          "S03": "f71c870f0a92f0631508173e431e80f5745c1d4ca91ab48ab8cd62cb046774cd"
+        },
+        "after": {
+          "S01": "37cf175afc5753f87a354ab7e5ed1eb1fa341fd884c78148c1eac7bea331fb39",
+          "S02": "27621405aa26f4b5d8dd7e2dbff1516ddacefddd164754c82a9285aa77caad6d",
+          "S03": "5ade78cbc4e82f4df2b1842c8e3c8c823f85e2e587bf60b7c425e2290c5c12cc"
+        },
+        "contentBefore": {
+          "S01": "98653dd2d6bd208f9ecd2e273717163c23b712fc3fed6e8d7a64adb6b1614aad",
+          "S02": "b6d74e0714968a0a44fb436c9cc9eb3ceb6e924279758fc28ddcc0e643767eda",
+          "S03": "e23a7681d0bda85865b45fb827a5d6e7f77729f4a50b19b312409bbbf5e50cb2"
+        },
+        "contentAfter": {
+          "S01": "98653dd2d6bd208f9ecd2e273717163c23b712fc3fed6e8d7a64adb6b1614aad",
+          "S02": "b6d74e0714968a0a44fb436c9cc9eb3ceb6e924279758fc28ddcc0e643767eda",
+          "S03": "e23a7681d0bda85865b45fb827a5d6e7f77729f4a50b19b312409bbbf5e50cb2"
+        }
+      },
+      "impact": {
+        "targetShot": "S02",
+        "laterShots": [
+          "S03"
+        ],
+        "fullRender": true,
+        "renderReason": "Engine 只支持整片编译/渲染，不做单镜头文件级复用",
+        "voiceReuse": "台词未修改，配音按句复用",
+        "subtitleRegenerate": true,
+        "invalidated": [
+          "compile",
+          "render",
+          "voice-mix",
+          "subtitle",
+          "compose",
+          "quality",
+          "technical-review",
+          "human-review"
+        ],
+        "reused": [
+          "script",
+          "scenes",
+          "actors",
+          "props",
+          "audio-library",
+          "unchanged-shot-content"
+        ]
+      },
+      "evidence": {
+        "schema": "studio.rework-report/1",
+        "shotContentStable": true,
+        "laterShotsShiftedBy": 13,
+        "targetEvents": 4,
+        "targetCues": 1
+      }
+    },
+    "childPlanId": "9097cee2-cc5b-45f1-9cde-ee3882fe7a2c",
+    "recordedAt": "2026-12-10T10:18:40.6Z"
+  },
+  "voiceParent": {
+    "id": "5158dafa-5000-6b66-e11e-b704d680871f",
+    "lines": [],
+    "voice": "请以自然的普通话叙述。",
+    "tones": [],
+    "sampleHash": null,
+    "regenerate": []
+  },
+  "error": "",
+  "errorCode": null,
+  "dispatch": "f906c92a-0a37-4ac8-b336-89278f97942e",
+  "execution": "e2e-1796897942261",
+  "updated": "2026-12-10T10:20:46.975Z",
+  "rev": 17,
+  "review": {
+    "status": "pending_human_final",
+    "technical_pass": true,
+    "verdict": "conditional_pass",
+    "gate_decision": "hold_for_human",
+    "semantic": "blocked",
+    "blocking": [],
+    "report": "quality-review.json",
+    "evidence": "review-evidence.json",
+    "l1": "review-l1.json",
+    "aesthetic_weighted": null,
+    "humanStatus": "approved",
+    "humanAt": "2026-12-10T10:20:43.699Z",
+    "humanBy": "human.reviewer",
+    "humanAuthority": "ops.w5.confirm",
+    "opsTaskId": "34fa562c-cb39-4d39-a370-b74a1e9fb197",
+    "artifact_sha256": "9bc8ac83bd25d46824103240e4335c5ec95f7bdef3d87bea19ec7bc8d7874c37"
+  },
+  "reviewDesk": {
+    "decisions": [
+      {
+        "id": "bed86721-0d6d-4dc8-94a3-1eebe65e39fa",
+        "decision": "approved",
+        "notes": "S02 按批注 a8120ea3 由 127 帧延长到 140 帧，子版本 v2 已完整重编译/渲染/合成；L1 唯一 major 为设计定格（5.067–8.333s，固定机位等待信件的静帧），非渲染丢帧，确认豁免；技术检查 technical_pass=true，人工终审通过。",
+        "author": "human.reviewer",
+        "at": "2026-12-10T10:20:43.699Z",
+        "artifact": {
+          "sha256": "9bc8ac83bd25d46824103240e4335c5ec95f7bdef3d87bea19ec7bc8d7874c37",
+          "bytes": 274809,
+          "batch": 1,
+          "jobId": "0ea87c0a-fd4b-bbee-fc49-3c054e7087de",
+          "planVersionId": "9097cee2-cc5b-45f1-9cde-ee3882fe7a2c"
+        },
+        "opsTaskId": "34fa562c-cb39-4d39-a370-b74a1e9fb197",
+        "opsAuthority": "ops.w5.confirm",
+        "technical": {
+          "status": "pass",
+          "label": "已通过"
+        },
+        "artistic": {
+          "status": "blocked"
+        },
+        "annotations": [],
+        "note": null
+      }
+    ],
+    "lastDecision": {
+      "id": "bed86721-0d6d-4dc8-94a3-1eebe65e39fa",
+      "decision": "approved",
+      "notes": "S02 按批注 a8120ea3 由 127 帧延长到 140 帧，子版本 v2 已完整重编译/渲染/合成；L1 唯一 major 为设计定格（5.067–8.333s，固定机位等待信件的静帧），非渲染丢帧，确认豁免；技术检查 technical_pass=true，人工终审通过。",
+      "author": "human.reviewer",
+      "at": "2026-12-10T10:20:43.699Z",
+      "artifact": {
+        "sha256": "9bc8ac83bd25d46824103240e4335c5ec95f7bdef3d87bea19ec7bc8d7874c37",
+        "bytes": 274809,
+        "batch": 1,
+        "jobId": "0ea87c0a-fd4b-bbee-fc49-3c054e7087de",
+        "planVersionId": "9097cee2-cc5b-45f1-9cde-ee3882fe7a2c"
+      },
+      "opsTaskId": "34fa562c-cb39-4d39-a370-b74a1e9fb197",
+      "opsAuthority": "ops.w5.confirm",
+      "technical": {
+        "status": "pass",
+        "label": "已通过"
+      },
+      "artistic": {
+        "status": "blocked"
+      },
+      "annotations": [],
+      "note": null
+    },
+    "exports": [
+      {
+        "schema": "studio.export-receipt/1",
+        "exportId": "97acc727-d50d-4f53-9197-6f771c148b1b",
+        "exportedAt": "2026-12-10T10:20:46.973Z",
+        "exportedBy": "human.reviewer",
+        "jobId": "0ea87c0a-fd4b-bbee-fc49-3c054e7087de",
+        "projectId": "39b9e887-b07b-42bd-a569-34f2cdf611fd",
+        "versionId": "9097cee2-cc5b-45f1-9cde-ee3882fe7a2c",
+        "versionNo": 2,
+        "batch": 1,
+        "file": "exports/39b9e887-b07b-42bd-a569-34f2cdf611fd/v2/0ea87c0a-fd4b-bbee-fc49-3c054e7087de-b1-9bc8ac83bd25.mp4",
+        "artifact": {
+          "sha256": "9bc8ac83bd25d46824103240e4335c5ec95f7bdef3d87bea19ec7bc8d7874c37",
+          "bytes": 274809,
+          "path": "video/videos/0ea87c0a-fd4b-bbee-fc49-3c054e7087de.mp4",
+          "mtime": "2026-12-10T10:19:36.872Z"
+        },
+        "review": {
+          "authority": "ops.w5.confirm",
+          "opsTaskId": "34fa562c-cb39-4d39-a370-b74a1e9fb197",
+          "decidedAt": "2026-12-10T10:20:43.689Z",
+          "decidedBy": "human.reviewer",
+          "reviewedSha256": "9bc8ac83bd25d46824103240e4335c5ec95f7bdef3d87bea19ec7bc8d7874c37",
+          "technical": "pass",
+          "artistic": "blocked"
+        },
+        "note": "手动导出：文件与 W5 审核时的成片 SHA 逐字节一致；未触发自动发布。",
+        "receiptSha256": "b874cbab1f669c35ac7823582ad26e5e3185f8982e28ced139fa904145b9ebad",
+        "download": "/api/review/exports/97acc727-d50d-4f53-9197-6f771c148b1b/file"
+      }
+    ]
+  },
+  "models": {}
+}
