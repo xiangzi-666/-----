@@ -37,7 +37,7 @@
       "features": ["院落", "白天", "室外"]
     }
   ],
-  "durationTargetSeconds": { "min": 12, "max": 18 },
+  "durationTargetSeconds": { "min": 15, "max": 18 },
   "production": true,
   "adjustments": []
 }
