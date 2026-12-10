@@ -38,6 +38,7 @@
 | `04_数据位置` | 数据迁移说明与原件指针 |
 | `05_导演工作台V1` | 工作台设计、接口契约、回归、未完成清单 |
 | `06_n8n调度` | n8n 工作流与调度适配器 |
+| `host` | 宿主机服务管理器（`services.json` 登记表、`HostServices.ps1`、登录自启） |
 | `07_独立验收_2026-12-08` | 独立验收报告与证据 |
 | `data` | 全量运行数据副本（不跟踪） |
 | `studio` | 制作台代码（入口 :8787） |
@@ -52,6 +53,20 @@ pwsh -File Start-Stack.ps1
 ```
 
 只做体检不启动：`pwsh -File Start-Stack.ps1 -CheckOnly`。启动顺序、端口与数据归属、恢复工作流和分层验收命令见 [运行与恢复说明](06_n8n调度/docs/运行与恢复说明.md)，制作台细节见 [制作台说明](studio/README.md)。
+
+## 宿主机服务（渲染 / 模型 / 导演 / 评审 / 调度）
+
+Windows 重启或重新登录后，宿主机五个常驻服务由统一管理器拉起，不再手工逐个启动：
+
+```powershell
+pwsh -File host\HostServices.ps1 status     # 分层状态：进程 / 监听 / HTTP ready / 依赖
+pwsh -File host\HostServices.ps1 health     # 完整健康检查（退出码 0 = 全健康）
+pwsh -File host\HostServices.ps1 start      # 幂等启动（已健康则跳过，不产生重复进程）
+pwsh -File host\HostServices.ps1 restart -Only ops
+pwsh -File host\HostServices.ps1 verify     # 登记表/重复进程/端口归属/无容器操作自检
+```
+
+登录自启由计划任务 `DouyinStudio-HostServices` 承担（当前用户登录后延迟 90 秒，Retry 3 次）；注册/查看/注销见 `host\Register-HostAutostart.ps1`。管理器只做宿主机进程，`container_lifecycle_ops: forbidden`，不会执行任何 `docker compose up/down/restart`。详见 `HOST_SERVICE_MANAGER_REPORT.md`。
 
 ## 已归档文档
 

@@ -37,9 +37,27 @@ if ($health) {
 if (Test-Path -LiteralPath $pidFile) {
     $existing = 0
     try { $existing = [int](Get-Content -LiteralPath $pidFile -Raw).Trim() } catch { $existing = 0 }
-    $process = Get-Process -Id $existing -ErrorAction SilentlyContinue
-    if ($process -and $process.ProcessName -eq 'node') {
-        Write-Output "调度适配器进程已在启动中（PID $existing），等待就绪。"
+    # 「ProcessName = node」不足以证明是本服务：重启后旧 PID 可能被别的进程复用。
+    # 这里核对 node + 入口命令行 + 进程创建时间指纹，命中才认为是在启动中。
+    if ($existing -gt 0) {
+        $existingProcess = Get-CimInstance Win32_Process -Filter "ProcessId=$existing" -ErrorAction SilentlyContinue
+        $sidecar = $pidFile + '.json'
+        $fingerprint = $null
+        if (Test-Path -LiteralPath $sidecar) { try { $fingerprint = Get-Content -LiteralPath $sidecar -Raw -Encoding UTF8 | ConvertFrom-Json } catch { $fingerprint = $null } }
+        $startTimeMatch = $true
+        if ($existingProcess -and $fingerprint -and $fingerprint.created_at) {
+            try {
+                $recorded = [datetime]::Parse([string]$fingerprint.created_at)
+                $actual = [Management.ManagementDateTimeConverter]::ToDateTime($existingProcess.CreationDate)
+                $startTimeMatch = ([Math]::Abs(($actual - $recorded).TotalSeconds) -le 5)
+            } catch { $startTimeMatch = $false }
+        }
+        $isTarget = ($existingProcess -and $existingProcess.Name -eq 'node.exe' -and ([string]$existingProcess.CommandLine).Contains('orchestrator/server.mjs') -and $startTimeMatch)
+        if ($isTarget) {
+            Write-Output "调度适配器进程已在启动中（PID $existing），等待就绪。"
+        } elseif ($existingProcess) {
+            Write-Warning "ops PID 文件指向的进程（PID $existing，$($existingProcess.Name)）不是 orchestrator/server.mjs，判定为 PID 复用/陈旧记录，继续启动。"
+        }
     }
 }
 

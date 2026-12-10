@@ -47,6 +47,10 @@ services:
     image: video-service:1.0.0
     pull_policy: never
     restart: unless-stopped
+    # 2026-12-10 P1 第一批集成收口：正式视频服务在宿主回环地址发布 8102，legacy video-service 停用。
+    # 依据 T1-0 申请 docs/architecture-recovery/evidence/2026-12-09-p1-0/compose-change-request.md；只绑 127.0.0.1，不对外网发布。
+    # 容器内部调用仍走 http://studio-video:8102（见 studio 的 STUDIO_VIDEO）。
+    ports: ["127.0.0.1:8102:8102"]
     volumes:
       - ./.studio-runtime/video:/data
       - ./.studio-runtime/renders:/data/renders:ro
@@ -63,6 +67,7 @@ services:
     entrypoint: ["python", "-m", "uvicorn", "portrait:app", "--app-dir", "/studio", "--host", "0.0.0.0", "--port", "8110"]
     volumes:
       - ./studio/portrait.py:/studio/portrait.py:ro
+      - ./studio/portrait_geometry.py:/studio/portrait_geometry.py:ro
       - ./.studio-runtime/worker.key:/run/studio-worker.key:ro
       - ./.studio-runtime/video/videos:/data/videos
     networks: [production]

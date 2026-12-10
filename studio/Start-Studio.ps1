@@ -40,7 +40,9 @@ function Get-StudioHealth {
 if ($LASTEXITCODE -ne 0) { throw 'Docker 引擎未就绪，请先启动 Docker Desktop。' }
 & docker network inspect n8n-net *> $null
 if ($LASTEXITCODE -ne 0) { throw '缺少外部网络 n8n-net（由 n8n 环境提供）。' }
-foreach ($name in @('asset-service', 'video-service', 'n8n')) {
+# legacy video-service 已由 T1-0 计划内停用，宿主 8102 已改由 studio-video 发布（见 compose.yaml）。
+# 这里不再启动它，否则会与 studio-video 的 127.0.0.1:8102 冲突。容器与镜像仍保留，需要回滚时手工 docker start。
+foreach ($name in @('asset-service', 'n8n')) {
     if ($null -eq (Get-ContainerState $name)) { throw "外部依赖容器 $name 不存在：请按 04_数据位置 说明准备后再启动制作台。" }
     Start-ExistingContainer $name
 }

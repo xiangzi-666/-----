@@ -26,9 +26,27 @@ $pidFile = Join-Path $runtime 'renderer.pid'
 if (Test-Path -LiteralPath $pidFile) {
     $existing = 0
     try { $existing = [int](Get-Content -LiteralPath $pidFile -Raw).Trim() } catch { $existing = 0 }
-    $process = Get-Process -Id $existing -ErrorAction SilentlyContinue
-    if ($process -and $process.ProcessName -eq 'node') {
-        Write-Output "渲染进程已在启动中（PID $existing），等待就绪。"
+    # 只看「ProcessName = node」会被 PID 复用误判（重启后旧 PID 可能被 conhost.exe 等占用），
+    # 必须核对命令行入口与进程创建时间指纹。
+    if ($existing -gt 0) {
+        $existingProcess = Get-CimInstance Win32_Process -Filter "ProcessId=$existing" -ErrorAction SilentlyContinue
+        $sidecar = $pidFile + '.json'
+        $fingerprint = $null
+        if (Test-Path -LiteralPath $sidecar) { try { $fingerprint = Get-Content -LiteralPath $sidecar -Raw -Encoding UTF8 | ConvertFrom-Json } catch { $fingerprint = $null } }
+        $startTimeMatch = $true
+        if ($existingProcess -and $fingerprint -and $fingerprint.created_at) {
+            try {
+                $recorded = [datetime]::Parse([string]$fingerprint.created_at)
+                $actual = [Management.ManagementDateTimeConverter]::ToDateTime($existingProcess.CreationDate)
+                $startTimeMatch = ([Math]::Abs(($actual - $recorded).TotalSeconds) -le 5)
+            } catch { $startTimeMatch = $false }
+        }
+        $isTarget = ($existingProcess -and $existingProcess.Name -eq 'node.exe' -and ([string]$existingProcess.CommandLine).Contains('studio/renderer.mjs') -and $startTimeMatch)
+        if ($isTarget) {
+            Write-Output "渲染进程已在启动中（PID $existing），等待就绪。"
+        } elseif ($existingProcess) {
+            Write-Warning "渲染 PID 文件指向的进程（PID $existing，$($existingProcess.Name)）不是 studio/renderer.mjs，判定为 PID 复用/陈旧记录，继续启动。"
+        }
     }
 }
 
@@ -41,7 +59,8 @@ $envMap = @{
     'ANIMATION_LAB' = $AnimationLab
     'STUDIO_RENDER_BIND' = '0.0.0.0'
     'STUDIO_RUNTIME' = $runtime
-    'STUDIO_PWSH' = (Get-Command pwsh.exe -ErrorAction Stop).Source
+    # 优先用统一管理器解析出的系统 PowerShell 7 别名；否则退回 PATH 解析。
+    'STUDIO_PWSH' = $(if ($env:HOST_PWSH_EXE) { $env:HOST_PWSH_EXE } else { (Get-Command pwsh.exe -ErrorAction Stop).Source })
 }
 $startedPid = [int](& $helper -Name 'renderer' -FilePath (Get-Command node.exe -ErrorAction Stop).Source `
     -Arguments @('studio/renderer.mjs') -WorkingDirectory $ProjectRoot -Environment $envMap `

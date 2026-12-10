@@ -59,7 +59,19 @@ function Start-Background([string]$Name, [string]$FilePath, [string[]]$Arguments
 
 if ($CheckOnly) {
     & node $healthScript --project $ProjectRoot
-    if ($LASTEXITCODE -ne 0) { throw '健康矩阵存在失败项（CheckOnly，未启动任何服务）' }
+    $containerExit = $LASTEXITCODE
+    # 宿主机进程不能只看 HTTP：PID 可能被复用（历史 renderer.pid=27764 重启后变成 conhost.exe）。
+    # 这里追加 Host Service Manager 的四层校验：PID 存活 / 映像 / 命令行 / 端口 / HTTP / 依赖。
+    $hostScript = Join-Path $PSScriptRoot 'host\HostServices.ps1'
+    if (Test-Path -LiteralPath $hostScript) {
+        $hostPwsh = if ($env:HOST_PWSH_EXE) { $env:HOST_PWSH_EXE } else { Join-Path $env:LOCALAPPDATA 'Microsoft\WindowsApps\pwsh.exe' }
+        & $hostPwsh -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $hostScript health
+        $hostExit = $LASTEXITCODE
+    } else {
+        Write-Warning "缺少宿主机服务管理器：$hostScript（跳过四层校验）"
+        $hostExit = 0
+    }
+    if ($containerExit -ne 0 -or $hostExit -ne 0) { throw '健康矩阵存在失败项（CheckOnly，未启动任何服务）' }
     return
 }
 
