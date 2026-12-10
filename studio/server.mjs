@@ -320,6 +320,44 @@ async function readCapabilitiesSafe() {
   return raw ? JSON.parse(raw) : null;
 }
 
+/**
+ * 场景/角色几何：从资产描述符读 ground_y、walk_bounds、obstacles 与角色 bounds。
+ * 只服务工作台侧校验，读不到就返回空表（不做几何判定，保持旧行为）。
+ */
+async function readSceneGeometry(assetIndex) {
+  const entries = assetIndex?.assets && typeof assetIndex.assets === 'object' ? Object.values(assetIndex.assets) : [];
+  const scenes = {};
+  const characters = {};
+  // 索引里是宿主绝对路径；容器里描述符挂在 STUDIO_ASSET_ROOT（/assets），按 .../assets/ 之后重定位。
+  const assetRoot = (process.env.STUDIO_ASSET_ROOT ?? '').trim();
+  const relocate = (path) => {
+    if (!assetRoot || !path) return null;
+    const tail = String(path).replaceAll('\\', '/').split('/assets/')[1];
+    return tail ? join(assetRoot, tail) : null;
+  };
+  await Promise.all(entries.map(async (item) => {
+    if (!item?.descriptor_path || (item.kind !== 'scene' && item.kind !== 'character')) return;
+    let descriptor = null;
+    for (const candidate of [item.descriptor_path, relocate(item.descriptor_path)].filter(Boolean)) {
+      try { descriptor = JSON.parse(await readFile(candidate, 'utf8')); break; } catch { /* 换下一个候选路径 */ }
+    }
+    if (!descriptor) return;
+    if (item.kind === 'scene' && descriptor.scene) {
+      scenes[item.ref] = {
+        groundY: descriptor.scene.ground_y,
+        walkBounds: descriptor.scene.walk_bounds ?? null,
+        obstacles: Array.isArray(descriptor.scene.obstacles) ? descriptor.scene.obstacles : [],
+      };
+    } else if (item.kind === 'character' && descriptor.bounds) {
+      characters[item.ref] = {
+        ...descriptor.bounds,
+        actions: Array.isArray(descriptor.actions) ? descriptor.actions.map(action => String(action?.id ?? '')).filter(Boolean) : null,
+      };
+    }
+  }));
+  return { scenes, characters };
+}
+
 function ingestPlanModelCalls({ calls, modelConfig, traceId, projectId = null, planId = null, jobId = null }) {
   if (!Array.isArray(calls) || !calls.length) return;
   const nowIso = new Date().toISOString();
@@ -1191,8 +1229,9 @@ async function handle(requestIn, response) {
       dialogue: payload.dialogue,
     });
     const [assetIndex, capabilities] = await Promise.all([readAssetIndexSafe(), readCapabilitiesSafe()]);
+    const geometry = await readSceneGeometry(assetIndex);
     const check = validateDirectorPlan({
-      plan: built.plan, binding: built.binding, timeline: built.timeline, assetIndex, capabilities,
+      plan: built.plan, binding: built.binding, timeline: built.timeline, assetIndex, capabilities, geometry,
     });
     if (check.status === 'blocked') {
       const msg = check.findings.filter(f => f.severity === 'error').map(f => `${f.code}: ${f.message}`).join('；');
@@ -1259,8 +1298,9 @@ async function handle(requestIn, response) {
       throw err;
     }
     const [assetIndex, capabilities] = await Promise.all([readAssetIndexSafe(), readCapabilitiesSafe()]);
+    const geometry = await readSceneGeometry(assetIndex);
     const check = validateDirectorPlan({
-      plan: planned.plan, binding: planned.binding, timeline: planned.timeline, assetIndex, capabilities,
+      plan: planned.plan, binding: planned.binding, timeline: planned.timeline, assetIndex, capabilities, geometry,
     });
     const combinedFindings = [
       ...(Array.isArray(planned.findings) ? planned.findings : []),
@@ -1314,15 +1354,16 @@ async function handle(requestIn, response) {
     if (!plan) throw fail(404, '方案版本不存在');
     if (!isDirectorPlanRecord(plan)) throw fail(400, '当前方案为旧版 DSL 格式，请切换到 director-plan/1');
     const [assetIndex, capabilities] = await Promise.all([readAssetIndexSafe(), readCapabilitiesSafe()]);
+    const geometry = await readSceneGeometry(assetIndex);
     if (action === 'validate') {
       const check = validateDirectorPlan({
-        plan: plan.plan, binding: plan.binding, timeline: plan.timeline, assetIndex, capabilities,
+        plan: plan.plan, binding: plan.binding, timeline: plan.timeline, assetIndex, capabilities, geometry,
       });
       return reply({ planId: plan.id, ...check });
     }
     const edited = applyManualPlanEdits(plan, payload);
     const check = validateDirectorPlan({
-      plan: edited.plan, binding: edited.binding, timeline: edited.timeline, assetIndex, capabilities,
+      plan: edited.plan, binding: edited.binding, timeline: edited.timeline, assetIndex, capabilities, geometry,
     });
     if (check.status === 'blocked') {
       const msg = check.findings.filter(f => f.severity === 'error').map(f => `${f.code}: ${f.message}`).join('；');
@@ -1424,7 +1465,12 @@ async function handle(requestIn, response) {
     return stream(requestIn, response, entry.path);
   }
 
-  if (method === 'GET' && path === '/api/jobs') return reply(db.prepare('SELECT id FROM jobs ORDER BY rowid DESC LIMIT 100').all().map(row => clean(loadJob(row.id))));
+  if (method === 'GET' && path === '/api/jobs') {
+    // ?projectId 之前被静默忽略，跨项目隔离只能靠前端自己筛；这里按项目归属过滤。
+    const scopeProject = new URL(requestIn.url, 'http://localhost').searchParams.get('projectId');
+    const rows = db.prepare('SELECT id FROM jobs ORDER BY rowid DESC LIMIT 100').all().map(row => clean(loadJob(row.id)));
+    return reply(scopeProject ? rows.filter(job => job.input?.projectId === scopeProject) : rows);
+  }
   if (method === 'POST' && path === '/api/jobs') return reply(await start(payload), 202);
   const jobMatch = /^\/api\/jobs\/([a-f0-9-]{36})(?:\/([a-z]+)(?:\/([a-z0-9.-]+))?)?$/.exec(path);
   if (jobMatch) {

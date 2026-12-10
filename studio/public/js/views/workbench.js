@@ -400,7 +400,10 @@ function buildManualPlanner(project, detail, assets, scriptId) {
     characterRows.push(row);
     characterList.append(node);
   };
-  addCharacter({ role: '主角', assetRef: characters[0]?.ref, x: 72, facing: 'right', action: 'idle' });
+  // 默认角色优先选描述符里真有 walk 的角色：镜头一旦设了「移动到 X」，引擎要求 walk 动作，
+  // 否则 compile 期会以 ACTION_MISSING 拒绝（奶奶这类角色只有 idle/wait/react）。
+  const walkCapable = characters.find(c => (c.actions ?? []).some(a => a.id === 'walk'));
+  addCharacter({ role: '主角', assetRef: (walkCapable ?? characters[0])?.ref, x: 160, facing: 'right', action: 'idle' });
 
   const propRows = [];
   const propList = element('div', { class: 'stack' });

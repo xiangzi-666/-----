@@ -154,7 +154,7 @@ export function diffDirectorPlans(parentRecord, childRecord) {
  * 确定性校验 director-plan/1（plan + binding + timeline）。
  * 用于工作台保存前校验、人工编辑校验及确认前检查。
  */
-export function validateDirectorPlan({ plan, binding, timeline, assetIndex = null, capabilities = null } = {}) {
+export function validateDirectorPlan({ plan, binding, timeline, assetIndex = null, capabilities = null, geometry = null } = {}) {
   const findings = [];
   const add = (severity, code, message, scope = {}) => findings.push({ severity, code, message, scope });
 
@@ -224,6 +224,61 @@ export function validateDirectorPlan({ plan, binding, timeline, assetIndex = nul
       checkAssetRef(entry?.asset_ref, 'prop', `道具 ${name}`, { stage: 'binding', prop: name });
       if (entry?.mount && !['ground', 'hand'].includes(entry.mount)) {
         add('error', 'PROP_MOUNT_UNSUPPORTED', `道具 ${name} 的 mount=${entry.mount} 不受支持（仅 ground / hand）`, { stage: 'binding', prop: name });
+      }
+    }
+  }
+
+  // 场景几何校验：站位必须落在 walk_bounds 内，且不能与 blocking 障碍物矩形重叠。
+  // 这两条与引擎编译期 ACTOR_POSITION_BLOCKED / 越界拒绝同口径，避免工作台显示「校验通过」
+  // 而真实编译才失败的假绿灯（默认人工方案曾在 courtyard_day x=72 撞 tree_trunk）。
+  if (geometry?.scenes && binding && typeof binding === 'object') {
+    for (const [sceneId, entry] of Object.entries(binding.scene_map ?? {})) {
+      const geo = geometry.scenes[entry?.scene_ref];
+      if (!geo) continue;
+      for (const [name, ch] of Object.entries(binding.character_map ?? {})) {
+        const pos = ch?.position;
+        if (!pos || !Number.isFinite(Number(pos.x))) continue;
+        const groundY = Number(geo.groundY ?? pos.y);
+        if (Number(pos.y) !== groundY) continue;
+        const bounds = geometry.characters?.[ch.asset_ref] ?? {};
+        const box = {
+          x0: Number(pos.x) + Number(bounds.left ?? -9),
+          x1: Number(pos.x) + Number(bounds.right ?? 5),
+          y0: Number(pos.y) + Number(bounds.top ?? -29),
+          y1: Number(pos.y),
+        };
+        const walk = geo.walkBounds;
+        if (walk && (box.x0 < Number(walk.left) || box.x1 > Number(walk.right))) {
+          add('error', 'ACTOR_OUT_OF_WALK_BOUNDS',
+            `场景 ${sceneId} 角色 ${name} 站位 x=${pos.x} 超出可行走范围 ${walk.left}..${walk.right}`,
+            { stage: 'binding', sceneId, character: name });
+        }
+        for (const ob of geo.obstacles ?? []) {
+          if (ob?.blocking === false || !Array.isArray(ob?.rect)) continue;
+          const [rx0, ry0, rx1, ry1] = ob.rect.map(Number);
+          if (box.x0 <= rx1 && box.x1 >= rx0 && box.y0 <= ry1 && box.y1 >= ry0) {
+            add('error', 'ACTOR_POSITION_BLOCKED',
+              `场景 ${sceneId} 角色 ${name} 初始站位 x=${pos.x} 与障碍物 '${ob.id}' 重叠（引擎编译期会拒绝）`,
+              { stage: 'binding', sceneId, character: name, obstacle: ob.id });
+          }
+        }
+        // move 事件的具体动作校验放在场景循环外（event_map 以镜头为键）。
+      }
+    }
+    // move 必须由角色描述符里真实存在的 walk 动作驱动；只在 registry 主图集里有 walk 不算。
+    const byInstance = new Map(Object.entries(binding.character_map ?? {})
+      .map(([name, ch]) => [ch?.instance_id, { name, ch }]));
+    for (const events of Object.values(binding.event_map ?? {})) {
+      for (const ev of Array.isArray(events) ? events : []) {
+        if (ev?.type !== 'move') continue;
+        const hit = byInstance.get(String(ev.subject ?? ''));
+        if (!hit) continue;
+        const actions = geometry.characters?.[hit.ch.asset_ref]?.actions;
+        if (Array.isArray(actions) && !actions.includes('walk')) {
+          add('error', 'MOVE_ACTION_UNSUPPORTED',
+            `角色 ${hit.name}（${hit.ch.asset_ref}）的描述符动作只有 [${actions.join(', ')}]，没有 walk，无法执行 move 事件`,
+            { stage: 'binding', character: hit.name, actions });
+        }
       }
     }
   }
@@ -305,6 +360,20 @@ export function validateDirectorPlan({ plan, binding, timeline, assetIndex = nul
 }
 
 /**
+ * 实例 ID 必须是 ASCII 标识符（编译器硬校验 [A-Za-z][A-Za-z0-9_]*）。
+ * 人工方案里角色/道具名允许中文（那是展示名），因此显式 id 合法就沿用，
+ * 否则按角色名里的 ASCII 片段生成，再退化到 actor1/prop1，避免「主角」这类
+ * 中文展示名直接把 compile 阶段打成 INSTANCE_ID_INVALID。
+ */
+function normalizeInstanceId(candidate, role, prefix, index) {
+  const explicit = String(candidate ?? '').trim();
+  if (/^[A-Za-z][A-Za-z0-9_]*$/.test(explicit)) return explicit;
+  const ascii = String(role ?? '').replace(/[^A-Za-z0-9_]/g, '');
+  if (/^[A-Za-z]/.test(ascii)) return ascii;
+  return `${prefix}${index + 1}`;
+}
+
+/**
  * 人工结构化创建 director-plan/1（无需模型、无需手写 JSON）。
  * 产出可直接通过 dslcompiler compile-plan 与 Godot 1920x1080 渲染。
  */
@@ -319,13 +388,12 @@ export function buildManualDirectorPlan({
   props = [],
   shots = [],
   dialogue = null,
-} = {}) {
-  const fps = 30;
+} = {}) {  const fps = 30;
   const charList = characters.length ? characters : [{
     id: 'actor_1',
     role: '主角',
     assetRef: 'character/postman_eli@1',
-    x: 96,
+    x: 160,
     y: groundY,
     facing: 'right',
     action: 'idle',
@@ -337,29 +405,33 @@ export function buildManualDirectorPlan({
   ];
 
   const character_map = {};
-  for (const ch of charList) {
+  const characterEntries = charList.map((ch, index) => {
     const role = String(ch.role ?? ch.name ?? ch.id ?? '主角').trim();
+    const instance_id = normalizeInstanceId(ch.id, role, 'actor', index);
     character_map[role] = {
-      instance_id: String(ch.id ?? role).trim(),
+      instance_id,
       asset_ref: String(ch.assetRef ?? ch.asset_ref ?? 'character/postman_eli@1').trim(),
-      position: { x: Math.round(Number(ch.x ?? 96)), y: Math.round(Number(ch.y ?? groundY)) },
+      position: { x: Math.round(Number(ch.x ?? 160)), y: Math.round(Number(ch.y ?? groundY)) },
       facing: ch.facing === 'left' ? 'left' : 'right',
       action: String(ch.action ?? 'idle').trim() || 'idle',
     };
-  }
+    return { role, instance_id };
+  });
   const prop_map = {};
-  for (const pr of propList) {
-    if (!pr?.assetRef && !pr?.asset_ref) continue;
+  const propEntries = propList.map((pr, index) => {
+    if (!pr?.assetRef && !pr?.asset_ref) return null;
     const role = String(pr.role ?? pr.name ?? pr.id ?? '道具').trim();
+    const instance_id = normalizeInstanceId(pr.id, role, 'prop', index);
     prop_map[role] = {
-      instance_id: String(pr.id ?? role).trim(),
+      instance_id,
       asset_ref: String(pr.assetRef ?? pr.asset_ref).trim(),
       position: { x: Math.round(Number(pr.x ?? 180)), y: Math.round(Number(pr.y ?? groundY)) },
       facing: pr.facing === 'left' ? 'left' : 'right',
       state: String(pr.state ?? 'idle').trim() || 'idle',
       ...(pr.mount === 'hand' ? { mount: 'hand' } : {}),
     };
-  }
+    return { role, instance_id };
+  }).filter(Boolean);
 
   const primaryActor = Object.values(character_map)[0];
   let cursor = 0;

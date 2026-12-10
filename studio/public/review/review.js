@@ -296,7 +296,7 @@ function renderDesk() {
             <label>给导演/制作的说明<textarea id="rework-instruction" maxlength="1000" placeholder="例：第三镜头等待者看信多停 1 秒；只允许引擎真实支持的修改"></textarea></label>
             <div class="rd-actions"><button class="rd-btn primary" type="submit">生成返工子版本</button><span class="rd-small rd-muted">子版本不覆盖父版本；整片重渲，未受影响镜头内容哈希保持不变。</span></div>
           </form>
-          ${desk.plan?.rework ? renderReworkPlan(desk) : ''}
+          ${desk.plan?.rework ? renderReworkPlan(desk) : renderPendingRework(desk)}
         </section>
 
         <section class="rd-card">
@@ -349,8 +349,22 @@ function renderReworkPlan(desk) {
   </div>`;
 }
 
-function bindDesk() {
-  const player = video();
+function renderPendingRework(desk) {
+  // 父版本审片台上，刚生成的返工子版本还没有自己的任务，desk.plan 仍是父方案；
+  // 之前只认 desk.plan.rework，导致「确认子方案 / 开始返工生产」按钮永远不出现，返工闭环在 UI 上断掉。
+  const child = (desk.childVersions ?? []).find(item => item.status === 'draft' || item.status === 'approved');
+  if (!child) return '';
+  const action = child.status === 'draft'
+    ? `<button class="rd-btn primary" type="button" data-act="approve-plan" data-plan="${esc(child.id)}">确认子方案</button>`
+    : `<button class="rd-btn primary" type="button" data-act="produce" data-plan="${esc(child.id)}" data-parent="${esc(desk.job?.id ?? '')}">开始返工生产</button>`;
+  return `<div class="rd-export">
+    <strong>已有待生产返工子版本 v${esc(child.versionNo)}${child.targetShotId ? ` · ${esc(child.targetShotId)}` : ''}</strong>
+    <p class="rd-small rd-muted" style="margin:6px 0">子版本不覆盖父版本；整片重渲，未受影响镜头内容哈希保持不变。</p>
+    <div class="rd-actions">${action}</div>
+  </div>`;
+}
+
+function bindDesk() {  const player = video();
   if (player) {
     player.addEventListener('timeupdate', updateScrub);
     player.addEventListener('loadedmetadata', updateScrub);
