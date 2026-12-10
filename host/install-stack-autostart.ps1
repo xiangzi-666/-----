@@ -37,8 +37,10 @@ $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
 $backupDir = Join-Path $Root ('.studio-runtime\backups\autostart-' + $stamp)
 $null = New-Item -ItemType Directory -Force -Path $backupDir
 $backupXml = Join-Path $backupDir 'task.xml'
-& schtasks.exe /query /tn $TaskName /xml | Out-File -LiteralPath $backupXml -Encoding utf8
-if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $backupXml)) { Fail 'task-backup-failed' "无法导出计划任务 $TaskName" }
+$xmlText = (& schtasks.exe /query /tn $TaskName /xml) -join "`r`n"
+if ($LASTEXITCODE -ne 0 -or -not $xmlText) { Fail 'task-backup-failed' "无法导出计划任务 $TaskName" }
+# schtasks XML 声明 encoding="UTF-16"，必须按 UTF-16LE 落盘；UTF-8 文本会被 schtasks 当成 UTF-16 读出乱码。
+[System.IO.File]::WriteAllText($backupXml, $xmlText, [System.Text.Encoding]::Unicode)
 $current = Get-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue
 if (-not $current) { Fail 'task-missing' "计划任务 $TaskName 不存在" }
 $oldAutostart = Join-Path $Root 'host\Autostart.ps1'
