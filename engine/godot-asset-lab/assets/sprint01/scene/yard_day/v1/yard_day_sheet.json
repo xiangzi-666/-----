@@ -1,0 +1,38 @@
+{
+  "frames": [
+    {
+      "filename": "frame_0",
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 320,
+        "h": 180
+      },
+      "duration": 100
+    }
+  ],
+  "meta": {
+    "app": "sprint01-gen",
+    "version": "1.0.0",
+    "image": "yard_day_sheet.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 320,
+      "h": 180
+    },
+    "scale": "1",
+    "frameTags": []
+  }
+}

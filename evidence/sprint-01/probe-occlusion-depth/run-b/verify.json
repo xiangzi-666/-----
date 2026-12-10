@@ -1,0 +1,54 @@
+{
+  "ir": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\ir\\probe-occlusion-depth.json",
+  "frames_dir": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames",
+  "frame_count": 150,
+  "expected_count": 150,
+  "resolution": [
+    320,
+    180
+  ],
+  "checks": {
+    "reconstruction": {
+      "compared_frames": 150,
+      "identical_frames": 150,
+      "diff_frame_total": 0,
+      "diff_frames_sample": [],
+      "worst_frame": null,
+      "max_diff_pixels": 0,
+      "method": "交付 PNG + descriptor 锚点 + trace 整数几何 + 相机 → 逐像素重建"
+    },
+    "inventory": {
+      "frame_count": 150,
+      "bad_size_frames": [],
+      "blank_or_flat_frames": [],
+      "min_unique_colors": 59,
+      "mean_unique_colors": 59.0
+    },
+    "foot_alignment": {
+      "identity_frames": 150,
+      "ground_y": 139,
+      "samples": [
+        {
+          "frame": 0,
+          "actor": "scout-a",
+          "bottom_opaque_row": 139,
+          "expected_row": 139,
+          "error_px": 0
+        }
+      ],
+      "max_trace_foot_error": 27.0,
+      "depth_actor_keys": [
+        "shot-01/scout-b"
+      ],
+      "ground_violations": []
+    },
+    "contact": [],
+    "prop_state_visual": [],
+    "no_draw_rect": {
+      "runtime_scripts_with_draw_rect": [],
+      "proof": "重建比对全部一致 ⇒ 每一帧的像素都来自交付 PNG"
+    }
+  },
+  "failures": [],
+  "verdict": "PASS"
+}

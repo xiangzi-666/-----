@@ -1,0 +1,12 @@
+{
+  "schema": "ir-runtime-compare/1",
+  "ir_path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\ir\\last-letter-film.json",
+  "ir_sha256": "35fcb6aab72b52047e542bcfcf13e7b471a14174fdc6f8a005565b78cd05a8fc",
+  "total_frames": 450,
+  "comparability_errors": [],
+  "integrity_errors": [],
+  "frame_diffs": [],
+  "verdict": "identical",
+  "method": "sha256",
+  "identical_frames": 450
+}

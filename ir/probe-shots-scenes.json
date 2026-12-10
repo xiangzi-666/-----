@@ -1,0 +1,569 @@
+{
+  "ir": "production-ir/1",
+  "ir_version": 1,
+  "project": {
+    "id": "probe-shots-scenes",
+    "title": "探针：切镜 + 场景切换 + zoom/pan",
+    "fps": 30,
+    "canvas": {
+      "width": 320,
+      "height": 180
+    },
+    "frame_count": 240,
+    "duration_ms": 8000
+  },
+  "provenance": {
+    "source_kind": "manual",
+    "source": {
+      "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\ir\\specs\\probe-shots-scenes.spec.json",
+      "sha256": "b4b94936c66409947e377ff8a36db6cc8d6b7baa269a310c6bb9678a6dd2cc46"
+    },
+    "compiler": {
+      "name": "sprint01-ir-authoring",
+      "version": "1.0.0"
+    },
+    "warnings": []
+  },
+  "assets": [
+    {
+      "ref": "scene/platform_dusk@1",
+      "kind": "scene",
+      "version": 1,
+      "descriptor": {
+        "path": "E:\\AnimationLab\\assets\\descriptors\\scene\\platform_dusk@1.json",
+        "sha256": "151bdf4a98584cb71b03581618a6421007aea873fab65ea14ede5c59cd5caa3f"
+      },
+      "clip": {
+        "sheet_png": "res://assets/delivered/scene/platform_dusk/v1/platform_dusk_sheet.png",
+        "sheet_json": "res://assets/delivered/scene/platform_dusk/v1/platform_dusk_sheet.json"
+      }
+    },
+    {
+      "ref": "scene/room_interior@1",
+      "kind": "scene",
+      "version": 1,
+      "descriptor": {
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\engine\\godot-asset-lab\\assets\\sprint01\\descriptors\\scene\\room_interior@1.json",
+        "sha256": "cd68db0f0014c54e532c5a99bcee8440c7bafa8b5e54f2c8f41681afe33bf8b2"
+      },
+      "clip": {
+        "sheet_png": "res://assets/sprint01/scene/room_interior/v1/room_interior_sheet.png",
+        "sheet_json": "res://assets/sprint01/scene/room_interior/v1/room_interior_sheet.json"
+      }
+    },
+    {
+      "ref": "character/pilot_scout@1",
+      "kind": "character",
+      "version": 1,
+      "descriptor": {
+        "path": "E:\\AnimationLab\\assets\\descriptors\\character\\pilot_scout@1.json",
+        "sha256": "f61cc894f4a7536857d79cf352fd355b6298d0422db90645dc5243f14ce399b2"
+      }
+    },
+    {
+      "ref": "character/hero_knight@1",
+      "kind": "character",
+      "version": 1,
+      "descriptor": {
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\engine\\godot-asset-lab\\assets\\sprint01\\descriptors\\character\\hero_knight@1.json",
+        "sha256": "04967abec1aa8f1ce01dbb82bd7a5c9faadedb31ff003d6459f50326c1d76497"
+      }
+    },
+    {
+      "ref": "prop/letter@1",
+      "kind": "prop",
+      "version": 1,
+      "descriptor": {
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\engine\\godot-asset-lab\\assets\\sprint01\\descriptors\\prop\\letter@1.json",
+        "sha256": "7067b50199accb405acce6d0fd8939dcc53a13f0dfb96acb88083be7be024609"
+      },
+      "clip": {
+        "sheet_png": "res://assets/sprint01/prop/letter/v1/letter_sheet.png",
+        "sheet_json": "res://assets/sprint01/prop/letter/v1/letter_sheet.json"
+      }
+    }
+  ],
+  "scenes": [
+    {
+      "id": "platform-dusk",
+      "stage": {
+        "width": 320,
+        "height": 180
+      },
+      "ground_y": 139,
+      "walk_bounds": {
+        "left": 8,
+        "right": 306
+      },
+      "obstacles": [
+        {
+          "id": "crate",
+          "rect": [
+            56,
+            121,
+            82,
+            139
+          ],
+          "blocking": true
+        },
+        {
+          "id": "panel_box",
+          "rect": [
+            24,
+            109,
+            44,
+            139
+          ],
+          "blocking": true
+        },
+        {
+          "id": "lamp_post",
+          "rect": [
+            239,
+            46,
+            255,
+            139
+          ],
+          "blocking": true
+        }
+      ],
+      "backdrop": {
+        "color": "#151433",
+        "asset_ref": "scene/platform_dusk@1"
+      },
+      "actors": [
+        {
+          "id": "scout-a",
+          "asset_ref": "character/pilot_scout@1",
+          "position": {
+            "x": 130,
+            "y": 139
+          },
+          "facing": "right",
+          "initial_action": "idle",
+          "z_index": 1,
+          "foot_anchor": {
+            "x": 16,
+            "y": 31
+          }
+        },
+        {
+          "id": "scout-b",
+          "asset_ref": "character/pilot_scout@1",
+          "position": {
+            "x": 96,
+            "y": 139
+          },
+          "facing": "right",
+          "initial_action": "idle",
+          "z_index": 0,
+          "foot_anchor": {
+            "x": 16,
+            "y": 31
+          }
+        }
+      ],
+      "props": []
+    },
+    {
+      "id": "room-interior",
+      "stage": {
+        "width": 320,
+        "height": 180
+      },
+      "ground_y": 139,
+      "walk_bounds": {
+        "left": 8,
+        "right": 316
+      },
+      "obstacles": [
+        {
+          "id": "table",
+          "rect": [
+            222,
+            118,
+            272,
+            139
+          ],
+          "blocking": true
+        }
+      ],
+      "backdrop": {
+        "color": "#7a6a58",
+        "asset_ref": "scene/room_interior@1"
+      },
+      "actors": [
+        {
+          "id": "waiter",
+          "asset_ref": "character/hero_knight@1",
+          "position": {
+            "x": 205,
+            "y": 139
+          },
+          "facing": "right",
+          "initial_action": "idle",
+          "z_index": 0,
+          "foot_anchor": {
+            "x": 14,
+            "y": 31
+          }
+        }
+      ],
+      "props": [
+        {
+          "id": "letter",
+          "asset_ref": "prop/letter@1",
+          "position": {
+            "x": 234,
+            "y": 127
+          },
+          "facing": "right",
+          "initial_state": "placed",
+          "z_index": 1
+        }
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "id": "shot-01",
+      "scene_id": "platform-dusk",
+      "start_frame": 0,
+      "end_frame": 120,
+      "intent": "室外场景：fixed 广角 → cut 到 follow zoom2",
+      "camera": {
+        "cues": [
+          {
+            "id": "cam-wide",
+            "start_frame": 0,
+            "duration_frames": 60,
+            "mode": "fixed",
+            "zoom": 1,
+            "position": {
+              "x": 160,
+              "y": 90
+            }
+          },
+          {
+            "id": "cam-follow",
+            "start_frame": 60,
+            "duration_frames": 60,
+            "mode": "follow",
+            "zoom": 2,
+            "target": "scout-a",
+            "offset": {
+              "x": 0,
+              "y": -29
+            },
+            "clamp": {
+              "x": [
+                80,
+                240
+              ],
+              "y": [
+                45,
+                135
+              ]
+            }
+          }
+        ]
+      },
+      "events": [
+        {
+          "id": "scout-walk",
+          "kind": "move",
+          "subject": "scout-a",
+          "start_frame": 10,
+          "duration_frames": 90,
+          "end_frame": 100,
+          "source_ref": "probe-shots-scenes.spec.json#events[scout-walk]",
+          "from": {
+            "x": 130,
+            "y": 139
+          },
+          "to": {
+            "x": 200,
+            "y": 139
+          },
+          "facing": "right"
+        }
+      ],
+      "tracks": [
+        {
+          "subject": "scout-a",
+          "kind": "actor",
+          "channels": [
+            {
+              "channel": "motion.x",
+              "keys": [
+                {
+                  "frame": 0,
+                  "value": 130,
+                  "interp": "hold"
+                },
+                {
+                  "frame": 10,
+                  "value": 130,
+                  "interp": "linear"
+                },
+                {
+                  "frame": 100,
+                  "value": 200,
+                  "interp": "hold"
+                },
+                {
+                  "frame": 120,
+                  "value": 200,
+                  "interp": "hold"
+                }
+              ]
+            },
+            {
+              "channel": "motion.y",
+              "keys": [
+                {
+                  "frame": 0,
+                  "value": 139,
+                  "interp": "hold"
+                },
+                {
+                  "frame": 120,
+                  "value": 139,
+                  "interp": "hold"
+                }
+              ]
+            },
+            {
+              "channel": "action",
+              "keys": [
+                {
+                  "frame": 0,
+                  "value": "idle",
+                  "interp": "step"
+                },
+                {
+                  "frame": 10,
+                  "value": "walk",
+                  "interp": "step"
+                },
+                {
+                  "frame": 100,
+                  "value": "idle",
+                  "interp": "step"
+                },
+                {
+                  "frame": 120,
+                  "value": "idle",
+                  "interp": "step"
+                }
+              ]
+            },
+            {
+              "channel": "facing",
+              "keys": [
+                {
+                  "frame": 0,
+                  "value": "right",
+                  "interp": "step"
+                },
+                {
+                  "frame": 120,
+                  "value": "right",
+                  "interp": "step"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shot-02",
+      "scene_id": "room-interior",
+      "start_frame": 120,
+      "end_frame": 240,
+      "intent": "cut 切到另一场景（室内）：zoom2 固定 → pan → 固定",
+      "camera": {
+        "cues": [
+          {
+            "id": "cam-room-fixed",
+            "start_frame": 120,
+            "duration_frames": 60,
+            "mode": "fixed",
+            "zoom": 2,
+            "position": {
+              "x": 232,
+              "y": 120
+            }
+          },
+          {
+            "id": "cam-room-pan",
+            "start_frame": 180,
+            "duration_frames": 40,
+            "mode": "pan",
+            "zoom": 2,
+            "from": {
+              "x": 232,
+              "y": 118
+            },
+            "to": {
+              "x": 238,
+              "y": 124
+            }
+          },
+          {
+            "id": "cam-room-close",
+            "start_frame": 220,
+            "duration_frames": 20,
+            "mode": "fixed",
+            "zoom": 2,
+            "position": {
+              "x": 238,
+              "y": 124
+            }
+          }
+        ]
+      },
+      "events": [
+        {
+          "id": "waiter-idle-hold",
+          "kind": "action",
+          "subject": "waiter",
+          "start_frame": 130,
+          "duration_frames": 30,
+          "end_frame": 160,
+          "source_ref": "probe-shots-scenes.spec.json#events[waiter-idle-hold]",
+          "action_id": "idle"
+        }
+      ],
+      "tracks": [
+        {
+          "subject": "waiter",
+          "kind": "actor",
+          "channels": [
+            {
+              "channel": "motion.x",
+              "keys": [
+                {
+                  "frame": 120,
+                  "value": 205,
+                  "interp": "hold"
+                },
+                {
+                  "frame": 240,
+                  "value": 205,
+                  "interp": "hold"
+                }
+              ]
+            },
+            {
+              "channel": "motion.y",
+              "keys": [
+                {
+                  "frame": 120,
+                  "value": 139,
+                  "interp": "hold"
+                },
+                {
+                  "frame": 240,
+                  "value": 139,
+                  "interp": "hold"
+                }
+              ]
+            },
+            {
+              "channel": "action",
+              "keys": [
+                {
+                  "frame": 120,
+                  "value": "idle",
+                  "interp": "step"
+                },
+                {
+                  "frame": 240,
+                  "value": "idle",
+                  "interp": "step"
+                }
+              ]
+            },
+            {
+              "channel": "facing",
+              "keys": [
+                {
+                  "frame": 120,
+                  "value": "right",
+                  "interp": "step"
+                },
+                {
+                  "frame": 240,
+                  "value": "right",
+                  "interp": "step"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "letter",
+          "kind": "prop",
+          "channels": [
+            {
+              "channel": "state.state",
+              "keys": [
+                {
+                  "frame": 120,
+                  "value": "placed",
+                  "interp": "step"
+                },
+                {
+                  "frame": 240,
+                  "value": "placed",
+                  "interp": "step"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "timeline": {
+    "shot_order": [
+      "shot-01",
+      "shot-02"
+    ],
+    "total_frames": 240
+  },
+  "sync": [],
+  "render": {
+    "renderer": "godot-2d",
+    "engine": {
+      "name": "godot",
+      "version": "4.7.2",
+      "binary": "E:\\AnimationLab\\tools\\Godot\\Godot_v4.7.2-stable_win64_console.exe",
+      "project_path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\engine\\godot-asset-lab"
+    },
+    "spec": {
+      "width": 320,
+      "height": 180,
+      "fps": 30,
+      "frame_range": {
+        "start": 0,
+        "end": 240
+      },
+      "pixel_format": "RGBA8",
+      "texture_filter": "nearest",
+      "scale_mode": "integer"
+    },
+    "output": {
+      "root": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-shots-scenes",
+      "format": "png",
+      "pattern": "frame%08d.png"
+    },
+    "determinism": {
+      "double_run": true,
+      "compare": "sha256"
+    },
+    "quality_profile": "quality-profile-pixel-animation-v1"
+  }
+}

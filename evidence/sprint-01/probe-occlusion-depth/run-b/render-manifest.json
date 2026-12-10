@@ -1,0 +1,1145 @@
+{
+  "manifest": "render-manifest/1",
+  "manifest_version": 1,
+  "project_id": "probe-occlusion-depth",
+  "render_task_id": "probe-occlusion-depth-shot-01-55f291241adb",
+  "created_at": "2026-12-10T09:09:49.345Z",
+  "ir": {
+    "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\ir\\probe-occlusion-depth.json",
+    "sha256": "55f291241adb7c26cacec56095a6f70469814dde9f8548d065dfb5ab588d7d18"
+  },
+  "engine": {
+    "name": "godot",
+    "version": "4.7.2",
+    "binary": "E:\\AnimationLab\\tools\\Godot\\Godot_v4.7.2-stable_win64_console.exe",
+    "project_path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\engine\\godot-asset-lab",
+    "argv": [
+      "--path",
+      "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\engine\\godot-asset-lab",
+      "res://runtime/main_ir.tscn",
+      "--write-movie",
+      "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame.png",
+      "--fixed-fps",
+      "30",
+      "--disable-vsync",
+      "--quit-after",
+      "150",
+      "--log-file",
+      "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\godot.log",
+      "--position",
+      "6000,6000",
+      "--",
+      "--ir",
+      "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\ir\\probe-occlusion-depth.json",
+      "--trace",
+      "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\runtime_trace.jsonl"
+    ]
+  },
+  "resolution": {
+    "width": 320,
+    "height": 180
+  },
+  "fps": 30,
+  "total_frames": 150,
+  "frame_range": {
+    "start": 0,
+    "end": 150
+  },
+  "frames": {
+    "dir": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames",
+    "pattern": "frame%08d.png",
+    "first_index": 0,
+    "count": 150,
+    "files": [
+      {
+        "index": 0,
+        "name": "frame00000000.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000000.png",
+        "bytes": 4014,
+        "sha256": "91399f886047a6af16dce036db8c961ab1d2dcfe51fe996f20b807ca81788df5"
+      },
+      {
+        "index": 1,
+        "name": "frame00000001.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000001.png",
+        "bytes": 4014,
+        "sha256": "91399f886047a6af16dce036db8c961ab1d2dcfe51fe996f20b807ca81788df5"
+      },
+      {
+        "index": 2,
+        "name": "frame00000002.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000002.png",
+        "bytes": 4014,
+        "sha256": "91399f886047a6af16dce036db8c961ab1d2dcfe51fe996f20b807ca81788df5"
+      },
+      {
+        "index": 3,
+        "name": "frame00000003.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000003.png",
+        "bytes": 4014,
+        "sha256": "91399f886047a6af16dce036db8c961ab1d2dcfe51fe996f20b807ca81788df5"
+      },
+      {
+        "index": 4,
+        "name": "frame00000004.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000004.png",
+        "bytes": 4014,
+        "sha256": "91399f886047a6af16dce036db8c961ab1d2dcfe51fe996f20b807ca81788df5"
+      },
+      {
+        "index": 5,
+        "name": "frame00000005.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000005.png",
+        "bytes": 4014,
+        "sha256": "91399f886047a6af16dce036db8c961ab1d2dcfe51fe996f20b807ca81788df5"
+      },
+      {
+        "index": 6,
+        "name": "frame00000006.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000006.png",
+        "bytes": 4014,
+        "sha256": "91399f886047a6af16dce036db8c961ab1d2dcfe51fe996f20b807ca81788df5"
+      },
+      {
+        "index": 7,
+        "name": "frame00000007.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000007.png",
+        "bytes": 4014,
+        "sha256": "91399f886047a6af16dce036db8c961ab1d2dcfe51fe996f20b807ca81788df5"
+      },
+      {
+        "index": 8,
+        "name": "frame00000008.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000008.png",
+        "bytes": 4093,
+        "sha256": "52501ef2bc1e703c2aa5e19ee01e351a2601f88b5736fd49cf24cea7efb19104"
+      },
+      {
+        "index": 9,
+        "name": "frame00000009.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000009.png",
+        "bytes": 4093,
+        "sha256": "52501ef2bc1e703c2aa5e19ee01e351a2601f88b5736fd49cf24cea7efb19104"
+      },
+      {
+        "index": 10,
+        "name": "frame00000010.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000010.png",
+        "bytes": 4214,
+        "sha256": "d2e2c8c40f003f9722d799a25a59a2e58c8b1686df9e11d64410cd89e65e4db8"
+      },
+      {
+        "index": 11,
+        "name": "frame00000011.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000011.png",
+        "bytes": 4214,
+        "sha256": "ebf151d7f964cebee3ceb43b4c8a01c15f64db47fdde18dbb8dba48d459c4054"
+      },
+      {
+        "index": 12,
+        "name": "frame00000012.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000012.png",
+        "bytes": 4222,
+        "sha256": "77bfd30184ae348f4e3d1a09ba8154fb3019c3cd55dd9ea9f99e0a1615241801"
+      },
+      {
+        "index": 13,
+        "name": "frame00000013.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000013.png",
+        "bytes": 4221,
+        "sha256": "a7543207c3491fcb16675d25c814a6794113acbf5b603d2322a65e257f7b9a9d"
+      },
+      {
+        "index": 14,
+        "name": "frame00000014.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000014.png",
+        "bytes": 4222,
+        "sha256": "4746a60b4cfa3d0e3aa6d071138b7efb7836d22384b6fd0f58f57bebb7ea93f3"
+      },
+      {
+        "index": 15,
+        "name": "frame00000015.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000015.png",
+        "bytes": 4230,
+        "sha256": "c0f9a425665cf93baed608bc27e51070fb3838c196ecbce5a9c3d0d0a6efd05b"
+      },
+      {
+        "index": 16,
+        "name": "frame00000016.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000016.png",
+        "bytes": 4211,
+        "sha256": "e23a7227f9f4c42b583eb41124b33fed39cd6ce064f580bd36d62558059822a7"
+      },
+      {
+        "index": 17,
+        "name": "frame00000017.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000017.png",
+        "bytes": 4209,
+        "sha256": "de5d357f4b3d064de14408f99a880870894fb96f4bac387254e59d0c8450d2c2"
+      },
+      {
+        "index": 18,
+        "name": "frame00000018.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000018.png",
+        "bytes": 4171,
+        "sha256": "871a24a0bea4c35b83b3093e92a033f8ec311395febb3f76980da793906b9b66"
+      },
+      {
+        "index": 19,
+        "name": "frame00000019.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000019.png",
+        "bytes": 4148,
+        "sha256": "bd77cda72b2b18ac829ab68d32e1d7928949b9eb505a1bbf3134f21b1f664220"
+      },
+      {
+        "index": 20,
+        "name": "frame00000020.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000020.png",
+        "bytes": 4145,
+        "sha256": "d59e655243628de5275af19361fce2730705e43dce5c1edb92eb3dccffc5839b"
+      },
+      {
+        "index": 21,
+        "name": "frame00000021.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000021.png",
+        "bytes": 4152,
+        "sha256": "f32401cc01f9a0c06b6cb0fd800898dc8729e6d30390f21cffdef75b19f4bf41"
+      },
+      {
+        "index": 22,
+        "name": "frame00000022.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000022.png",
+        "bytes": 4313,
+        "sha256": "1f7a4f8bf24e36a9a2bb8bb5c17453317b7f5b91847aae6f88124ad90856efb8"
+      },
+      {
+        "index": 23,
+        "name": "frame00000023.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000023.png",
+        "bytes": 4312,
+        "sha256": "619bc7ccab94f8e36cab051756d916715df6e860b501d8b122c0e9c649e0e08c"
+      },
+      {
+        "index": 24,
+        "name": "frame00000024.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000024.png",
+        "bytes": 4227,
+        "sha256": "b695d5189147ababcc5779469ec790db4da3aec753ec0b8c795186c1547071ab"
+      },
+      {
+        "index": 25,
+        "name": "frame00000025.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000025.png",
+        "bytes": 4238,
+        "sha256": "6cc9e09d19ac37ac6db752b5c5d46be81a60ea5a2a6ac7048056fea2a14e16f2"
+      },
+      {
+        "index": 26,
+        "name": "frame00000026.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000026.png",
+        "bytes": 4252,
+        "sha256": "03026e755a15967d123a5001fe3075331073d3612772a99862f6239ded89c3aa"
+      },
+      {
+        "index": 27,
+        "name": "frame00000027.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000027.png",
+        "bytes": 4252,
+        "sha256": "3410f93d8607524567fcd69e878a3f8f6a8129a0e6aef5d09aca0413430714e2"
+      },
+      {
+        "index": 28,
+        "name": "frame00000028.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000028.png",
+        "bytes": 4228,
+        "sha256": "3df0177a7500ee2df42a6effec95e0482a312a0e7359054440223d2f929c33be"
+      },
+      {
+        "index": 29,
+        "name": "frame00000029.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000029.png",
+        "bytes": 4248,
+        "sha256": "49ee0638efa73da1ba8560d1ff171c1306d55bb763ea3d86e18799bc187ecc4f"
+      },
+      {
+        "index": 30,
+        "name": "frame00000030.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000030.png",
+        "bytes": 4259,
+        "sha256": "eb9164d315aac119ddbe62e6904919598d513046ccf7b5a009beb288b7b8032f"
+      },
+      {
+        "index": 31,
+        "name": "frame00000031.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000031.png",
+        "bytes": 4256,
+        "sha256": "2048ecccd133cb5bfaa87f4e67a1f507395ca748eacbc43c81cbc88183c18c22"
+      },
+      {
+        "index": 32,
+        "name": "frame00000032.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000032.png",
+        "bytes": 4245,
+        "sha256": "8f5df0a28ce9c7e1c3b45ba539dc540f13cb257fde22f301d2fe608533f40223"
+      },
+      {
+        "index": 33,
+        "name": "frame00000033.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000033.png",
+        "bytes": 4247,
+        "sha256": "2c1b411e5768219bc63e44e7525baa77ece527c661a44e1ebd14fba62c3a5ea8"
+      },
+      {
+        "index": 34,
+        "name": "frame00000034.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000034.png",
+        "bytes": 4091,
+        "sha256": "f41187bfba7d51743831b778acfc379707fc222a9643b492ed3f9fed69a4863c"
+      },
+      {
+        "index": 35,
+        "name": "frame00000035.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000035.png",
+        "bytes": 4095,
+        "sha256": "2a41cb464c80a89173c679e85132d9cd9bbad230159c98f828a70052884ffb0c"
+      },
+      {
+        "index": 36,
+        "name": "frame00000036.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000036.png",
+        "bytes": 4105,
+        "sha256": "fe291dfac48f4b4165684a7cacf1f8a4374d1f972db00cfaa76b91afff9eaa0c"
+      },
+      {
+        "index": 37,
+        "name": "frame00000037.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000037.png",
+        "bytes": 4062,
+        "sha256": "6856a213534f0d72deb4fa68b5e581f34cc30dd643a78926f44353e274c14c35"
+      },
+      {
+        "index": 38,
+        "name": "frame00000038.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000038.png",
+        "bytes": 4114,
+        "sha256": "8c09fc1cd683d3fe64235227af44afb4010ffb9e5ea73a67dee75c383f68f8a2"
+      },
+      {
+        "index": 39,
+        "name": "frame00000039.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000039.png",
+        "bytes": 4090,
+        "sha256": "c4320645261dd5d6bf68f802a49a3764710450ff80376a2986a65573cff5b4d8"
+      },
+      {
+        "index": 40,
+        "name": "frame00000040.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000040.png",
+        "bytes": 4088,
+        "sha256": "7616ed795407ca83f844d9612d3c70792d0c3cf98bbe4916158dbc0e5939b836"
+      },
+      {
+        "index": 41,
+        "name": "frame00000041.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000041.png",
+        "bytes": 4074,
+        "sha256": "2165979ab0b8f5facec58de1f6f4cdd34827692073646fc68f5d0d8ac31b991b"
+      },
+      {
+        "index": 42,
+        "name": "frame00000042.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000042.png",
+        "bytes": 3991,
+        "sha256": "6691ca9d2100d7b7f710eb937edad32be5e7610bf9c33a0dc5f48e09d35c9c23"
+      },
+      {
+        "index": 43,
+        "name": "frame00000043.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000043.png",
+        "bytes": 3989,
+        "sha256": "069bcf673b3f44722c0a0e1e1aad92fb3d596d6374d7911fa4e3e86b8787848f"
+      },
+      {
+        "index": 44,
+        "name": "frame00000044.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000044.png",
+        "bytes": 4018,
+        "sha256": "3405ab0108d9fcb6b379cf18f35bf078c876c618b85ca972d31d8a4153000537"
+      },
+      {
+        "index": 45,
+        "name": "frame00000045.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000045.png",
+        "bytes": 4099,
+        "sha256": "f4d2a0902b7e83d74d3e26a8c3b0d9cba6ed52cec827e8f2318182abadafb42a"
+      },
+      {
+        "index": 46,
+        "name": "frame00000046.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000046.png",
+        "bytes": 4191,
+        "sha256": "5ee9ce1a08ec4f08e5d6d544e20349601e56deb7a983f5786c20a8f37b6bcebd"
+      },
+      {
+        "index": 47,
+        "name": "frame00000047.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000047.png",
+        "bytes": 4245,
+        "sha256": "5b843d04150586f15ce1af03c89282e7472abc9f1eff9f61531c4a8ede0058d0"
+      },
+      {
+        "index": 48,
+        "name": "frame00000048.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000048.png",
+        "bytes": 4263,
+        "sha256": "a389849e15f5ac6f1038df1da5a4d707c9144701abeb629a06eb390275a6b532"
+      },
+      {
+        "index": 49,
+        "name": "frame00000049.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000049.png",
+        "bytes": 4273,
+        "sha256": "52a8eb0926bc35fcf18c0f72d5ba4c5232c11ca786ec45ad166979bfb5fca7cb"
+      },
+      {
+        "index": 50,
+        "name": "frame00000050.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000050.png",
+        "bytes": 4294,
+        "sha256": "3f57cb3e28658f9f1ca831d629ab5e2e6a4b5a660cfefe52fca51d109a9263d0"
+      },
+      {
+        "index": 51,
+        "name": "frame00000051.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000051.png",
+        "bytes": 4294,
+        "sha256": "172ac7b21f2c25548493f51496caaeef537ba807436ae9052638507882183b8f"
+      },
+      {
+        "index": 52,
+        "name": "frame00000052.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000052.png",
+        "bytes": 4297,
+        "sha256": "2c2965b1606ac16258d93d911f38e7ffa7a6bd14dd8e37cd1e70897aa5155cf9"
+      },
+      {
+        "index": 53,
+        "name": "frame00000053.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000053.png",
+        "bytes": 4300,
+        "sha256": "ce5e8ad6cc20adb5058ff641058bc34c42926fa4a26b5508f087971fe9edfe31"
+      },
+      {
+        "index": 54,
+        "name": "frame00000054.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000054.png",
+        "bytes": 4195,
+        "sha256": "55e8d894d69698d4d3ec811aed16658706240eeb3a42d87b65d1b67a0b064721"
+      },
+      {
+        "index": 55,
+        "name": "frame00000055.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000055.png",
+        "bytes": 4201,
+        "sha256": "05c331e88b9e091e77495e7db36eafaf9e865f2f3e00bd782ec667b81ab0de88"
+      },
+      {
+        "index": 56,
+        "name": "frame00000056.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000056.png",
+        "bytes": 4247,
+        "sha256": "e7290553b9ef5eba61ad5212a786c58524fe50f111eeb715f4b241f7ef7f089b"
+      },
+      {
+        "index": 57,
+        "name": "frame00000057.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000057.png",
+        "bytes": 4248,
+        "sha256": "fb339f9c5f44191104efac2060e496f66666e31e574d56ebf22fa3bbcf904d93"
+      },
+      {
+        "index": 58,
+        "name": "frame00000058.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000058.png",
+        "bytes": 4115,
+        "sha256": "469a59d1d3bed3ac4d0e9a25093537693a42670d26a4c5537ada7566c76f05b4"
+      },
+      {
+        "index": 59,
+        "name": "frame00000059.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000059.png",
+        "bytes": 4115,
+        "sha256": "df99c9686e9e162ae7eb69e9eab36d9eaf4b1f5d7b5dfb268fa19a1ed3abd8f4"
+      },
+      {
+        "index": 60,
+        "name": "frame00000060.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000060.png",
+        "bytes": 4116,
+        "sha256": "22ca579c97b81bf206c1a0476c2fa0b381110c2325c8f160cc3d4712d4181595"
+      },
+      {
+        "index": 61,
+        "name": "frame00000061.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000061.png",
+        "bytes": 4112,
+        "sha256": "cb3bea0912e59a058782837042eac18af31a9ef072a87ed14f0f611286b2ce69"
+      },
+      {
+        "index": 62,
+        "name": "frame00000062.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000062.png",
+        "bytes": 4149,
+        "sha256": "f22821ee783177bb3266af632d562f610fa8ed7a945130541433bca14566162f"
+      },
+      {
+        "index": 63,
+        "name": "frame00000063.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000063.png",
+        "bytes": 4152,
+        "sha256": "35842bfedad330f63051be2b0712f61f302f9d5c4c9de7ad268cce06a8d14fef"
+      },
+      {
+        "index": 64,
+        "name": "frame00000064.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000064.png",
+        "bytes": 4154,
+        "sha256": "2db15457a9049617e5e006f369348690492144ce63b70c3e07dca95b3b740f8c"
+      },
+      {
+        "index": 65,
+        "name": "frame00000065.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000065.png",
+        "bytes": 4156,
+        "sha256": "6e94471623976de029fedc24780b6eeb8c2a4d0a6516c005e264d0f9e2c5cfc5"
+      },
+      {
+        "index": 66,
+        "name": "frame00000066.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000066.png",
+        "bytes": 4216,
+        "sha256": "69c05a2bebd50b4ce2eb27b2052f9d316c4c883d489fde584b38f2f9043e6aad"
+      },
+      {
+        "index": 67,
+        "name": "frame00000067.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000067.png",
+        "bytes": 4221,
+        "sha256": "8c1451e88547c3acfb7b0f96c5fd08e813a540d3a647c3487ee738a606f741e6"
+      },
+      {
+        "index": 68,
+        "name": "frame00000068.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000068.png",
+        "bytes": 4218,
+        "sha256": "fb6cb7828887f3352d38abed2e45f2011916559c3b037e4ad453ef8fa39d63b6"
+      },
+      {
+        "index": 69,
+        "name": "frame00000069.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000069.png",
+        "bytes": 4220,
+        "sha256": "0efab8dd8756d7a0b4fc10cb7c8c2af613205f8734fe86d5b219af615e0ec0b9"
+      },
+      {
+        "index": 70,
+        "name": "frame00000070.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000070.png",
+        "bytes": 4219,
+        "sha256": "47d919405eb53f9ce0854d059c55e89ffc271cb69c6642fa9255d5a67f9b1510"
+      },
+      {
+        "index": 71,
+        "name": "frame00000071.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000071.png",
+        "bytes": 4217,
+        "sha256": "fce69c17043304067d1a0dce5558a0c727cd50eb78db783f12be1aa3f37738f1"
+      },
+      {
+        "index": 72,
+        "name": "frame00000072.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000072.png",
+        "bytes": 4311,
+        "sha256": "5e5b2c443eff3c0c54459f25f43e21772022ba59c058c5ed9b45b43c9c03c07a"
+      },
+      {
+        "index": 73,
+        "name": "frame00000073.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000073.png",
+        "bytes": 4310,
+        "sha256": "015eb3ac70e8a4ae5a12f14f7a56881ba1d6388ed563c590633ad53c8aa988a4"
+      },
+      {
+        "index": 74,
+        "name": "frame00000074.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000074.png",
+        "bytes": 4319,
+        "sha256": "6124eb324cc98342acd8be8f65012439a3de799167cbb28bc54ed50c79a3ac8a"
+      },
+      {
+        "index": 75,
+        "name": "frame00000075.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000075.png",
+        "bytes": 4314,
+        "sha256": "51552605910319549d56a798c4126ce6b543785a07cacf9063859f382130d70a"
+      },
+      {
+        "index": 76,
+        "name": "frame00000076.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000076.png",
+        "bytes": 4311,
+        "sha256": "ed03b35517e5b5c0fc399e60086cf3ef4f30d7f02d037391e7f95aa77b3d67c3"
+      },
+      {
+        "index": 77,
+        "name": "frame00000077.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000077.png",
+        "bytes": 4310,
+        "sha256": "af4f8f272e3ec276532398fa79fe8e23addbc86ee38c6cfc9b1093ddeac8424e"
+      },
+      {
+        "index": 78,
+        "name": "frame00000078.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000078.png",
+        "bytes": 4219,
+        "sha256": "520f31f29520ebd16c53ec1dc2b14c2de14b1771ffcea390207c21d193bf1082"
+      },
+      {
+        "index": 79,
+        "name": "frame00000079.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000079.png",
+        "bytes": 4226,
+        "sha256": "50b6020cb1b82f6eec6389a8a246187a0e8befbb2fb8bd7eaa5144719175b843"
+      },
+      {
+        "index": 80,
+        "name": "frame00000080.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000080.png",
+        "bytes": 4218,
+        "sha256": "ba05acd01fd0ca33f1511cd23968f91f4a1bb9fc969b1b6f68f3ae6bf77a5045"
+      },
+      {
+        "index": 81,
+        "name": "frame00000081.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000081.png",
+        "bytes": 4219,
+        "sha256": "58c38763bf1cec82cb87bb423ceaf73a3649285b9d10ff869b439c10e099876c"
+      },
+      {
+        "index": 82,
+        "name": "frame00000082.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000082.png",
+        "bytes": 4220,
+        "sha256": "d6bb5a5b69de0850aec2af9e1583d304fe9a7935e155a3b35b49a59124b52ae5"
+      },
+      {
+        "index": 83,
+        "name": "frame00000083.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000083.png",
+        "bytes": 4211,
+        "sha256": "386c9520c2e9efae941e364b4e4665714b7c5c0518ed79c171a7cfe48f7ece63"
+      },
+      {
+        "index": 84,
+        "name": "frame00000084.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000084.png",
+        "bytes": 4219,
+        "sha256": "3291c0e5e377d44040d448c022c79abff8123f03523cc9140f392e6970789a68"
+      },
+      {
+        "index": 85,
+        "name": "frame00000085.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000085.png",
+        "bytes": 4217,
+        "sha256": "e3fa4efab3ba7dcf2d38ce1d3886cf43556ccee9d90c88d6c52507785a145060"
+      },
+      {
+        "index": 86,
+        "name": "frame00000086.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000086.png",
+        "bytes": 4223,
+        "sha256": "ec8f6b30583b192d5324a42d8f867e4e0786eb9681b76c9743680be398a564a1"
+      },
+      {
+        "index": 87,
+        "name": "frame00000087.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000087.png",
+        "bytes": 4218,
+        "sha256": "3a576103be16fb18cd34c31f52da38022f00a9d88c95f1b8f458fbc0ceb5d53d"
+      },
+      {
+        "index": 88,
+        "name": "frame00000088.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000088.png",
+        "bytes": 4167,
+        "sha256": "704b325e1ea84913679a6558324d650f9ac9a0f96c387418b7f74bbf28288b4f"
+      },
+      {
+        "index": 89,
+        "name": "frame00000089.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000089.png",
+        "bytes": 4200,
+        "sha256": "a46e1ce4314a7192670273d771112bc59891fbb47d613bdee4c0e8cb5634884d"
+      },
+      {
+        "index": 90,
+        "name": "frame00000090.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000090.png",
+        "bytes": 4210,
+        "sha256": "9ee2ce3eb25597e888a697ebe655b3ad72a9d0ec92449d5635383e4677ba0b5e"
+      },
+      {
+        "index": 91,
+        "name": "frame00000091.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000091.png",
+        "bytes": 4212,
+        "sha256": "26f604432483e4fd131b4aea4019cf2ed683b849c57b7a0ca2040a7d7a3e8b07"
+      },
+      {
+        "index": 92,
+        "name": "frame00000092.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000092.png",
+        "bytes": 4220,
+        "sha256": "602ea748d75c86b7b9bb60dc0f23dfd7a7ecf251c94d49873337ba77077975cd"
+      },
+      {
+        "index": 93,
+        "name": "frame00000093.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000093.png",
+        "bytes": 4218,
+        "sha256": "a922900be5796b48c4c07d9c6e6a3c33fe95a4553a1461abddd99005eae33bd5"
+      },
+      {
+        "index": 94,
+        "name": "frame00000094.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000094.png",
+        "bytes": 4263,
+        "sha256": "2dc4624a8379ea63c4c7d0047e0927be5e3003c4262c49714dabcdbb58fb83d0"
+      },
+      {
+        "index": 95,
+        "name": "frame00000095.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000095.png",
+        "bytes": 4261,
+        "sha256": "e43faee5bdad68324656f841354ad12273de8dda2f706301fd21c56d2c925523"
+      },
+      {
+        "index": 96,
+        "name": "frame00000096.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000096.png",
+        "bytes": 4257,
+        "sha256": "7777b2ec1e28e14dd25027f9f1a441c261ec7e8455644156772253b0ad476d71"
+      },
+      {
+        "index": 97,
+        "name": "frame00000097.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000097.png",
+        "bytes": 4257,
+        "sha256": "60be96c32f22e2903c52ee8a487735690652615db17bc2a67662e4863f52d93e"
+      },
+      {
+        "index": 98,
+        "name": "frame00000098.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000098.png",
+        "bytes": 4279,
+        "sha256": "63dfe981f3c37052b708d8173b7daee3f72fce699bd0cca9e573e8bfd67c2c5c"
+      },
+      {
+        "index": 99,
+        "name": "frame00000099.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000099.png",
+        "bytes": 4246,
+        "sha256": "6e9ed341ce8eded67dab89e572b7fd65bf45e6d68a1251539002533340df1e79"
+      },
+      {
+        "index": 100,
+        "name": "frame00000100.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000100.png",
+        "bytes": 4249,
+        "sha256": "c564b8f26d9b50111db4a1ae48c159ab655acfa8b4d60bc3688c373a965011a2"
+      },
+      {
+        "index": 101,
+        "name": "frame00000101.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000101.png",
+        "bytes": 4254,
+        "sha256": "196175d9113579306a0f24833456f054fd0418c8e9a8352774d775397601d1bc"
+      },
+      {
+        "index": 102,
+        "name": "frame00000102.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000102.png",
+        "bytes": 4266,
+        "sha256": "a3db5e82857e0fb0b48d13b554eb42cfcaffb2ced83e9a0c16bac61753068f80"
+      },
+      {
+        "index": 103,
+        "name": "frame00000103.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000103.png",
+        "bytes": 4269,
+        "sha256": "3f5921ebb28acf07689300a21e28a623dc3985172b290b85295f14fcbfae919e"
+      },
+      {
+        "index": 104,
+        "name": "frame00000104.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000104.png",
+        "bytes": 4235,
+        "sha256": "91bd251ead5f0a59d4c2fc76f5dcc8099e7b1c98d5b1ec806c8f1b7de248d159"
+      },
+      {
+        "index": 105,
+        "name": "frame00000105.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000105.png",
+        "bytes": 4254,
+        "sha256": "305514e4a1eb80e5349d1506789f402dc87e7bfb2e8eafffead11e0c180e431d"
+      },
+      {
+        "index": 106,
+        "name": "frame00000106.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000106.png",
+        "bytes": 4236,
+        "sha256": "bf883066c505f371d48046e1b057fa0995313560f05f26db22d746df7a833f36"
+      },
+      {
+        "index": 107,
+        "name": "frame00000107.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000107.png",
+        "bytes": 4235,
+        "sha256": "3523dcddb0ef7a1e63969205b409b9ec729d2cd3f224b23050830a79f2e996bb"
+      },
+      {
+        "index": 108,
+        "name": "frame00000108.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000108.png",
+        "bytes": 4238,
+        "sha256": "6352dbe2e782b8c96782c3cd2d17850500450eceaaf502962186f63b748f1583"
+      },
+      {
+        "index": 109,
+        "name": "frame00000109.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000109.png",
+        "bytes": 4230,
+        "sha256": "e3e46ae821311de46bc9c867c17df1652074224554da046176daae78fd274858"
+      },
+      {
+        "index": 110,
+        "name": "frame00000110.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000110.png",
+        "bytes": 4234,
+        "sha256": "9d02b011b15120d4e502214d888c4a58821329bcc294823f42d4591a680aa28f"
+      },
+      {
+        "index": 111,
+        "name": "frame00000111.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000111.png",
+        "bytes": 4239,
+        "sha256": "f4c3190a5084292c15c0c23419daaa38ff70d55fd3f4d5d65c6b3875a2961936"
+      },
+      {
+        "index": 112,
+        "name": "frame00000112.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000112.png",
+        "bytes": 4234,
+        "sha256": "4784819dbbd424963b52708646d65a589083ee57e07486a46e0ba04977fb980b"
+      },
+      {
+        "index": 113,
+        "name": "frame00000113.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000113.png",
+        "bytes": 4293,
+        "sha256": "f8c230ebf040650815522486b78f628895cfa6471adc91b6ef2fb6060c84858b"
+      },
+      {
+        "index": 114,
+        "name": "frame00000114.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000114.png",
+        "bytes": 4262,
+        "sha256": "c44b68a78c99e051361ba186911b05c3431bf8121a4b982411042e097d549269"
+      },
+      {
+        "index": 115,
+        "name": "frame00000115.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000115.png",
+        "bytes": 4284,
+        "sha256": "fe2efaa4eddcc6f6b86694ac9ea54828711cfff3b8c2781f180ed874bcb19d8f"
+      },
+      {
+        "index": 116,
+        "name": "frame00000116.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000116.png",
+        "bytes": 4284,
+        "sha256": "fe2efaa4eddcc6f6b86694ac9ea54828711cfff3b8c2781f180ed874bcb19d8f"
+      },
+      {
+        "index": 117,
+        "name": "frame00000117.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000117.png",
+        "bytes": 4272,
+        "sha256": "a8315c8fcab39431b4c3df8936acbed89e26d89f0147488e15b5902ca6180953"
+      },
+      {
+        "index": 118,
+        "name": "frame00000118.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000118.png",
+        "bytes": 4371,
+        "sha256": "dc929f50f9ed1e57b5c60e14ac12c760b25c640d4b3edac533b9138d28fbd120"
+      },
+      {
+        "index": 119,
+        "name": "frame00000119.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000119.png",
+        "bytes": 4341,
+        "sha256": "3fc265b1baece188308b20dac0dfbc3bd38b968ae49c7f0022977f09d759c7ab"
+      },
+      {
+        "index": 120,
+        "name": "frame00000120.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000120.png",
+        "bytes": 4338,
+        "sha256": "906af0ac2b77565fca1826ddb048c0d5eaee6592c765246973d1359855458ec2"
+      },
+      {
+        "index": 121,
+        "name": "frame00000121.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000121.png",
+        "bytes": 4346,
+        "sha256": "d830d294c4267ad4bc7c8538c49ee3e8a30124d0411cfc667e9cb1f656a38b59"
+      },
+      {
+        "index": 122,
+        "name": "frame00000122.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000122.png",
+        "bytes": 4355,
+        "sha256": "fc725098d5d097b58bad9f9e32391e8f9549865ce1ae21118cb156dc3211787e"
+      },
+      {
+        "index": 123,
+        "name": "frame00000123.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000123.png",
+        "bytes": 4410,
+        "sha256": "ba6ed4586180cdc60b5d5ef1d440e012c52e7f91118b55596aa4ad0069112749"
+      },
+      {
+        "index": 124,
+        "name": "frame00000124.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000124.png",
+        "bytes": 4438,
+        "sha256": "9037e9b73b3e63fec7c19230270050b6d74f8176026ba6a89c1ccde69e8b0ab9"
+      },
+      {
+        "index": 125,
+        "name": "frame00000125.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000125.png",
+        "bytes": 4450,
+        "sha256": "e1860791efbbe72b5ce8b3a720adcf10591b81365b46bc5e768b3edabfedc0dd"
+      },
+      {
+        "index": 126,
+        "name": "frame00000126.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000126.png",
+        "bytes": 4383,
+        "sha256": "1d79f84a616b6a60f84752570163cdbea7583eca48fbb296a81c3aa5abf19c78"
+      },
+      {
+        "index": 127,
+        "name": "frame00000127.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000127.png",
+        "bytes": 4383,
+        "sha256": "7246ed21b830e63c72cc90598b7df7cf9f7646f0955c2e0938977fb6f86b49c0"
+      },
+      {
+        "index": 128,
+        "name": "frame00000128.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000128.png",
+        "bytes": 4382,
+        "sha256": "e2295787b31521a788a4a96f945ea444155c71fd4d5bbd83be4ed5e1b225ee5c"
+      },
+      {
+        "index": 129,
+        "name": "frame00000129.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000129.png",
+        "bytes": 4381,
+        "sha256": "b137c95894dcb76c5b644c9b2f462da4ee1f61966ec8c42290b4a81b61bbf370"
+      },
+      {
+        "index": 130,
+        "name": "frame00000130.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000130.png",
+        "bytes": 4344,
+        "sha256": "3905e6108761ff312680d7b78b829363c87cf5af609819f306095ec0854fa190"
+      },
+      {
+        "index": 131,
+        "name": "frame00000131.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000131.png",
+        "bytes": 4372,
+        "sha256": "bf9dc9ce88032d64427c8d6ea60af572ca199433a9b255b25a043022bdc3f271"
+      },
+      {
+        "index": 132,
+        "name": "frame00000132.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000132.png",
+        "bytes": 4305,
+        "sha256": "cec644f28ed65536b6a05b821fc64c9af5f698bddafc2238ac3bde948eb25435"
+      },
+      {
+        "index": 133,
+        "name": "frame00000133.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000133.png",
+        "bytes": 4300,
+        "sha256": "8db4b16719609330d84dadced56c1ba117dfff6a4c1eaa65d6746131580abdf2"
+      },
+      {
+        "index": 134,
+        "name": "frame00000134.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000134.png",
+        "bytes": 4327,
+        "sha256": "21f8df5069eedaab741debf5842161a349c486b250e0327b5844a9ea0e511637"
+      },
+      {
+        "index": 135,
+        "name": "frame00000135.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000135.png",
+        "bytes": 4297,
+        "sha256": "2ac0b28186eb141ff0accc3dd011c08b2fb2ddf182fac1a04bd1c54a8be09cd7"
+      },
+      {
+        "index": 136,
+        "name": "frame00000136.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000136.png",
+        "bytes": 4331,
+        "sha256": "47dc89a74d5e727759939c283571d2c0269502fc65264d46e9de69c944cd17c2"
+      },
+      {
+        "index": 137,
+        "name": "frame00000137.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000137.png",
+        "bytes": 4474,
+        "sha256": "3499774570f2f814cb533d210f2a395a855580092c1907f4e3a2caabc5338b73"
+      },
+      {
+        "index": 138,
+        "name": "frame00000138.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000138.png",
+        "bytes": 4346,
+        "sha256": "0c569e9b173a22f34b62bc6396529672969be32ee1d280f438b2eec6e3e2320f"
+      },
+      {
+        "index": 139,
+        "name": "frame00000139.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000139.png",
+        "bytes": 4477,
+        "sha256": "848424dd9502a07ceab0bff5d3b75d2425332e70983f58f12c5e27b81946a521"
+      },
+      {
+        "index": 140,
+        "name": "frame00000140.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000140.png",
+        "bytes": 4452,
+        "sha256": "a45d14bf307944c10e074c81d8d32cf377c781198de67a6999b897f0cc168536"
+      },
+      {
+        "index": 141,
+        "name": "frame00000141.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000141.png",
+        "bytes": 4452,
+        "sha256": "a45d14bf307944c10e074c81d8d32cf377c781198de67a6999b897f0cc168536"
+      },
+      {
+        "index": 142,
+        "name": "frame00000142.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000142.png",
+        "bytes": 4452,
+        "sha256": "a45d14bf307944c10e074c81d8d32cf377c781198de67a6999b897f0cc168536"
+      },
+      {
+        "index": 143,
+        "name": "frame00000143.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000143.png",
+        "bytes": 4452,
+        "sha256": "a45d14bf307944c10e074c81d8d32cf377c781198de67a6999b897f0cc168536"
+      },
+      {
+        "index": 144,
+        "name": "frame00000144.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000144.png",
+        "bytes": 4434,
+        "sha256": "595810a7d9d624e409f08414d47967459e5628276cdb76e59fb49a1401866857"
+      },
+      {
+        "index": 145,
+        "name": "frame00000145.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000145.png",
+        "bytes": 4434,
+        "sha256": "595810a7d9d624e409f08414d47967459e5628276cdb76e59fb49a1401866857"
+      },
+      {
+        "index": 146,
+        "name": "frame00000146.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000146.png",
+        "bytes": 4434,
+        "sha256": "595810a7d9d624e409f08414d47967459e5628276cdb76e59fb49a1401866857"
+      },
+      {
+        "index": 147,
+        "name": "frame00000147.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000147.png",
+        "bytes": 4434,
+        "sha256": "595810a7d9d624e409f08414d47967459e5628276cdb76e59fb49a1401866857"
+      },
+      {
+        "index": 148,
+        "name": "frame00000148.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000148.png",
+        "bytes": 4484,
+        "sha256": "a7b86501fc1b31b6229f2c32eebe6be6c85c780ea91c5aa0637e06ba36fcd742"
+      },
+      {
+        "index": 149,
+        "name": "frame00000149.png",
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth\\run-b\\frames\\frame00000149.png",
+        "bytes": 4484,
+        "sha256": "a7b86501fc1b31b6229f2c32eebe6be6c85c780ea91c5aa0637e06ba36fcd742"
+      }
+    ]
+  },
+  "frames_sha256_root": "1c6bd37fe2368423deae32d0ab389231e3ab85c465c0e5eacb3262fd8fae3aa9",
+  "determinism": {
+    "runs": [
+      {
+        "run_id": "run-a",
+        "frames_sha256_root": "1c6bd37fe2368423deae32d0ab389231e3ab85c465c0e5eacb3262fd8fae3aa9",
+        "rendered_at": "2026-12-10T09:09:45.100Z",
+        "host": "XIANGZI"
+      },
+      {
+        "run_id": "run-b",
+        "frames_sha256_root": "1c6bd37fe2368423deae32d0ab389231e3ab85c465c0e5eacb3262fd8fae3aa9",
+        "rendered_at": "2026-12-10T09:09:47.991Z",
+        "host": "XIANGZI"
+      }
+    ],
+    "identical": true,
+    "method": "sha256"
+  },
+  "status": {
+    "state": "succeeded",
+    "started_at": "2026-12-10T09:09:45.415Z",
+    "finished_at": "2026-12-10T09:09:47.991Z",
+    "duration_ms": 2575,
+    "exit_code": 0
+  },
+  "outputs": [],
+  "quality": {
+    "profile": "quality-profile-pixel-animation-v1",
+    "report_path": null,
+    "verdict": "not_run",
+    "checks_run": 0,
+    "checks_failed": 0
+  },
+  "asset_refs": [
+    "scene/platform_dusk@1",
+    "character/pilot_scout@1",
+    "prop/fg_fence@1"
+  ]
+}

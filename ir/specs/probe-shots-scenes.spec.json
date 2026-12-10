@@ -1,0 +1,26 @@
+{
+  "spec": "sprint01-build-ir/1",
+  "project_id": "probe-shots-scenes",
+  "intent": "验证多镜头 cut、场景切换（室外→室内）、zoom 变化、pan 相机、跨镜头道具状态",
+  "params": {
+    "shots": [
+      {
+        "id": "shot-01",
+        "scene": "platform-dusk",
+        "camera": [
+          "fixed z1",
+          "follow z2"
+        ]
+      },
+      {
+        "id": "shot-02",
+        "scene": "room-interior",
+        "camera": [
+          "fixed z2",
+          "pan z2",
+          "fixed z2"
+        ]
+      }
+    ]
+  }
+}

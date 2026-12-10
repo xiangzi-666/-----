@@ -1,0 +1,39 @@
+{
+  "files": {
+    "res://assets/sprint01/scene/yard_day/v1/yard_day_sheet.png": "f85f65dca062ecae386e6175e7274e5e1b7d6e66f28e30f94f751b0326a1953e",
+    "res://assets/sprint01/scene/yard_day/v1/yard_day_sheet.json": "ce67b0c0d23b5f46a6d18259a2f692e40e5e36eea0eb3c425e90e186649aaa63",
+    "res://assets/sprint01/scene/room_interior/v1/room_interior_sheet.png": "fd23d4718023ce08df232a3ad8a11541604e4835837bedb440c3936c9ddae011",
+    "res://assets/sprint01/scene/room_interior/v1/room_interior_sheet.json": "3f5b3948c51554c53f9f98626c7cb05d635ed0a367f3c45f26014ac4839b5018",
+    "res://assets/sprint01/prop/letter/v1/letter_sheet.png": "0e06ec4c5caab825a83f9dc8e4d38f8f3f10ea284af0431387785acaf93c6768",
+    "res://assets/sprint01/prop/letter/v1/letter_sheet.json": "ccd7240a6c230efdba523579dca2a88dce4595b1bd8e2f2e1aef6adb86aa94b3",
+    "res://assets/sprint01/prop/fg_fence/v1/fg_fence_sheet.png": "22cce567269a099d9a34ba9e81fa903d791f22852c37a1024e16fffdfca2f978",
+    "res://assets/sprint01/prop/fg_fence/v1/fg_fence_sheet.json": "207b5727b4eb18eb47f3fddd759a122c8b50c99005f55da14cda854dce81e023",
+    "descriptor:character/hero_knight@1.json": "04967abec1aa8f1ce01dbb82bd7a5c9faadedb31ff003d6459f50326c1d76497",
+    "descriptor:scene/yard_day@1.json": "61737ff13fe310ae9fdd095902863ee9ab32d985776e687d5307eb43028da791",
+    "descriptor:scene/room_interior@1.json": "cd68db0f0014c54e532c5a99bcee8440c7bafa8b5e54f2c8f41681afe33bf8b2",
+    "descriptor:prop/letter@1.json": "7067b50199accb405acce6d0fd8939dcc53a13f0dfb96acb88083be7be024609",
+    "descriptor:prop/fg_fence@1.json": "5a5b8bf89e09d0a7034471f2b224b47f4bb0f5a6f891ab310183e9f94e236190"
+  },
+  "hero_knight_idle_bbox": [
+    1,
+    4,
+    29,
+    32
+  ],
+  "knight_walk_bbox": [
+    1,
+    4,
+    29,
+    32
+  ],
+  "hero_knight_anchor": [
+    14,
+    31
+  ],
+  "hero_knight_bounds": {
+    "left": -13,
+    "top": -27,
+    "right": 14,
+    "bottom": 0
+  }
+}
