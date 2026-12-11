@@ -141,7 +141,7 @@
       "stdout": "E:/抖音流水线/.studio-runtime/model-stdout.log",
       "stderr": "E:/抖音流水线/.studio-runtime/model-stderr.log",
       "executable": "E:/AnimationLab/tools/llama.cpp/bin/llama-server.exe",
-      "arguments": ["-m", "E:/AnimationLab/models/Qwen_Qwen3-4B-Instruct-2507-Q4_K_M.gguf", "--alias", "qwen3-4b-instruct", "-c", "24576", "--host", "127.0.0.1", "--port", "18080", "--jinja", "-ngl", "99", "--cache-type-k", "q8_0", "--cache-type-v", "q8_0", "--no-ui", "-t", "8"],
+      "arguments": ["-m", "E:/AnimationLab/models/Qwen_Qwen3-4B-Instruct-2507-Q4_K_M.gguf", "--alias", "qwen3-4b-instruct", "-c", "24576", "--host", "127.0.0.1", "--port", "18080", "--jinja", "-ngl", "99", "--cache-type-k", "q8_0", "--cache-type-v", "q8_0", "--no-ui", "-t", "8", "--sleep-idle-seconds", "600"],
       "working_directory": "E:/AnimationLab",
       "identity_contains": ["llama-server.exe", "Qwen_Qwen3-4B-Instruct-2507-Q4_K_M.gguf"],
       "launcher": "Start-Daemon.ps1"

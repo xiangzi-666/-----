@@ -1,0 +1,114 @@
+{
+  "schema": "stack-resources/1",
+  "generated_at": "2026-12-11T14:20:00+08:00",
+  "description": "MEM-P2 资源生命周期声明。只描述“这台机器上哪些资源可以被谁按需借走”，启动/停止命令一律复用 stack.ps1/compose 既有语义，不另造一套。本文件不参与 stack.ps1 up/down 默认顺序，resmgr 是可选项（opt-in）。",
+  "runtime_root": "E:/抖音流水线",
+  "state_file": "E:/抖音流水线/.studio-runtime/resmgr-state.json",
+
+  "gpu": {
+    "total_mib": 8188,
+    "driver_reserved_mib": 384,
+    "safety_margin_mib": 512,
+    "hard_floor_mib": 256,
+    "accounting_note": "四项分开记，且只扣一次：total 是物理总量；actual_in_use 是 nvidia-smi memory.used 实测值，它本身就包含驱动/上下文占用（实测差 352MiB，故 driver_reserved 只作透明性说明，绝不从 actual 里再减一次）；safety_margin 是告警线，不参与准入；hard_floor 是准入硬下限，放行后剩余显存不得低于它，否则就是排队（queued）而不是失败。headroom = total − actual_in_use − pending_reservations，已实体化（ready/starting）资源的租约不重复扣减，因为它已经在 actual 里。取值的实测依据：模型清醒+TTS 同时运行时的实际占用为 7,613MiB，仅剩 575MiB，所以安全余量定 512MiB、硬下限定 256MiB。",
+    "probe": {
+      "command": "nvidia-smi",
+      "arguments": ["--query-gpu=memory.total,memory.used,memory.free", "--format=csv,noheader,nounits"]
+    }
+  },
+
+  "defaults": {
+    "start_timeout_ms": 360000,
+    "poll_ms": 3000,
+    "idle_stop_ms": 300000,
+    "lease_ttl_ms": 120000,
+    "max_lease_ttl_ms": 1800000,
+    "inflight_grace_ms": 15000
+  },
+
+  "resources": {
+    "model": {
+      "tier": "core",
+      "kind": "host-process",
+      "stack_service": "model",
+      "phases": ["w1", "w2", "w3", "w4-script", "review", "manual"],
+      "vram_mib": 4500,
+      "vram_source": "measured",
+      "ram_mib": 5060,
+      "ram_source": "measured",
+      "max_leases": 8,
+      "stop_policy": "none",
+      "always_on": true,
+      "release_policy": "native-sleep",
+      "readiness": {
+        "kind": "http+gpu-dedicated",
+        "url": "http://127.0.0.1:18080/health",
+        "sleep_below_mib": 500,
+        "counter": {
+          "shell": "powershell",
+          "arguments": ["-NoProfile", "-Command", "$p=Get-Process llama-server -ErrorAction SilentlyContinue; if(-not $p){exit 3}; (Get-Counter '\\GPU Process Memory(*)\\Dedicated Usage').CounterSamples | Where-Object { $_.InstanceName -like ('pid_' + $p.Id + '_*') } | Measure-Object CookedValue -Sum | ForEach-Object { [int]($_.Sum/1MB) }"]
+        },
+        "note": "实测（2026-12-11 14:25:46）：休眠后 /health 仍返回 200 {\"status\":\"ok\"}，只有独占显存从 4489MiB 掉到 113MiB，所以不能拿 /health 判休眠。nvidia-smi --query-compute-apps 在这台机器的 Windows 驱动上 used_memory 全是 [N/A]，只能用性能计数器按 pid 取；显存探针失败时按「已加载」处理（fail-open），不把探测失败当休眠。"
+      },
+      "idle": {
+        "mode": "native-sleep",
+        "idle_seconds": 600,
+        "source": "llama.cpp --sleep-idle-seconds 600（进程不退、权重与 KV 卸载、/health 不唤醒也不重置计时）"
+      },
+      "note": "常驻基础设施。释放走 llama.cpp 原生休眠，不由 resmgr 停进程，因此 stop_policy=none：任何情况下 resmgr 都不得杀模型。"
+    },
+
+    "tts": {
+      "tier": "on-demand",
+      "kind": "compose-container",
+      "stack_service": "studio-tts",
+      "container": "douyin-studio-studio-tts-1",
+      "compose_service": "studio-tts",
+      "compose_file": "E:/抖音流水线/compose.yaml",
+      "profile": "voice",
+      "phases": ["w4-audio", "w4-tts", "manual"],
+      "vram_mib": 2435,
+      "vram_source": "measured",
+      "ram_mib": 5400,
+      "ram_source": "measured",
+      "max_leases": 4,
+      "stop_policy": "on-idle",
+      "start": {
+        "command": "docker",
+        "arguments": ["compose", "-f", "E:/抖音流水线/compose.yaml", "--profile", "voice", "up", "-d", "studio-tts"]
+      },
+      "stop": {
+        "command": "docker",
+        "arguments": ["compose", "-f", "E:/抖音流水线/compose.yaml", "stop", "studio-tts"]
+      },
+      "readiness": {
+        "kind": "docker-exec-http",
+        "container": "douyin-studio-studio-tts-1",
+        "inspect": {
+          "command": "docker",
+          "arguments": ["inspect", "--format", "{{.State.Status}}|{{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}", "douyin-studio-studio-tts-1"]
+        },
+        "probe": {
+          "command": "docker",
+          "arguments": ["exec", "douyin-studio-studio-tts-1", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:5000/health',timeout=3);print('HEALTH_OK')"]
+        },
+        "note": "当前运行的实例是旧版 compose 创建的，没有 healthcheck（.State.Health=none），所以就绪判定以容器内 /health 为准（实测 398ms）。若将来容器带 healthcheck，则优先用 health。"
+      },
+      "note": "重型 GPU 服务，容器内无宿主端口，就绪判定只能用 docker health（start_period 300s，冷启动 60-90s 仅为模型加载，前端 wetext 另有失败降级）。当前实例是历史遗留手动启动的，resmgr 只接管（adopt）不自动停；只有经 resmgr 启动的实例才会在空闲后回收。"
+    },
+
+    "godot-renderer": {
+      "tier": "task-scoped",
+      "kind": "task-process",
+      "stack_service": null,
+      "phases": ["w4-render", "manual"],
+      "vram_mib": 900,
+      "vram_source": "estimate",
+      "ram_mib": 600,
+      "ram_source": "estimate",
+      "max_leases": 2,
+      "stop_policy": "on-exit",
+      "note": "Godot 渲染由渲染器任务按需 execFile 拉起、退出即释放，本身没有常驻进程。900MB 显存是按 1080p 像素动画场景的估算值，未实测，因此必须纳入预算申请（渲染前 lease、进程退出后 release），不能因为“按任务启动”就跳过显存核算。实测方式：渲染任务运行中采 nvidia-smi 与 pid 独占显存。"
+    }
+  }
+}
