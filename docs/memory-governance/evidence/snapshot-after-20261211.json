@@ -1,0 +1,249 @@
+{
+  "schema": "memory-snapshot/1",
+  "at": "2026-12-11T13:49:04.1284937+08:00",
+  "host": "XIANGZI",
+  "uptimeHours": 16.89,
+  "physical": {
+    "totalMB": 32500.0,
+    "freeMB": 5598.0,
+    "usedMB": 26902.0,
+    "usedPercent": 82.8
+  },
+  "counters": {
+    "system cache resident bytes": 925.3,
+    "system driver resident bytes": 54.3,
+    "standby cache reserve bytes": 405.5,
+    "system code resident bytes": 16.3,
+    "pool nonpaged bytes": 3646.5,
+    "pool paged bytes": 5540.9,
+    "standby cache normal priority bytes": 4029.2,
+    "commit limit": 47650.4,
+    "committed bytes": 40768.0,
+    "available bytes": 5539.5,
+    "standby cache core bytes": 130.3,
+    "modified page list bytes": 82.8,
+    "free & zero page list bytes": 974.6,
+    "pool paged resident bytes": 5240.7
+  },
+  "processStats": {
+    "count": 320,
+    "workingSetSumMB": 19911.1,
+    "privateSumMB": 28697.5
+  },
+  "topProcesses": [
+    {
+      "name": "vmmemWSL",
+      "count": 1,
+      "wsMB": 3095.5,
+      "privMB": 13047.6
+    },
+    {
+      "name": "llama-server",
+      "count": 1,
+      "wsMB": 3064.9,
+      "privMB": 5062.7
+    },
+    {
+      "name": "Memory Compression",
+      "count": 1,
+      "wsMB": 2888.1,
+      "privMB": 14.6
+    },
+    {
+      "name": "Doubao",
+      "count": 18,
+      "wsMB": 2607.4,
+      "privMB": 2649.1
+    },
+    {
+      "name": "msedge",
+      "count": 16,
+      "wsMB": 1172.3,
+      "privMB": 1054.9
+    },
+    {
+      "name": "svchost",
+      "count": 97,
+      "wsMB": 1171.3,
+      "privMB": 491.0
+    },
+    {
+      "name": "MsMpEng",
+      "count": 1,
+      "wsMB": 504.1,
+      "privMB": 594.8
+    },
+    {
+      "name": "node",
+      "count": 11,
+      "wsMB": 493.9,
+      "privMB": 535.3
+    },
+    {
+      "name": "Docker Desktop",
+      "count": 5,
+      "wsMB": 458.9,
+      "privMB": 410.8
+    },
+    {
+      "name": "explorer",
+      "count": 1,
+      "wsMB": 275.7,
+      "privMB": 356.7
+    },
+    {
+      "name": "com.docker.backend",
+      "count": 2,
+      "wsMB": 216.6,
+      "privMB": 254.8
+    },
+    {
+      "name": "pwsh",
+      "count": 2,
+      "wsMB": 196.3,
+      "privMB": 81.8
+    },
+    {
+      "name": "wetype_server",
+      "count": 1,
+      "wsMB": 167.2,
+      "privMB": 142.8
+    },
+    {
+      "name": "conhost",
+      "count": 22,
+      "wsMB": 164.2,
+      "privMB": 121.9
+    },
+    {
+      "name": "dwm",
+      "count": 1,
+      "wsMB": 158.6,
+      "privMB": 213.3
+    }
+  ],
+  "pageFile": {
+    "name": "C:\\pagefile.sys",
+    "allocatedMB": 15150,
+    "currentUseMB": 4019,
+    "peakUseMB": 7660
+  },
+  "gpu": [
+    {
+      "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "totalMB": 8188,
+      "usedMB": 7779,
+      "freeMB": 178,
+      "utilPercent": 28
+    }
+  ],
+  "gpuProcesses": [
+    {
+      "pid": 6236,
+      "name": "llama-server",
+      "dedicatedMB": 4395.0
+    },
+    {
+      "pid": 17812,
+      "name": "vmwp",
+      "dedicatedMB": 2713.0
+    },
+    {
+      "pid": 3868,
+      "name": "dwm",
+      "dedicatedMB": 327.0
+    },
+    {
+      "pid": 24132,
+      "name": "msedge",
+      "dedicatedMB": 169.0
+    },
+    {
+      "pid": 8448,
+      "name": "explorer",
+      "dedicatedMB": 85.0
+    },
+    {
+      "pid": 16492,
+      "name": "Doubao",
+      "dedicatedMB": 70.0
+    },
+    {
+      "pid": 1308,
+      "name": "csrss",
+      "dedicatedMB": 44.0
+    },
+    {
+      "pid": 20240,
+      "name": "Docker Desktop",
+      "dedicatedMB": 24.0
+    },
+    {
+      "pid": 16620,
+      "name": "TextInputHost",
+      "dedicatedMB": 24.0
+    },
+    {
+      "pid": 9504,
+      "name": "v2rayN",
+      "dedicatedMB": 20.0
+    }
+  ],
+  "containers": [
+    {
+      "name": "douyin-studio-studio-1",
+      "memUsage": "99.16MiB / 15.49GiB",
+      "cpu": "0.00%"
+    },
+    {
+      "name": "douyin-studio-studio-video-1",
+      "memUsage": "110.8MiB / 15.49GiB",
+      "cpu": "0.12%"
+    },
+    {
+      "name": "douyin-studio-studio-portrait-1",
+      "memUsage": "46.5MiB / 15.49GiB",
+      "cpu": "0.09%"
+    },
+    {
+      "name": "douyin-studio-studio-tts-1",
+      "memUsage": "4.995GiB / 15.49GiB",
+      "cpu": "0.19%"
+    },
+    {
+      "name": "asset-service",
+      "memUsage": "47.71MiB / 1GiB",
+      "cpu": "0.14%"
+    },
+    {
+      "name": "pg-local",
+      "memUsage": "59.98MiB / 15.49GiB",
+      "cpu": "0.00%"
+    },
+    {
+      "name": "n8n-sandbox-sandbox-runner-1-1",
+      "memUsage": "68.35MiB / 15.49GiB",
+      "cpu": "0.05%"
+    },
+    {
+      "name": "n8n-sandbox-sandbox-api-1",
+      "memUsage": "8.703MiB / 15.49GiB",
+      "cpu": "0.00%"
+    },
+    {
+      "name": "searxng-core",
+      "memUsage": "88.06MiB / 15.49GiB",
+      "cpu": "0.00%"
+    },
+    {
+      "name": "searxng-valkey",
+      "memUsage": "3.957MiB / 15.49GiB",
+      "cpu": "0.18%"
+    },
+    {
+      "name": "n8n",
+      "memUsage": "426.4MiB / 15.49GiB",
+      "cpu": "0.10%"
+    }
+  ]
+}
