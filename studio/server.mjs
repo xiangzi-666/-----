@@ -1125,6 +1125,13 @@ function redactDirectorTask(body) {
     });
     return reply(redactDirectorTask(started.body), started.status);
   }
+  // ---- 导演任务列表：页面刷新后仍能重新打开最近任务（不靠前端内存） ----
+  if (method === 'GET' && path === '/api/director/tasks') {
+    const limit = Number(new URL(requestIn.url, 'http://localhost').searchParams.get('limit') ?? 10);
+    const listed = await directorApi('GET', '/api/director/tasks', { limit: Number.isFinite(limit) ? limit : 10 });
+    if (listed) return reply(listed.body, listed.status);
+  }
+
   // ---- 导演任务只读代理：状态/事件/结果/取消全部转发到导演服务，工作台不补造状态 ----
   if (/^\/api\/director\/tasks\/[a-z0-9-]+(?:\/(events|result|cancel))?$/.test(path)) {
     const proxied = await directorApi(method, path, payload);

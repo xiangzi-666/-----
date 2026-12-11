@@ -41,6 +41,11 @@ export async function directorView({ route, signal, rerender }) {
   const script = area('script', '', 8);
   const taskList = element('div', { class: 'table-list' });
   const tasks = [];
+  // 刷新页面后仍能看到最近的真实导演任务：列表来自导演服务，不靠前端内存，也不伪造状态。
+  const recent = await api('/api/director/tasks?limit=8').catch(() => null);
+  for (const task of recent?.tasks ?? []) {
+    if (task?.id && !tasks.some(item => item.id === task.id)) tasks.push({ id: task.id, title: task.title, state: task.state });
+  }
 
   wrap.append(card(
     element('h3', {}, '发起导演任务'),

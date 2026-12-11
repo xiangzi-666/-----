@@ -70,6 +70,12 @@ export async function directorApi(method, path, body) {
       });
       return { status: 202, body: { available: true, task: payload.task, lineage: payload.lineage ?? null } };
     }
+    // 任务列表：工作台刷新后要能重新打开历史导演任务（否则页面一刷新任务就消失）。
+    if (method === 'GET' && path === '/api/director/tasks') {
+      const limit = Number.isFinite(Number(body?.limit)) ? Number(body.limit) : 10;
+      const payload = await agentRequest(`/v1/tasks?limit=${encodeURIComponent(String(limit))}`);
+      return { status: 200, body: { available: true, tasks: payload.tasks ?? [], count: payload.count ?? 0 } };
+    }
     const taskMatch = /^\/api\/director\/tasks\/([a-z0-9-]+)(?:\/(result|events|review|rework|cancel))?$/.exec(path);
     if (taskMatch) {
       const [, taskId, action] = taskMatch;
