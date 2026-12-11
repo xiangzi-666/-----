@@ -1,0 +1,134 @@
+{
+  "schema": "t1-2-test-evidence/1",
+  "generatedAt": "2026-12-09T19:04:20.425Z",
+  "source": "e2e-result.json",
+  "command": "node studio/test/state.e2e.mjs --out docs/architecture-recovery/evidence/2026-12-09-p1-2",
+  "environment": {
+    "pipeline": "受控 fake pipeline（STUDIO_TEST_PIPELINE=fake）",
+    "note": "真实 HTTP 服务 + 真实 SQLite；阶段执行器为受控结果，不是真实动画生产",
+    "ok": true,
+    "steps": 14
+  },
+  "limitations": [
+    "E2E 阶段执行器为受控 fake pipeline，不是真实动画生产",
+    "生产库仅只读盘点与只读副本兼容测试，未写入生产库",
+    "C07 是生产库盘点前后计数核对，不是 HTTP 用例"
+  ],
+  "cases": [
+    {
+      "id": "C01-authority-meta",
+      "step": "读模型元数据与权威表可读取",
+      "assertions": [
+        "schemaVersion=state-read-model/1",
+        "enabled=true",
+        "testPipeline=true",
+        "人工终审权威包含 ops.sqlite"
+      ],
+      "observed": {
+        "schema": "state-read-model/1",
+        "entities": 10
+      }
+    },
+    {
+      "id": "C02-project-isolation",
+      "step": "建立两个独立项目与剧本",
+      "assertions": [
+        "两个项目均 201 创建",
+        "两个剧本分别归属各自项目",
+        "后续任务/版本不串项目"
+      ],
+      "observed": {
+        "projectA": "884758dd-b892-4769-aecf-5eea80aa8ee6",
+        "projectB": "c9cdfb35-b853-4840-857e-109a2337fc77"
+      }
+    },
+    {
+      "id": "C03-version-link",
+      "step": "版本/项目/审片队列均从统一读模型可见",
+      "assertions": [
+        "版本状态 needs_review",
+        "项目状态 needs_review",
+        "审片队列包含该任务",
+        "镜头数从 DSL 派生为 2"
+      ],
+      "observed": {
+        "project": "needs_review",
+        "version": "needs_review",
+        "queue": 1,
+        "shots": 2
+      }
+    },
+    {
+      "id": "C04-consistency-report",
+      "step": "一致性报告：项目/任务计数正确，无重复方案写入",
+      "assertions": [
+        "projects=2",
+        "jobs>=4",
+        "duplicate-plan-per-director-task=pass"
+      ],
+      "observed": {
+        "projects": 2,
+        "scripts": 2,
+        "plans": 3,
+        "jobs": 5,
+        "conflicts": 2
+      }
+    },
+    {
+      "id": "C05-history-readonly",
+      "step": "服务重启：queued 任务标记 interrupted，旧接口仍可读",
+      "assertions": [
+        "重启后旧任务可读",
+        "queued→interrupted 且业务状态 failed",
+        "旧 /api/jobs 仍返回 >=5 条"
+      ],
+      "observed": {
+        "state": "interrupted"
+      }
+    },
+    {
+      "id": "C06-legacy-toggle",
+      "step": "STUDIO_STATE_MODEL=legacy：状态接口 503，原 /api/jobs 正常",
+      "assertions": [
+        "/api/state/* 返回 503",
+        "旧 /api/jobs 正常返回 200",
+        "旧任务状态仍为 succeeded"
+      ],
+      "observed": {
+        "legacyStatus": 503
+      }
+    },
+    {
+      "id": "C07-production-counts",
+      "step": "生产库盘点前后计数一致",
+      "assertions": [
+        "projects=6",
+        "jobs=22",
+        "script_versions=8",
+        "plan_versions=6",
+        "前后计数完全相等"
+      ],
+      "observed": {
+        "before": {
+          "jobs": 22,
+          "projects": 6,
+          "script_versions": 8,
+          "plan_versions": 6,
+          "resources": 0,
+          "settings": 0,
+          "usage_log": 15
+        },
+        "after": {
+          "jobs": 22,
+          "projects": 6,
+          "script_versions": 8,
+          "plan_versions": 6,
+          "resources": 0,
+          "settings": 0,
+          "usage_log": 15
+        },
+        "equal": true
+      }
+    }
+  ]
+}

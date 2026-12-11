@@ -1,0 +1,17 @@
+{
+  "task_name": "DouyinStudio-HostServices",
+  "state": "Ready",
+  "execute": "C:\\Users\\10839\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe",
+  "arguments": "-NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"E:\\抖音流水线\\host\\stack-autostart.ps1\" -Root \"E:\\抖音流水线\"",
+  "working_directory": "E:\\抖音流水线\\host",
+  "user_id": "XIANGZI\\10839",
+  "delay": "PT1M30S",
+  "trigger_enabled": true,
+  "last_run_time": "2026-12-10T12:55:55+08:00",
+  "last_task_result": 0,
+  "next_run_time": null,
+  "backup_dir": "E:\\抖音流水线\\.studio-runtime\\backups\\autostart-20261210-125516",
+  "old_manager_archive": "E:\\抖音流水线\\.studio-runtime\\legacy-host-manager-20261210",
+  "actual_logoff_login_tested": false,
+  "manual_trigger_tested": true
+}

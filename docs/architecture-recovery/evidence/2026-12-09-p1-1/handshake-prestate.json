@@ -1,0 +1,15 @@
+﻿{
+    "at":  "2026-12-09T16:11:10.6182969Z",
+    "legacy_status":  "exited",
+    "legacy_started_at":  "2026-12-09T13:24:22.205851295Z",
+    "legacy_restart":  "no",
+    "validation_instance_status":  "running",
+    "validation_instance_started_at":  "2026-12-09T14:16:14.863836922Z",
+    "active_jobs":  0,
+    "pids":  {
+                 "director":  "29528",
+                 "model":  "28328",
+                 "renderer":  "28560",
+                 "ops":  "5716"
+             }
+}

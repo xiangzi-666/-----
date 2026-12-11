@@ -1,0 +1,96 @@
+{
+  "updatedAt": "2026-12-07T08:16:54.049Z",
+  "createdAt": "2026-12-07T08:16:54.030Z",
+  "id": "XNajE3moqjFK9H82",
+  "name": "DIR-CORE · 知识与决策中心接口 v0.1",
+  "description": null,
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "id": "27c68bed-b74b-4e63-959e-8c39574d175a",
+      "name": "接收核心读写请求",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "inputSource": "workflowInputs",
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "request",
+              "type": "object"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "f28335ee-a143-46a8-88b3-e86ce74dd683",
+      "name": "校验知识与决策请求",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const r=$json.request;\nconst collections=['director_rules','director_cases','engine_capabilities','asset_index','experiments','work_feedback','candidate_rules','task_runs'];\nif(!r||typeof r!=='object') throw new Error('缺少 request');\nif(!['read','write','propose','approve','rollback'].includes(r.operation)) throw new Error('operation 必须是 read/write/propose/approve/rollback');\nif(!collections.includes(r.collection)) throw new Error('不支持的 collection');\nif(!r.work_id||!r.request_id) throw new Error('需要 work_id 和 request_id');\nreturn {json:{status:'interface_ready',persistence:'not_connected',operation:r.operation,collection:r.collection,work_id:r.work_id,request_id:r.request_id,contract_version:'dir-core-v0.1',message:'共享知识与决策中心接口已校验；当前未配置持久化后端，未写入任何数据。'}};"
+      }
+    }
+  ],
+  "connections": {
+    "接收核心读写请求": {
+      "main": [
+        [
+          {
+            "node": "校验知识与决策请求",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": null,
+  "nodeGroups": [],
+  "pinData": {},
+  "versionId": "cd147aaa-8269-402f-bc3c-2d869f9420a0",
+  "activeVersionId": null,
+  "versionCounter": 2,
+  "triggerCount": 0,
+  "sourceWorkflowId": null,
+  "tags": [],
+  "shared": [
+    {
+      "updatedAt": "2026-12-07T08:16:54.032Z",
+      "createdAt": "2026-12-07T08:16:54.032Z",
+      "role": "workflow:owner",
+      "workflowId": "XNajE3moqjFK9H82",
+      "projectId": "Hw8XgrqcwO7O1Snw",
+      "project": {
+        "updatedAt": "2026-12-04T17:23:41.493Z",
+        "createdAt": "2026-12-04T17:16:28.821Z",
+        "id": "Hw8XgrqcwO7O1Snw",
+        "name": "x z <1083935442@qq.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "customTelemetryTags": [],
+        "creatorId": "7a02d32c-884e-48ea-9c9e-51d4c6325f31"
+      }
+    }
+  ],
+  "versionMetadata": {
+    "name": null,
+    "description": null
+  }
+}

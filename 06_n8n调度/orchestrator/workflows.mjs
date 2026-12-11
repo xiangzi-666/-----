@@ -578,14 +578,25 @@ async function w4_monitor(task) {
 async function w5_tech_gate(task) {
   const jobId = task.input?.job_id ?? task.stages?.prepare?.data?.job_id;
   if (!jobId) throw Object.assign(new Error('缺少作品任务编号'), { status: 400, code: 'JOB_REQUIRED' });
-  const qualityFile = join(config.runtime, 'jobs', jobId, 'quality.json');
-  if (!existsSync(qualityFile)) throw Object.assign(new Error('技术质检报告不存在'), { status: 422, code: 'QUALITY_MISSING' });
+  const jobDir = join(config.runtime, 'jobs', jobId);
+  // legacy quality.json 是 video-service 技术 QC；Studio 现行质量阶段写 quality-review.json（L1 + 语义）。
+  // 二者都代表“技术评审”，但前者只有 result.status，后者有 verdict.technical_pass。
+  const candidates = ['quality.json', 'quality-review.json'].map(name => join(jobDir, name));
+  const qualityFile = candidates.find(file => existsSync(file));
+  if (!qualityFile) throw Object.assign(new Error('技术质检报告不存在'), { status: 422, code: 'QUALITY_MISSING' });
   const report = JSON.parse(readFileSync(qualityFile, 'utf8'));
-  const verdict = report.result?.verdict ?? report.result?.status;
+  const overall = report.verdict?.result ?? report.result?.verdict ?? report.result?.status ?? null;
+  const technicalPass = report.verdict?.technical_pass ?? report.result?.technical_pass
+    ?? (report.result?.status === 'pass' || overall === 'pass');
+  const blocking = (report.hard_fail?.items ?? []).map(item => item.basis ?? String(item));
   const final = fileInfo(join(config.runtime, 'video', 'videos', `${jobId}.mp4`));
-  const record = artifact(task, 'tech-gate.json', { job_id: jobId, verdict, report, final });
-  if (verdict !== 'pass') return { status: 'failed', code: 'TECH_GATE_FAILED', message: `技术质检未通过：${verdict}`, artifacts: [record], data: { verdict, report } };
-  return { status: 'ok', data: { verdict, final, report }, artifacts: [record] };
+  const record = artifact(task, 'tech-gate.json', { job_id: jobId, overall_verdict: overall, technical_pass: technicalPass, blocking, report, final });
+  // 技术门只守“技术是否可过”：conditional_pass 表示技术可过、语义/艺术待人工，不能在此被误杀；
+  // fail / technical_pass=false / 硬失败项必须停在人工门之前。
+  if (technicalPass !== true || blocking.length) {
+    return { status: 'failed', code: 'TECH_GATE_FAILED', message: `技术质检未通过：${overall ?? 'unknown'}`, artifacts: [record], data: { overall_verdict: overall, technical_pass: technicalPass, blocking, report } };
+  }
+  return { status: 'ok', data: { overall_verdict: overall, technical_pass: true, blocking: [], final, report }, artifacts: [record] };
 }
 
 async function w5_ai_review(task) {

@@ -1,0 +1,440 @@
+{
+  "ir": "production-ir/1",
+  "ir_version": 1,
+  "project": {
+    "id": "probe-occlusion-depth",
+    "title": "探针：双角色遮挡换序 + 纵深 + 前景遮挡",
+    "fps": 30,
+    "canvas": {
+      "width": 320,
+      "height": 180
+    },
+    "frame_count": 150,
+    "duration_ms": 5000
+  },
+  "provenance": {
+    "source_kind": "manual",
+    "source": {
+      "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\ir\\specs\\probe-occlusion-depth.spec.json",
+      "sha256": "d58e7d25d4694b5552d5f6b92d9625de97e82f4ebd9a4501861edcb01c3e82ac"
+    },
+    "compiler": {
+      "name": "sprint01-ir-authoring",
+      "version": "1.0.0"
+    },
+    "warnings": []
+  },
+  "assets": [
+    {
+      "ref": "scene/platform_dusk@1",
+      "kind": "scene",
+      "version": 1,
+      "descriptor": {
+        "path": "E:\\AnimationLab\\assets\\descriptors\\scene\\platform_dusk@1.json",
+        "sha256": "151bdf4a98584cb71b03581618a6421007aea873fab65ea14ede5c59cd5caa3f"
+      },
+      "clip": {
+        "sheet_png": "res://assets/delivered/scene/platform_dusk/v1/platform_dusk_sheet.png",
+        "sheet_json": "res://assets/delivered/scene/platform_dusk/v1/platform_dusk_sheet.json"
+      }
+    },
+    {
+      "ref": "character/pilot_scout@1",
+      "kind": "character",
+      "version": 1,
+      "descriptor": {
+        "path": "E:\\AnimationLab\\assets\\descriptors\\character\\pilot_scout@1.json",
+        "sha256": "f61cc894f4a7536857d79cf352fd355b6298d0422db90645dc5243f14ce399b2"
+      }
+    },
+    {
+      "ref": "prop/fg_fence@1",
+      "kind": "prop",
+      "version": 1,
+      "descriptor": {
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\engine\\godot-asset-lab\\assets\\sprint01\\descriptors\\prop\\fg_fence@1.json",
+        "sha256": "5a5b8bf89e09d0a7034471f2b224b47f4bb0f5a6f891ab310183e9f94e236190"
+      },
+      "clip": {
+        "sheet_png": "res://assets/sprint01/prop/fg_fence/v1/fg_fence_sheet.png",
+        "sheet_json": "res://assets/sprint01/prop/fg_fence/v1/fg_fence_sheet.json"
+      }
+    }
+  ],
+  "scenes": [
+    {
+      "id": "platform-dusk",
+      "stage": {
+        "width": 320,
+        "height": 180
+      },
+      "ground_y": 139,
+      "walk_bounds": {
+        "left": 8,
+        "right": 306
+      },
+      "obstacles": [
+        {
+          "id": "crate",
+          "rect": [
+            56,
+            121,
+            82,
+            139
+          ],
+          "blocking": true
+        },
+        {
+          "id": "panel_box",
+          "rect": [
+            24,
+            109,
+            44,
+            139
+          ],
+          "blocking": true
+        },
+        {
+          "id": "lamp_post",
+          "rect": [
+            239,
+            46,
+            255,
+            139
+          ],
+          "blocking": true
+        }
+      ],
+      "backdrop": {
+        "color": "#151433",
+        "asset_ref": "scene/platform_dusk@1"
+      },
+      "actors": [
+        {
+          "id": "scout-a",
+          "asset_ref": "character/pilot_scout@1",
+          "position": {
+            "x": 130,
+            "y": 139
+          },
+          "facing": "right",
+          "initial_action": "idle",
+          "z_index": 1,
+          "foot_anchor": {
+            "x": 16,
+            "y": 31
+          }
+        },
+        {
+          "id": "scout-b",
+          "asset_ref": "character/pilot_scout@1",
+          "position": {
+            "x": 96,
+            "y": 139
+          },
+          "facing": "right",
+          "initial_action": "idle",
+          "z_index": 0,
+          "foot_anchor": {
+            "x": 16,
+            "y": 31
+          }
+        }
+      ],
+      "props": [
+        {
+          "id": "fence",
+          "asset_ref": "prop/fg_fence@1",
+          "position": {
+            "x": 160,
+            "y": 176
+          },
+          "facing": "right",
+          "initial_state": "idle",
+          "z_index": 30
+        }
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "id": "shot-01",
+      "scene_id": "platform-dusk",
+      "start_frame": 0,
+      "end_frame": 150,
+      "intent": "scout-b 穿越 scout-a（z_index 换序遮挡）→ 纵深走向镜头前景（motion.y）→ 被前景栅栏遮挡",
+      "camera": {
+        "cues": [
+          {
+            "id": "cam-fixed",
+            "start_frame": 0,
+            "duration_frames": 150,
+            "mode": "fixed",
+            "zoom": 1,
+            "position": {
+              "x": 160,
+              "y": 90
+            }
+          }
+        ]
+      },
+      "events": [
+        {
+          "id": "b-cross",
+          "kind": "move",
+          "subject": "scout-b",
+          "start_frame": 10,
+          "duration_frames": 100,
+          "end_frame": 110,
+          "source_ref": "probe-occlusion-depth.spec.json#events[b-cross]",
+          "from": {
+            "x": 96,
+            "y": 139
+          },
+          "to": {
+            "x": 200,
+            "y": 139
+          },
+          "facing": "right"
+        }
+      ],
+      "tracks": [
+        {
+          "subject": "scout-b",
+          "kind": "actor",
+          "channels": [
+            {
+              "channel": "motion.x",
+              "keys": [
+                {
+                  "frame": 0,
+                  "value": 96,
+                  "interp": "hold"
+                },
+                {
+                  "frame": 10,
+                  "value": 96,
+                  "interp": "linear"
+                },
+                {
+                  "frame": 110,
+                  "value": 200,
+                  "interp": "hold"
+                },
+                {
+                  "frame": 150,
+                  "value": 200,
+                  "interp": "hold"
+                }
+              ]
+            },
+            {
+              "channel": "motion.y",
+              "keys": [
+                {
+                  "frame": 0,
+                  "value": 139,
+                  "interp": "hold"
+                },
+                {
+                  "frame": 110,
+                  "value": 139,
+                  "interp": "linear"
+                },
+                {
+                  "frame": 140,
+                  "value": 166,
+                  "interp": "hold"
+                },
+                {
+                  "frame": 150,
+                  "value": 166,
+                  "interp": "hold"
+                }
+              ]
+            },
+            {
+              "channel": "action",
+              "keys": [
+                {
+                  "frame": 0,
+                  "value": "idle",
+                  "interp": "step"
+                },
+                {
+                  "frame": 10,
+                  "value": "walk",
+                  "interp": "step"
+                },
+                {
+                  "frame": 140,
+                  "value": "idle",
+                  "interp": "step"
+                },
+                {
+                  "frame": 150,
+                  "value": "idle",
+                  "interp": "step"
+                }
+              ]
+            },
+            {
+              "channel": "facing",
+              "keys": [
+                {
+                  "frame": 0,
+                  "value": "right",
+                  "interp": "step"
+                },
+                {
+                  "frame": 150,
+                  "value": "right",
+                  "interp": "step"
+                }
+              ]
+            },
+            {
+              "channel": "z_index",
+              "keys": [
+                {
+                  "frame": 0,
+                  "value": -1,
+                  "interp": "step"
+                },
+                {
+                  "frame": 55,
+                  "value": -1,
+                  "interp": "step"
+                },
+                {
+                  "frame": 56,
+                  "value": 2,
+                  "interp": "step"
+                },
+                {
+                  "frame": 150,
+                  "value": 2,
+                  "interp": "step"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "scout-a",
+          "kind": "actor",
+          "channels": [
+            {
+              "channel": "motion.x",
+              "keys": [
+                {
+                  "frame": 0,
+                  "value": 130,
+                  "interp": "hold"
+                },
+                {
+                  "frame": 150,
+                  "value": 130,
+                  "interp": "hold"
+                }
+              ]
+            },
+            {
+              "channel": "motion.y",
+              "keys": [
+                {
+                  "frame": 0,
+                  "value": 139,
+                  "interp": "hold"
+                },
+                {
+                  "frame": 150,
+                  "value": 139,
+                  "interp": "hold"
+                }
+              ]
+            },
+            {
+              "channel": "action",
+              "keys": [
+                {
+                  "frame": 0,
+                  "value": "idle",
+                  "interp": "step"
+                },
+                {
+                  "frame": 150,
+                  "value": "idle",
+                  "interp": "step"
+                }
+              ]
+            },
+            {
+              "channel": "facing",
+              "keys": [
+                {
+                  "frame": 0,
+                  "value": "right",
+                  "interp": "step"
+                },
+                {
+                  "frame": 150,
+                  "value": "right",
+                  "interp": "step"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "timeline": {
+    "shot_order": [
+      "shot-01"
+    ],
+    "total_frames": 150
+  },
+  "sync": [
+    {
+      "id": "sync-occlusion-swap",
+      "frame": 56,
+      "kind": "state",
+      "subjects": [
+        "scout-b"
+      ],
+      "note": "z_index 由 -1 步进到 2：重叠区间内遮挡关系换序（先 B 在 A 后，再 B 在 A 前）"
+    }
+  ],
+  "render": {
+    "renderer": "godot-2d",
+    "engine": {
+      "name": "godot",
+      "version": "4.7.2",
+      "binary": "E:\\AnimationLab\\tools\\Godot\\Godot_v4.7.2-stable_win64_console.exe",
+      "project_path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\engine\\godot-asset-lab"
+    },
+    "spec": {
+      "width": 320,
+      "height": 180,
+      "fps": 30,
+      "frame_range": {
+        "start": 0,
+        "end": 150
+      },
+      "pixel_format": "RGBA8",
+      "texture_filter": "nearest",
+      "scale_mode": "integer"
+    },
+    "output": {
+      "root": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\probe-occlusion-depth",
+      "format": "png",
+      "pattern": "frame%08d.png"
+    },
+    "determinism": {
+      "double_run": true,
+      "compare": "sha256"
+    },
+    "quality_profile": "quality-profile-pixel-animation-v1"
+  }
+}

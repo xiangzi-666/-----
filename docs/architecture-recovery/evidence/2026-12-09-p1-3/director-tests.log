@@ -1,0 +1,79 @@
+﻿== director build/test 2026-12-10T15:45:05.5385178+08:00 ==
+
+> animationlab-director-agent@0.1.0 build
+> tsc -p tsconfig.json
+
+build_exit=0
+✔ HTTP API: auth, submit, poll, result, events, idempotency (532.4709ms)
+✔ HTTP API: review approve completes a draft (392.7357ms)
+✔ budget: 24 calls are sent, the 25th is blocked and not counted (2.5781ms)
+✔ budget: concurrent reservations cannot exceed the call limit (0.5417ms)
+✔ budget: retries consume slots like real requests (0.3036ms)
+✔ budget: a resumed attempt is seeded from the task totals (0.2423ms)
+✔ budget: unknown usage never becomes zero tokens (0.5114ms)
+✔ budget: total-only provider usage is known, not zero (0.2432ms)
+✔ budget: one-sided usage is a lower bound, not complete (0.3203ms)
+✔ budget: token limit blocks the next request after exceeding it (1.0077ms)
+✔ budget: wall clock limit blocks before sending (5.4233ms)
+✔ golden fixture satisfies the frozen DirectorPlan schema (2.8611ms)
+✔ golden fixture satisfies the project conventions (1.3538ms)
+✔ schema rejects a missing reviewResponse (1.4288ms)
+✔ schema enforces numeric ranges (0.7567ms)
+✔ convention checker catches vocabulary and reference violations (0.9849ms)
+✔ executor telemetry: one real HTTP request produces one call record with provider usage (342.2552ms)
+✔ executor telemetry: response without usage is unknown, never zero (276.3728ms)
+✔ executor telemetry: 429 is a rate-limit error, not an unknown failure (221.5556ms)
+✔ executor telemetry: timeout is recorded as MODEL_TIMEOUT with a callId (335.7097ms)
+✔ executor telemetry: retry is counted as a separate request linked by retryOf (946.6651ms)
+✔ executor budget: 24 sent calls, 25th blocked, failed task still reports real usage (310.9919ms)
+✔ executor telemetry: cancellation is distinguishable from timeout (249.9388ms)
+✔ wall-clock timeout aborts a running mock task (299.2781ms)
+✔ cancel a running task reaches cancelled quickly (219.2329ms)
+✔ cancel a queued task does not start it (202.8487ms)
+✔ tool-call budget blocks the third call and fails the task (239.2691ms)
+✔ service restart marks an interrupted running task as failed, never success (257.8042ms)
+✔ idempotency key returns the same task (203.3112ms)
+✔ queue limit rejects extra queued work (90.9103ms)
+✔ mock lifecycle: draft -> revise -> approve with artifacts and tool audit (800.0685ms)
+✔ reject ends the task as failed with review_rejected (252.8049ms)
+✔ MCP stdio server exposes tools and writes only inside the run workspace (321.6962ms)
+✔ director prompt keeps the reasoning contract (24.5067ms)
+✔ knowledge digest covers every document without inlining them (11.8947ms)
+✔ revision prompt asks for the four-part response (0.3854ms)
+✔ classifyExecution separates real / simulated / test runs (2.6047ms)
+✔ a mock run writes provenance.json and classifies itself (445.5625ms)
+✔ parseReworkPatch accepts patch, partial shot and full plan shapes (3.4655ms)
+✔ parseReworkPatch rejects wrong target and unsupported fields (1.9652ms)
+✔ parseTargetShotId reads explicit and ordinal instructions (0.5749ms)
+✔ mergeReworkPatch only changes the target shot and keeps siblings byte-identical (2.0355ms)
+✔ mergeReworkPatch rejects a duration that is not an integer frame count (1.3924ms)
+✔ retime 8s -> 3s keeps press/signal semantics and shifts later shots (2.8467ms)
+✔ retime 8s -> 12s lengthens the walk and shifts later shots by +120 (0.5996ms)
+✔ retime refuses a shorten that cannot preserve the interaction (0.7669ms)
+✔ retime refuses non-integer frame durations with a locatable error (0.768ms)
+✔ old out-of-range cue [135,180) is detected as overlap/out-of-shot (0.6454ms)
+✔ context budget compacts an oversized conversation below the window (34.4584ms)
+✔ max token clamp never allows input + output to exceed the window (0.605ms)
+✔ rework is idempotent per content and conflicts on same key with different content (656.9452ms)
+✔ cancel releases the slot and a later task still runs (2306.7698ms)
+✔ usage: full provider payload is copied verbatim (2.169ms)
+✔ usage: missing payload is unknown, not zero (0.3208ms)
+✔ usage: partial payload is provider_partial (0.318ms)
+✔ errors: 429 / 401 / timeout / network / context / invalid JSON are distinguishable (1.1254ms)
+✔ call records: full identity is persisted and null tokens stay null (13.1552ms)
+✔ call records: replaying the same callId does not double count (20.8768ms)
+✔ call records: blocked calls are recorded but excluded from sent totals (14.666ms)
+✔ knowledge and asset search return grounded results (127.4553ms)
+✔ write_artifact enforces path whitelist and traversal protection (79.5838ms)
+✔ tool budget denies calls beyond the limit (99.0132ms)
+✔ unknown tool is denied, not executed (46.715ms)
+✔ dsl_validate uses the existing read-only validator (342.7295ms)
+ℹ tests 64
+ℹ suites 0
+ℹ pass 64
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3467.001
+test_exit=0

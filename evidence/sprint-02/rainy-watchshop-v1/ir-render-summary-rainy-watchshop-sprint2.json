@@ -1,0 +1,36 @@
+{
+  "ir": "E:\\抖音流水线\\.worktrees\\sprint-02-production\\.tmp\\plan-rainy-watchshop\\20261210102043-46c720b9\\ir.json",
+  "ir_sha256": "6e56f0a4cc9c783da571619e4070fb20f15f007a2bb75cff1b114d610b2f9fc6",
+  "project_id": "rainy-watchshop-sprint2",
+  "render_task_id": "rainy-watchshop-sprint2-S01-6e56f0a4cc9c",
+  "run_root": "E:\\抖音流水线\\.worktrees\\sprint-02-production\\.tmp\\render-rainy-watchshop",
+  "total_frames": 270,
+  "resolution": [
+    320,
+    180
+  ],
+  "fps": 30,
+  "runs": [
+    {
+      "run_id": "run-a",
+      "frames_dir": "E:\\抖音流水线\\.worktrees\\sprint-02-production\\.tmp\\render-rainy-watchshop\\run-a\\frames",
+      "manifest": "E:\\抖音流水线\\.worktrees\\sprint-02-production\\.tmp\\render-rainy-watchshop\\run-a\\render-manifest.json",
+      "root_sha256": "e5280b50cb0c02474c88c1875701103edcf8b0ed28c50aa13b642a5a2f71814f",
+      "verify": "E:\\抖音流水线\\.worktrees\\sprint-02-production\\.tmp\\render-rainy-watchshop\\run-a\\verify.json",
+      "exit_code": 0,
+      "duration_ms": 2170
+    },
+    {
+      "run_id": "run-b",
+      "frames_dir": "E:\\抖音流水线\\.worktrees\\sprint-02-production\\.tmp\\render-rainy-watchshop\\run-b\\frames",
+      "manifest": "E:\\抖音流水线\\.worktrees\\sprint-02-production\\.tmp\\render-rainy-watchshop\\run-b\\render-manifest.json",
+      "root_sha256": "e5280b50cb0c02474c88c1875701103edcf8b0ed28c50aa13b642a5a2f71814f",
+      "verify": "E:\\抖音流水线\\.worktrees\\sprint-02-production\\.tmp\\render-rainy-watchshop\\run-b\\verify.json",
+      "exit_code": 0,
+      "duration_ms": 2448
+    }
+  ],
+  "compare_report": "E:\\抖音流水线\\.worktrees\\sprint-02-production\\.tmp\\render-rainy-watchshop\\compare_report.json",
+  "determinism_verdict": "identical",
+  "identical_frames": 270
+}

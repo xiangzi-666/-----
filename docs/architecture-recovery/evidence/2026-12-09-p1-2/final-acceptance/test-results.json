@@ -1,0 +1,66 @@
+{
+  "generatedAt": "2026-12-10T05:16:22.885Z",
+  "fakePipeline": true,
+  "state_unit": {
+    "tests": 25,
+    "pass": 25,
+    "fail": 0,
+    "log": "state-unit.log"
+  },
+  "state_http_e2e": {
+    "steps": 14,
+    "ok": true,
+    "failed": 0,
+    "result": "state-e2e/e2e-result.json"
+  },
+  "consistency_e2e": {
+    "steps": 17,
+    "ok": true,
+    "failed": 0,
+    "result": "state-consistency-e2e/consistency-e2e-result.json"
+  },
+  "legacy_read": {
+    "steps": 4,
+    "ok": true,
+    "log": "legacy-read.log"
+  },
+  "stack_node": {
+    "tests": 105,
+    "pass": 105,
+    "fail": 0,
+    "log": "stack-test.log"
+  },
+  "python": {
+    "tests": 6,
+    "pass": 6,
+    "fail": 0,
+    "log": "stack-test.log"
+  },
+  "stack_negative": {
+    "checks": 11,
+    "failed": 0,
+    "log": "stack-negative.log"
+  },
+  "launcher_secret": {
+    "checks": 8,
+    "failed": 0,
+    "log": "launcher-secret.log"
+  },
+  "n8n_workflows": {
+    "count": 19,
+    "failures": 0,
+    "result": "n8n-workflow-export.json"
+  },
+  "doctor": {
+    "exit": 0,
+    "result": "doctor.json"
+  },
+  "validate_tasks_strict_docs": "pass (在 tasks.json 更新后复跑)",
+  "totals": {
+    "node": 165,
+    "python": 6,
+    "httpIntegration": 31,
+    "negative": 11,
+    "secret": 8
+  }
+}

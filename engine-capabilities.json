@@ -1,0 +1,234 @@
+{
+  "schema": "engine-capabilities/2",
+  "contractVersion": "2.0.0",
+  "status": "confirmed",
+  "source": {
+    "kind": "engine-manifest",
+    "generatedAt": "2026-12-10",
+    "generatedBy": "Sprint-2 集成（证据：evidence/sprint-01/*、evidence/sprint-02/last-letter-v1）"
+  },
+  "notes": [
+    "状态口径：verified=有真实 Godot 渲染 + 逐像素重建/双跑 SHA256 证据；limited=可表达但有明确限制；unverified=引擎可能支持但本轮没有证据，不得当已授权能力使用；unsupported=当前不可用，禁止写进剧本。",
+    "本文件同时是导演框架 engine-capabilities/0 的输入：顶层 canvas/walkSpeedPxPerFrame/characterActions/cameraActions/propStateFields/actorFacingSetState/unsupported/draftFields 字段保持 v0 兼容。",
+    "证据优先级：render-manifest + verify.json + 双跑 identical > 单次渲染 > 代码阅读。没有证据的 zoom=3/4 已从 verified 降级为 unverified。"
+  ],
+  "canvas": {
+    "width": 320,
+    "height": 180,
+    "fps": 30,
+    "groundY": 139
+  },
+  "walkSpeedPxPerFrame": 1,
+  "eventTypes": ["move", "interact", "set_state"],
+  "cameraActions": ["fixed", "pan", "follow", "close_up"],
+  "interactionKinds": ["press", "pull"],
+  "characterActions": [],
+  "actorStateFields": ["action", "facing"],
+  "propStateFields": ["signal", "state"],
+  "actorFacingSetState": false,
+  "camera": {
+    "close_up": {
+      "zoom": {
+        "verified": [1, 2],
+        "unverified": [3, 4],
+        "note": "全片与探针只出现 zoom=1/2；zoom=3 在导演方报告中有 103 帧逐像素不一致，禁止生产使用。"
+      }
+    }
+  },
+  "draftFields": [],
+  "unsupported": [
+    "headless-render",
+    "prop-handheld-attachment",
+    "actor-actor-contact",
+    "facial-expression",
+    "transition-not-cut",
+    "camera-rotation",
+    "non-30-fps",
+    "canvas-other-resolution",
+    "set-state-facing",
+    "audio-render-in-godot",
+    "subtitle-render-in-godot",
+    "dynamic-obstacle",
+    "pathfinding",
+    "physics",
+    "3d"
+  ],
+  "defaults": {
+    "propMount": "ground",
+    "propMounts": ["ground", "hand"],
+    "handMountMaxAboveGroundPx": 48,
+    "contactHandTolerancePx": 1.0,
+    "outputCanvas": { "width": 1920, "height": 1080, "integerScale": 6, "scaleMode": "nearest" }
+  },
+  "capabilities": [
+    {
+      "id": "canvas.landscape-16x9",
+      "status": "verified",
+      "params": { "width": 320, "height": 180, "fps": 30 },
+      "ranges": { "verified_upscale": [6], "unverified_upscale": [2, 3, 4] },
+      "limits": ["逻辑画布锁死 320x180（ir_model.gd 硬校验）", "交付 1920x1080 只验证了 ×6 最近邻；其他整数倍未做像素验收"],
+      "ir": "project.canvas {width:320,height:180}, project.fps=30",
+      "evidence": ["evidence/sprint-01/last-letter-film-1080p.mp4", "evidence/sprint-02/last-letter-v1/render-manifest.json"]
+    },
+    {
+      "id": "scene.multi-scene-switch",
+      "status": "verified",
+      "params": { "switch": "镜头边界硬切" },
+      "limits": ["场景切换只能发生在镜头边界，无转场特效"],
+      "ir": "scenes[] + shots[].scene_id",
+      "evidence": ["evidence/sprint-01/probe-shots-scenes/run-a/verify.json"]
+    },
+    {
+      "id": "scene.spatial-position",
+      "status": "verified",
+      "params": { "ground_y": 139, "walk_bounds": { "left": 8, "right": 286 }, "obstacles": "rect+blocking" },
+      "limits": ["越界/撞阻挡只记录 bound_violations；剧本必须保证路径合法"],
+      "ir": "scenes[].{ground_y, walk_bounds, obstacles[]}",
+      "evidence": ["evidence/sprint-01/last-letter-film/run-a/verify.json", "evidence/sprint-02/last-letter-v1/verify.json"]
+    },
+    {
+      "id": "actor.multi-actor",
+      "status": "verified",
+      "params": { "actors_per_scene": ">=1" },
+      "limits": ["跨镜头同一逻辑角色是不同实例，状态不自动延续"],
+      "ir": "scenes[].actors[]",
+      "evidence": ["evidence/sprint-01/last-letter-film/run-a/verify.json"]
+    },
+    {
+      "id": "actor.independent-motion",
+      "status": "verified",
+      "params": { "channels": ["motion.x", "motion.y"] },
+      "limits": ["move 事件必须落在地面线；纵深位移用 motion.y 轨道"],
+      "ir": "shots[].tracks[].channels[motion.x/motion.y]",
+      "evidence": ["evidence/sprint-01/last-letter-film/run-a/verify.json"]
+    },
+    {
+      "id": "actor.action-switching",
+      "status": "verified",
+      "params": { "action_channel": "step keys", "actions": "descriptor.actions[]" },
+      "limits": ["动作时长按整数帧；切换在 key 帧，无混合"],
+      "ir": "shots[].tracks[].channels[action]",
+      "evidence": ["evidence/sprint-02/last-letter-v1/verify.json"]
+    },
+    {
+      "id": "actor.facing",
+      "status": "verified",
+      "params": { "values": ["left", "right"], "mirror": "flip_h 像素精确镜像" },
+      "limits": ["只有左右两向；set_state{facing} 不支持，转身必须换动作/机位"],
+      "ir": "tracks[facing] + actors[].facing",
+      "evidence": ["evidence/sprint-02/last-letter-v1/verify.json"]
+    },
+    {
+      "id": "actor.depth-motion",
+      "status": "limited",
+      "limits": ["纵深主体 foot_err>0 需 sprint 校验分支放行；无 y 排序自动遮挡"],
+      "ir": "motion.y + z_index",
+      "evidence": ["evidence/sprint-01/probe-occlusion-depth/run-a/verify.json"]
+    },
+    {
+      "id": "occlusion.z-index-track",
+      "status": "verified",
+      "params": { "channel": "z_index", "range": [-64, 64] },
+      "limits": ["sprint 引擎补丁；step 突变，无平滑"],
+      "ir": "tracks[z_index] 或实例 z_index",
+      "evidence": ["evidence/sprint-01/probe-occlusion-depth/run-a/runtime_trace.jsonl"]
+    },
+    {
+      "id": "camera.fixed",
+      "status": "verified",
+      "params": { "mode": "fixed", "zoom": 1 },
+      "limits": ["zoom 必须整数；非整数破坏像素对齐"],
+      "ir": "camera.cues[] {mode:'fixed'}",
+      "evidence": ["evidence/sprint-02/last-letter-v1/verify.json"]
+    },
+    {
+      "id": "camera.follow",
+      "status": "verified",
+      "params": { "mode": "follow", "zoom": 2 },
+      "limits": ["跟随目标必须是当前场景 actor"],
+      "ir": "camera.cues[] {mode:'follow'}",
+      "evidence": ["evidence/sprint-01/last-letter-film/run-a/verify.json"]
+    },
+    {
+      "id": "camera.pan",
+      "status": "verified",
+      "params": { "mode": "pan" },
+      "limits": ["线性插值 roundi，逐帧可复现"],
+      "ir": "camera.cues[] {mode:'pan'}",
+      "evidence": ["evidence/sprint-01/probe-shots-scenes/run-a/verify.json"]
+    },
+    {
+      "id": "camera.close_up",
+      "status": "limited",
+      "params": { "mode": "close_up", "zoom": 2 },
+      "limits": ["只授权 zoom 1/2；zoom 3/4 无通过证据（zoom=3 有 103 帧不一致报告）"],
+      "ir": "camera.cues[] {mode:'close_up', zoom}",
+      "evidence": ["evidence/sprint-01/last-letter-film/run-a/verify.json", "evidence/sprint-02/last-letter-v1/verify.json"]
+    },
+    {
+      "id": "camera.cut",
+      "status": "verified",
+      "limits": ["只允许硬切；无淡入淡出/叠化"],
+      "ir": "transition_map: cut",
+      "evidence": ["evidence/sprint-01/last-letter-film-1080p.mp4"]
+    },
+    {
+      "id": "prop.place-and-state",
+      "status": "verified",
+      "params": { "states": "descriptor.prop.states[]", "fields": ["signal", "state"] },
+      "limits": ["状态可视化只有 tint/下沉偏移；无独立状态帧美术"],
+      "ir": "props[] + tracks[state.state|state.signal]",
+      "evidence": ["evidence/sprint-02/last-letter-v1/verify.json (idle→in_hand 43px 可见变化)"]
+    },
+    {
+      "id": "prop.hand-mount-static",
+      "status": "limited",
+      "params": { "mount": "hand", "maxAboveGroundPx": 48 },
+      "limits": [
+        "只做静态抬到演员手部高度的视觉对位，不做骨骼/手持挂接；角色移动时道具不会跟手",
+        "编译期要求 mount=hand 且 y 在地面上方 0..48px；默认 ground 仍强制贴地",
+        "手持/传递系统仍 unsupported"
+      ],
+      "ir": "binding.prop_map[].{mount:'hand', position.y}",
+      "evidence": ["evidence/sprint-02/last-letter-v1/binding.json", "evidence/sprint-02/last-letter-v1/verify.json (contact err 0.542px)"]
+    },
+    {
+      "id": "prop.interact-event",
+      "status": "verified",
+      "params": { "kind": "interact", "contact_frame": "start+action.contact_frame" },
+      "ranges": { "hand_error_verified": "<=1px（本轮 0.542px，正片 0.354px）" },
+      "limits": [
+        "交互动作必须在 descriptor.contact_points 声明 hand:<action>",
+        "当前有实测的接触点：pilot_scout.press_stand、postman_eli.deliver",
+        "朝左角色接触点按 facing 水平镜像；校验器与编译器必须同口径"
+      ],
+      "ir": "events[].interact{prop,point,action_id,contact_frame,stand_x,point_world}",
+      "evidence": ["evidence/sprint-02/last-letter-v1/verify.json"]
+    },
+    {
+      "id": "event.timeline-anchors",
+      "status": "verified",
+      "params": { "frame_unit": "30fps 整数帧", "semantics": "[start,end)" },
+      "limits": ["事件必须在所属镜头区间内"],
+      "ir": "shots[].events[] + sync[]",
+      "evidence": ["evidence/sprint-02/last-letter-v1/compile-report.json"]
+    },
+    {
+      "id": "timeline.determinism",
+      "status": "verified",
+      "params": { "double_run": true, "compare": "sha256 per frame" },
+      "ranges": { "identical": "360/360（Sprint-2 院落版）+ 450/450 + 240/240 + 150/150" },
+      "limits": ["必须窗口渲染；headless 崩溃", "MovieWriter 的 frame.wav 需清理"],
+      "ir": "render.determinism",
+      "evidence": ["evidence/sprint-02/last-letter-v1/ir-render-summary-last-letter-sprint2.json"]
+    },
+    {
+      "id": "asset.catalog",
+      "status": "verified",
+      "params": { "catalog": "projects/godot-asset-lab/assets/delivered/catalog.json", "index": "dsl-compiler/build/asset-index.i2.json" },
+      "ranges": { "catalog_total": 28, "production_usable": 12 },
+      "limits": ["交付目录版本号与 registry 内容不一致（v1 目录/ v2 哈希）已记录，未在本轮改资产本体"],
+      "evidence": ["tools/sprint02/sync-delivered-catalog.mjs", "evidence/sprint-02/asset-catalog-sync.json"]
+    }
+  ]
+}

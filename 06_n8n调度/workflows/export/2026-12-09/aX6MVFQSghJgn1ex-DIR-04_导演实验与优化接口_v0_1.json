@@ -1,0 +1,96 @@
+{
+  "updatedAt": "2026-12-07T08:20:21.708Z",
+  "createdAt": "2026-12-07T08:20:21.661Z",
+  "id": "aX6MVFQSghJgn1ex",
+  "name": "DIR-04 · 导演实验与优化接口 v0.1",
+  "description": null,
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "id": "4c99c753-b249-4f25-a55c-a227e7de11ef",
+      "name": "接收导演实验任务",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "inputSource": "workflowInputs",
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "request",
+              "type": "object"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "b671cf48-4902-47e2-b1db-505b377acf4e",
+      "name": "校验规则实验任务",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const r=$json.request;\nif(!r||!r.work_id||!r.request_id||!r.candidate_rule||!r.hypothesis) throw new Error('需要 work_id、request_id、candidate_rule 和 hypothesis');\nreturn {json:{status:'not_connected',work_id:r.work_id,request_id:r.request_id,hypothesis:r.hypothesis,candidate_rule:r.candidate_rule,controls:['script','assets','engine_version','review_criteria'],gates:['technical_check','multimodal_blind_review','human_blind_review','migration_validation'],authorization_required:true,rollback_supported:true,message:'实验接口已建立；Godot A/B 渲染、盲评和规则持久化尚未接入。'}};"
+      }
+    }
+  ],
+  "connections": {
+    "接收导演实验任务": {
+      "main": [
+        [
+          {
+            "node": "校验规则实验任务",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": null,
+  "nodeGroups": [],
+  "pinData": {},
+  "versionId": "1a66c4ae-67da-4202-83e7-59705bfe45f2",
+  "activeVersionId": null,
+  "versionCounter": 2,
+  "triggerCount": 0,
+  "sourceWorkflowId": null,
+  "tags": [],
+  "shared": [
+    {
+      "updatedAt": "2026-12-07T08:20:21.663Z",
+      "createdAt": "2026-12-07T08:20:21.663Z",
+      "role": "workflow:owner",
+      "workflowId": "aX6MVFQSghJgn1ex",
+      "projectId": "Hw8XgrqcwO7O1Snw",
+      "project": {
+        "updatedAt": "2026-12-04T17:23:41.493Z",
+        "createdAt": "2026-12-04T17:16:28.821Z",
+        "id": "Hw8XgrqcwO7O1Snw",
+        "name": "x z <1083935442@qq.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "customTelemetryTags": [],
+        "creatorId": "7a02d32c-884e-48ea-9c9e-51d4c6325f31"
+      }
+    }
+  ],
+  "versionMetadata": {
+    "name": null,
+    "description": null
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "schema": "director-timeline/1",
+  "contractVersion": "0.1.0-draft",
+  "status": "draft",
+  "fps": 30,
+  "totalFrames": 360,
+  "shots": [
+    {
+      "shotId": "S01",
+      "sceneId": "SC1",
+      "startFrame": 0,
+      "durationFrames": 156
+    },
+    {
+      "shotId": "S02",
+      "sceneId": "SC1",
+      "startFrame": 156,
+      "durationFrames": 101
+    },
+    {
+      "shotId": "S03",
+      "sceneId": "SC1",
+      "startFrame": 257,
+      "durationFrames": 103
+    }
+  ],
+  "origin": {
+    "stage": "timeline",
+    "origin": "program",
+    "producedAt": "2026-12-10T10:12:40.194Z",
+    "inputSha256": null,
+    "notes": [
+      "镜头按 durationSeconds 累加为绝对帧；镜头之间零间隙"
+    ]
+  }
+}

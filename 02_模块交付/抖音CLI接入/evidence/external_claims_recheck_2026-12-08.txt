@@ -1,0 +1,156 @@
+# 外部 37 命令说法复核 2026-12-08 13:33:05 +0800
+
+## 版本接口
+{"data":{"latest_version":"1.0.12"},"err_msg":"","err_no":0,"log_id":"20261208133306A1DDD2ADD7A6CC80FFD6"}
+## 本地版本
+douyin-open-cli version 1.0.12
+
+## 根帮助
+Douyin OpenAPI command line
+
+Usage:
+  douyin-open-cli [flags]
+  douyin-open-cli [command]
+
+Available Commands:
+  auth        登录、授权状态与退出
+  help        Help about any command
+  self        检查版本更新与升级
+  user        查询收藏作品
+  video       查询作品与文本
+
+Flags:
+  -h, --help      help for douyin-open-cli
+  -v, --version   version for douyin-open-cli
+
+Use "douyin-open-cli [command] --help" for more information about a command.
+
+## video 子命令
+查询作品与文本
+
+Usage:
+  douyin-open-cli video [flags]
+  douyin-open-cli video [command]
+
+Available Commands:
+  list        List published videos
+  parse       Get video text
+  text        Get video text
+
+Flags:
+  -h, --help   help for video
+
+Use "douyin-open-cli video [command] --help" for more information about a command.
+
+## user 子命令
+查询收藏作品
+
+Usage:
+  douyin-open-cli user [flags]
+  douyin-open-cli user [command]
+
+Available Commands:
+  favorites   List user favorites
+
+Flags:
+  -h, --help   help for user
+
+Use "douyin-open-cli user [command] --help" for more information about a command.
+
+## auth 子命令
+登录、授权状态与退出
+
+Usage:
+  douyin-open-cli auth [flags]
+  douyin-open-cli auth [command]
+
+Available Commands:
+  login       Authorization login
+  logout      Authorization logout
+  status      Authorization status
+
+Flags:
+  -h, --help   help for auth
+
+Use "douyin-open-cli auth [command] --help" for more information about a command.
+
+## self 子命令
+检查版本更新与升级
+
+Usage:
+  douyin-open-cli self [flags]
+  douyin-open-cli self [command]
+
+Available Commands:
+  update      Check for updates or install the latest version
+
+Flags:
+  -h, --help   help for self
+
+Use "douyin-open-cli self [command] --help" for more information about a command.
+
+## 尝试 search -h
+{"ok":false,"error":{"code":"INVALID_ARGUMENT","message":"unknown command \"search\" for \"douyin-open-cli\"","retryable":false},"meta":{"schema_version":"1"}}
+
+## 尝试 comment -h
+{"ok":false,"error":{"code":"INVALID_ARGUMENT","message":"unknown command \"comment\" for \"douyin-open-cli\"","retryable":false},"meta":{"schema_version":"1"}}
+
+## 尝试 history -h
+{"ok":false,"error":{"code":"INVALID_ARGUMENT","message":"unknown command \"history\" for \"douyin-open-cli\"","retryable":false},"meta":{"schema_version":"1"}}
+
+## 尝试 avatar -h
+{"ok":false,"error":{"code":"INVALID_ARGUMENT","message":"unknown command \"avatar\" for \"douyin-open-cli\"","retryable":false},"meta":{"schema_version":"1"}}
+
+## 尝试 high-code-avatar -h
+{"ok":false,"error":{"code":"INVALID_ARGUMENT","message":"unknown command \"high-code-avatar\" for \"douyin-open-cli\"","retryable":false},"meta":{"schema_version":"1"}}
+
+## 尝试 video upload -h
+查询作品与文本
+
+Usage:
+  douyin-open-cli video [flags]
+  douyin-open-cli video [command]
+
+Available Commands:
+  list        List published videos
+  parse       Get video text
+  text        Get video text
+
+Flags:
+  -h, --help   help for video
+
+Use "douyin-open-cli video [command] --help" for more information about a command.
+
+## 尝试 video publish -h
+查询作品与文本
+
+Usage:
+  douyin-open-cli video [flags]
+  douyin-open-cli video [command]
+
+Available Commands:
+  list        List published videos
+  parse       Get video text
+  text        Get video text
+
+Flags:
+  -h, --help   help for video
+
+Use "douyin-open-cli video [command] --help" for more information about a command.
+
+## 尝试 video get -h
+查询作品与文本
+
+Usage:
+  douyin-open-cli video [flags]
+  douyin-open-cli video [command]
+
+Available Commands:
+  list        List published videos
+  parse       Get video text
+  text        Get video text
+
+Flags:
+  -h, --help   help for video
+
+Use "douyin-open-cli video [command] --help" for more information about a command.

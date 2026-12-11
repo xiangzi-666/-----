@@ -1,0 +1,12 @@
+$ node docs/architecture-recovery/verify/validate-tasks.mjs
+# 任务计划校验 2026-12-09T13:14:33.965Z
+任务 26 / 门禁 2 / 共享文件 45 / 握手 1 / 豁免 2（基线 e9e8000）
+
+结论：通过（0 error）
+exit=0
+$ node docs/architecture-recovery/verify/validate-tasks.mjs --strict-docs
+# 任务计划校验 2026-12-09T13:14:34.057Z
+任务 26 / 门禁 2 / 共享文件 45 / 握手 1 / 豁免 2（基线 e9e8000）
+
+结论：通过（0 error）
+exit=0

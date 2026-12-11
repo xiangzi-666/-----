@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 // 轻量音效与环境底噪全部由本文件按固定参数合成，属项目原创资产。
@@ -110,6 +110,48 @@ export function ambience(duration, gaps = [], seed = SEED + 17) {
   return scale(samples, 0.12);
 }
 
+/**
+ * 音乐床（原创合成）：慢速分解和弦（C-G-Am-F），正弦+轻泛音，按片长生成。
+ * gaps 内线性归零（与 ambience 相同的 0.12s 缓坡），人声轨保持独立音量不被压过。
+ */
+export function musicBed(duration, gaps = [], seed = SEED + 29) {
+  const samples = seconds(duration);
+  const random = noise(seed);
+  // C3 大调进行：C (C3 E3 G3) → G (G2 B2 D3) → Am (A2 C3 E3) → F (F2 A2 C3)，每和弦 4s。
+  const chords = [
+    [130.81, 164.81, 196.00],
+    [98.00, 123.47, 146.83],
+    [110.00, 130.81, 164.81],
+    [87.31, 110.00, 130.81],
+  ];
+  const chordLength = 4;
+  const ramp = 0.12;
+  for (let index = 0; index < samples.length; index += 1) {
+    const t = index / RATE;
+    const chord = chords[Math.floor(t / chordLength) % chords.length];
+    const beat = (t % chordLength) / chordLength;
+    let value = 0;
+    for (const [frequency, weight] of chord.map((f, i) => [f, [1, 0.8, 0.65][i]])) {
+      // 分解琶音：每个音在和弦内错峰起音，柔和的攻击-衰减。
+      const notePhase = (beat * 3 + chord.indexOf(frequency) * 0.33) % 1;
+      const attack = Math.min(1, notePhase / 0.08);
+      const decay = Math.exp(-notePhase * 2.2);
+      value += Math.sin(2 * Math.PI * frequency * t) * attack * decay * weight * 0.5;
+    }
+    // 轻微随机呼吸感，避免机械感。
+    value += random() * 0.004;
+    let gain = 1;
+    for (const gap of gaps) {
+      if (t <= gap.start - ramp || t >= gap.end + ramp) continue;
+      if (t < gap.start) gain = Math.min(gain, (gap.start - t) / ramp);
+      else if (t > gap.end) gain = Math.min(gain, (t - gap.end) / ramp);
+      else gain = 0;
+    }
+    samples[index] = value * gain;
+  }
+  return scale(samples, 0.10);
+}
+
 export function wav(samples, rate = RATE) {
   const header = Buffer.alloc(44);
   header.write('RIFF', 0); header.writeUInt32LE(36 + samples.length * 2, 4); header.write('WAVEfmt ', 8);
@@ -159,7 +201,112 @@ export async function ensureAudioAssets({ directory, duration, gaps = [] }) {
     rate: RATE, channels: 1, duration: Number((bedSamples.length / RATE).toFixed(3)),
     source: `${SOURCE}#ambience`, license: LICENSE, purpose: '黄昏检修平台环境底噪（原创合成）',
     designSilence: gaps };
+  const bgmSamples = musicBed(duration, gaps);
+  const bgmName = `bgm-${duration.toFixed(2)}-${gaps.map(gap => `${gap.start.toFixed(2)}_${gap.end.toFixed(2)}`).join('_') || 'solid'}.wav`;
+  const bgmBuffer = wav(bgmSamples);
+  const bgmPath = `audio/sfx/${bgmName}`;
+  const existingBgm = await readFile(join(directory, bgmPath)).then(data => hash(data), () => null);
+  if (existingBgm !== hash(bgmBuffer)) await writeFile(join(folder, bgmName), bgmBuffer);
+  entries['bgm/letter-winter'] = { id: 'bgm/letter-winter', path: bgmPath, sha256: hash(bgmBuffer),
+    rate: RATE, channels: 1, duration: Number((bgmSamples.length / RATE).toFixed(3)),
+    source: `${SOURCE}#bgm`, license: LICENSE, purpose: '冬季信件音乐床（原创合成，C-G-Am-F 慢琶音）',
+    designSilence: gaps };
   const index = { schema: 'audio-index/1', generator: SOURCE, seed: SEED, rate: RATE, entries };
   await writeFile(join(directory, 'audio', 'audio-index.json'), JSON.stringify(index, null, 2));
   return entries;
+}
+
+
+const ALLOWED_LOCAL_EXT = new Set(['.wav', '.mp3', '.ogg', '.flac', '.m4a']);
+
+/**
+ * 列出本地合法音频资源（内置原创合成 + <directory>/audio/library 下的本地合法音频）。
+ */
+export async function listLocalAudioLibrary(directory) {
+  const items = [
+    ...Object.entries(KINDS).map(([id, spec]) => ({
+      id, kind: 'sfx', path: `audio/sfx/${spec.file}`, source: SOURCE, license: LICENSE, purpose: spec.purpose, builtin: true,
+    })),
+    { id: 'ambience/platform-dusk', kind: 'ambience', path: 'audio/sfx/ambience.wav', source: `${SOURCE}#ambience`, license: LICENSE, purpose: '黄昏检修平台环境底噪（原创合成）', builtin: true },
+    { id: 'bgm/letter-winter', kind: 'bgm', path: 'audio/sfx/bgm.wav', source: `${SOURCE}#bgm`, license: LICENSE, purpose: '冬季信件音乐床（原创合成，C-G-Am-F 慢琶音）', builtin: true },
+  ];
+  const libDir = join(directory, 'audio', 'library');
+  try {
+    const entries = await readdir(libDir, { withFileTypes: true });
+    for (const entry of entries) {
+      if (!entry.isFile()) continue;
+      const dot = entry.name.lastIndexOf('.');
+      const ext = dot >= 0 ? entry.name.slice(dot).toLowerCase() : '';
+      if (!ALLOWED_LOCAL_EXT.has(ext)) continue;
+      const relPath = `audio/library/${entry.name}`;
+      const info = await stat(join(libDir, entry.name));
+      items.push({
+        id: `local/${entry.name}`,
+        kind: entry.name.toLowerCase().includes('bgm') ? 'bgm' : entry.name.toLowerCase().includes('amb') ? 'ambience' : 'sfx',
+        path: relPath,
+        bytes: info.size,
+        source: 'local-library',
+        license: '用户本地合法音频资源',
+        purpose: entry.name,
+        builtin: false,
+      });
+    }
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+  }
+  return items;
+}
+
+/**
+ * 解析并校验本地合法音频资源（禁止路径穿越）。
+ */
+export async function resolveLocalAudioAsset(directory, ref, library = {}) {
+  if (!ref) return null;
+  if (library[ref]) return library[ref];
+  const text = String(ref).trim().replace(/\\/g, '/');
+  if (text.includes('..') || text.startsWith('/')) {
+    throw new Error(`非法音频资源路径「${ref}」：禁止越出本地音频目录`);
+  }
+  const normalized = text.startsWith('local/') ? `audio/library/${text.slice(6)}`
+    : text.startsWith('audio/library/') ? text
+    : `audio/library/${text}`;
+  const dot = normalized.lastIndexOf('.');
+  const ext = dot >= 0 ? normalized.slice(dot).toLowerCase() : '';
+  if (!ALLOWED_LOCAL_EXT.has(ext)) {
+    throw new Error(`音频资源「${ref}」格式不受支持，仅允许 ${[...ALLOWED_LOCAL_EXT].join('/')}`);
+  }
+  const abs = join(directory, normalized);
+  const info = await stat(abs).catch(() => null);
+  if (!info || !info.isFile()) {
+    throw new Error(`本地音频资源不存在：${normalized}`);
+  }
+  return {
+    id: ref,
+    path: normalized,
+    source: 'local-library',
+    license: '用户本地合法音频资源',
+    bytes: info.size,
+  };
+}
+
+/**
+ * 人声优先混音音量计算：有人声时自动压低 BGM 与环境音上限，保证人声清晰度。
+ */
+export function voiceFirstMixConfig(soundDesign = {}, hasVoice = true) {
+  const voiceFirst = soundDesign?.voiceFirst !== false;
+  const voiceVolume = Number.isFinite(Number(soundDesign?.voiceVolume)) ? Number(soundDesign.voiceVolume) : 1.0;
+  let bgmVolume = Number.isFinite(Number(soundDesign?.bgmVolume)) ? Number(soundDesign.bgmVolume) : (voiceFirst && hasVoice ? 0.4 : 0.6);
+  let ambienceVolume = Number.isFinite(Number(soundDesign?.ambienceVolume)) ? Number(soundDesign.ambienceVolume) : (voiceFirst && hasVoice ? 0.28 : 0.45);
+  const sfxVolume = Number.isFinite(Number(soundDesign?.sfxVolume)) ? Number(soundDesign.sfxVolume) : 0.85;
+  if (voiceFirst && hasVoice) {
+    bgmVolume = Math.min(bgmVolume, Math.max(0.15, voiceVolume * 0.45));
+    ambienceVolume = Math.min(ambienceVolume, Math.max(0.1, voiceVolume * 0.35));
+  }
+  return {
+    voiceFirst,
+    voiceVolume: Number(voiceVolume.toFixed(3)),
+    bgmVolume: Number(bgmVolume.toFixed(3)),
+    ambienceVolume: Number(ambienceVolume.toFixed(3)),
+    sfxVolume: Number(sfxVolume.toFixed(3)),
+  };
 }

@@ -1,0 +1,153 @@
+{
+  "video_service": {
+    "base_url": "http://127.0.0.1:8102",
+    "request_timeout_seconds": 30,
+    "poll_interval_seconds": 0.6,
+    "job_timeout_seconds": 1800
+  },
+  "mounts": [
+    {
+      "windows_root": "{{ANIMATION_LAB}}\\renders",
+      "container_root": "/data/renders"
+    },
+    {
+      "windows_root": "{{RUNTIME_ROOT}}\\.studio-runtime\\video",
+      "container_root": "/data"
+    }
+  ],
+  "staging": {
+    "windows_dir": "{{RUNTIME_ROOT}}\\.studio-runtime\\video\\videos\\review-staging",
+    "data_rel": "videos/review-staging"
+  },
+  "output_dir": "out",
+  "report_schema": "../review-spec/02-review-report.schema.json",
+  "profile_defaults": {
+    "artifact_type": "final_cut",
+    "gate": "gate_b_final",
+    "policy": {
+      "resolution_mismatch": "blocker",
+      "dar_mismatch": "blocker",
+      "fps_mismatch": "critical",
+      "vfr": "major",
+      "duration_over_hard": "critical",
+      "duration_over_tolerance": "major",
+      "frame_count_mismatch": "major",
+      "decode_fail": "blocker",
+      "sync_severity": "critical",
+      "black_hard_seconds": 1.0,
+      "black_over_hard": "blocker",
+      "black_short": "minor",
+      "black_ratio_max": 0.02,
+      "black_ratio_severity": "critical",
+      "freeze_hard_seconds": 2.0,
+      "freeze_over_hard": "critical",
+      "freeze_short": "minor",
+      "freeze_ratio_max": 0.45,
+      "freeze_ratio_severity": "major",
+      "allow_holds": false,
+      "silence_hard_seconds": 1.5,
+      "silence_severity": "critical",
+      "silence_ratio_max": 0.6,
+      "silence_ratio_severity": "major",
+      "low_loudness_dbfs": -50.0,
+      "low_loudness_severity": "major",
+      "clipping_max_samples": 100,
+      "clipping_severity": "minor",
+      "missing_audio": "critical",
+      "missing_subtitle": "blocker",
+      "scene_count_mismatch": "major",
+      "short_shot_seconds": 0.35,
+      "short_shot": "minor",
+      "still_ratio_max": 0.95,
+      "still_ratio_severity": "major",
+      "duplicate_ratio_max": 0.98,
+      "duplicate_ratio_severity": "minor",
+      "unknown_qc_warn": "major"
+    }
+  },
+  "profiles": {
+    "final-cut-29s": {
+      "description": "现有 29 秒成片（960x540 / 30fps / 870 帧 / h264+aac），用于正向回归。像素动画允许短定格。",
+      "artifact_type": "final_cut",
+      "gate": "gate_b_final",
+      "expect": {
+        "width": 960,
+        "height": 540,
+        "fps": 30.0,
+        "duration_seconds": 29.0,
+        "duration_tolerance_seconds": 0.15,
+        "duration_hard_tolerance_seconds": 1.0,
+        "frame_count": 870,
+        "frame_count_tolerance": 1,
+        "require_audio": true,
+        "require_subtitle_stream": false
+      },
+      "quality_thresholds": {
+        "av_sync": {
+          "max_drift_ms": 100
+        },
+        "black": {
+          "min_duration": 0.5
+        },
+        "freeze": {
+          "min_duration": 3.0
+        },
+        "duplicate_frames": {
+          "max_ratio": 0.98
+        },
+        "duration": {
+          "tolerance_seconds": 0.15
+        }
+      },
+      "scene_threshold": 15.0,
+      "min_scene_len_frames": 12,
+      "policy": {
+        "freeze_over_hard": "major",
+        "allow_holds": true,
+        "duplicate_ratio_severity": "info",
+        "silence_severity": "major",
+        "silence_ratio_max": 0.45
+      }
+    },
+    "fixture-320x180-30fps": {
+      "description": "异常样本回归：320x180 / 30fps 像素片基准，用于黑帧、冻结、时长、帧率、分辨率、静音音轨测试。",
+      "artifact_type": "previz",
+      "gate": "gate_a_previz",
+      "expect": {
+        "width": 320,
+        "height": 180,
+        "fps": 30.0,
+        "duration_seconds": 8.0,
+        "duration_tolerance_seconds": 0.15,
+        "duration_hard_tolerance_seconds": 1.0,
+        "frame_count_tolerance": 1,
+        "require_audio": false,
+        "require_subtitle_stream": false
+      },
+      "quality_thresholds": {
+        "av_sync": {
+          "max_drift_ms": 100
+        },
+        "black": {
+          "min_duration": 0.5
+        },
+        "freeze": {
+          "min_duration": 2.0
+        },
+        "duplicate_frames": {
+          "max_ratio": 0.99
+        },
+        "duration": {
+          "tolerance_seconds": 0.15
+        }
+      },
+      "scene_threshold": 27.0,
+      "min_scene_len_frames": 12,
+      "policy": {
+        "freeze_over_hard": "critical",
+        "allow_holds": false,
+        "duplicate_ratio_severity": "info"
+      }
+    }
+  }
+}

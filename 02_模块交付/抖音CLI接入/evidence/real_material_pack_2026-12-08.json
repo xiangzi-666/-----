@@ -1,0 +1,108 @@
+{
+  "ok": true,
+  "data": {
+    "id": "f3d4a0ae-d52d-4345-8cfd-d874bf592952",
+    "type": "material_pack",
+    "status": "succeeded",
+    "created_at": "2026-12-08T05:23:30.844Z",
+    "updated_at": "2026-12-08T05:23:34.199Z",
+    "request": {
+      "source": "own",
+      "keywords": [
+        "快递"
+      ],
+      "time_range": {
+        "start": "0",
+        "end": "1796707400000",
+        "unit": "ms",
+        "source": "own"
+      },
+      "limit": 10,
+      "reference_item_count": 0,
+      "enrich_transcript": true,
+      "transcript_limit": 3,
+      "auto_publish": false
+    },
+    "fingerprint": "2eb0efa6746f4fed8232747b4519312e0511909cc411114dab48ba07e597664d",
+    "attempts": 0,
+    "result": {
+      "pack": {
+        "schema_version": "douyin-material-pack/v1",
+        "pack_id": "6cfecd0a-1677-403f-92fe-cd4e258e3551",
+        "generated_at": "2026-12-08T05:23:34.199Z",
+        "query": {
+          "keyword": "快递",
+          "source": "own",
+          "time_range": {
+            "start": "0",
+            "end": "1796707400000",
+            "unit": "ms",
+            "source": "own"
+          },
+          "count_limit": 10,
+          "queried_at": "2026-12-08T05:23:34.199Z"
+        },
+        "items": [
+          {
+            "item_id": "7687230434200361124",
+            "item_id_numeric_field": "7687230434200361000",
+            "title": "重邮里面为什么老是有人偷快递啊？真的是啥都偷",
+            "description": "重邮里面为什么老是有人偷快递啊？真的是啥都偷",
+            "source_url": "https://www.iesdouyin.com/share/note/7687230434200361124/?region=CN&mid=7662366415887058978&u_code=1m9kd0cdmf9j&did=MS4wLjABAAAANwkJuWIRFOzg5uCpDRpMj4OX-QryoDgn-yYlXQnRwQQ&iid=MS4wLjABAAAANwkJuWIRFOzg5uCpDRpMj4OX-QryoDgn-yYlXQnRwQQ&with_sec_did=1&video_share_track_ver=&titleType=title&schema_type=37&share_sign=F1CsUn7WSEFDAdoykuyI.cuT0yQPJp0Tq0wZ0QXA9LE-&share_version=400000&ts=1796707412&from_aid=1128&from_ssr=1&share_track_info=%7B%22link_description_type%22%3A%22%22%7D",
+            "publish_time": "2026-09-19T13:00:11.000Z",
+            "publish_time_raw": "1789822811",
+            "transcript": "重邮里面为什么老是有人偷快递？真的是什么都偷。",
+            "metrics": {
+              "play_count": null,
+              "digg_count": 15,
+              "comment_count": 4,
+              "share_count": 6,
+              "collect_count": 0
+            },
+            "data_availability": {
+              "transcript": "video_text",
+              "metrics": "cli_response",
+              "source_url": "cli_response"
+            },
+            "provenance": {
+              "source": "douyin-open-cli",
+              "command": "video list",
+              "queried_at": "2026-12-08T05:23:32.947Z",
+              "scope": "user.video.list.info",
+              "item_id_source": "share_url_exact",
+              "transcript_command": "video text"
+            },
+            "usage_notice": "仅作为原创选题参考；不得复制原作者文案、音频、画面或视频素材。"
+          }
+        ],
+        "dedupe": {
+          "key": "item_id or sha256(title|publish_time_raw)",
+          "removed_count": 0
+        },
+        "summary": {
+          "item_count": 1,
+          "with_transcript": 1,
+          "with_metrics": 1,
+          "with_source_url": 1
+        },
+        "limitations": [
+          "当前 CLI 1.0.12 没有内容关键词搜索命令；素材来自本人作品、收藏作品或调用方传入的真实参考条目。",
+          "当前 CLI 不提供评论或完整作品详情命令；缺失字段保留 null，不推测。",
+          "作品列表实际返回 StatisticsInfo（点赞/评论/分享/收藏）；播放量未返回时为 null。",
+          "CLI 把大于 2^53 的作品 ID 作为 JSON 数字输出会丢精度；精确 ID 优先从 ShareInfo.Url 提取。",
+          "video text 仅允许查询自己的作品；他人作品调用会返回 err_no=28001007「只能查自己的视频」。"
+        ],
+        "creation_rules": {
+          "original_only": true,
+          "allowed_use": "reference_only",
+          "no_copy_of_title_desc_transcript_video": true,
+          "ai_generated_content_label_required_if_published": true,
+          "warnings": []
+        }
+      },
+      "raw_item_count": 7,
+      "filtered_item_count": 1
+    },
+    "error": null
+  }
+}

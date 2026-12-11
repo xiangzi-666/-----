@@ -34,6 +34,27 @@ async function agentRequest(agentPath, options = {}) {
 }
 
 /**
+ * 工作台 → 导演服务：真实 MCP 能力检测。
+ * 直接在导演服务里跑一次 ACP 会话（Python MCP 适配层 → 既有 ToolGateway），
+ * 返回服务侧观测到的能力结论；失败时把服务给出的原因原样抛出，不做猜测。
+ */
+export async function directorMcpProbe({ modelId, effort, withToolCall = true }) {
+  const payload = await agentRequest('/v1/mcp/probe', {
+    method: 'POST',
+    body: { modelId, effort, withToolCall },
+    // 一次真实会话 + 一次模型调用：给足 5 分钟，超时由工作台显示原因。
+    signal: AbortSignal.timeout(300000),
+  });
+  return payload;
+}
+
+/** 取导演任务已产出的可编译 DSL（未产出时服务会 404，这里原样上抛）。 */
+export async function directorDsl(taskId) {
+  const payload = await agentRequest(`/v1/tasks/${encodeURIComponent(taskId)}/dsl`);
+  return payload?.dsl ?? null;
+}
+
+/**
  * 工作台后端 → director-agent(17861) 代理。
  * 服务未启动时返回 503 可用标志，由前端展示「导演服务暂不可用」，禁止以 mock 顶替。
  * 任务返回体保留 director 的 task 原样（state / failure / usage / planVersion），不做补造。
@@ -48,6 +69,12 @@ export async function directorApi(method, path, body) {
         headers: idempotencyKey ? { 'idempotency-key': String(idempotencyKey) } : {},
       });
       return { status: 202, body: { available: true, task: payload.task, lineage: payload.lineage ?? null } };
+    }
+    // 任务列表：工作台刷新后要能重新打开历史导演任务（否则页面一刷新任务就消失）。
+    if (method === 'GET' && path === '/api/director/tasks') {
+      const limit = Number.isFinite(Number(body?.limit)) ? Number(body.limit) : 10;
+      const payload = await agentRequest(`/v1/tasks?limit=${encodeURIComponent(String(limit))}`);
+      return { status: 200, body: { available: true, tasks: payload.tasks ?? [], count: payload.count ?? 0 } };
     }
     const taskMatch = /^\/api\/director\/tasks\/([a-z0-9-]+)(?:\/(result|events|review|rework|cancel))?$/.exec(path);
     if (taskMatch) {
@@ -122,6 +149,38 @@ export async function directorTask(taskId) {
   return payload.task;
 }
 
+/**
+ * T1-3：读取导演任务已有的调用级用量（只读）。
+ * 返回 { budget, usage, totals, calls }，由观测模块幂等导入；不修改导演状态。
+ */
+export async function directorUsage(taskId, options = {}) {
+  const limit = Number.isFinite(Number(options.limit)) ? Number(options.limit) : 1000;
+  return agentRequest(`/v1/tasks/${encodeURIComponent(taskId)}/usage?limit=${encodeURIComponent(limit)}`);
+}
+
 export async function directorResult(taskId) {
   return agentRequest(`/v1/tasks/${encodeURIComponent(taskId)}/result`);
+}
+
+/**
+ * Sprint-2 / Sprint-3：结构化导演输入 → plan/binding/timeline。
+ * 支持 model='none'（确定性）或 model='local'|'ai'（传入真实 modelConfig，不回退固定本地模型）。
+ * 同步返回产物与 modelCalls 遥测；blocked 由调用方按 findings 拒绝，不在这里吞掉。
+ */
+export async function requestPlan(input, options = {}) {
+  const payload = {
+    input,
+    model: options.model ?? 'none',
+    maxModelCalls: options.maxModelCalls ?? 3,
+    runsDir: options.runsDir ?? null,
+  };
+  if (options.modelConfig) payload.modelConfig = options.modelConfig;
+  if (options.assetIndexPath) payload.assetIndexPath = options.assetIndexPath;
+  if (options.capabilitiesPath) payload.capabilitiesPath = options.capabilitiesPath;
+  if (options.traceId) payload.traceId = options.traceId;
+  return agentRequest('/v1/plans', {
+    method: 'POST',
+    body: payload,
+    signal: options.signal,
+  });
 }

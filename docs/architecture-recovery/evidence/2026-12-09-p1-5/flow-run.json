@@ -1,0 +1,155 @@
+{
+  "steps": [
+    {
+      "name": "flow-00-start",
+      "path": "E:/抖音流水线/.worktrees/T1-5/docs/architecture-recovery/evidence/2026-12-09-p1-5/screenshots/flow-00-start.png",
+      "at": "2026-12-09T14:50:05.299Z"
+    },
+    {
+      "name": "flow-a-01-new-work",
+      "path": "E:/抖音流水线/.worktrees/T1-5/docs/architecture-recovery/evidence/2026-12-09-p1-5/screenshots/flow-a-01-new-work.png",
+      "at": "2026-12-09T14:50:05.736Z"
+    },
+    {
+      "name": "flow-a-02-script",
+      "path": "E:/抖音流水线/.worktrees/T1-5/docs/architecture-recovery/evidence/2026-12-09-p1-5/screenshots/flow-a-02-script.png",
+      "at": "2026-12-09T14:50:07.167Z"
+    },
+    {
+      "name": "flow-b-01-director-running",
+      "path": "E:/抖音流水线/.worktrees/T1-5/docs/architecture-recovery/evidence/2026-12-09-p1-5/screenshots/flow-b-01-director-running.png",
+      "at": "2026-12-09T14:50:08.339Z"
+    },
+    {
+      "name": "flow-b-02-director-ready",
+      "path": "E:/抖音流水线/.worktrees/T1-5/docs/architecture-recovery/evidence/2026-12-09-p1-5/screenshots/flow-b-02-director-ready.png",
+      "at": "2026-12-09T14:50:18.509Z"
+    },
+    {
+      "name": "flow-b-03-plan-confirmed",
+      "path": "E:/抖音流水线/.worktrees/T1-5/docs/architecture-recovery/evidence/2026-12-09-p1-5/screenshots/flow-b-03-plan-confirmed.png",
+      "at": "2026-12-09T14:50:19.360Z"
+    },
+    {
+      "name": "flow-c-01-select-shot",
+      "path": "E:/抖音流水线/.worktrees/T1-5/docs/architecture-recovery/evidence/2026-12-09-p1-5/screenshots/flow-c-01-select-shot.png",
+      "at": "2026-12-09T14:50:21.491Z"
+    },
+    {
+      "name": "flow-c-02-scope-preview",
+      "path": "E:/抖音流水线/.worktrees/T1-5/docs/architecture-recovery/evidence/2026-12-09-p1-5/screenshots/flow-c-02-scope-preview.png",
+      "at": "2026-12-09T14:50:22.093Z"
+    },
+    {
+      "name": "flow-c-03-rework-running",
+      "path": "E:/抖音流水线/.worktrees/T1-5/docs/architecture-recovery/evidence/2026-12-09-p1-5/screenshots/flow-c-03-rework-running.png",
+      "at": "2026-12-09T14:50:23.185Z"
+    },
+    {
+      "name": "flow-c-04-compare",
+      "path": "E:/抖音流水线/.worktrees/T1-5/docs/architecture-recovery/evidence/2026-12-09-p1-5/screenshots/flow-c-04-compare.png",
+      "at": "2026-12-09T14:50:29.196Z"
+    },
+    {
+      "name": "flow-c-05-accepted",
+      "path": "E:/抖音流水线/.worktrees/T1-5/docs/architecture-recovery/evidence/2026-12-09-p1-5/screenshots/flow-c-05-accepted.png",
+      "at": "2026-12-09T14:50:30.058Z"
+    },
+    {
+      "name": "flow-d-01-production-confirm",
+      "path": "E:/抖音流水线/.worktrees/T1-5/docs/architecture-recovery/evidence/2026-12-09-p1-5/screenshots/flow-d-01-production-confirm.png",
+      "at": "2026-12-09T14:50:30.832Z"
+    },
+    {
+      "name": "flow-d-02-production-running",
+      "path": "E:/抖音流水线/.worktrees/T1-5/docs/architecture-recovery/evidence/2026-12-09-p1-5/screenshots/flow-d-02-production-running.png",
+      "at": "2026-12-09T14:50:32.006Z"
+    },
+    {
+      "name": "flow-d-03-production-ready",
+      "path": "E:/抖音流水线/.worktrees/T1-5/docs/architecture-recovery/evidence/2026-12-09-p1-5/screenshots/flow-d-03-production-ready.png",
+      "at": "2026-12-09T14:50:52.625Z"
+    },
+    {
+      "name": "flow-d-04-review",
+      "path": "E:/抖音流水线/.worktrees/T1-5/docs/architecture-recovery/evidence/2026-12-09-p1-5/screenshots/flow-d-04-review.png",
+      "at": "2026-12-09T14:50:53.559Z"
+    },
+    {
+      "name": "flow-d-04b-at-timepoint",
+      "path": "E:/抖音流水线/.worktrees/T1-5/docs/architecture-recovery/evidence/2026-12-09-p1-5/screenshots/flow-d-04b-at-timepoint.png",
+      "at": "2026-12-09T14:50:53.881Z"
+    },
+    {
+      "name": "flow-d-05-review-comment",
+      "path": "E:/抖音流水线/.worktrees/T1-5/docs/architecture-recovery/evidence/2026-12-09-p1-5/screenshots/flow-d-05-review-comment.png",
+      "at": "2026-12-09T14:50:54.777Z"
+    },
+    {
+      "name": "flow-d-06-approved",
+      "path": "E:/抖音流水线/.worktrees/T1-5/docs/architecture-recovery/evidence/2026-12-09-p1-5/screenshots/flow-d-06-approved.png",
+      "at": "2026-12-09T14:50:55.623Z"
+    },
+    {
+      "name": "flow-d-07-release",
+      "path": "E:/抖音流水线/.worktrees/T1-5/docs/architecture-recovery/evidence/2026-12-09-p1-5/screenshots/flow-d-07-release.png",
+      "at": "2026-12-09T14:50:56.550Z"
+    },
+    {
+      "name": "flow-e-00-empty",
+      "path": "E:/抖音流水线/.worktrees/T1-5/docs/architecture-recovery/evidence/2026-12-09-p1-5/screenshots/flow-e-00-empty.png",
+      "at": "2026-12-09T14:50:57.892Z"
+    },
+    {
+      "name": "flow-e-01-partial",
+      "path": "E:/抖音流水线/.worktrees/T1-5/docs/architecture-recovery/evidence/2026-12-09-p1-5/screenshots/flow-e-01-partial.png",
+      "at": "2026-12-09T14:50:58.460Z"
+    },
+    {
+      "name": "flow-e-02-task-drawer",
+      "path": "E:/抖音流水线/.worktrees/T1-5/docs/architecture-recovery/evidence/2026-12-09-p1-5/screenshots/flow-e-02-task-drawer.png",
+      "at": "2026-12-09T14:50:59.197Z"
+    },
+    {
+      "name": "flow-e-03-partial-detail",
+      "path": "E:/抖音流水线/.worktrees/T1-5/docs/architecture-recovery/evidence/2026-12-09-p1-5/screenshots/flow-e-03-partial-detail.png",
+      "at": "2026-12-09T14:50:59.631Z"
+    },
+    {
+      "name": "flow-e-04-voice-running",
+      "path": "E:/抖音流水线/.worktrees/T1-5/docs/architecture-recovery/evidence/2026-12-09-p1-5/screenshots/flow-e-04-voice-running.png",
+      "at": "2026-12-09T14:51:00.591Z"
+    },
+    {
+      "name": "flow-e-05-cancelled",
+      "path": "E:/抖音流水线/.worktrees/T1-5/docs/architecture-recovery/evidence/2026-12-09-p1-5/screenshots/flow-e-05-cancelled.png",
+      "at": "2026-12-09T14:51:01.407Z"
+    },
+    {
+      "name": "flow-e-06-resumed",
+      "path": "E:/抖音流水线/.worktrees/T1-5/docs/architecture-recovery/evidence/2026-12-09-p1-5/screenshots/flow-e-06-resumed.png",
+      "at": "2026-12-09T14:51:02.373Z"
+    },
+    {
+      "name": "flow-e-07-recovered",
+      "path": "E:/抖音流水线/.worktrees/T1-5/docs/architecture-recovery/evidence/2026-12-09-p1-5/screenshots/flow-e-07-recovered.png",
+      "at": "2026-12-09T14:51:10.469Z"
+    },
+    {
+      "name": "flow-e-08-failed",
+      "path": "E:/抖音流水线/.worktrees/T1-5/docs/architecture-recovery/evidence/2026-12-09-p1-5/screenshots/flow-e-08-failed.png",
+      "at": "2026-12-09T14:51:11.545Z"
+    },
+    {
+      "name": "flow-e-09-retry-running",
+      "path": "E:/抖音流水线/.worktrees/T1-5/docs/architecture-recovery/evidence/2026-12-09-p1-5/screenshots/flow-e-09-retry-running.png",
+      "at": "2026-12-09T14:51:12.512Z"
+    },
+    {
+      "name": "flow-e-10-retried",
+      "path": "E:/抖音流水线/.worktrees/T1-5/docs/architecture-recovery/evidence/2026-12-09-p1-5/screenshots/flow-e-10-retried.png",
+      "at": "2026-12-09T14:51:19.125Z"
+    }
+  ],
+  "errors": []
+}

@@ -1,0 +1,64 @@
+{
+  "startedAt": "2026-12-09T18:58:23.366Z",
+  "steps": [
+    {
+      "name": "历史任务读取：project/version 与原始记录一致，无项目任务标记 unlinked",
+      "detail": {
+        "job": "0dbf74cf-32b8-47ca-a838-f31d4b7cd645",
+        "projectId": null,
+        "versionId": null,
+        "state": "needs_review"
+      },
+      "status": "PASS",
+      "at": "2026-12-09T18:58:23.643Z"
+    },
+    {
+      "name": "历史方案读取：productionId 不被当成 jobId，冲突显式列出",
+      "detail": {
+        "plan": "eb514e4a-dc33-461e-b04c-350a1343bf72",
+        "versionStatus": "plan_review",
+        "conflicts": [
+          "PLAN_PRODUCTION_ID_NOT_JOB",
+          "PLAN_VERSION_PARENT_GAP"
+        ]
+      },
+      "status": "PASS",
+      "at": "2026-12-09T18:58:23.663Z"
+    },
+    {
+      "name": "旧接口与新读模型的项目/任务数量一致（无意外减少）",
+      "detail": {
+        "projects": 6,
+        "jobs": 22
+      },
+      "status": "PASS",
+      "at": "2026-12-09T18:58:23.709Z"
+    },
+    {
+      "name": "一致性报告覆盖全部历史数据，计数与原始库一致",
+      "detail": {
+        "projects": 6,
+        "scripts": 8,
+        "plans": 6,
+        "jobs": 22,
+        "conflicts": 48
+      },
+      "status": "PASS",
+      "at": "2026-12-09T18:58:24.129Z"
+    }
+  ],
+  "before": {
+    "jobs": 22,
+    "projects": 6,
+    "plans": 6,
+    "scripts": 8
+  },
+  "jobsWithoutProject": 14,
+  "after": {
+    "jobs": 22,
+    "projects": 6,
+    "plans": 6
+  },
+  "ok": true,
+  "finishedAt": "2026-12-09T18:58:24.145Z"
+}

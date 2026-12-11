@@ -1,0 +1,15 @@
+登录、授权状态与退出
+
+Usage:
+  douyin-open-cli auth [flags]
+  douyin-open-cli auth [command]
+
+Available Commands:
+  login       Authorization login
+  logout      Authorization logout
+  status      Authorization status
+
+Flags:
+  -h, --help   help for auth
+
+Use "douyin-open-cli auth [command] --help" for more information about a command.

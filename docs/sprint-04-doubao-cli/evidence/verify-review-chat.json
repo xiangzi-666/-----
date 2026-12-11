@@ -1,0 +1,51 @@
+{
+  "schema": "studio.doubao.verify/1",
+  "role": "reviewer",
+  "resolved": {
+    "adapterId": "doubao-cli",
+    "providerProtocol": "doubao-cli",
+    "providerName": "豆包 CLI（账号积分）",
+    "baseUrl": "http://127.0.0.1:8793/v1",
+    "cliModelId": "seed-lite-7b",
+    "modelId": "7b5fb2e1-a681-41b6-a458-18c69dc147f6",
+    "reasoningEffort": "low",
+    "timeoutMs": 120000
+  },
+  "checks": [
+    { "name": "适配器为豆包 CLI", "ok": true, "detail": "doubao-cli" },
+    { "name": "供应商协议为 doubao-cli", "ok": true, "detail": "doubao-cli" },
+    { "name": "Base URL 指向宿主桥接", "ok": true, "detail": "http://127.0.0.1:8793/v1" },
+    { "name": "模型名使用 CLI 模型 ID", "ok": true, "detail": "seed-lite-7b" },
+    { "name": "令牌来自密封存储", "ok": true, "detail": "已解密（尾号 0452）" },
+    { "name": "业务调用返回文本", "ok": true, "detail": "154 字符" },
+    { "name": "台账记录模型与绑定一致", "ok": true, "detail": "runId=dbcli_4ac3e835e6274cb4" },
+    { "name": "台账没有记录“已确认模型”（CLI 不返回）", "ok": true, "detail": "null" },
+    { "name": "执行使用受限权限模式", "ok": true, "detail": "ask_risky" }
+  ],
+  "call": {
+    "ok": true,
+    "elapsedMs": 8295,
+    "textChars": 154,
+    "textHead": "{\"verdict\":\"revise\",\"score\":62,\"reasons\":[\"动作链（进门→走到桌前→坐下）在3个镜头、总时长6秒内偏紧，缺少起身/落座的缓冲节拍，镜头分配未说明各镜头时长与景别。\",\"无对白可接受，但未标注环境音效、人物情绪与镜头调度（固定/跟拍/切镜），成片可执行信息不足。\"]}",
+    "usage": null,
+    "adapterId": null,
+    "meta": null
+  },
+  "ledger": {
+    "runs": 2,
+    "latest": {
+      "runId": "dbcli_4ac3e835e6274cb4",
+      "status": "ok",
+      "requestedModel": "seed-lite-7b",
+      "confirmedModel": null,
+      "effort": "low",
+      "permissionMode": "ask_risky",
+      "durationMs": 8252,
+      "promptChars": 169,
+      "toolCalls": 0,
+      "createdAt": "2026-12-11T06:02:44.937Z"
+    },
+    "matchedLastRun": "dbcli_4ac3e835e6274cb4"
+  },
+  "ok": true
+}

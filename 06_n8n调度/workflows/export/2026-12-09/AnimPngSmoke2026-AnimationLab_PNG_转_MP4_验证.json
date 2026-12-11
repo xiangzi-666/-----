@@ -1,0 +1,177 @@
+{
+  "updatedAt": "2026-12-06T16:09:45.545Z",
+  "createdAt": "2026-12-04T18:07:02.889Z",
+  "id": "AnimPngSmoke2026",
+  "name": "AnimationLab · PNG 转 MP4 验证",
+  "description": null,
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "id": "4e6422ba-690e-43cf-acc3-721e6f059863",
+      "name": "手动执行",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "a73112cf-c74f-49fc-9d45-13cc91b58791",
+      "name": "接收转码任务",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        220
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "animationlab/png-to-mp4",
+        "authentication": "headerAuth",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "webhookId": "f771da4a-4ca0-4a15-9dad-dfbfc5217afb",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "AnimPngHookKey26",
+          "name": "AnimationLab Webhook 密钥"
+        }
+      }
+    },
+    {
+      "id": "7588328e-42db-43c5-9aa3-477fe9d45402",
+      "name": "Windows FFmpeg 转码",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        280,
+        100
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:18765/jobs/png-to-mp4",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Animation-Execution",
+              "value": "={{ $execution.id }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 35000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "AnimPngBridgeKey26",
+          "name": "AnimationLab Windows 密钥"
+        }
+      }
+    },
+    {
+      "id": "139d6614-12a7-4750-9226-3ede2c203734",
+      "name": "返回任务结果",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        540,
+        100
+      ],
+      "parameters": {
+        "jsCode": "const result = $input.first().json;\nif (result.body && typeof result.body === 'object') {\n  return [{json: {...result.body, httpStatus: result.statusCode}}];\n}\nconst error = result.error;\nreturn [{json: {status: 'failed', executionId: $execution.id, error: typeof error === 'string' ? error : error?.message ?? 'Windows 转码服务未返回有效结果'}}];"
+      }
+    }
+  ],
+  "connections": {
+    "手动执行": {
+      "main": [
+        [
+          {
+            "node": "Windows FFmpeg 转码",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "接收转码任务": {
+      "main": [
+        [
+          {
+            "node": "Windows FFmpeg 转码",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Windows FFmpeg 转码": {
+      "main": [
+        [
+          {
+            "node": "返回任务结果",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all",
+    "availableInMCP": true
+  },
+  "staticData": null,
+  "meta": null,
+  "nodeGroups": [],
+  "pinData": null,
+  "versionId": "ba89e1e5-381a-440c-bb2a-6b4a132ef99e",
+  "activeVersionId": "ba89e1e5-381a-440c-bb2a-6b4a132ef99e",
+  "versionCounter": 2,
+  "triggerCount": 1,
+  "sourceWorkflowId": null,
+  "tags": [],
+  "shared": [
+    {
+      "updatedAt": "2026-12-04T18:07:02.894Z",
+      "createdAt": "2026-12-04T18:07:02.894Z",
+      "role": "workflow:owner",
+      "workflowId": "AnimPngSmoke2026",
+      "projectId": "Hw8XgrqcwO7O1Snw",
+      "project": {
+        "updatedAt": "2026-12-04T17:23:41.493Z",
+        "createdAt": "2026-12-04T17:16:28.821Z",
+        "id": "Hw8XgrqcwO7O1Snw",
+        "name": "x z <1083935442@qq.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "customTelemetryTags": [],
+        "creatorId": "7a02d32c-884e-48ea-9c9e-51d4c6325f31"
+      }
+    }
+  ],
+  "versionMetadata": {
+    "name": null,
+    "description": null
+  }
+}

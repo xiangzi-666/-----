@@ -1,0 +1,162 @@
+(node:11160) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+TAP version 13
+# Subtest: 方案状态机：合法迁移与回退拦截
+ok 1 - 方案状态机：合法迁移与回退拦截
+  ---
+  duration_ms: 1.8875
+  type: 'test'
+  ...
+# Subtest: 业务状态：技术通过 + 人工待审 = needs_review，不等于完成
+ok 2 - 业务状态：技术通过 + 人工待审 = needs_review，不等于完成
+  ---
+  duration_ms: 0.7203
+  type: 'test'
+  ...
+# Subtest: 业务状态：ops W5 人工通过 + 成片存在 = approved
+ok 3 - 业务状态：ops W5 人工通过 + 成片存在 = approved
+  ---
+  duration_ms: 0.2633
+  type: 'test'
+  ...
+# Subtest: 发布门禁：人工通过但成片缺失 = needs_review，不得 approved
+ok 4 - 发布门禁：人工通过但成片缺失 = needs_review，不得 approved
+  ---
+  duration_ms: 0.2268
+  type: 'test'
+  ...
+# Subtest: 发布门禁：人工通过不得绕过艺术评审失败
+ok 5 - 发布门禁：人工通过不得绕过艺术评审失败
+  ---
+  duration_ms: 0.2452
+  type: 'test'
+  ...
+# Subtest: 业务状态：技术评审失败不能被技术成功掩盖
+ok 6 - 业务状态：技术评审失败不能被技术成功掩盖
+  ---
+  duration_ms: 0.1526
+  type: 'test'
+  ...
+# Subtest: 业务状态：取消但仍保留已成功阶段 = cancelled + partial 提示
+ok 7 - 业务状态：取消但仍保留已成功阶段 = cancelled + partial 提示
+  ---
+  duration_ms: 0.2225
+  type: 'test'
+  ...
+# Subtest: 业务状态：记录成功但成片缺失 = failed
+ok 8 - 业务状态：记录成功但成片缺失 = failed
+  ---
+  duration_ms: 0.1255
+  type: 'test'
+  ...
+# Subtest: 业务状态：完成但没有任何评审记录 = done + 明确冲突
+ok 9 - 业务状态：完成但没有任何评审记录 = done + 明确冲突
+  ---
+  duration_ms: 0.3955
+  type: 'test'
+  ...
+# Subtest: 创作版本状态：approved 方案 + queued 任务 = producing
+ok 10 - 创作版本状态：approved 方案 + queued 任务 = producing
+  ---
+  duration_ms: 0.5061
+  type: 'test'
+  ...
+# Subtest: 项目状态：只按 active version 聚合，历史成功不传给当前版本
+ok 11 - 项目状态：只按 active version 聚合，历史成功不传给当前版本
+  ---
+  duration_ms: 0.57
+  type: 'test'
+  ...
+# Subtest: 项目状态：同一版本失败不掩盖另一版本成功，当前版本失败 = attention
+ok 12 - 项目状态：同一版本失败不掩盖另一版本成功，当前版本失败 = attention
+  ---
+  duration_ms: 0.1495
+  type: 'test'
+  ...
+# Subtest: 项目状态：无显式 activeVersionId 时 latest 兜底并标记来源
+ok 13 - 项目状态：无显式 activeVersionId 时 latest 兜底并标记来源
+  ---
+  duration_ms: 0.0935
+  type: 'test'
+  ...
+# Subtest: 镜头投影：从 DSL timeline 派生，不伪造镜头产物
+ok 14 - 镜头投影：从 DSL timeline 派生，不伪造镜头产物
+  ---
+  duration_ms: 0.7335
+  type: 'test'
+  ...
+# Subtest: 关联冲突：剧本/方案跨项目错配必须报错
+ok 15 - 关联冲突：剧本/方案跨项目错配必须报错
+  ---
+  duration_ms: 0.3212
+  type: 'test'
+  ...
+# Subtest: 方案冲突：productionId 不是 jobId 不得当任务关联
+ok 16 - 方案冲突：productionId 不是 jobId 不得当任务关联
+  ---
+  duration_ms: 0.25
+  type: 'test'
+  ...
+# Subtest: 方案冲突：关联任务的 project/plan/script/director 错配必须报错
+ok 17 - 方案冲突：关联任务的 project/plan/script/director 错配必须报错
+  ---
+  duration_ms: 0.1736
+  type: 'test'
+  ...
+# Subtest: 方案冲突：历史孤立任务只读报 UNLINKED，不自动归属
+ok 18 - 方案冲突：历史孤立任务只读报 UNLINKED，不自动归属
+  ---
+  duration_ms: 0.0953
+  type: 'test'
+  ...
+# Subtest: 条件更新：过期 rev 返回 STATE_CONFLICT，不覆盖新写入
+ok 19 - 条件更新：过期 rev 返回 STATE_CONFLICT，不覆盖新写入
+  ---
+  duration_ms: 23.8493
+  type: 'test'
+  ...
+# Subtest: 事件表：追加后可按 jobId 查询，detail 保留 JSON
+ok 20 - 事件表：追加后可按 jobId 查询，detail 保留 JSON
+  ---
+  duration_ms: 22.5725
+  type: 'test'
+  ...
+# Subtest: 评审权威：studio 记录与 quality.json 冲突必须显式报错
+ok 21 - 评审权威：studio 记录与 quality.json 冲突必须显式报错
+  ---
+  duration_ms: 0.4386
+  type: 'test'
+  ...
+# Subtest: 事务：事件写入失败时状态与事件一起回滚
+ok 22 - 事务：事件写入失败时状态与事件一起回滚
+  ---
+  duration_ms: 20.9867
+  type: 'test'
+  ...
+# Subtest: 事务：嵌套调用加入外层事务，外层回滚时内层状态一并回滚
+ok 23 - 事务：嵌套调用加入外层事务，外层回滚时内层状态一并回滚
+  ---
+  duration_ms: 19.9926
+  type: 'test'
+  ...
+# Subtest: 事件 detail 超长截断仍是合法 JSON，不产生半截字符串
+ok 24 - 事件 detail 超长截断仍是合法 JSON，不产生半截字符串
+  ---
+  duration_ms: 19.5234
+  type: 'test'
+  ...
+# Subtest: 方案关联：导演任务冲突拒绝，合法关联通过
+ok 25 - 方案关联：导演任务冲突拒绝，合法关联通过
+  ---
+  duration_ms: 21.6377
+  type: 'test'
+  ...
+1..25
+# tests 25
+# suites 0
+# pass 25
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 151.1915

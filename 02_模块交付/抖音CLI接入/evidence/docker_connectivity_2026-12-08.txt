@@ -1,0 +1,53 @@
+# Docker 连通性验证 2026-12-08
+
+## n8n 容器 -> 宿主机 douyin-service
+$ docker exec -e TOKEN=... n8n sh -c ...
+{
+  "ok": true,
+  "data": {
+    "logged_in": false,
+    "credential_status": null,
+    "open_id_masked": null,
+    "expires_at": null,
+    "token_expired": null,
+    "missing_scopes": [
+      "user_info",
+      "user.video.engagement.records",
+      "user.video.list.info"
+    ],
+    "reauthorization_required": null,
+    "required_scopes": [
+      "user_info",
+      "user.video.engagement.records",
+      "user.video.list.info"
+    ],
+    "requested_scopes": [],
+    "scope_verification": "requested_only",
+    "checked_at": "2026-12-08T05:16:11.522Z",
+    "source": "douyin-open-cli"
+  }
+}
+
+## 工作台容器 -> 宿主机 douyin-service
+$ docker exec -e TOKEN=... douyin-studio-studio-1 sh -c ...
+{
+  "ok": true,
+  "data": {
+    "generated_at": "2026-12-08",
+    "cli_version_verified": "1.0.12",
+    "evidence_basis": [
+      "douyin-open-cli -h / auth -h / video -h / user -h / self -h",
+      "help auth login|status|logout",
+      "help video list|text|parse",
+      "help user favorites",
+      "help self update",
+      "官方 Skill SKILL.md 与 references/*.md",
+      "dry-run 实测：video list / video text / user favorites"
+    ],
+    "items": [
+      {
+        "id": "cli_version",
+        "name": "CLI 版本查询",
+        "supported": true,
+        "level": "native",
+        "co

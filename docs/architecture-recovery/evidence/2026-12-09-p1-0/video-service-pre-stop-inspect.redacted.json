@@ -1,0 +1,401 @@
+[
+  {
+    "Id": "4834dd3e0f02da9a4792fc8bc859c858eb68edfd8940311ad193a06d60f6b00d",
+    "Created": "2026-12-07T09:53:19.609959949Z",
+    "Path": "/usr/bin/tini",
+    "Args": [
+      "--",
+      "uvicorn",
+      "app.main:app",
+      "--host",
+      "0.0.0.0",
+      "--port",
+      "8102",
+      "--workers",
+      "1",
+      "--proxy-headers"
+    ],
+    "State": {
+      "Status": "running",
+      "Running": true,
+      "Paused": false,
+      "Restarting": false,
+      "OOMKilled": false,
+      "Dead": false,
+      "Pid": 1077,
+      "ExitCode": 0,
+      "Error": "",
+      "StartedAt": "2026-12-09T13:24:22.205851295Z",
+      "FinishedAt": "2026-12-09T13:24:20.359918241Z",
+      "Health": {
+        "Status": "healthy",
+        "FailingStreak": 0,
+        "Log": [
+          {
+            "Start": "2026-12-09T13:59:22.743697359Z",
+            "End": "2026-12-09T13:59:23.126192226Z",
+            "ExitCode": 0,
+            "Output": ""
+          },
+          {
+            "Start": "2026-12-09T13:59:53.127197027Z",
+            "End": "2026-12-09T13:59:53.499866375Z",
+            "ExitCode": 0,
+            "Output": ""
+          },
+          {
+            "Start": "2026-12-09T14:00:23.501298592Z",
+            "End": "2026-12-09T14:00:23.905976922Z",
+            "ExitCode": 0,
+            "Output": ""
+          },
+          {
+            "Start": "2026-12-09T14:00:53.906457445Z",
+            "End": "2026-12-09T14:00:54.260539254Z",
+            "ExitCode": 0,
+            "Output": ""
+          },
+          {
+            "Start": "2026-12-09T14:01:24.262252119Z",
+            "End": "2026-12-09T14:01:24.77750936Z",
+            "ExitCode": 0,
+            "Output": ""
+          }
+        ]
+      }
+    },
+    "Image": "sha256:d39de95a501eaa03a17ad594c839c85613357ae49377b377ce42a74d5945fcef",
+    "ResolvConfPath": "/var/lib/docker/containers/4834dd3e0f02da9a4792fc8bc859c858eb68edfd8940311ad193a06d60f6b00d/resolv.conf",
+    "HostnamePath": "/var/lib/docker/containers/4834dd3e0f02da9a4792fc8bc859c858eb68edfd8940311ad193a06d60f6b00d/hostname",
+    "HostsPath": "/var/lib/docker/containers/4834dd3e0f02da9a4792fc8bc859c858eb68edfd8940311ad193a06d60f6b00d/hosts",
+    "LogPath": "/var/lib/docker/containers/4834dd3e0f02da9a4792fc8bc859c858eb68edfd8940311ad193a06d60f6b00d/4834dd3e0f02da9a4792fc8bc859c858eb68edfd8940311ad193a06d60f6b00d-json.log",
+    "Name": "/video-service",
+    "RestartCount": 0,
+    "Driver": "overlayfs",
+    "Platform": "linux",
+    "MountLabel": "",
+    "ProcessLabel": "",
+    "AppArmorProfile": "",
+    "ExecIDs": null,
+    "HostConfig": {
+      "Binds": [
+        "C:\\Users\\10839\\Doubao\\chats\\2026-12-07\\new-chat-3\\video-service\\logs:/app/logs:rw",
+        "C:\\Users\\10839\\Doubao\\chats\\2026-12-07\\new-chat-3\\video-service\\data\\analysis:/data/analysis:rw",
+        "C:\\Users\\10839\\Doubao\\chats\\2026-12-07\\new-chat-3\\video-service\\data\\audio:/data/audio:rw",
+        "C:\\Users\\10839\\Doubao\\chats\\2026-12-07\\new-chat-3\\video-service\\data\\references:/data/references:ro",
+        "E:/AnimationLab/renders:/data/renders:ro",
+        "C:\\Users\\10839\\Doubao\\chats\\2026-12-07\\new-chat-3\\video-service\\data\\state:/data/state:rw",
+        "C:\\Users\\10839\\Doubao\\chats\\2026-12-07\\new-chat-3\\video-service\\data\\subtitles:/data/subtitles:rw",
+        "C:\\Users\\10839\\Doubao\\chats\\2026-12-07\\new-chat-3\\video-service\\data\\temp:/data/temp:rw",
+        "C:\\Users\\10839\\Doubao\\chats\\2026-12-07\\new-chat-3\\video-service\\data\\videos:/data/videos:rw"
+      ],
+      "ContainerIDFile": "",
+      "LogConfig": {
+        "Type": "json-file",
+        "Config": {
+          "max-file": "5",
+          "max-size": "20m"
+        }
+      },
+      "NetworkMode": "n8n-net",
+      "PortBindings": {
+        "8102/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "8102"
+          }
+        ]
+      },
+      "RestartPolicy": {
+        "Name": "unless-stopped",
+        "MaximumRetryCount": 0
+      },
+      "AutoRemove": false,
+      "VolumeDriver": "",
+      "VolumesFrom": null,
+      "ConsoleSize": [
+        0,
+        0
+      ],
+      "CapAdd": null,
+      "CapDrop": null,
+      "CgroupnsMode": "private",
+      "Dns": [],
+      "DnsOptions": [],
+      "DnsSearch": [],
+      "ExtraHosts": [],
+      "GroupAdd": null,
+      "IpcMode": "private",
+      "Cgroup": "",
+      "Links": null,
+      "OomScoreAdj": 0,
+      "PidMode": "",
+      "Privileged": false,
+      "PublishAllPorts": false,
+      "ReadonlyRootfs": false,
+      "SecurityOpt": null,
+      "UTSMode": "",
+      "UsernsMode": "",
+      "ShmSize": 268435456,
+      "Runtime": "runc",
+      "Isolation": "",
+      "CpuShares": 0,
+      "Memory": 12884901888,
+      "NanoCpus": 0,
+      "CgroupParent": "",
+      "BlkioWeight": 0,
+      "BlkioWeightDevice": null,
+      "BlkioDeviceReadBps": null,
+      "BlkioDeviceWriteBps": null,
+      "BlkioDeviceReadIOps": null,
+      "BlkioDeviceWriteIOps": null,
+      "CpuPeriod": 0,
+      "CpuQuota": 0,
+      "CpuRealtimePeriod": 0,
+      "CpuRealtimeRuntime": 0,
+      "CpusetCpus": "",
+      "CpusetMems": "",
+      "Devices": null,
+      "DeviceCgroupRules": null,
+      "DeviceRequests": null,
+      "MemoryReservation": 0,
+      "MemorySwap": 12884901888,
+      "MemorySwappiness": null,
+      "OomKillDisable": null,
+      "PidsLimit": null,
+      "Ulimits": null,
+      "CpuCount": 0,
+      "CpuPercent": 0,
+      "IOMaximumIOps": 0,
+      "IOMaximumBandwidth": 0,
+      "MaskedPaths": [
+        "/proc/acpi",
+        "/proc/asound",
+        "/proc/interrupts",
+        "/proc/kcore",
+        "/proc/keys",
+        "/proc/latency_stats",
+        "/proc/sched_debug",
+        "/proc/scsi",
+        "/proc/timer_list",
+        "/proc/timer_stats",
+        "/sys/devices/virtual/powercap",
+        "/sys/firmware"
+      ],
+      "ReadonlyPaths": [
+        "/proc/bus",
+        "/proc/fs",
+        "/proc/irq",
+        "/proc/sys",
+        "/proc/sysrq-trigger"
+      ]
+    },
+    "Storage": {
+      "RootFS": {
+        "Snapshot": {
+          "Name": "overlayfs"
+        }
+      }
+    },
+    "Mounts": [
+      {
+        "Type": "bind",
+        "Source": "C:\\Users\\10839\\Doubao\\chats\\2026-12-07\\new-chat-3\\video-service\\logs",
+        "Destination": "/app/logs",
+        "Mode": "rw",
+        "RW": true,
+        "Propagation": "rprivate"
+      },
+      {
+        "Type": "bind",
+        "Source": "C:\\Users\\10839\\Doubao\\chats\\2026-12-07\\new-chat-3\\video-service\\data\\analysis",
+        "Destination": "/data/analysis",
+        "Mode": "rw",
+        "RW": true,
+        "Propagation": "rprivate"
+      },
+      {
+        "Type": "bind",
+        "Source": "C:\\Users\\10839\\Doubao\\chats\\2026-12-07\\new-chat-3\\video-service\\data\\audio",
+        "Destination": "/data/audio",
+        "Mode": "rw",
+        "RW": true,
+        "Propagation": "rprivate"
+      },
+      {
+        "Type": "bind",
+        "Source": "C:\\Users\\10839\\Doubao\\chats\\2026-12-07\\new-chat-3\\video-service\\data\\references",
+        "Destination": "/data/references",
+        "Mode": "ro",
+        "RW": false,
+        "Propagation": "rprivate"
+      },
+      {
+        "Type": "bind",
+        "Source": "E:/AnimationLab/renders",
+        "Destination": "/data/renders",
+        "Mode": "ro",
+        "RW": false,
+        "Propagation": "rprivate"
+      },
+      {
+        "Type": "bind",
+        "Source": "C:\\Users\\10839\\Doubao\\chats\\2026-12-07\\new-chat-3\\video-service\\data\\state",
+        "Destination": "/data/state",
+        "Mode": "rw",
+        "RW": true,
+        "Propagation": "rprivate"
+      },
+      {
+        "Type": "bind",
+        "Source": "C:\\Users\\10839\\Doubao\\chats\\2026-12-07\\new-chat-3\\video-service\\data\\subtitles",
+        "Destination": "/data/subtitles",
+        "Mode": "rw",
+        "RW": true,
+        "Propagation": "rprivate"
+      },
+      {
+        "Type": "bind",
+        "Source": "C:\\Users\\10839\\Doubao\\chats\\2026-12-07\\new-chat-3\\video-service\\data\\temp",
+        "Destination": "/data/temp",
+        "Mode": "rw",
+        "RW": true,
+        "Propagation": "rprivate"
+      },
+      {
+        "Type": "bind",
+        "Source": "C:\\Users\\10839\\Doubao\\chats\\2026-12-07\\new-chat-3\\video-service\\data\\videos",
+        "Destination": "/data/videos",
+        "Mode": "rw",
+        "RW": true,
+        "Propagation": "rprivate"
+      }
+    ],
+    "Config": {
+      "Hostname": "4834dd3e0f02",
+      "Domainname": "",
+      "User": "app",
+      "AttachStdin": false,
+      "AttachStdout": true,
+      "AttachStderr": true,
+      "ExposedPorts": {
+        "8102/tcp": {}
+      },
+      "Tty": false,
+      "OpenStdin": false,
+      "StdinOnce": false,
+      "Env": [
+        "DATA_ROOT=/data",
+        "FFMPEG_THREADS=4",
+        "JOB_RETENTION_DAYS=30",
+        "JOB_TIMEOUT_SECONDS=1800",
+        "LOG_DIR=/app/logs",
+        "LOG_LEVEL=INFO",
+        "MAX_CONCURRENT_JOBS=1",
+        "MAX_OUTPUT_PIXELS=20736000",
+        "TEMP_RETENTION_HOURS=24",
+        "TZ=Asia/Shanghai",
+        "PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+        "LANG=C.UTF-8",
+        "GPG_KEY=A035C8C19219BA821ECEA86B64E628F8D684696D",
+        "PYTHON_VERSION=3.11.18",
+        "PYTHON_SHA256=9120e0a653868f6e3698d36cdd99e5a58903ec9469e448f21d98f7b16d8fa290",
+        "PYTHONDONTWRITEBYTECODE=1",
+        "PYTHONUNBUFFERED=1",
+        "PIP_NO_CACHE_DIR=1",
+        "PIP_DISABLE_PIP_VERSION_CHECK=1",
+        "FONTCONFIG_PATH=/etc/fonts"
+      ],
+      "Cmd": [
+        "uvicorn",
+        "app.main:app",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "8102",
+        "--workers",
+        "1",
+        "--proxy-headers"
+      ],
+      "Healthcheck": {
+        "Test": [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8102/health', timeout=4).status == 200 else 1)"
+        ],
+        "Interval": 30000000000,
+        "Timeout": 5000000000,
+        "StartPeriod": 20000000000,
+        "Retries": 3
+      },
+      "Image": "video-service:1.0.0",
+      "Volumes": null,
+      "WorkingDir": "/app",
+      "Entrypoint": [
+        "/usr/bin/tini",
+        "--"
+      ],
+      "Labels": {
+        "com.docker.compose.config-hash": "3fa04412742c57b72b2baea6edd66114024d423e33edfdf76d5efe8fe747a827",
+        "com.docker.compose.container-number": "1",
+        "com.docker.compose.depends_on": "",
+        "com.docker.compose.image": "sha256:9c6de78285a2f0edcd71f1ad83bc65c98a4eb592e5a03d56e5cb05a117155c9c",
+        "com.docker.compose.oneoff": "False",
+        "com.docker.compose.project": "video-service",
+        "com.docker.compose.project.config_files": "C:\\Users\\10839\\Doubao\\chats\\2026-12-07\\new-chat-3\\video-service\\docker-compose.yml",
+        "com.docker.compose.project.working_dir": "C:\\Users\\10839\\Doubao\\chats\\2026-12-07\\new-chat-3\\video-service",
+        "com.docker.compose.replace": "video-service",
+        "com.docker.compose.service": "video-service",
+        "com.docker.compose.version": "5.8.1"
+      },
+      "StopTimeout": 30
+    },
+    "NetworkSettings": {
+      "SandboxID": "9a6dd09bf0974fd5ec1d5c51a5f7e4d2d9e38a8f1044083d05e24c0f22b7c8da",
+      "SandboxKey": "/var/run/docker/netns/9a6dd09bf097",
+      "Ports": {
+        "8102/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "8102"
+          }
+        ]
+      },
+      "Networks": {
+        "n8n-net": {
+          "IPAMConfig": null,
+          "Links": null,
+          "Aliases": [
+            "video-service",
+            "video-service"
+          ],
+          "DriverOpts": null,
+          "GwPriority": 0,
+          "NetworkID": "34e7afe2dcfaa8f85f3f3ba8e607a1579f94512bfcbf41817e6e69c7a70044ea",
+          "EndpointID": "8c826355aaa1cbe6debf2f69cc3c0b965408e76d5403688e2cda4149322aac85",
+          "Gateway": "172.19.0.1",
+          "IPAddress": "172.19.0.7",
+          "MacAddress": "3a:52:66:1b:09:0c",
+          "IPPrefixLen": 16,
+          "IPv6Gateway": "",
+          "GlobalIPv6Address": "",
+          "GlobalIPv6PrefixLen": 0,
+          "DNSNames": [
+            "video-service",
+            "4834dd3e0f02"
+          ]
+        }
+      }
+    },
+    "ImageManifestDescriptor": {
+      "mediaType": "application/vnd.oci.image.manifest.v1+json",
+      "digest": "sha256:9c6de78285a2f0edcd71f1ad83bc65c98a4eb592e5a03d56e5cb05a117155c9c",
+      "size": 3142,
+      "platform": {
+        "architecture": "amd64",
+        "os": "linux"
+      }
+    }
+  }
+]

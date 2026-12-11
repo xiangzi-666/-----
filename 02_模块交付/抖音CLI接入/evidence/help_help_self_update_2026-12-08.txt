@@ -1,0 +1,8 @@
+Check for updates or install the latest version
+
+Usage:
+  douyin-open-cli self update [flags]
+
+Flags:
+      --check   Check only; do not install
+  -h, --help    help for update

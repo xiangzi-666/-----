@@ -1,0 +1,9 @@
+{
+  "stack": "E:\\抖音流水线\\stack.ps1",
+  "backed_up_at": "2026-12-10T12:55:17.8840738+08:00",
+  "old_trigger_delay": "PT1M30S",
+  "root": "E:\\抖音流水线",
+  "old_action": "cmd.exe /c \"\"C:\\Users\\10839\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe\" -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"E:\\抖音流水线\\host\\Autostart.ps1\"\"",
+  "wrapper": "E:\\抖音流水线\\host\\stack-autostart.ps1",
+  "task_name": "DouyinStudio-HostServices"
+}

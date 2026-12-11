@@ -1,0 +1,12 @@
+{
+  "schema": "ir-runtime-compare/1",
+  "ir_path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\ir\\probe-shots-scenes.json",
+  "ir_sha256": "b1cc4ef06d106fde0339c3c4ac69b6650c0cc4fa0653bbce690f4f5b6b729c0d",
+  "total_frames": 240,
+  "comparability_errors": [],
+  "integrity_errors": [],
+  "frame_diffs": [],
+  "verdict": "identical",
+  "method": "sha256",
+  "identical_frames": 240
+}

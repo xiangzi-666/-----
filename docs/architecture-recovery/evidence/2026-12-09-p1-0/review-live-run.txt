@@ -1,0 +1,41 @@
+[1/6] health check http://127.0.0.1:8102
+[2/6] map input path E:\抖音流水线\.studio-runtime\video\videos\review-fixtures\bad_black.mp4
+      service path: videos/review-fixtures/bad_black.mp4 (mount)
+[3/6] metadata
+  -> /analysis/metadata job f3f79fd9a72f4919ae3af1de9c49819c
+    metadata: queued 0.0% queued
+    metadata: succeeded 100.0% done
+[4/6] technical QC /quality/check
+  -> /quality/check job 5afd90821ba84b16b638d93994a51949
+    quality: running 1.0% starting
+    quality: succeeded 100.0% done
+[5/6] scene detection /analysis/scenes
+  -> /analysis/scenes job 22a83cc4a56f480086c55874332bcef6
+    scenes: queued 0.0% queued
+    scenes: succeeded 100.0% done
+[6/6] full analysis /analysis/full
+  -> /analysis/full job 2e6a869344ac496894927b05202a341e
+    full: queued 0.0% queued
+    full: running 39.0% keyframes 1/2
+    full: succeeded 100.0% done
+[+] evidence pack /analysis/keyframes + /analysis/contact-sheet
+  -> /analysis/keyframes job 11ad7ef311b5445d8ddc4ac8cbdcd21a
+    keyframes: queued 0.0% queued
+    keyframes: running 51.9% extracted 6/16 frames
+    keyframes: running 65.9% extracted 11/16 frames
+    keyframes: running 77.2% extracted 15/16 frames
+    keyframes: running 80.0% extracted 16/16 frames
+    keyframes: succeeded 100.0% done
+  -> /analysis/contact-sheet job 4f9dc39e26334a51a773f99a41d8348c
+    contact-sheet: queued 0.0% queued
+    contact-sheet: running 31.7% frame 4/12
+    contact-sheet: running 65.0% frame 9/12
+    contact-sheet: succeeded 100.0% done
+
+verdict   : fail  (gate_decision=rework, technical_pass=False)
+artifact  : 320x180 @ 30.0fps, 240 frames, 8000 ms
+issues    : 1
+  ISS-001 blocker  RULE-BLACK               00:00:01.000 f30-74  检测到 1.500s 黑场（1.000s–2.500s）。
+report    : E:\AnimationLab\review-runtime\out\20261210T001514_fixture-320x180-30fps_2127f7f0\review.json
+sidecar   : E:\AnimationLab\review-runtime\out\20261210T001514_fixture-320x180-30fps_2127f7f0\review.sidecar.json
+summary   : E:\AnimationLab\review-runtime\out\20261210T001514_fixture-320x180-30fps_2127f7f0\review.md

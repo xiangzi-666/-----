@@ -1,0 +1,63 @@
+{
+  "at": "2026-12-10T03:05:38.4751429+08:00",
+  "work_dir": "E:\\抖音流水线\\.studio-runtime\\test\\t1-2-negative",
+  "total": 11,
+  "failed": 0,
+  "results": [
+    {
+      "name": "down-docker-stop-nonzero",
+      "ok": true,
+      "detail": "exit=1"
+    },
+    {
+      "name": "down-stale-pid-port-busy",
+      "ok": true,
+      "detail": "exit=1"
+    },
+    {
+      "name": "down-wrong-pid-identity",
+      "ok": true,
+      "detail": "exit=1"
+    },
+    {
+      "name": "down-wrong-pid-no-kill",
+      "ok": true,
+      "detail": "错误身份进程未被结束"
+    },
+    {
+      "name": "down-pid-reuse-fingerprint",
+      "ok": true,
+      "detail": "exit=1"
+    },
+    {
+      "name": "down-pid-reuse-no-kill",
+      "ok": true,
+      "detail": "被复用 PID 未被结束"
+    },
+    {
+      "name": "down-port-still-busy",
+      "ok": true,
+      "detail": "exit=1"
+    },
+    {
+      "name": "up-dependency-fail",
+      "ok": true,
+      "detail": "exit=1"
+    },
+    {
+      "name": "down-external-stop-fail",
+      "ok": true,
+      "detail": "exit=1"
+    },
+    {
+      "name": "down-success-control",
+      "ok": true,
+      "detail": "exit=0"
+    },
+    {
+      "name": "restart-fail-nonzero",
+      "ok": true,
+      "detail": "exit=1"
+    }
+  ]
+}

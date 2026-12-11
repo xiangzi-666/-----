@@ -1,0 +1,36 @@
+{
+  "ir": "E:\\AnimationLab\\ir\\the-last-letter-540f.json",
+  "ir_sha256": "218088e7d5fa78748b8f952a04321124390765c8ed3d95b76f658db1ced68403",
+  "project_id": "the-last-letter-540f",
+  "render_task_id": "the-last-letter-540f-shot-01-218088e7d5fa",
+  "run_root": "E:\\AnimationLab\\renders\\i3-ir\\the-last-letter-540f",
+  "total_frames": 540,
+  "resolution": [
+    320,
+    180
+  ],
+  "fps": 30,
+  "runs": [
+    {
+      "run_id": "run-a",
+      "frames_dir": "E:\\AnimationLab\\renders\\i3-ir\\the-last-letter-540f\\run-a\\frames",
+      "manifest": "E:\\AnimationLab\\renders\\i3-ir\\the-last-letter-540f\\run-a\\render-manifest.json",
+      "root_sha256": "50a292d1c405f38128f60b3a69d2d8bd6d8ac9e8d0dbe5f2859438992810751f",
+      "verify": "E:\\AnimationLab\\renders\\i3-ir\\the-last-letter-540f\\run-a\\verify.json",
+      "exit_code": 0,
+      "duration_ms": 5845
+    },
+    {
+      "run_id": "run-b",
+      "frames_dir": "E:\\AnimationLab\\renders\\i3-ir\\the-last-letter-540f\\run-b\\frames",
+      "manifest": "E:\\AnimationLab\\renders\\i3-ir\\the-last-letter-540f\\run-b\\render-manifest.json",
+      "root_sha256": "50a292d1c405f38128f60b3a69d2d8bd6d8ac9e8d0dbe5f2859438992810751f",
+      "verify": "E:\\AnimationLab\\renders\\i3-ir\\the-last-letter-540f\\run-b\\verify.json",
+      "exit_code": 0,
+      "duration_ms": 5273
+    }
+  ],
+  "compare_report": "E:\\AnimationLab\\renders\\i3-ir\\the-last-letter-540f\\compare_report.json",
+  "determinism_verdict": "identical",
+  "identical_frames": 540
+}

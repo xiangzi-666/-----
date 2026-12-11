@@ -1,0 +1,13 @@
+PASS down-docker-stop-nonzero :: exit=1
+PASS down-stale-pid-port-busy :: exit=1
+PASS down-wrong-pid-identity :: exit=1
+PASS down-wrong-pid-no-kill :: 错误身份进程未被结束
+PASS down-pid-reuse-fingerprint :: exit=1
+PASS down-pid-reuse-no-kill :: 被复用 PID 未被结束
+PASS down-port-still-busy :: exit=1
+PASS up-dependency-fail :: exit=1
+PASS down-external-stop-fail :: exit=1
+PASS down-success-control :: exit=0
+PASS restart-fail-nonzero :: exit=1
+
+负向测试合计 11 项，失败 0 项

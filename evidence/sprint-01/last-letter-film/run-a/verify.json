@@ -1,0 +1,100 @@
+{
+  "ir": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\ir\\last-letter-film.json",
+  "frames_dir": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\last-letter-film\\run-a\\frames",
+  "frame_count": 450,
+  "expected_count": 450,
+  "resolution": [
+    320,
+    180
+  ],
+  "checks": {
+    "reconstruction": {
+      "compared_frames": 450,
+      "identical_frames": 450,
+      "diff_frame_total": 0,
+      "diff_frames_sample": [],
+      "worst_frame": null,
+      "max_diff_pixels": 0,
+      "method": "交付 PNG + descriptor 锚点 + trace 整数几何 + 相机 → 逐像素重建"
+    },
+    "inventory": {
+      "frame_count": 450,
+      "bad_size_frames": [],
+      "blank_or_flat_frames": [],
+      "min_unique_colors": 33,
+      "mean_unique_colors": 53.42
+    },
+    "foot_alignment": {
+      "identity_frames": 150,
+      "ground_y": 139,
+      "samples": [
+        {
+          "frame": 0,
+          "actor": "courier",
+          "bottom_opaque_row": 139,
+          "expected_row": 139,
+          "error_px": 0
+        }
+      ],
+      "max_trace_foot_error": 0.0,
+      "depth_actor_keys": [],
+      "ground_violations": []
+    },
+    "contact": [
+      {
+        "event": "courier-drop",
+        "contact_frame": 240,
+        "action": "press_stand",
+        "pose_key": 3,
+        "pose_tick": 8,
+        "point_world": [
+          238.0,
+          124.0
+        ],
+        "screen": [
+          172.0,
+          90.0
+        ],
+        "hand_colors": [
+          "#bd7423",
+          "#f2a03d",
+          "#ffc46b"
+        ],
+        "hand_pixels_found": 36,
+        "measured_hand_stage": [
+          238.25,
+          124.25
+        ],
+        "error_px": 0.354,
+        "trace_dist": 0.0
+      }
+    ],
+    "prop_state_visual": [
+      {
+        "event": "letter-placed",
+        "prop": "letter",
+        "frame": 240,
+        "state_before": "idle",
+        "state_after": "placed",
+        "tint_before": "ffffff",
+        "tint_after": "ffe08a",
+        "dy_before": 0,
+        "dy_after": 0,
+        "changed_pixels_in_prop_box": 452,
+        "max_channel_delta": 222,
+        "box": [
+          160,
+          104,
+          184,
+          124
+        ]
+      }
+    ],
+    "no_draw_rect": {
+      "runtime_scripts_with_draw_rect": [],
+      "proof": "重建比对全部一致 ⇒ 每一帧的像素都来自交付 PNG"
+    }
+  },
+  "failures": [],
+  "verdict": "PASS"
+}

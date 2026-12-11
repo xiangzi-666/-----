@@ -1,67 +1,1509 @@
 {
-  "generated_at": "2026-12-09T07:20:00Z",
-  "snapshot_status": "execution_task_cards",
-  "audit_ref": "e2d32d9",
-  "p0_status": "completed",
-  "note": "T0-1/T0-2/T0-3 已由 P0 完成；T1+ 是执行任务卡，编号映射以 08 §8.2 为唯一口径；计划与门禁以 13 为准。历史审计快照仍在 00–12 与 baseline/findings/services。",
+  "schema": "task-plan/3",
+  "generated_at": "2026-12-10T01:45:00+08:00",
+  "main_commit": "e9e8000",
+  "repo_root": "E:/抖音流水线",
+  "plan_version": "P1-kickoff-2026-12-09-hardening",
+  "references": {
+    "plan": "docs/architecture-recovery/13_架构计划修订_2026-12-09.md",
+    "task_cards": "docs/architecture-recovery/08_并行开发任务与AI分工.md",
+    "kickoff": "docs/architecture-recovery/15_P1_开工卡_2026-12-09.md",
+    "p0_acceptance": "docs/architecture-recovery/11_P0_正式基线收敛验收_2026-12-09.md",
+    "validator": "docs/architecture-recovery/verify/validate-tasks.mjs"
+  },
+  "notes": "T0-1/T0-2/T0-3 已由 P0 完成；T1+ 是执行任务卡；P2-0/P2-1 是门禁 G2-0/G2-1，不另设 T 实现卡。依赖、共享文件、阶段门禁、开发基点、启动表握手、阶段豁免与回滚边界由 validate-tasks.mjs 强制校验。",
+  "models": {
+    "Codex": "架构决策、跨文件重构、契约设计、最终审阅",
+    "DeepSeek-V4.1 Flash": "算法/边界/一致性审阅、测试设计、根因分析、故障注入",
+    "CodeBuddy HY 4 Flash": "常规编码、前端页面、脚本、文档、测试补齐"
+  },
+  "allowed_efforts": [
+    "300K",
+    "600K",
+    "960K",
+    "低",
+    "中",
+    "高",
+    "极高",
+    "最高"
+  ],
+  "phase_order": [
+    "P0",
+    "P1",
+    "P2",
+    "P3",
+    "P4",
+    "P5",
+    "P6"
+  ],
+  "external_deps": [
+    "human_approval"
+  ],
+  "phase_gates": {
+    "P2": [
+      "G2-0",
+      "G2-1"
+    ],
+    "P3": [
+      "G2-0",
+      "G2-1"
+    ],
+    "P4": [
+      "G2-0",
+      "G2-1"
+    ],
+    "P5": [
+      "G2-0",
+      "G2-1"
+    ],
+    "P6": [
+      "G2-0",
+      "G2-1"
+    ]
+  },
+  "pre_frozen_contracts": {
+    "C-05": "asset-descriptor/1 已在 E:/AnimationLab/contracts/contract-registry.json 中 frozen；允许 T3-2 在 T3-1 前启动存量/兼容资产，新增字段走 C-05/2 评审"
+  },
+  "development_base": {
+    "branch": "integ/arch-plan-hardening-20261209",
+    "base_parent": "1a1c0d21d3ea707eb27689ec2caa1a22652847b5",
+    "base_commit": "81f76b83a89a24cc7ffc84591ee1083f369f8c3b",
+    "base_commit_rule": "统一基点 = 修订分支最终提交 HEAD；三个任务开工前必须共同执行 git rev-parse HEAD 并把同一 SHA 写入各自的 base-sha.txt，三个任务分支首提交的父提交必须等于该 SHA",
+    "record_file": "docs/architecture-recovery/evidence/2026-12-09-p1-{task_suffix}/base-sha.txt",
+    "same_parent_required": true,
+    "forbidden_base_refs": [
+      "main",
+      "origin/main",
+      "1a1c0d21d3ea707eb27689ec2caa1a22652847b5",
+      "integ/arch-docs-e9-20261209"
+    ],
+    "task_branches": [
+      {
+        "task": "T1-0",
+        "branch": "task/T1-0-runtime-cleanup",
+        "worktree": ".worktrees/T1-0",
+        "evidence_dir": "docs/architecture-recovery/evidence/2026-12-09-p1-0"
+      },
+      {
+        "task": "T1-1",
+        "branch": "task/T1-1-stack-manager",
+        "worktree": ".worktrees/T1-1",
+        "evidence_dir": "docs/architecture-recovery/evidence/2026-12-09-p1-1"
+      },
+      {
+        "task": "T1-5",
+        "branch": "task/T1-5-workbench-ux",
+        "worktree": ".worktrees/T1-5",
+        "evidence_dir": "docs/architecture-recovery/evidence/2026-12-09-p1-5"
+      }
+    ],
+    "kickoff_checks": [
+      "git rev-parse HEAD 必须等于 base-sha.txt 中的统一基点 SHA",
+      "git rev-parse HEAD^ 必须等于统一基点 SHA（任务分支首个提交之后）",
+      "git merge-base --is-ancestor <base-sha> HEAD 退出码必须为 0",
+      "禁止从 main、1a1c0d2、integ/arch-docs-e9-20261209 或其他任务分支创建"
+    ],
+    "resolved_at": "2026-12-10",
+    "note": "三个任务分支首提交父提交 = 81f76b8（已用 git merge-base --is-ancestor 与 merge-base 双向核对）；集成轮 2026-12-10 据此合并。"
+  },
+  "handshakes": [
+    {
+      "id": "startup-table-ready",
+      "producer": "T1-1",
+      "consumer": "T1-0",
+      "deliverable": {
+        "name": "startup-table-ready",
+        "summary": "T1-1 先冻结启动表：video-service 标记 managed:false；8790 不在生产启动表与 up 顺序中；stack.ps1 up 不会重启 legacy video-service。",
+        "evidence": [
+          "docs/architecture-recovery/evidence/2026-12-09-p1-1/startup-table-ready.md",
+          "stack/ports.json",
+          "06_n8n调度/verify/verify-startup-table.mjs"
+        ],
+        "acceptance": [
+          "stack/ports.json 中 video-service.managed=false",
+          "production_services 与 up_order 均不含 8790、studio-integ-20261209、video-service",
+          "06_n8n调度/verify/verify-startup-table.mjs --json 退出码 0 且 result=PASS",
+          "执行 stack.ps1 up 前后，docker inspect -f '{{.State.StartedAt}}' video-service 的值不变"
+        ]
+      },
+      "gated_operations": [
+        {
+          "id": "stop-legacy-video-service",
+          "title": "停止 legacy video-service（8102）",
+          "command": "docker stop video-service"
+        },
+        {
+          "id": "stop-8790",
+          "title": "停止 8790 可写实例",
+          "command": "docker update --restart=no studio-integ-20261209; docker stop studio-integ-20261209"
+        },
+        {
+          "id": "mark-8790-disabled",
+          "title": "将 8790 记录为停用并留证",
+          "command": "docker inspect studio-integ-20261209 > docs/architecture-recovery/evidence/2026-12-09-p1-0/8790-stop-inspect.json"
+        }
+      ],
+      "consumer_parallel_work": [
+        "freeze-c-drive-evidence",
+        "repo-offsite-backup",
+        "restore-drill",
+        "legacy-jobs-inventory",
+        "review-root-switch",
+        "compose-change-request"
+      ],
+      "must_not_block_wholly": true,
+      "verification_workdir": "E:/抖音流水线/.worktrees/T1-1",
+      "verification_commands": [
+        "pwsh -File ./stack.ps1 ports --json",
+        "node ./06_n8n调度/verify/verify-startup-table.mjs --json",
+        "docker inspect -f '{{.State.StartedAt}}' video-service"
+      ]
+    }
+  ],
+  "phase_gate_exemptions": [
+    {
+      "id": "EX-T3-2",
+      "task": "T3-2",
+      "phase": "P3",
+      "waives": [
+        "G2-0",
+        "G2-1"
+      ],
+      "reason": "C-05 asset-descriptor/1 当前版本已 frozen：存量资产与兼容 C-05 的资产生产不依赖引擎能力边界，也不新增公共契约字段，因此允许在 T3-1 前启动。",
+      "allowed_scope": [
+        "存量资产盘点与缺口清单",
+        "符合 C-05 当前 frozen 版本的资产生产",
+        "人工及 Pixel Art Studio 资产准备"
+      ],
+      "limits": [
+        "不得擅自新增未冻结的公共契约字段",
+        "新增竖屏/纵深字段必须先完成 C-05/2 契约评审",
+        "不得绕过契约评审直接改 schema",
+        "资产进入 P3 集成（T3-3）前仍必须满足 P2 门禁"
+      ],
+      "must_still_meet": [
+        "资产进入 T3-3 集成前 G2-0/G2-1 必须通过",
+        "完整版 AI 资产生成能力仍必须在 T6-5 验收"
+      ],
+      "expires_at": "T3-3 启动前"
+    },
+    {
+      "id": "EX-T5-1",
+      "task": "T5-1",
+      "phase": "P5",
+      "waives": [
+        "G2-0",
+        "G2-1"
+      ],
+      "reason": "抖音 CLI 是独立平台服务，只依赖 T0-2 已确认的端口与拓扑，不消费引擎能力、Studio API 或公共契约，因此允许在 P4 完成前启动接入与能力探测。",
+      "allowed_scope": [
+        "独立 douyin-service 搭建",
+        "抖音 CLI 能力探测",
+        "8120 健康检查",
+        "真实支持能力清单"
+      ],
+      "limits": [
+        "不得伪造 CLI 发布能力",
+        "不得因此提前启动 T5-2",
+        "没有真实上传命令必须标记 unsupported",
+        "不得改动 Studio 生产链路"
+      ],
+      "must_still_meet": [
+        "T5-2 仍必须等待 T4-3 完成",
+        "能力清单必须与 CLI --help 及实际命令一致"
+      ],
+      "expires_at": "T5-2 启动前"
+    }
+  ],
+  "rollback_policy": {
+    "forbidden_commands": [
+      "git reset --hard",
+      "git clean -fd",
+      "git push --force",
+      "rm -rf"
+    ],
+    "never_recurse_delete": [
+      "06_n8n调度/workflows/",
+      "06_n8n调度/workflows/export/",
+      "docs/architecture-recovery/",
+      "docs/",
+      "studio/",
+      "director-agent/",
+      "contracts/",
+      "assets/",
+      "knowledge/",
+      "cases/",
+      "evolution/",
+      ".worktrees/",
+      "C:/Users/10839/Doubao/chats/"
+    ],
+    "preserve": [
+      "历史 n8n 导出文件",
+      "C 盘历史证据",
+      "原始 worktree、Git 分支与提交",
+      "p0-20261209 标签"
+    ],
+    "required": "每个涉及删除的 P1 任务必须声明 rollback_owned_new_paths；递归删除只允许发生在该列表内，且删除前必须确认该路径在基点提交中不存在"
+  },
   "tasks": [
-    {"id": "T0-1", "phase": "P0", "title": "基线合并与发布", "model": "Codex", "effort": "最高", "depends_on": ["human_approval"], "files": ["git"], "owner": "架构负责人", "parallel_group": 0, "acceptance": "main 含 e9b9273 全部内容；远程同步；8787/8790 同提交"},
-    {"id": "T0-2", "phase": "P0", "title": "8787 切换与外部服务纳管", "model": "CodeBuddy HY 4 Flash", "effort": "300K", "depends_on": ["T0-1"], "files": ["compose.yaml", "containers", "external repos"], "owner": "集成", "parallel_group": 1, "acceptance": "8787 health/layers 正常；外部服务可从 tag 重建"},
-    {"id": "T0-3", "phase": "P0", "title": "分支与历史交付分类", "model": "CodeBuddy HY 4 Flash", "effort": "300K", "depends_on": [], "files": ["docs/"], "owner": "架构负责人", "parallel_group": 1, "acceptance": "每分支有结论；ai6 有纳管计划"},
-    {"id": "T1-0", "phase": "P1", "title": "P0 状态残留收口", "model": "CodeBuddy HY 4 Flash", "effort": "600K", "depends_on": ["T0-3"], "parallel_note": "可与 T1-1 并行", "files": ["review-runtime/config/review.config.json", "compose.yaml", "docs/architecture-recovery/evidence"], "owner": "集成/运维（compose via T1-1）", "parallel_group": 2, "acceptance": "C盘无新证据；legacy停用可回滚；8790只读+healthcheck；W4真实任务；外部仓可clone回tag；历史任务只读"},
-    {"id": "T1-1", "phase": "P1", "title": "统一启停与诊断 stack.ps1", "model": "CodeBuddy HY 4 Flash", "effort": "600K", "depends_on": ["T0-2"], "files": ["stack.ps1", "docs/runbook"], "owner": "集成", "parallel_group": 2, "acceptance": "冷启动全绿；doctor 定位故障；down 无残留"},
-    {"id": "T1-2", "phase": "P1", "title": "状态权威与读一致性", "model": "Codex", "effort": "极高", "depends_on": ["T1-1"], "files": ["studio/db.mjs", "studio/projects.mjs", "studio/server.mjs"], "owner": "后端负责人（唯一）", "parallel_group": 3, "acceptance": "同一 job 三处一致；审片页不空；无重复写"},
-    {"id": "T1-3", "phase": "P1", "title": "可观测性 usage/错误码/耗时", "model": "DeepSeek-V4.1 Flash", "effort": "高", "depends_on": ["T1-2"], "files": ["director-agent/src/core/budget.ts", "studio/pipeline.mjs", "ops read-only"], "owner": "导演负责人（budget）+ 流水线负责人（pipeline）", "parallel_group": 3, "acceptance": "失败可见 24 次调用/tokens/耗时；空转有标记"},
-    {"id": "T1-4", "phase": "P1", "title": "模型绑定合并", "model": "CodeBuddy HY 4 Flash", "effort": "600K", "depends_on": ["T1-2"], "files": ["studio/models.mjs", "studio/server.mjs", "studio/public/app.js"], "owner": "T1-2（server）+ 前端负责人（app.js）", "parallel_group": 3, "acceptance": "导演/复核/编剧角色绑定；能力探测完整"},
-    {"id": "T1-5", "phase": "P1", "title": "工作台交互设计与原型", "model": "CodeBuddy HY 4 Flash", "effort": "600K", "depends_on": [], "parallel_note": "设计与 P1 实现并行；不依赖 P2/P3 或 C-01/C-02 冻结", "files": ["docs/design"], "owner": "产品+前端", "parallel_group": 3, "acceptance": "09 T-G 全过；四层 IA/5 流程/状态矩阵/可点击原型三方评审；不依赖全部后端完成；生产 UI 不合并"},
-    {"id": "T2-1", "phase": "P2", "title": "导演输出分步化", "model": "Codex", "effort": "极高", "depends_on": ["T1-4", "T1-3"], "requires_contracts": ["C-03", "C-04", "C-06", "C-07"], "files": ["director-agent/src/director/prompt.ts", "schema.ts", "src/core/executors/apiExecutor.ts"], "owner": "导演负责人（唯一）", "parallel_group": 4, "acceptance": "3 组 brief 全过；无截断重试；24 次预算不触发"},
-    {"id": "T2-2", "phase": "P2", "title": "音频时间轴与双向门禁", "model": "Codex", "effort": "极高", "depends_on": ["T2-1"], "requires_contracts": ["C-03", "C-04", "C-07"], "files": ["studio/audio.mjs", "studio/review/srt.mjs"], "owner": "音频负责人（唯一）", "parallel_group": 4, "acceptance": "action_sync 无 >1000ms 漂移；dialogue/narration 不强制 eventId；designed_pause 显式且不计漏字幕；subtitle_policy 四模式通过；required line 缺失/重复/orphan/文本错配为 0；不设统一覆盖率"},
-    {"id": "T2-3", "phase": "P2", "title": "镜头返工 UI 与父子版本", "model": "CodeBuddy HY 4 Flash", "effort": "960K", "depends_on": ["T2-1", "T2-2"], "requires_contracts": ["C-01", "C-02"], "files": ["studio/public/app.js", "studio/server.mjs"], "owner": "前端负责人（唯一，app.js）+ T1-2（server API）", "parallel_group": 5, "acceptance": "09 T-C 全过；shot-02 7s→4s 生成子版本；父不变；可播放"},
-    {"id": "T2-4", "phase": "P2", "title": "删除模板直出路径", "model": "DeepSeek-V4.1 Flash", "effort": "中", "depends_on": ["T2-1", "T2-2"], "parallel_note": "P2-5 可在 P3 并行收尾，不得 production 再走 fixture", "files": ["studio/pipeline.mjs"], "owner": "流水线负责人", "parallel_group": 5, "acceptance": "grep 无 fixture 分支；pilot/import 仍可测"},
-    {"id": "T3-1", "phase": "P3", "title": "竖屏原生与场景分层", "model": "Codex", "effort": "最高", "depends_on": ["T2-1", "T2-2"], "requires": "P2-0 引擎边界；C-03/C-04/C-06 frozen", "requires_contracts": ["C-03", "C-04", "C-06"], "files": ["dsl-compiler", "ir-runtime", "studio/safe-area.mjs"], "owner": "引擎接口负责人（唯一）", "parallel_group": 6, "acceptance": "09 T-D 竖屏/安全区全过；3 镜头无裁切；旧横屏留 tag"},
-    {"id": "T3-2", "phase": "P3", "title": "资产扩充", "model": "CodeBuddy HY 4 Flash", "effort": "600K", "depends_on": [], "requires_contracts": ["C-05"], "parallel_note": "C-05 frozen 后可早于 T3-1；进入 T3-3 集成前需 T3-1 完成", "files": ["assets", "asset-service"], "owner": "资产负责人", "parallel_group": 6, "gate": "C-05 frozen；T3-3 集成前需 T3-1", "acceptance": "≥2 角色/3 场景/3 道具/1 特效/1 表情；license 完整"},
-    {"id": "T3-3", "phase": "P3", "title": "首部原创闭环（剧本 A）", "model": "DeepSeek-V4.1 Flash", "effort": "高", "depends_on": ["T3-1", "T3-2", "T2-3"], "files": ["content", "runtime"], "owner": "创作/验收", "parallel_group": 7, "acceptance": "09 T-A/T-D/T-E 全过；T-B 在 P5；T-C 在 P2-4；T-F 在 P4；非历史样片"},
-    {"id": "T4-1", "phase": "P4", "title": "工作台四层与播放器/时间轴", "model": "CodeBuddy HY 4 Flash", "effort": "960K", "depends_on": ["T1-5"], "completion_depends_on": ["T3-3"], "requires_contracts": ["C-01", "C-02"], "parallel_note": "C-01/C-02 frozen 后先做只读骨架；完整体验等 T3-3", "files": ["studio/public/*"], "owner": "前端负责人（唯一）", "parallel_group": 8, "acceptance": "不打开终端/n8n/JSON；刷新不丢；10 镜头可定位"},
-    {"id": "T4-2", "phase": "P4", "title": "审片与多任务并行", "model": "CodeBuddy HY 4 Flash", "effort": "600K", "depends_on": ["T4-1"], "requires_contracts": ["C-01", "C-02"], "files": ["studio/public/app.js", "studio/server.mjs"], "owner": "前端负责人（app.js）+ T1-2（server API）", "parallel_group": 8, "acceptance": "09 T-E/T-F 全过；审片列表正确；意见落库；两项目不串"},
-    {"id": "T4-3", "phase": "P4", "title": "第二部原创剧本 B 验收", "model": "DeepSeek-V4.1 Flash", "effort": "高", "depends_on": ["T4-2"], "files": ["content", "runtime"], "owner": "验收", "parallel_group": 9, "acceptance": "不同角色行为/场景结构；非硬编码"},
-    {"id": "T5-1", "phase": "P5", "title": "抖音服务纳管", "model": "CodeBuddy HY 4 Flash", "effort": "600K", "depends_on": ["T0-2"], "parallel_note": "T0-2 后可提前，与 P1/P2 并行", "files": ["02_模块交付/抖音CLI接入", "douyin-service"], "owner": "平台", "parallel_group": 8, "acceptance": "8120 health+能力清单；无命令=unsupported"},
-    {"id": "T5-2", "phase": "P5", "title": "定时策划/自动制作/发布", "model": "DeepSeek-V4.1 Flash", "effort": "高", "depends_on": ["T5-1", "T4-3"], "files": ["n8n workflows", "studio/api/schedules"], "owner": "调度（n8n）+ T1-1（orchestrator）", "parallel_group": 9, "acceptance": "09 T-B 全过；W0 真采集；W4 显式开关停审；W7 无命令不假成功"},
-    {"id": "T6-1", "phase": "P6", "title": "进化数据与评分工作区", "model": "Codex", "effort": "极高", "depends_on": ["T5-2"], "gate": "P3–P5 完成；≥5 部作品与人工评分", "files": ["knowledge", "cases", "evolution"], "owner": "架构负责人", "parallel_group": 10, "acceptance": "07 P6-1；作品/评分入库；候选→对照→批准→版本→回滚只读；生产只读"},
-    {"id": "T6-2", "phase": "P6", "title": "候选策略生成", "model": "DeepSeek-V4.1 Flash", "effort": "极高", "depends_on": ["T6-1"], "files": ["evolution/candidates"], "owner": "进化工作区负责人", "parallel_group": 10, "acceptance": "07 P6-2；1个候选包可解释/可复现；未人工批准不上线"},
-    {"id": "T6-3", "phase": "P6", "title": "候选对照实验", "model": "DeepSeek-V4.1 Flash", "effort": "极高", "depends_on": ["T6-1", "T6-2"], "files": ["evolution/experiments"], "owner": "进化工作区负责人", "parallel_group": 10, "acceptance": "07 P6-3；3部作品有基线/候选两组成片与评分；差异可归因；失败可回滚"},
-    {"id": "T6-4", "phase": "P6", "title": "人工批准与版本回滚", "model": "Codex", "effort": "极高", "depends_on": ["T6-3"], "files": ["knowledge", "evolution/approvals"], "owner": "架构负责人", "parallel_group": 10, "acceptance": "07 P6-4；批准记录可审计；知识库版本+1；回滚可复现；未批准不写入"},
-    {"id": "T6-5", "phase": "P6", "title": "AI 像素资产补充（完整版）", "model": "CodeBuddy HY 4 Flash + 图像生成/像素化", "effort": "960K", "depends_on": ["T3-2"], "requires_contracts": ["C-05/2"], "parallel_note": "可与 T6-1～T6-4 并行，但完整版验收必须通过", "files": ["assets", "asset-service", "asset-generation"], "owner": "资产负责人", "parallel_group": 11, "acceptance": "09 T-H 全过；至少1个AI补充资产经人工审核进成片；descriptor含generation/license/source；像素一致性检查通过；asset_query可检索；无prompt写死ID"}
+    {
+      "id": "T0-1",
+      "phase": "P0",
+      "title": "基线合并与发布",
+      "status": "done",
+      "model": "Codex",
+      "effort": "最高",
+      "owner": "架构负责人",
+      "depends_on": [
+        "human_approval"
+      ],
+      "files": [
+        "git"
+      ],
+      "forbidden_files": [],
+      "evidence_dir": "docs/architecture-recovery/evidence/2026-12-09-p0",
+      "acceptance": "main 含 e9b9273 全部内容；远程同步；8787/8790 同提交",
+      "rollback": "不适用（已完成）；不回滚 main、不移动 p0-20261209",
+      "parallel_group": 0
+    },
+    {
+      "id": "T0-2",
+      "phase": "P0",
+      "title": "8787 切换与外部服务纳管",
+      "status": "done",
+      "model": "CodeBuddy HY 4 Flash",
+      "effort": "300K",
+      "owner": "集成",
+      "depends_on": [
+        "T0-1"
+      ],
+      "files": [
+        "compose.yaml",
+        "containers",
+        "external repos"
+      ],
+      "forbidden_files": [],
+      "evidence_dir": "docs/architecture-recovery/evidence/2026-12-09-p0",
+      "acceptance": "8787 health/layers 正常；外部服务可从 tag 重建",
+      "rollback": "compose.yaml 回 e2d32d9 版本；容器按 E:/P0_20261209_backup 恢复",
+      "parallel_group": 1
+    },
+    {
+      "id": "T0-3",
+      "phase": "P0",
+      "title": "分支与历史交付分类",
+      "status": "done",
+      "model": "CodeBuddy HY 4 Flash",
+      "effort": "300K",
+      "owner": "架构负责人",
+      "depends_on": [],
+      "files": [
+        "docs/"
+      ],
+      "forbidden_files": [],
+      "evidence_dir": "docs/architecture-recovery",
+      "acceptance": "每分支有结论；ai6 有纳管计划",
+      "rollback": "不适用（只读归档文档）",
+      "parallel_group": 1
+    },
+    {
+      "id": "T1-0",
+      "phase": "P1",
+      "title": "历史运行态与备份收敛",
+      "status": "done",
+      "model": "CodeBuddy HY 4 Flash",
+      "effort": "600K",
+      "owner": "集成/运维",
+      "depends_on": [],
+      "files": [
+        "docs/architecture-recovery/evidence/2026-12-09-p1-0/",
+        "E:/AnimationLab/review-runtime/config/review.config.json",
+        "tools/backup/"
+      ],
+      "forbidden_files": [
+        "compose.yaml",
+        "stack.ps1",
+        "stack/",
+        "Start-Stack.ps1",
+        "studio/",
+        "director-agent/",
+        "contracts/",
+        "06_n8n调度/verify/",
+        "C:/Users/10839/Doubao/chats/"
+      ],
+      "evidence_dir": "docs/architecture-recovery/evidence/2026-12-09-p1-0",
+      "acceptance": "C 盘证据未删未移且无新增；review 新根为 E；六仓非 E 源恢复演练全部回到 p0-20261209；8787 历史任务只读盘点完成；startup-table-ready 握手证据可复跑；握手完成后 legacy 8102 已停且可回滚；8790 已停且 restart=no 并留 inspect；8787 ready；85/85+6/6 不回归；validate-tasks 通过",
+      "rollback": "按 backup-files.txt 只删除本任务新增的 tools/backup/ 文件，目录为空后删除空目录；恢复 review.config.json.bak；docker start video-service；docker update --restart=unless-stopped studio-integ-20261209 后 docker start；不递归删除共享目录；不删除 C 盘证据；不移动 p0-20261209",
+      "rollback_owned_new_paths": [
+        "tools/backup/"
+      ],
+      "parallel_group": 2,
+      "parallel_note": "与 T1-1/T1-5 并行；compose.yaml 只提变更申请，由 T1-1 实施；停机动作受 startup-table-ready 握手约束",
+      "change_request_for": [
+        "compose.yaml"
+      ],
+      "branch": "task/T1-0-runtime-cleanup",
+      "worktree": ".worktrees/T1-0",
+      "base_rule": "从 integ/arch-plan-hardening-20261209 最终提交创建，父提交与 T1-1/T1-5 完全相同；开工先写 base-sha.txt",
+      "handshake_waits": [
+        "startup-table-ready"
+      ],
+      "operations": {
+        "parallel_allowed": [
+          {
+            "id": "freeze-c-drive-evidence",
+            "title": "C 盘历史证据冻结与指纹记录"
+          },
+          {
+            "id": "repo-offsite-backup",
+            "title": "六仓异地/D 盘备份"
+          },
+          {
+            "id": "restore-drill",
+            "title": "从非 E 源恢复演练"
+          },
+          {
+            "id": "legacy-jobs-inventory",
+            "title": "8787 历史任务只读盘点"
+          },
+          {
+            "id": "review-root-switch",
+            "title": "评审证据根切到 E 盘"
+          },
+          {
+            "id": "compose-change-request",
+            "title": "起草 compose 变更申请（不实施）"
+          }
+        ],
+        "gated_by_handshake": [
+          {
+            "id": "stop-legacy-video-service",
+            "title": "停止 legacy video-service（8102）",
+            "handshake": "startup-table-ready",
+            "command": "docker stop video-service"
+          },
+          {
+            "id": "stop-8790",
+            "title": "停止 8790 可写实例",
+            "handshake": "startup-table-ready",
+            "command": "docker update --restart=no studio-integ-20261209; docker stop studio-integ-20261209"
+          },
+          {
+            "id": "mark-8790-disabled",
+            "title": "将 8790 记录为停用并留证",
+            "handshake": "startup-table-ready",
+            "command": "docker inspect studio-integ-20261209 > docs/architecture-recovery/evidence/2026-12-09-p1-0/8790-stop-inspect.json"
+          }
+        ]
+      },
+      "integration": {
+        "round": "2026-12-10-p1-wave1",
+        "branch": "integ/p1-wave1-20261210",
+        "verified": true,
+        "report": "docs/architecture-recovery/evidence/2026-12-10-p1-wave1/02-integration-report.md",
+        "note": "C 盘证据未改；review 根 E；8787 只读盘点完成；legacy 8102 停用；8790 已于集成轮最终停用。"
+      }
+    },
+    {
+      "id": "T1-1",
+      "phase": "P1",
+      "title": "统一运行管理与版本诊断",
+      "status": "done",
+      "model": "CodeBuddy HY 4 Flash",
+      "effort": "600K",
+      "owner": "集成/运维（唯一服务管理器）",
+      "depends_on": [],
+      "files": [
+        "stack.ps1",
+        "stack/",
+        "Start-Stack.ps1",
+        "06_n8n调度/verify/stack-health.mjs",
+        "06_n8n调度/verify/stack-versions.mjs",
+        "06_n8n调度/verify/verify-startup-table.mjs",
+        "06_n8n调度/verify/verify-workflow-export.mjs",
+        "06_n8n调度/export-workflows.mjs",
+        "06_n8n调度/workflows/export/",
+        "06_n8n调度/启动调度适配器.ps1",
+        "06_n8n调度/orchestrator/server.mjs",
+        "studio/Start-Studio.ps1",
+        "studio/Start-Renderer.ps1",
+        "compose.yaml",
+        "docs/runbook/",
+        "docs/architecture-recovery/evidence/2026-12-09-p1-1/",
+        "Start-Daemon.ps1",
+        "06_n8n调度/verify/verify-w4.mjs",
+        "stack/test/"
+      ],
+      "forbidden_files": [
+        "studio/server.mjs",
+        "studio/db.mjs",
+        "studio/projects.mjs",
+        "studio/models.mjs",
+        "studio/pipeline.mjs",
+        "studio/audio.mjs",
+        "studio/public/",
+        "director-agent/",
+        "contracts/",
+        "review-runtime/",
+        "C:/Users/10839/Doubao/chats/"
+      ],
+      "evidence_dir": "docs/architecture-recovery/evidence/2026-12-09-p1-1",
+      "acceptance": "先交付 startup-table-ready：video-service managed:false、8790 不在生产/up 列表、verify-startup-table.mjs 退出码 0、stack.ps1 up 前后 legacy StartedAt 不变，证据已提交；之后 stack.ps1 up 冷启动 doctor 全绿且拉起 8791 review runner；down 无残留且不误停 n8n/asset/pg；legacy video-service 停用后不被 up 重启；故障注入定位 8791/5000/8788；Start-Stack.ps1 仅参数 shim 且无启动实现；Node 24.16.0/容器 26.13.0/n8n 3.4.4+digest 可由 doctor 校验；19 条工作流导出+manifest+凭据扫描通过；W4 真实 webhook 产生 mode=webhook execution+studio job+七阶段证据；85/85+6/6；validate-tasks 通过",
+      "rollback": "git restore --source=<base-sha> Start-Stack.ps1；按清单删除本任务新增的 stack.ps1 与 stack/ 文件；stack-health.mjs 从基点恢复；compose.yaml 回 27faba4；工作流导出只删除本次 manifest 新增文件，历史导出保留；覆盖前已留 .bak 的文件按 .bak 恢复；无数据迁移",
+      "rollback_owned_new_paths": [
+        "stack.ps1",
+        "stack/"
+      ],
+      "parallel_group": 2,
+      "parallel_note": "与 T1-0/T1-5 并行；compose.yaml 唯一负责人；必须先提交 startup-table-ready 再让 T1-0 停机",
+      "branch": "task/T1-1-stack-manager",
+      "worktree": ".worktrees/T1-1",
+      "base_rule": "从 integ/arch-plan-hardening-20261209 最终提交创建，父提交与 T1-0/T1-5 完全相同；开工先写 base-sha.txt",
+      "handshake_delivers": [
+        "startup-table-ready"
+      ],
+      "startup_table": {
+        "file": "stack/ports.json",
+        "video_service_entry": "video-service",
+        "video_service_managed": false,
+        "production_services": [
+          "studio-video",
+          "studio",
+          "studio-renderer",
+          "review-runner-8791",
+          "model",
+          "director",
+          "ops"
+        ],
+        "up_order": [
+          "studio-video",
+          "studio",
+          "studio-renderer",
+          "review-runner-8791",
+          "model",
+          "director",
+          "ops"
+        ],
+        "must_not_include": [
+          "8790",
+          "studio-integ-20261209",
+          "video-service"
+        ],
+        "verify_script": "06_n8n调度/verify/verify-startup-table.mjs",
+        "verify_workdir": "E:/抖音流水线/.worktrees/T1-1",
+        "verify_commands": [
+          "node 06_n8n调度/verify/verify-startup-table.mjs --json",
+          "docker inspect -f '{{.State.StartedAt}}' video-service"
+        ],
+        "dynamic_check": "记录 stack.ps1 up 前后 docker inspect video-service 的 State.StartedAt，值必须不变"
+      },
+      "integration": {
+        "round": "2026-12-10-p1-wave1",
+        "branch": "integ/p1-wave1-20261210",
+        "verified": true,
+        "report": "docs/architecture-recovery/evidence/2026-12-10-p1-wave1/02-integration-report.md",
+        "note": "up/down/doctor/versions/health 全链路实测；8102 契约在 compose/ports/health/runbook 对齐；launcher 明文与 down 退出码已修。"
+      }
+    },
+    {
+      "id": "T1-2",
+      "phase": "P1",
+      "title": "状态权威与读一致性",
+      "status": "done",
+      "model": "Codex",
+      "effort": "极高",
+      "owner": "后端负责人（唯一）",
+      "depends_on": [
+        "T1-1"
+      ],
+      "files": [
+        "studio/db.mjs",
+        "studio/projects.mjs",
+        "studio/server.mjs"
+      ],
+      "forbidden_files": [
+        "studio/pipeline.mjs",
+        "studio/audio.mjs",
+        "director-agent/",
+        "contracts/"
+      ],
+      "evidence_dir": "docs/architecture-recovery/evidence/2026-12-09-p1-2",
+      "acceptance": "同一 job 在 8787/ops/director 三处 project/plan/status 一致；审片页列出全部待审；无重复写；读镜像可一键回退",
+      "rollback": "保留旧读法开关；读模型回退到旧查询；不迁移数据",
+      "parallel_group": 3,
+      "parallel_note": "T1-1 端口表与健康契约冻结后启动",
+      "completed_at": "2026-12-10",
+      "completed_sha": "7eae3b98fe3765e7cfe0c70624cd1749364aa212",
+      "branch": "task/T1-2-state-authority",
+      "integration_branch": "integ/p1-state-ready-20261210",
+      "implementation_status": "done",
+      "integration_status": "done",
+      "deployment_status": "done",
+      "autostart_status": "migrated_manual_trigger_verified_login_not_tested",
+      "acceptance_result": "BUG-01..05 修复通过；state.unit 25/25、HTTP E2E 14/14、consistency 17/17、legacy 4/4、stack node 105/105、Python 6/6、negative 11/11、secret 8/8、n8n 19、doctor pass；正式根 7eae3b9 已切换并验收。",
+      "autostart_note": "计划任务动作/触发器/XML 已迁移并手动触发 result=0；未执行真实注销/登录测试。"
+    },
+    {
+      "id": "T1-3",
+      "phase": "P1",
+      "title": "可观测性 usage/错误码/耗时",
+      "status": "pending",
+      "model": "DeepSeek-V4.1 Flash",
+      "effort": "高",
+      "owner": "导演负责人（budget）+ 流水线负责人（pipeline）",
+      "depends_on": [
+        "T1-2"
+      ],
+      "files": [
+        "director-agent/src/core/budget.ts",
+        "studio/pipeline.mjs"
+      ],
+      "forbidden_files": [
+        "studio/server.mjs",
+        "studio/db.mjs",
+        "studio/public/",
+        "contracts/"
+      ],
+      "evidence_dir": "docs/architecture-recovery/evidence/2026-12-09-p1-3",
+      "acceptance": "task-mxfo158a 类失败可见 24 次调用/tokens/耗时；failed 任务有错误码与最后失败阶段；n8n 空转有标记",
+      "rollback": "埋点开关可关闭；pipeline 变更按 Git revert；不删历史日志",
+      "parallel_group": 4,
+      "parallel_note": "T1-2 events 契约后启动；与 T1-4 可并行（文件不重叠）"
+    },
+    {
+      "id": "T1-4",
+      "phase": "P1",
+      "title": "模型绑定合并",
+      "status": "pending",
+      "model": "CodeBuddy HY 4 Flash",
+      "effort": "600K",
+      "owner": "T1-2（server）+ 前端负责人（app.js）",
+      "depends_on": [
+        "T1-2"
+      ],
+      "files": [
+        "studio/models.mjs",
+        "studio/server.mjs",
+        "studio/public/app.js"
+      ],
+      "forbidden_files": [
+        "studio/pipeline.mjs",
+        "studio/audio.mjs",
+        "director-agent/",
+        "contracts/"
+      ],
+      "evidence_dir": "docs/architecture-recovery/evidence/2026-12-09-p1-4",
+      "acceptance": "导演/复核/编剧角色各自绑定；能力探测显示 text/tools/structured/vision；旧配置只读迁移；server 变更走 T1-2",
+      "rollback": "保留旧绑定表只读；开关回退旧入口；不删除旧配置",
+      "parallel_group": 4,
+      "parallel_note": "T1-2 接口冻结后启动；与 T1-3 可并行"
+    },
+    {
+      "id": "T1-5",
+      "phase": "P1",
+      "title": "工作台交互设计与原型",
+      "status": "pending",
+      "model": "CodeBuddy HY 4 Flash",
+      "effort": "600K",
+      "owner": "产品+前端",
+      "depends_on": [],
+      "files": [
+        "docs/design/",
+        "prototypes/workbench-20261209/",
+        "docs/architecture-recovery/evidence/2026-12-09-p1-5/"
+      ],
+      "forbidden_files": [
+        "studio/",
+        "compose.yaml",
+        "stack/",
+        "stack.ps1",
+        "director-agent/",
+        "contracts/"
+      ],
+      "evidence_dir": "docs/architecture-recovery/evidence/2026-12-09-p1-5",
+      "acceptance": "09 T-G 全过；四层 IA/5 流程/状态矩阵/可点击原型；line.kind、subtitle_policy、锚点/字幕 required 可见；产品/前端/导演三方签字；生产 UI 未合并；base-sha.txt 与另两个任务一致",
+      "rollback": "只删除本任务新建的 docs/design/、prototypes/workbench-20261209/ 与证据目录；删除前先确认这些路径在基点提交中不存在；不触碰生产代码、其他任务文件与共享目录",
+      "rollback_owned_new_paths": [
+        "docs/design/",
+        "prototypes/workbench-20261209/"
+      ],
+      "parallel_group": 2,
+      "parallel_note": "与 T1-0/T1-1 并行；不依赖后端接口冻结",
+      "branch": "task/T1-5-workbench-ux",
+      "worktree": ".worktrees/T1-5",
+      "base_rule": "从 integ/arch-plan-hardening-20261209 最终提交创建，父提交与 T1-0/T1-1 完全相同；开工先写 base-sha.txt",
+      "delivery_state": "prototype-delivered",
+      "human_acceptance": "pending",
+      "production_ui_merged": false,
+      "integration": {
+        "round": "2026-12-10-p1-wave1",
+        "branch": "integ/p1-wave1-20261210",
+        "verified": true,
+        "report": "docs/architecture-recovery/evidence/2026-12-10-p1-wave1/02-integration-report.md",
+        "note": "原型并入基线并通过五条流程回归；产品/前端/导演三方签字与生产 UI 合并仍未发生，故保持 pending。"
+      }
+    },
+    {
+      "id": "T2-1",
+      "phase": "P2",
+      "title": "导演输出分步化",
+      "status": "pending",
+      "model": "Codex",
+      "effort": "极高",
+      "owner": "导演负责人（唯一）",
+      "depends_on": [
+        "G2-1"
+      ],
+      "requires_contracts": [
+        "C-03",
+        "C-04",
+        "C-06",
+        "C-07"
+      ],
+      "files": [
+        "director-agent/src/director/prompt.ts",
+        "director-agent/src/director/schema.ts",
+        "director-agent/src/core/executors/apiExecutor.ts"
+      ],
+      "forbidden_files": [
+        "studio/",
+        "contracts/",
+        "06_n8n调度/"
+      ],
+      "evidence_dir": "docs/architecture-recovery/evidence/2026-12-09-p2-2",
+      "acceptance": "3 组 brief 全过；无截断重试；24 次预算不触发；不出现未验证交互/纵深词；首个提交引用契约版本与 fixture",
+      "rollback": "保留旧 prompt/schema 分支；按 Git revert；契约不降级",
+      "parallel_group": 5,
+      "parallel_note": "G2-1 直接依赖，禁止先改导演后补契约"
+    },
+    {
+      "id": "T2-2",
+      "phase": "P2",
+      "title": "音频时间轴与双向门禁",
+      "status": "pending",
+      "model": "Codex",
+      "effort": "极高",
+      "owner": "音频负责人（唯一）",
+      "depends_on": [
+        "T2-1"
+      ],
+      "requires_contracts": [
+        "C-03",
+        "C-04",
+        "C-07"
+      ],
+      "files": [
+        "studio/audio.mjs",
+        "studio/review/srt.mjs"
+      ],
+      "forbidden_files": [
+        "studio/server.mjs",
+        "studio/public/",
+        "director-agent/",
+        "contracts/"
+      ],
+      "evidence_dir": "docs/architecture-recovery/evidence/2026-12-09-p2-3",
+      "acceptance": "action_sync 无 >1000ms 漂移；dialogue/narration 不强制 eventId；designed_pause 显式且不计漏字幕；subtitle_policy 四模式通过；required line 缺失/重复/orphan/文本错配为 0；不设统一覆盖率",
+      "rollback": "保留旧音频排布开关；srt 旧解析器可回退；契约不降级",
+      "parallel_group": 6,
+      "parallel_note": "T2-1 完成后启动"
+    },
+    {
+      "id": "T2-3",
+      "phase": "P2",
+      "title": "镜头返工 UI 与父子版本",
+      "status": "pending",
+      "model": "CodeBuddy HY 4 Flash",
+      "effort": "960K",
+      "owner": "前端负责人（唯一，app.js）+ T1-2（server API）",
+      "depends_on": [
+        "T2-1",
+        "T2-2"
+      ],
+      "requires_contracts": [
+        "C-01",
+        "C-02"
+      ],
+      "files": [
+        "studio/public/app.js"
+      ],
+      "forbidden_files": [
+        "studio/server.mjs",
+        "studio/pipeline.mjs",
+        "contracts/",
+        "director-agent/"
+      ],
+      "evidence_dir": "docs/architecture-recovery/evidence/2026-12-09-p2-4",
+      "acceptance": "09 T-C 全过；shot-02 7s→4s 生成子版本；父不变；可播放对比；刷新不丢上下文",
+      "rollback": "前端开关回退旧返工入口；server API 由 T1-2 回滚；父子版本只增不删",
+      "parallel_group": 7,
+      "parallel_note": "C-01/C-02 冻结且 T2-1/T2-2 接口冻结后启动；与 T2-4 可并行"
+    },
+    {
+      "id": "T2-4",
+      "phase": "P2",
+      "title": "删除模板直出路径",
+      "status": "pending",
+      "model": "DeepSeek-V4.1 Flash",
+      "effort": "中",
+      "owner": "流水线负责人",
+      "depends_on": [
+        "T2-1",
+        "T2-2"
+      ],
+      "files": [
+        "studio/pipeline.mjs"
+      ],
+      "forbidden_files": [
+        "studio/server.mjs",
+        "studio/public/",
+        "director-agent/",
+        "contracts/"
+      ],
+      "evidence_dir": "docs/architecture-recovery/evidence/2026-12-09-p2-5",
+      "acceptance": "grep 无 fixture 分支；pilot/import 仍可显式测试；production 不再读 03_证据 dsl.json",
+      "rollback": "保留显式 pilot/import 入口；Git revert pipeline 变更",
+      "parallel_group": 7,
+      "parallel_note": "可与 P3 并行收尾，但 production 不得再走 fixture"
+    },
+    {
+      "id": "T3-1",
+      "phase": "P3",
+      "title": "竖屏原生与场景分层",
+      "status": "pending",
+      "model": "Codex",
+      "effort": "最高",
+      "owner": "引擎接口负责人（唯一）",
+      "depends_on": [
+        "G2-0",
+        "G2-1",
+        "T2-1",
+        "T2-2"
+      ],
+      "requires_contracts": [
+        "C-03",
+        "C-04",
+        "C-06"
+      ],
+      "files": [
+        "dsl-compiler/",
+        "ir-runtime/",
+        "studio/safe-area.mjs"
+      ],
+      "forbidden_files": [
+        "contracts/",
+        "studio/server.mjs",
+        "studio/pipeline.mjs",
+        "director-agent/"
+      ],
+      "evidence_dir": "docs/architecture-recovery/evidence/2026-12-09-p3-1",
+      "acceptance": "09 T-D 竖屏/安全区全过；3 个镜头无裁切；旧横屏模式保留 tag",
+      "rollback": "保留旧横屏输出 tag；DSL output/camera 可回退；ir-runtime 只增不破",
+      "parallel_group": 8,
+      "parallel_note": "显式依赖 G2-0/G2-1 与 C-03/C-04/C-06，不得只看 T2 完成"
+    },
+    {
+      "id": "T3-2",
+      "phase": "P3",
+      "title": "资产扩充",
+      "status": "pending",
+      "model": "CodeBuddy HY 4 Flash",
+      "effort": "600K",
+      "owner": "资产负责人",
+      "depends_on": [],
+      "requires_contracts": [],
+      "pre_frozen_contracts": [
+        "C-05"
+      ],
+      "files": [
+        "assets/",
+        "asset-service/"
+      ],
+      "forbidden_files": [
+        "director-agent/",
+        "contracts/",
+        "studio/pipeline.mjs"
+      ],
+      "evidence_dir": "docs/architecture-recovery/evidence/2026-12-09-p3-2",
+      "acceptance": "≥2 角色/3 场景/3 道具/1 特效/1 表情；license/source 完整；asset_query 可检索；人工与 AI 资产同一 descriptor",
+      "rollback": "新增资产可回滚出库；不删除既有资产；descriptor 只增不破",
+      "parallel_group": 8,
+      "parallel_note": "C-05 当前 frozen 后可早于 T3-1 启动；新增竖屏/纵深字段先走 C-05/2；进入 T3-3 前需 T3-1",
+      "phase_gate_exemption": "EX-T3-2",
+      "phase_gate_exempt_reason": "C-05 asset-descriptor/1 当前版本已 frozen：存量资产与兼容 C-05 的资产生产不依赖引擎能力边界，也不新增公共契约字段，允许在 T3-1 前启动；新增字段必须走 C-05/2 评审，资产进入 T3-3 集成前必须通过 G2-0/G2-1"
+    },
+    {
+      "id": "T3-3",
+      "phase": "P3",
+      "title": "首部原创闭环（剧本 A）",
+      "status": "pending",
+      "model": "DeepSeek-V4.1 Flash",
+      "effort": "高",
+      "owner": "创作/验收",
+      "depends_on": [
+        "T3-1",
+        "T3-2",
+        "T2-3"
+      ],
+      "files": [
+        "content/",
+        ".studio-runtime/"
+      ],
+      "forbidden_files": [
+        "studio/",
+        "director-agent/",
+        "contracts/"
+      ],
+      "evidence_dir": "docs/architecture-recovery/evidence/2026-12-09-p3-3",
+      "acceptance": "09 T-A/T-D/T-E 全过；T-B 在 P5；T-C 在 P2-4；T-F 在 P4；非历史样片复用",
+      "rollback": "新作品目录可归档；不删除历史样片；不改核心代码",
+      "parallel_group": 9
+    },
+    {
+      "id": "T4-1",
+      "phase": "P4",
+      "title": "工作台四层与播放器/时间轴",
+      "status": "pending",
+      "model": "CodeBuddy HY 4 Flash",
+      "effort": "960K",
+      "owner": "前端负责人（唯一）",
+      "depends_on": [
+        "T1-5",
+        "G2-1"
+      ],
+      "completion_depends_on": [
+        "T3-3"
+      ],
+      "requires_contracts": [
+        "C-01",
+        "C-02"
+      ],
+      "files": [
+        "studio/public/"
+      ],
+      "forbidden_files": [
+        "studio/server.mjs",
+        "studio/pipeline.mjs",
+        "director-agent/",
+        "contracts/"
+      ],
+      "evidence_dir": "docs/architecture-recovery/evidence/2026-12-09-p4-1",
+      "acceptance": "不打开终端/n8n/JSON；刷新不丢；10 镜头可定位；只读骨架先于完整成片",
+      "rollback": "前端开关回旧页面；只读骨架可下线；不迁移数据",
+      "parallel_group": 10,
+      "parallel_note": "C-01/C-02 frozen 后先做只读骨架；完整体验等 T3-3"
+    },
+    {
+      "id": "T4-2",
+      "phase": "P4",
+      "title": "审片与多任务并行",
+      "status": "pending",
+      "model": "CodeBuddy HY 4 Flash",
+      "effort": "600K",
+      "owner": "前端负责人（app.js）+ T1-2（server API）",
+      "depends_on": [
+        "T4-1"
+      ],
+      "requires_contracts": [
+        "C-01",
+        "C-02"
+      ],
+      "files": [
+        "studio/public/app.js"
+      ],
+      "forbidden_files": [
+        "studio/server.mjs",
+        "studio/pipeline.mjs",
+        "director-agent/",
+        "contracts/"
+      ],
+      "evidence_dir": "docs/architecture-recovery/evidence/2026-12-09-p4-2",
+      "acceptance": "09 T-E/T-F 全过；审片列表正确；意见落库；两项目不串",
+      "rollback": "前端开关回旧审片页；server API 由 T1-2 回滚；意见表只增不删",
+      "parallel_group": 11,
+      "parallel_note": "与 T4-1 串行（同一 app.js）"
+    },
+    {
+      "id": "T4-3",
+      "phase": "P4",
+      "title": "第二部原创剧本 B 验收",
+      "status": "pending",
+      "model": "DeepSeek-V4.1 Flash",
+      "effort": "高",
+      "owner": "验收",
+      "depends_on": [
+        "T4-2"
+      ],
+      "files": [
+        "content/",
+        ".studio-runtime/"
+      ],
+      "forbidden_files": [
+        "studio/",
+        "director-agent/",
+        "contracts/"
+      ],
+      "evidence_dir": "docs/architecture-recovery/evidence/2026-12-09-p4-3",
+      "acceptance": "不同角色行为/场景结构；非硬编码；07 P4 全过",
+      "rollback": "新作品目录可归档；不删除历史样片",
+      "parallel_group": 12
+    },
+    {
+      "id": "T5-1",
+      "phase": "P5",
+      "title": "抖音服务纳管",
+      "status": "pending",
+      "model": "CodeBuddy HY 4 Flash",
+      "effort": "600K",
+      "owner": "平台",
+      "depends_on": [
+        "T0-2"
+      ],
+      "files": [
+        "02_模块交付/抖音CLI接入/",
+        "douyin-service/"
+      ],
+      "forbidden_files": [
+        "studio/pipeline.mjs",
+        "director-agent/",
+        "contracts/"
+      ],
+      "evidence_dir": "docs/architecture-recovery/evidence/2026-12-09-p5-1",
+      "acceptance": "8120 /health + 能力清单；无命令的能力明确 unsupported",
+      "rollback": "停 8120；删除 douyin-service 新增目录；不影响既有链路",
+      "parallel_group": 2,
+      "parallel_note": "T0-2 后可提前，与 P1/P2 并行；不得据此提前启动 T5-2",
+      "phase_gate_exemption": "EX-T5-1",
+      "phase_gate_exempt_reason": "抖音 CLI 是独立平台服务，只依赖 T0-2 已确认的端口与拓扑，不消费引擎能力、Studio API 或公共契约，允许在 P4 完成前启动接入与能力探测；不得伪造发布能力，T5-2 仍必须等待 T4-3",
+      "exemption_allowed_scope": [
+        "独立 douyin-service",
+        "CLI 能力探测",
+        "8120 健康检查",
+        "真实支持能力清单"
+      ],
+      "exemption_limits": [
+        "不得伪造 CLI 发布能力",
+        "不得提前启动 T5-2",
+        "没有真实上传命令必须标记 unsupported"
+      ]
+    },
+    {
+      "id": "T5-2",
+      "phase": "P5",
+      "title": "定时策划/自动制作/发布",
+      "status": "pending",
+      "model": "DeepSeek-V4.1 Flash",
+      "effort": "高",
+      "owner": "调度（n8n）+ T1-1（orchestrator）",
+      "depends_on": [
+        "T5-1",
+        "T4-3"
+      ],
+      "files": [
+        "06_n8n调度/workflows/",
+        "studio/api/schedules/"
+      ],
+      "forbidden_files": [
+        "06_n8n调度/orchestrator/server.mjs",
+        "studio/server.mjs",
+        "studio/pipeline.mjs",
+        "director-agent/",
+        "contracts/"
+      ],
+      "evidence_dir": "docs/architecture-recovery/evidence/2026-12-09-p5-2",
+      "acceptance": "09 T-B 全过；W0 真采集；W4 显式开关停审；W7 无命令不假成功；空转有告警",
+      "rollback": "工作流回导出清单版本；关闭定时开关；发布命令禁用",
+      "parallel_group": 12,
+      "parallel_note": "orchestrator 变更走 T1-1 PR"
+    },
+    {
+      "id": "T6-1",
+      "phase": "P6",
+      "title": "进化数据与评分工作区",
+      "status": "pending",
+      "model": "Codex",
+      "effort": "极高",
+      "owner": "架构负责人",
+      "depends_on": [
+        "T5-2"
+      ],
+      "files": [
+        "knowledge/",
+        "cases/",
+        "evolution/"
+      ],
+      "forbidden_files": [
+        "studio/",
+        "director-agent/",
+        "contracts/"
+      ],
+      "evidence_dir": "docs/architecture-recovery/evidence/2026-12-09-p6-1",
+      "acceptance": "07 P6-1；作品/评分入库；候选→对照→批准→版本→回滚只读；生产只读；≥5 部作品",
+      "rollback": "工作区只读；候选不自动上线；版本可回退",
+      "parallel_group": 13
+    },
+    {
+      "id": "T6-2",
+      "phase": "P6",
+      "title": "候选策略生成",
+      "status": "pending",
+      "model": "DeepSeek-V4.1 Flash",
+      "effort": "极高",
+      "owner": "进化工作区负责人",
+      "depends_on": [
+        "T6-1"
+      ],
+      "files": [
+        "evolution/candidates/"
+      ],
+      "forbidden_files": [
+        "studio/",
+        "director-agent/",
+        "contracts/"
+      ],
+      "evidence_dir": "docs/architecture-recovery/evidence/2026-12-09-p6-2",
+      "acceptance": "07 P6-2；1 个候选包可解释/可复现；未人工批准不上线",
+      "rollback": "删除候选包；不影响生产 prompt/参数",
+      "parallel_group": 14
+    },
+    {
+      "id": "T6-3",
+      "phase": "P6",
+      "title": "候选对照实验",
+      "status": "pending",
+      "model": "DeepSeek-V4.1 Flash",
+      "effort": "极高",
+      "owner": "进化工作区负责人",
+      "depends_on": [
+        "T6-1",
+        "T6-2"
+      ],
+      "files": [
+        "evolution/experiments/"
+      ],
+      "forbidden_files": [
+        "studio/",
+        "director-agent/",
+        "contracts/"
+      ],
+      "evidence_dir": "docs/architecture-recovery/evidence/2026-12-09-p6-3",
+      "acceptance": "07 P6-3；3 部作品有基线/候选两组成片与评分；差异可归因；失败可回滚",
+      "rollback": "实验目录可归档；生产配置不变",
+      "parallel_group": 15
+    },
+    {
+      "id": "T6-4",
+      "phase": "P6",
+      "title": "人工批准与版本回滚",
+      "status": "pending",
+      "model": "Codex",
+      "effort": "极高",
+      "owner": "架构负责人",
+      "depends_on": [
+        "T6-3"
+      ],
+      "files": [
+        "knowledge/",
+        "evolution/approvals/"
+      ],
+      "forbidden_files": [
+        "studio/",
+        "director-agent/",
+        "contracts/"
+      ],
+      "evidence_dir": "docs/architecture-recovery/evidence/2026-12-09-p6-4",
+      "acceptance": "07 P6-4；批准记录可审计；知识库版本+1；回滚可复现；未批准不写入",
+      "rollback": "回滚知识库旧版本；批准记录保留可审计",
+      "parallel_group": 16
+    },
+    {
+      "id": "T6-5",
+      "phase": "P6",
+      "title": "AI 像素资产补充（完整版）",
+      "status": "pending",
+      "model": "CodeBuddy HY 4 Flash + 图像生成/像素化",
+      "effort": "960K",
+      "owner": "资产负责人",
+      "depends_on": [
+        "T3-2",
+        "G2-1"
+      ],
+      "requires_contracts": [
+        "C-05/2"
+      ],
+      "files": [
+        "assets/",
+        "asset-service/",
+        "asset-generation/"
+      ],
+      "forbidden_files": [
+        "director-agent/src/director/prompt.ts",
+        "contracts/",
+        "studio/pipeline.mjs"
+      ],
+      "evidence_dir": "docs/architecture-recovery/evidence/2026-12-09-p6-5",
+      "acceptance": "09 T-H 全过；至少 1 个 AI 补充资产经人工审核进成片；descriptor 含 generation/license/source；像素一致性检查通过；asset_query 可检索；无 prompt 写死 ID",
+      "rollback": "AI 资产可下架；不删除人工资产；generation 记录保留",
+      "parallel_group": 17,
+      "parallel_note": "可与 T6-1～T6-4 并行，但完整版验收必须通过"
+    }
   ],
   "gates": [
-    {"id": "G2-0", "plan_ref": "P2-0", "title": "引擎能力边界", "depends_on": ["T1-4"], "gate": "P1 工程完成；T1-5 可并行", "files": ["docs/architecture-recovery/14_引擎能力边界_2026-12-09.md", "docs/architecture-recovery/evidence/2026-12-09-p2-0/engine-capability.draft.json"], "owner": "引擎/架构负责人", "acceptance": "五域 verified/limited/unsupported；3 probe；810×1440 ffprobe；三方签字"},
-    {"id": "G2-1", "plan_ref": "P2-1", "title": "公共契约冻结", "depends_on": ["G2-0"], "files": ["contracts"], "owner": "契约负责人（唯一）", "acceptance": "C-01/C-02/C-03/C-04/C-06/C-07 frozen；C-05 当前 frozen；C-08 registry 登记且校验通过；正反例/兼容测试/owner/版本齐全"}
+    {
+      "id": "G2-0",
+      "phase": "P2",
+      "plan_ref": "P2-0",
+      "title": "引擎能力边界",
+      "depends_on": [
+        "T1-0",
+        "T1-1",
+        "T1-2",
+        "T1-3",
+        "T1-4"
+      ],
+      "not_depends_on": [
+        "T1-5"
+      ],
+      "files": [
+        "docs/architecture-recovery/14_引擎能力边界_2026-12-09.md",
+        "docs/architecture-recovery/evidence/2026-12-09-p2-0/"
+      ],
+      "forbidden_files": [
+        "contracts/",
+        "director-agent/",
+        "studio/pipeline.mjs"
+      ],
+      "owner": "引擎/架构负责人",
+      "acceptance": "五域 verified/limited/unsupported 无 TBD；3 个 probe 场景；810×1440 ffprobe；时间轴/锚点 probe；8787 正式 runtime；三方签字",
+      "rollback": "删除 draft/证据即可重跑；不改生产代码",
+      "parallel_note": "T1-5 可并行，不是前置"
+    },
+    {
+      "id": "G2-1",
+      "phase": "P2",
+      "plan_ref": "P2-1",
+      "title": "公共契约冻结",
+      "depends_on": [
+        "G2-0"
+      ],
+      "files": [
+        "E:/AnimationLab/contracts/"
+      ],
+      "forbidden_files": [
+        "E:/抖音流水线/contracts/",
+        "studio/",
+        "director-agent/"
+      ],
+      "owner": "契约负责人（唯一）",
+      "acceptance": "C-01/C-02/C-03/C-04/C-06/C-07 frozen；C-05 当前 frozen；C-08 registry 登记且校验通过；正反例/兼容测试/owner/版本齐全",
+      "rollback": "契约降级需版本回退；不静默改字段；registry 保留历史",
+      "parallel_note": "直接依赖 G2-0，不得跳级"
+    }
   ],
-  "shared_file_owners": {
-    "studio/server.mjs": "T1-2",
-    "studio/db.mjs": "T1-2",
-    "studio/projects.mjs": "T1-2",
-    "studio/models.mjs": "T1-4",
-    "studio/api/schedules": "T5-2",
-    "studio/pipeline.mjs": "T1-3/T2-4 sequential",
-    "studio/public/app.js": "T1-4/T2-3/T4-1/T4-2 sequential (frontend owner)",
-    "docs/design/*": "T1-5",
-    "director-agent/src/director/prompt.ts": "T2-1",
-    "director-agent/src/director/schema.ts": "T2-1",
-    "director-agent/src/core/executors/apiExecutor.ts": "T2-1",
-    "director-agent/src/core/budget.ts": "T1-3",
-    "studio/audio.mjs": "T2-2",
-    "studio/review/srt.mjs": "T2-2",
-    "contracts/*": "P2-1 contract owner (13 §6.2)",
-    "assets/": "T3-2/T6-5 sequential",
-    "asset-service": "T3-2/T6-5 sequential",
-    "asset-generation": "T6-5",
-    "knowledge/": "T6-1/T6-2/T6-3/T6-4 sequential",
-    "cases/": "T6-1/T6-2/T6-3/T6-4 sequential",
-    "evolution/": "T6-1/T6-2/T6-3/T6-4 sequential",
-    "dsl-compiler": "T3-1",
-    "ir-runtime": "T3-1",
-    "06_n8n调度/orchestrator/server.mjs": "T1-1",
-    "compose.yaml": "T1-1",
-    "stack.ps1": "T1-1"
+  "shared_files": [
+    {
+      "path": "compose.yaml",
+      "mode": "exclusive",
+      "owner": "T1-1",
+      "others": "T1-0 只提交 compose-change-request.md"
+    },
+    {
+      "path": "stack.ps1",
+      "mode": "exclusive",
+      "owner": "T1-1"
+    },
+    {
+      "path": "stack/",
+      "mode": "exclusive",
+      "owner": "T1-1"
+    },
+    {
+      "path": "Start-Stack.ps1",
+      "mode": "exclusive",
+      "owner": "T1-1",
+      "others": "只允许 shim，不得保留第二套实现"
+    },
+    {
+      "path": "Start-Daemon.ps1",
+      "mode": "exclusive",
+      "owner": "T1-1",
+      "others": "唯一后台启动原语"
+    },
+    {
+      "path": "06_n8n调度/verify/stack-health.mjs",
+      "mode": "exclusive",
+      "owner": "T1-1"
+    },
+    {
+      "path": "06_n8n调度/verify/stack-versions.mjs",
+      "mode": "exclusive",
+      "owner": "T1-1"
+    },
+    {
+      "path": "06_n8n调度/verify/verify-workflow-export.mjs",
+      "mode": "exclusive",
+      "owner": "T1-1"
+    },
+    {
+      "path": "06_n8n调度/export-workflows.mjs",
+      "mode": "exclusive",
+      "owner": "T1-1"
+    },
+    {
+      "path": "06_n8n调度/workflows/export/",
+      "mode": "exclusive",
+      "owner": "T1-1"
+    },
+    {
+      "path": "06_n8n调度/启动调度适配器.ps1",
+      "mode": "exclusive",
+      "owner": "T1-1"
+    },
+    {
+      "path": "06_n8n调度/orchestrator/server.mjs",
+      "mode": "exclusive",
+      "owner": "T1-1",
+      "others": "T5-2 只提 PR"
+    },
+    {
+      "path": "studio/Start-Studio.ps1",
+      "mode": "exclusive",
+      "owner": "T1-1"
+    },
+    {
+      "path": "studio/Start-Renderer.ps1",
+      "mode": "exclusive",
+      "owner": "T1-1"
+    },
+    {
+      "path": "E:/AnimationLab/review-runtime/config/review.config.json",
+      "mode": "exclusive",
+      "owner": "T1-0"
+    },
+    {
+      "path": "tools/backup/",
+      "mode": "exclusive",
+      "owner": "T1-0"
+    },
+    {
+      "path": "docs/design/",
+      "mode": "exclusive",
+      "owner": "T1-5"
+    },
+    {
+      "path": "prototypes/workbench-20261209/",
+      "mode": "exclusive",
+      "owner": "T1-5"
+    },
+    {
+      "path": "docs/architecture-recovery/evidence/2026-12-09-p1-0/",
+      "mode": "exclusive",
+      "owner": "T1-0"
+    },
+    {
+      "path": "docs/architecture-recovery/evidence/2026-12-09-p1-1/",
+      "mode": "exclusive",
+      "owner": "T1-1"
+    },
+    {
+      "path": "docs/architecture-recovery/evidence/2026-12-09-p1-5/",
+      "mode": "exclusive",
+      "owner": "T1-5"
+    },
+    {
+      "path": "studio/server.mjs",
+      "mode": "sequential",
+      "owners": [
+        "T1-2",
+        "T1-4"
+      ],
+      "note": "T1-4 的 server 变更走 T1-2 PR"
+    },
+    {
+      "path": "studio/db.mjs",
+      "mode": "exclusive",
+      "owner": "T1-2"
+    },
+    {
+      "path": "studio/projects.mjs",
+      "mode": "exclusive",
+      "owner": "T1-2"
+    },
+    {
+      "path": "studio/models.mjs",
+      "mode": "exclusive",
+      "owner": "T1-4"
+    },
+    {
+      "path": "studio/public/app.js",
+      "mode": "sequential",
+      "owners": [
+        "T1-4",
+        "T2-3",
+        "T4-1",
+        "T4-2"
+      ],
+      "note": "前端负责人串行；同一时间一个工作树"
+    },
+    {
+      "path": "studio/public/",
+      "mode": "exclusive",
+      "owner": "T4-1"
+    },
+    {
+      "path": "studio/pipeline.mjs",
+      "mode": "sequential",
+      "owners": [
+        "T1-3",
+        "T2-4"
+      ],
+      "note": "T2-2 只调用，不直接改"
+    },
+    {
+      "path": "studio/audio.mjs",
+      "mode": "exclusive",
+      "owner": "T2-2"
+    },
+    {
+      "path": "studio/review/srt.mjs",
+      "mode": "exclusive",
+      "owner": "T2-2"
+    },
+    {
+      "path": "studio/safe-area.mjs",
+      "mode": "exclusive",
+      "owner": "T3-1"
+    },
+    {
+      "path": "studio/api/schedules/",
+      "mode": "exclusive",
+      "owner": "T5-2"
+    },
+    {
+      "path": "director-agent/src/director/prompt.ts",
+      "mode": "exclusive",
+      "owner": "T2-1"
+    },
+    {
+      "path": "director-agent/src/director/schema.ts",
+      "mode": "exclusive",
+      "owner": "T2-1"
+    },
+    {
+      "path": "director-agent/src/core/executors/apiExecutor.ts",
+      "mode": "exclusive",
+      "owner": "T2-1"
+    },
+    {
+      "path": "director-agent/src/core/budget.ts",
+      "mode": "exclusive",
+      "owner": "T1-3"
+    },
+    {
+      "path": "E:/AnimationLab/contracts/",
+      "mode": "exclusive",
+      "owner": "G2-1",
+      "others": "T3-1/T3-2/T6-5 只消费 frozen 契约"
+    },
+    {
+      "path": "assets/",
+      "mode": "sequential",
+      "owners": [
+        "T3-2",
+        "T6-5"
+      ]
+    },
+    {
+      "path": "asset-service/",
+      "mode": "sequential",
+      "owners": [
+        "T3-2",
+        "T6-5"
+      ]
+    },
+    {
+      "path": "asset-generation/",
+      "mode": "exclusive",
+      "owner": "T6-5"
+    },
+    {
+      "path": "knowledge/",
+      "mode": "sequential",
+      "owners": [
+        "T6-1",
+        "T6-2",
+        "T6-3",
+        "T6-4"
+      ]
+    },
+    {
+      "path": "cases/",
+      "mode": "sequential",
+      "owners": [
+        "T6-1",
+        "T6-2",
+        "T6-3",
+        "T6-4"
+      ]
+    },
+    {
+      "path": "evolution/",
+      "mode": "sequential",
+      "owners": [
+        "T6-1",
+        "T6-2",
+        "T6-3",
+        "T6-4"
+      ]
+    },
+    {
+      "path": "dsl-compiler/",
+      "mode": "exclusive",
+      "owner": "T3-1"
+    },
+    {
+      "path": "ir-runtime/",
+      "mode": "exclusive",
+      "owner": "T3-1"
+    }
+  ],
+  "rules": {
+    "gate_assertions": [
+      "G2-0 depends_on 必须覆盖 T1-0/T1-1/T1-2/T1-3/T1-4 且不含 T1-5",
+      "G2-1 depends_on 必须直接含 G2-0",
+      "T2-1 depends_on 必须直接含 G2-1",
+      "T3-1 depends_on 必须直接含 G2-0 与 G2-1，requires_contracts 必须含 C-03/C-04/C-06",
+      "T5-2 depends_on 必须直接含 T5-1 与 T4-3，且不得豁免阶段门禁",
+      "compose.yaml owner 必须是 T1-1，且 T1-0 files 不得包含 compose.yaml"
+    ],
+    "phase_gate_exemptions": [
+      "T3-2",
+      "T5-1"
+    ],
+    "base_rules": [
+      "三个 P1 任务必须从同一个修订提交创建，父提交 SHA 完全相同",
+      "每个任务使用独立 worktree，不得直接修改修订分支或主工作区",
+      "禁止从 main、1a1c0d2、integ/arch-docs-e9-20261209 或其他任务分支创建任务分支",
+      "开工前必须把统一基点 SHA 写入各自证据目录的 base-sha.txt"
+    ],
+    "handshake_rules": [
+      "T1-1 必须先交付 startup-table-ready，T1-0 才能停止 legacy video-service、停止 8790、标记 8790 停用",
+      "T1-0 的 C 盘证据冻结、六仓备份、恢复演练、8787 历史任务盘点等不得被该握手阻塞",
+      "不允许把 T1-0 的 depends_on 整体指向 T1-1",
+      "握手交付物必须有证据路径、验收条件与实际验证命令"
+    ],
+    "rollback_rules": [
+      "只允许回滚本任务新增或修改的文件",
+      "覆盖共享文件前必须留原始备份，回滚必须能恢复原文件",
+      "不得递归删除共享目录，不得删除其他 AI 或其他任务的文件",
+      "不得删除 C 盘历史证据、原始 worktree、Git 分支与提交"
+    ],
+    "docs_rules": [
+      "tasks.json 是唯一任务数据源；08 的任务注册表与 13 的门禁注册表由校验器比对",
+      "文档可以保留人工说明，但 AUTO-GENERATED 区间内的字段必须与 tasks.json 完全一致",
+      "禁止只用字符串包含判断一致性"
+    ],
+    "evidence_policy": "新增证据只写 E 盘；C 盘历史证据只读保留；每任务证据目录独立",
+    "secret_policy": "凭据值不得进入 Git、文档或工作流导出物；导出只允许 credential id/name"
   }
 }

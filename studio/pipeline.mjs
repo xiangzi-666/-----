@@ -3,42 +3,109 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import {
-  timelineAnchors, inferLineAnchors, scheduleDialogue, formatSrt, dialogueCoverage,
+  timelineAnchors, timelineAnchorsFromPlan, inferLineAnchors, scheduleDialogue, formatSrt, dialogueCoverage,
   planInfoCues, validateDesignSilence, planSound, auditAudio, keyTimes, classifySilence, DEFAULTS,
+  normalizeLines, scheduleTimeline, buildSubtitles, auditTimelineAudio, TimelineOverflowError, LINE_ANCHOR_SCHEMA,
 } from './audio.mjs';
-import { ensureAudioAssets, hash as digest } from './audio-sfx.mjs';
+import { requestPlan } from './directorClient.mjs';
+import { planBundleSha256 } from './planSupport.mjs';
+import { synthesizeAll } from './audio-tts.mjs';
+import { ensureAudioAssets, hash as digest, resolveLocalAudioAsset, voiceFirstMixConfig } from './audio-sfx.mjs';
 import { buildReviewRequest, reviewProduction } from './review/index.mjs';
 import { profileFor, validateDsl } from './safe-area.mjs';
+import { createExecutionLayer } from './execution/index.mjs';
+import { request } from './execution/http.mjs';
+import { usageDetail } from './execution/contracts.mjs';
 
-export async function request(url, { data, headers, timeout = 30000, signal, method } = {}) {
-  const deadline = AbortSignal.timeout(timeout);
-  const response = await fetch(url, { method: method ?? (data === undefined ? 'GET' : 'POST'),
-    headers: { ...(data === undefined ? {} : { 'content-type': 'application/json' }), ...headers },
-    body: data === undefined ? undefined : JSON.stringify(data), redirect: 'error',
-    signal: signal ? AbortSignal.any([deadline, signal]) : deadline });
-  if (!response.ok) {
-    const detail = await response.json().catch(() => ({}));
-    let message = typeof detail.error === 'string' ? detail.error : detail.error?.message;
-    if (!message && typeof detail.detail === 'string') message = detail.detail;
-    for (const [name, value] of Object.entries(headers ?? {})) {
-      if (/authorization|key/i.test(name) && value && message) message = message.replaceAll(value.replace(/^Bearer /i, ''), '[密钥已隐藏]');
-    }
-    throw Object.assign(new Error(`${new URL(url).hostname} HTTP ${response.status}${message ? `：${message.slice(0, 1800)}` : ''}`), { upstreamStatus: response.status });
+// 兼容旧调用方：HTTP 原语与 usage 归一化都来自执行层，不再有第二份实现。
+export { request, usageDetail };
+
+/**
+ * 模型请求的超时只有一个口径：任务快照里的 timeoutMs（T1-4 写入 config.timeoutMs），
+ * 兼容旧调用方写在 config.params.timeoutMs 的写法，都没有时退回 150s。
+ */
+export function modelTimeoutMs(config) {
+  const candidates = [config?.timeoutMs, config?.params?.timeoutMs];
+  for (const value of candidates) {
+    const numeric = Number(value);
+    if (Number.isFinite(numeric) && numeric > 0) return numeric;
   }
-  return response;
+  return 150000;
+}
+// 业务层不直接依赖供应商协议：一次模型请求统一交给执行适配层，
+// 由适配器决定报文、认证、超时、取消与调用遥测。
+const defaultExecution = createExecutionLayer();
+
+/**
+ * One chat completion = one real model execution.
+ * `meta` is optional so existing callers keep working; when provided, the call is
+ * recorded in the telemetry store with its exact stage/attempt identity.
+ * 返回值保持旧契约：{ text, model, tokens }；带遥测时附加 usage / callId。
+ */
+export async function chat(config, messages, signal, meta = null) {
+  if (!config?.url || !config?.model) throw new Error('请先为这个节点设置 Base URL 和模型');
+  const execution = meta?.execution ?? defaultExecution;
+  const timeoutMs = modelTimeoutMs(config);
+  const result = await execution.executeModel({
+    adapterId: config.adapterId ?? meta?.adapterId ?? null,
+    model: {
+      providerId: config.providerId ?? null,
+      providerName: config.providerName ?? null,
+      modelId: config.modelId ?? null,
+      modelName: config.model,
+      baseUrl: config.url,
+      key: config.key ?? '',
+      params: config.params ?? null,
+      body: config.body ?? null,
+      capabilities: config.capabilities ?? null,
+      contextWindowTokens: config.contextWindowTokens ?? null,
+      maxOutputTokens: config.maxOutputTokens ?? null,
+    },
+    messages,
+    context: {
+      jobId: meta?.job?.id ?? null,
+      projectId: meta?.job?.input?.projectId ?? null,
+      planId: meta?.job?.input?.planVersionId ?? null,
+      versionId: meta?.job?.input?.planVersionId ?? null,
+      directorTaskId: meta?.job?.input?.directorTaskId ?? null,
+      executionId: meta?.job?.execution ?? null,
+      dispatch: meta?.job?.batch != null ? String(meta.job.batch) : null,
+      stage: meta?.stage ?? null,
+      attempt: meta?.attempt ?? null,
+      agentRole: meta?.agentRole ?? null,
+      timeoutMs,
+      configSnapshotId: config.configSnapshotId ?? config.snapshot?.hash ?? null,
+      traceId: meta?.job?.input?.directorTaskId ? `director:${meta.job.input.directorTaskId}` : null,
+    },
+  }, {
+    protocol: config.providerProtocol ?? null,
+    signal,
+    timeoutMs,
+    telemetry: meta?.telemetry ?? null,
+    job: meta?.job ?? null,
+    stage: meta?.stage ?? null,
+    attempt: meta?.attempt ?? null,
+    agentRole: meta?.agentRole ?? null,
+    config,
+  });
+
+  if (result.ok) {
+    const text = result.output.text ?? '';
+    return {
+      text,
+      model: result.meta?.serverModel ?? config.model,
+      tokens: result.usage?.totalTokens ?? null,
+      ...(meta?.telemetry ? { usage: result.usage, callId: result.meta?.callId ?? null } : {}),
+    };
+  }
+  const error = Object.assign(new Error(result.error?.message ?? '模型执行失败'), {
+    code: result.error?.code ?? 'MODEL_ERROR',
+    upstreamStatus: result.error?.httpStatus ?? null,
+    modelCallId: result.meta?.callId ?? null,
+  });
+  throw error;
 }
 
-export async function chat(config, messages, signal) {  if (!config?.url || !config?.model) throw new Error('请先为这个节点设置 Base URL 和模型');
-  const url = `${config.url.replace(/\/+$/, '').replace(/\/chat\/completions$/, '')}/chat/completions`;
-  const response = await request(url, { data: { model: config.model, messages, stream: false },
-    headers: config.key ? { authorization: `Bearer ${config.key}` } : {}, timeout: 150000, signal });
-  const payload = await response.json();
-  const text = payload.choices?.[0]?.message?.content;
-  if (typeof text !== 'string' || !text.trim()) throw new Error('模型返回空内容');
-  const usage = payload.usage ?? {};
-  return { text, model: typeof payload.model === 'string' ? payload.model.slice(0, 160) : config.model,
-    tokens: Number.isFinite(usage.total_tokens) ? usage.total_tokens : null };
-}
 
 function jsonText(text) {
   return JSON.parse(text.trim().replace(/^```(?:json)?\s*|\s*```$/g, ''));
@@ -119,18 +186,39 @@ async function runReview(reviewRequest, runtime, signal) {
   return payload;
 }
 
-export function createPipeline({ runtime, project, urls, key, lookup }) {
+export function createPipeline({ runtime, project, urls, key, lookup, telemetry = null, execution = null }) {
   const pathFor = (id, name) => join(runtime, 'jobs', id, name);
   const save = (id, name, value) => writeFile(pathFor(id, name), JSON.stringify(value, null, 2));
   const read = async (id, name) => JSON.parse(await readFile(pathFor(id, name), 'utf8'));
 
+  /** Mark the exact request whose output was unusable (still an HTTP success). */
+  async function invalidOutput(callId, code, message) {
+    if (callId && telemetry?.markInvalidOutput) {
+      // 兼容同步/异步两种实现：不能假设返回值一定带 .catch。
+      try { await Promise.resolve(telemetry.markInvalidOutput(callId, { errorCode: code, errorMessage: message })); } catch { /* 标记失败不覆盖原始错误 */ }
+    }
+  }
+
   /** 已确认方案的 DSL：正常由 direct 阶段落盘，重跑时也接受任务输入里的原样副本。 */
   const timelineFor = async (job, plan) => {
+    // plan 模式没有 dsl.json：用 director plan + timeline 还原同一套绝对帧锚点。
+    const planned = await read(job.id, 'timeline.json').catch(error => {
+      if (error.code !== 'ENOENT') throw error;
+      return null;
+    });
+    if (planned) {
+      const directorPlan = await read(job.id, 'plan.json');
+      const binding = await read(job.id, 'binding.json').catch(error => {
+        if (error.code !== 'ENOENT') throw error;
+        return null;
+      });
+      return timelineAnchorsFromPlan(directorPlan, planned, { fps: planned.fps ?? plan.fps ?? 30, binding });
+    }
     const dsl = await read(job.id, 'dsl.json').catch(error => {
       if (error.code !== 'ENOENT') throw error;
       return job.input.dsl ?? null;
     });
-    if (!dsl) throw new Error('缺少 dsl.json：没有已确认方案就无法把台词排到动作锚点上');
+    if (!dsl) throw new Error('缺少 dsl.json / timeline.json：没有已确认方案就无法把台词排到动作锚点上');
     return timelineAnchors(dsl, { fps: plan.fps, frames: plan.frames });
   };
   const bridge = async (stage, id, signal) => (await request(`${urls.render}/${stage}/${id}`, {
@@ -194,8 +282,307 @@ export function createPipeline({ runtime, project, urls, key, lookup }) {
     throw new Error(`视频服务作业 ${id} 超时`);
   }
 
+  /**
+   * line-anchor/1 结构化台词的配音阶段（Sprint 2 音频）：
+   * 四类台词（dialogue/narration/action_sync/designed_pause）、角色音色映射、
+   * 内容哈希缓存 + 单句重试、真实 WAV 时长排程、subtitle_policy 字幕、BGM 轨。
+   * 与旧 voice() 共享 TTS/视频服务与落盘约定；旧纯字符串路径保持原样。
+   */
+  async function voiceTimeline(job, signal, { plan, timeline, duration, audioFolder, subtitleFolder }) {
+    const entries = normalizeLines(job.input.lines);
+    // 工作台提交的 plan 任务通常只有字符串台词 + 逐句 lineAnchors；
+    // 这里把锚点写回结构化条目，避免所有台词都落回第一镜（RULE-SYNC 漂移）。
+    if (Array.isArray(job.input.lineAnchors)) {
+      for (let index = 0; index < entries.length; index += 1) {
+        const key = job.input.lineAnchors[index];
+        if (!key || entries[index].shotId || entries[index].kind === 'designed_pause') continue;
+        const shot = timeline.shots.find(item => item.id === key);
+        if (shot) { entries[index].shotId = key; entries[index].startFrame = shot.startFrame; continue; }
+        const event = timeline.events.find(item => item.id === key);
+        if (event) {
+          entries[index].shotId = event.shotId;
+          entries[index].startFrame = event.startFrame;
+        }
+      }
+    }
+    const config = lookup(job, 'voice');
+    const speechUrl = config.url || urls.tts;
+    const cacheDir = join(runtime, 'video', 'audio', 'cache');
+    await mkdir(cacheDir, { recursive: true });
+
+    // 返工复用：未点名重生成的句子，若台词与音色配置不变，沿用父任务原始录音（不重新合成）。
+    const parentPlan = job.parent ? await read(job.parent.id, 'audio-plan.json').catch(error => {
+      if (error.code !== 'ENOENT') throw error;
+      return null;
+    }) : null;
+    const regenerate = new Set(job.parent?.regenerate ?? []);
+    const existing = {};
+    if (job.parent && parentPlan) {
+      for (const entry of entries) {
+        if (regenerate.has(entry.index)) continue;
+        const previous = parentPlan.takes?.find(item => item.line === entry.index);
+        const previousLine = parentPlan.lines?.[entry.index];
+        const sameText = previousLine?.text === entry.text;
+        const voice = resolveEntryVoice(job, entry);
+        const sameVoice = previous?.voice?.instruction === voice.instruction && previous?.voice?.speed === voice.speed;
+        if (previous?.file && sameText && sameVoice) {
+          const buffer = await readFile(pathFor(job.parent.id, previous.file)).catch(error => {
+            if (error.code !== 'ENOENT') throw error;
+            return null;
+          });
+          if (buffer) existing[entry.index] = { text: entry.text, instruction: previous.voice?.instruction,
+            speed: previous.voice?.speed, sha256: previous.sha256, buffer, model: previous.model ?? null };
+        }
+      }
+    }
+
+    const { takes, report: takesReport, model: voiceModel } = await synthesizeAll({
+      entries, url: speechUrl, voiceMap: job.input.voiceMap ?? null,
+      defaultVoice: { instruction: job.input.voice ?? undefined },
+      cacheDir, signal,
+      existing,
+    });
+    for (const item of takesReport) {
+      if (item.buffer) await writeFile(pathFor(job.id, item.file), item.buffer);
+      delete item.buffer;
+    }
+    const calls = takesReport.filter(item => item.origin === 'generated').length;
+
+    const designedLegacy = validateDesignSilence(job.input.designSilence ?? [], { duration });
+    const scheduled = scheduleTimeline({ lines: entries, takes, timeline, duration });
+    // 时间轴不兼容：明确输出超出位置/实际时长/可用时间/推荐处理；report 模式只记录不阻断。
+    if (scheduled.overflows.length && job.input.audioPolicy !== 'report') {
+      throw new TimelineOverflowError(scheduled.overflows);
+    }
+    const designedIntervals = [...designedLegacy.intervals, ...scheduled.designedSilence]
+      .sort((left, right) => left.start - right.start);
+    const library = await ensureAudioAssets({ directory: join(runtime, 'video'), duration, gaps: designedIntervals });
+
+    const subtitlePolicy = job.input.subtitlePolicy ?? 'full';
+    const subtitle = buildSubtitles({ cues: scheduled.cues, policy: subtitlePolicy, duration });
+
+    // 人声轨：按排程起点逐句放置（真实样本数，不按字数估算）。report 模式下溢出句截到片尾。
+    const rate = scheduled.rate ?? 24000;
+    const track = Buffer.alloc(Math.floor(duration * rate) * 2);
+    for (const cue of scheduled.cues) {
+      const take = takes[scheduled.mapping.findIndex(item => item.line === cue.line)];
+      if (!take) continue;
+      const offset = Math.round(cue.start * rate) * 2;
+      take.samples.copy(track, offset, 0, Math.max(0, Math.min(take.samples.length, track.length - offset)));
+    }
+    const voiceTrack = wave(track, rate);
+    await writeFile(join(audioFolder, `${job.id}.wav`), voiceTrack);
+
+    const sound = planSound({ timeline, duration, library, designedSilence: designedIntervals,
+      stepSeconds: job.input.soundDesign?.stepSeconds ?? DEFAULTS.stepSeconds });
+    const mixConfig = voiceFirstMixConfig(job.input.soundDesign, entries.some(entry => entry.kind !== 'designed_pause'));
+    const inputs = [{ path: `audio/${job.id}.wav`, volume: mixConfig.voiceVolume, offset: 0 }];
+    for (const layer of sound.layers) {
+      const overrideRef = job.input.soundDesign?.sfxOverrides?.[layer.asset] ?? null;
+      const asset = overrideRef ? await resolveLocalAudioAsset(join(runtime, 'video'), overrideRef, library) : library[layer.asset];
+      if (!asset) throw new Error(`音效库缺少 ${layer.asset}`);
+      inputs.push({ path: asset.path, volume: Number((layer.volume * mixConfig.sfxVolume).toFixed(3)), offset: layer.at });
+    }
+    if (job.input.soundDesign?.ambience !== false) {
+      const ambRef = job.input.soundDesign?.ambienceAsset ?? 'ambience/platform-dusk';
+      const ambAsset = await resolveLocalAudioAsset(join(runtime, 'video'), ambRef, library);
+      inputs.push({ path: ambAsset.path, volume: mixConfig.ambienceVolume, offset: 0,
+        fade_in: sound.ambience.fadeIn, fade_out: sound.ambience.fadeOut });
+    }
+    if (job.input.soundDesign?.bgm !== false && (job.input.soundDesign?.bgmAsset || library['bgm/letter-winter'])) {
+      const bgmRef = job.input.soundDesign?.bgmAsset ?? 'bgm/letter-winter';
+      const bgmAsset = await resolveLocalAudioAsset(join(runtime, 'video'), bgmRef, library);
+      inputs.push({ path: bgmAsset.path, volume: mixConfig.bgmVolume, offset: 0,
+        fade_in: 1.2, fade_out: 1.5 });
+    }
+    if (inputs.length > 32) throw new Error(`混音层数 ${inputs.length} 超过视频服务的 32 层上限`);
+
+    let mixPath = null;
+    if (inputs.length) {
+      mixPath = `audio/${job.id}-mix.wav`;
+      await video(job.id, '/audio/mix', { inputs, output: mixPath, duration, sample_rate: 48000,
+        normalize: true, target_lufs: -16, overwrite: true }, signal);
+    }
+
+    const spokenIndexes = entries.map(entry => entry.index).filter(index => entries[index].kind !== 'designed_pause');
+    const spokenCues = scheduled.cues.filter(cue => cue.kind !== 'designed_pause');
+    const coverage = spokenIndexes.length
+      ? dialogueCoverage({ lines: spokenIndexes.map(index => entries[index].text),
+        cues: spokenCues, takes: spokenIndexes.map(index => takes[index]).filter(Boolean), rate })
+      : null;
+    const audit = auditTimelineAudio({ lines: entries, takes, timeline, duration,
+      cues: scheduled.cues, designedSilence: designedIntervals, issues: scheduled.issues,
+      overflows: scheduled.overflows, subtitle, subtitlePolicy, timestamp: new Date().toISOString() });
+
+    const srt = subtitle.parts.length ? formatSrt(subtitle.parts) : '';
+    if (srt) {
+      await writeFile(join(subtitleFolder, `${job.id}.srt`), srt);
+      await writeFile(pathFor(job.id, 'subtitles.srt'), srt);
+    }
+
+    const planReport = {
+      schema: 'audio-plan/1', lineAnchor: LINE_ANCHOR_SCHEMA, job: job.id,
+      duration, fps: plan.fps, frames: plan.frames,
+      subtitlePolicy, voiceModel: voiceModel ?? null,
+      lines: entries.map(({ text, kind, speaker, required, eventId, shotId, startFrame, reason, durationFrames }) =>
+        ({ text, kind, speaker, required, eventId, shotId, startFrame, reason, durationFrames })),
+      anchors: [
+        ...timeline.events.map(anchor => ({ id: anchor.id, kind: anchor.kind, shot: anchor.shotId, frame: anchor.startFrame, time: anchor.start })),
+        ...timeline.shots.map(shot => ({ id: shot.id, kind: 'shot', shot: shot.id, frame: shot.startFrame, time: shot.start })),
+      ],
+      mapping: scheduled.mapping, takes: takesReport,
+      cues: scheduled.cues, infoCues: [],
+      subtitle: { policy: subtitlePolicy, parts: subtitle.parts, denominator: subtitle.denominator, notes: subtitle.notes ?? [] },
+      designedSilence: { intervals: designedIntervals, totalSeconds: Number(designedIntervals.reduce((sum, item) => sum + item.duration, 0).toFixed(3)) },
+      mix: { path: mixPath, voiceFirst: mixConfig.voiceFirst, volumes: mixConfig, layers: inputs, library: Object.fromEntries(Object.entries(library).map(([id, entry]) =>
+        [id, { path: entry.path, sha256: entry.sha256, source: entry.source, license: entry.license, duration: entry.duration }])) },
+      keyTimes: keyTimes({ timeline, cues: scheduled.cues, library, sound }),
+      issues: scheduled.issues, overflows: scheduled.overflows, coverage, audit,
+    };
+    await save(job.id, 'audio-plan.json', planReport);
+    await save(job.id, 'audio-audit.json', audit);
+
+    if (job.input.audioPolicy !== 'report' && audit.verdict === 'fail') {
+      const failed = audit.checks.filter(check => check.status === 'fail').map(check => `${check.name}：${check.detail}`);
+      throw new Error(`音频自检未通过（${failed.length} 项）：${failed.join('；')}`);
+    }
+    return {
+      cues: scheduled.cues, audio: mixPath ?? `audio/${job.id}.wav`,
+      voiceTrack: `audio/${job.id}.wav`,
+      subtitle: srt ? `subtitles/${job.id}.srt` : null,
+      subtitlePolicy, voiceModel: voiceModel ?? null,
+      model: voiceModel ?? config.model ?? undefined, calls,
+      cache: { hits: takesReport.filter(item => item.origin === 'cache' || item.origin === 'reused').length, calls },
+      mix: mixPath ? { path: mixPath, layers: inputs.length, library: planReport.mix.library } : null,
+      designedSilence: designedIntervals, audit: { verdict: audit.verdict, report: 'audio-audit.json', coverage, issues: scheduled.issues, overflows: scheduled.overflows },
+      anchors: planReport.anchors,
+    };
+  }
+
+  // 结构化台词的音色解析（用于返工比对音色是否变化）。
+  function resolveEntryVoice(job, entry) {
+    const map = job.input.voiceMap ?? {};
+    const config = (entry.speaker && map[entry.speaker]) || { instruction: job.input.voice ?? '请以自然的普通话叙述。', speed: 1 };
+    return { instruction: String(config.instruction ?? '请以自然的普通话叙述。'), speed: Number(config.speed ?? 1) };
+  }
+
   return {
-    async direct(job, signal) {
+    async direct(job, signal, run = null) {
+      // Sprint-2/3 正式链路：
+      // 1) 若任务绑定了已确认的 director-plan/1（confirmedPlan=true），直接校验完整性并落盘，绝不静默重跑覆盖；
+      // 2) 否则通过 director-agent /v1/plans 生成（ai/local 模式必须传真实 modelConfig 并回传遥测）。
+      if (job.input.mode === 'plan') {
+        if (job.input.confirmedPlan && job.input.plan && job.input.binding && job.input.timeline) {
+          const actualSha = planBundleSha256({ plan: job.input.plan, binding: job.input.binding, timeline: job.input.timeline });
+          if (job.input.planSha256 && job.input.planSha256 !== actualSha) {
+            throw new Error('已确认导演方案完整性哈希校验失败，拒绝生产');
+          }
+          const validation = job.input.validation ?? { status: 'pass', counts: { info: 0, warning: 0, error: 0 } };
+          const findings = Array.isArray(job.input.findings) ? job.input.findings : [];
+          await save(job.id, 'plan.json', job.input.plan);
+          await save(job.id, 'binding.json', job.input.binding);
+          await save(job.id, 'timeline.json', job.input.timeline);
+          await save(job.id, 'director-validation.json', validation);
+          await save(job.id, 'director-findings.json', findings);
+          const errors = findings.filter(item => item.severity === 'error').map(item => `${item.code}: ${item.message}`);
+          if (validation.status === 'blocked' || errors.length) {
+            throw new Error(`已确认导演方案存在阻断问题（${errors.length} 处）：${errors.slice(0, 3).join('；')}`);
+          }
+          return {
+            source: 'confirmed-plan',
+            planVersionId: job.input.planVersionId ?? null,
+            planSha256: actualSha,
+            runId: job.input.directorRunId ?? null,
+            status: validation.status ?? 'pass',
+            validation: validation.status ?? 'pass',
+            findings: findings.length,
+            policy: null,
+          };
+        }
+        const directorInput = job.input.directorInput;
+        if (!directorInput || !Array.isArray(directorInput.cast)) throw new Error('plan 模式需要 directorInput（至少含 cast[]）');
+        const requestedModel = job.input.directorModel ?? 'none';
+        let modelConfig = null;
+        if (['local', 'ai'].includes(requestedModel)) {
+          const bound = lookup(job, 'director');
+          if (!bound?.url || !bound?.model) {
+            throw Object.assign(new Error('导演 AI 模式规划未绑定可用模型，请在模型配置中绑定后再试'), { code: 'MODEL_BINDING_MISSING' });
+          }
+          modelConfig = {
+            providerId: bound.providerId ?? undefined,
+            modelId: bound.modelId ?? undefined,
+            configVersion: bound.configVersion ?? undefined,
+            configSnapshotId: bound.configSnapshotId ?? bound.snapshot?.hash ?? undefined,
+            baseUrl: String(bound.url).replace('host.docker.internal', '127.0.0.1').replace('://localhost', '://127.0.0.1'),
+            modelName: bound.providerModelName ?? bound.model,
+            contextWindowTokens: bound.contextWindowTokens ?? undefined,
+            params: bound.params ?? undefined,
+            capabilities: bound.capabilities ?? undefined,
+            budget: bound.budget ?? undefined,
+            apiKey: bound.key || undefined,
+          };
+        }
+        const planned = await requestPlan(directorInput, {
+          model: requestedModel,
+          modelConfig,
+          traceId: job.id,
+          maxModelCalls: job.input.maxModelCalls,
+          signal,
+        });
+        if (!planned?.plan || !planned?.binding || !planned?.timeline) throw new Error('导演服务没有返回 plan/binding/timeline');
+        if (telemetry?.ingest && Array.isArray(planned.modelCalls) && planned.modelCalls.length) {
+          const nowIso = new Date().toISOString();
+          telemetry.ingest(planned.modelCalls.map(call => ({
+            jobId: job.id,
+            traceId: call.traceId ?? `job:${job.id}`,
+            projectId: job.input.projectId ?? null,
+            versionId: job.input.planVersionId ?? null,
+            planId: job.input.planVersionId ?? null,
+            directorTaskId: job.input.directorTaskId ?? null,
+            executionId: run?.executionId ?? job.execution ?? null,
+            dispatch: job.batch != null ? String(job.batch) : null,
+            stage: 'direct',
+            attempt: run?.attempt ?? 1,
+            agentRole: 'director',
+            providerId: call.providerId ?? modelConfig?.providerId ?? null,
+            modelId: call.modelId ?? modelConfig?.modelId ?? null,
+            providerModelName: call.serverModel ?? call.modelName ?? modelConfig?.modelName ?? null,
+            configSnapshotId: call.configSnapshotId ?? modelConfig?.configSnapshotId ?? null,
+            callId: call.callId,
+            status: call.status === 'invalid_output' ? 'error' : call.status,
+            sent: call.sent !== false,
+            httpStatus: call.httpStatus ?? null,
+            errorCode: call.status === 'invalid_output' ? 'MODEL_RESPONSE_INVALID'
+              : call.status === 'timeout' ? 'MODEL_TIMEOUT'
+                : call.status === 'blocked' ? 'MODEL_BUDGET_EXCEEDED'
+                  : (call.httpStatus >= 400 ? `MODEL_HTTP_${call.httpStatus}` : null),
+            errorMessage: call.error ?? null,
+            startedAt: nowIso,
+            endedAt: nowIso,
+            durationMs: call.latencyMs ?? null,
+            inputTokens: call.inputTokens ?? null,
+            outputTokens: call.outputTokens ?? null,
+            totalTokens: call.totalTokens ?? null,
+            cachedInputTokens: call.cachedInputTokens ?? null,
+            reasoningTokens: call.reasoningTokens ?? null,
+            usageSource: call.usageSource ?? 'unknown',
+            finishReason: call.finishReason ?? null,
+            toolCalls: 0,
+          })), { source: 'director.plan' });
+        }
+        await save(job.id, 'plan.json', planned.plan);
+        await save(job.id, 'binding.json', planned.binding);
+        await save(job.id, 'timeline.json', planned.timeline);
+        await save(job.id, 'director-validation.json', planned.validation ?? {});
+        await save(job.id, 'director-findings.json', planned.findings ?? []);
+        if (planned.status === 'blocked') {
+          const errors = (planned.findings ?? []).filter(item => item.severity === 'error').map(item => `${item.code}: ${item.message}`);
+          throw new Error(`导演方案被阻断（${errors.length} 处）：${errors.slice(0, 3).join('；')}`);
+        }
+        return { source: 'director-plan', runId: planned.runId, status: planned.status, validation: planned.validation?.status ?? null,
+          findings: (planned.findings ?? []).length, policy: planned.policy ?? null,
+          modelCalls: Array.isArray(planned.modelCalls) ? planned.modelCalls.length : 0 };
+      }
       if (job.input.mode === 'pilot') {
         await copyFile(fixture, pathFor(job.id, 'dsl.json'));
         return { source: '项目试镜样例' };
@@ -205,28 +592,65 @@ export function createPipeline({ runtime, project, urls, key, lookup }) {
         return { source: '导入的导演 DSL' };
       }
       const template = JSON.parse(await readFile(fixture, 'utf8'));
+      const meta = { job, stage: 'direct', attempt: run?.attempt ?? 1, agentRole: 'director', telemetry, execution };
       const result = await chat(lookup(job, 'director'), [
         { role: 'system', content: '你是二维像素动画导演。返回单个 director-dsl/0.1 JSON 对象。给定模板为真实可运行例子。保留 30fps，事件只可引用用户选择的生产素材、已有状态和动作。每个分镜包含有意义的可执行事件。不要输出 Markdown。' },
         { role: 'user', content: JSON.stringify({ brief: job.input.brief, assets: job.input.assets, template }) },
-      ], signal);
-      const dsl = jsonText(result.text);
-      if (dsl.dsl !== 'director-dsl' || !Array.isArray(dsl.timeline) || !dsl.timeline.length) throw new Error('导演没有返回有效 DSL');
+      ], signal, meta);
+      let dsl;
+      try {
+        dsl = jsonText(result.text);
+      } catch (error) {
+        await invalidOutput(result.callId, 'DIRECTOR_DSL_INVALID', `导演输出不是合法 JSON：${error.message}`.slice(0, 800));
+        throw Object.assign(new Error('导演没有返回有效 DSL'), { code: 'DIRECTOR_DSL_INVALID' });
+      }
+      if (dsl.dsl !== 'director-dsl' || !Array.isArray(dsl.timeline) || !dsl.timeline.length) {
+        await invalidOutput(result.callId, 'DIRECTOR_DSL_INVALID', '导演没有返回有效 DSL');
+        throw Object.assign(new Error('导演没有返回有效 DSL'), { code: 'DIRECTOR_DSL_INVALID' });
+      }
       await save(job.id, 'dsl.json', dsl);
-      return { model: result.model, tokens: result.tokens };
+      return { model: result.model, tokens: result.tokens, usage: result.usage, callId: result.callId };
     },
-    async review(job, signal) {
+    async review(job, signal, run = null) {
+      // plan 模式的方案校验：以导演框架的确定性校验为门（与编译器同口径的站位/事件/时间轴），
+      // 不把“模型说可以”当成通过依据；模型评审只在 production(DSL) 路径里做语义复核。
+      if (job.input.mode === 'plan') {
+        const validation = await read(job.id, 'director-validation.json');
+        const findings = await read(job.id, 'director-findings.json');
+        const errors = findings.filter(item => item.severity === 'error');
+        const report = { schema: 'plan-review/1', pass: errors.length === 0 && validation.status !== 'blocked',
+          status: validation.status ?? null, counts: validation.counts ?? null, errors,
+          warnings: findings.filter(item => item.severity === 'warning').map(item => item.code), at: new Date().toISOString() };
+        await save(job.id, 'director-review.json', report);
+        if (!report.pass) throw new Error(`方案校验未通过（${errors.length} 处错误）：${errors.slice(0, 3).map(item => `${item.code}: ${item.message}`).join('；')}`);
+        return { pass: true, source: 'director-validation', status: report.status, errors: 0, warnings: report.warnings.length };
+      }
       if (job.input.mode !== 'production') return { source: '仅运行编译契约校验' };
       const dsl = await read(job.id, 'dsl.json');
+      const meta = { job, stage: 'review', attempt: run?.attempt ?? 1, agentRole: 'reviewer', telemetry, execution };
       const evaluation = await chat(lookup(job, 'reviewer'), [
         { role: 'system', content: '独立检查脚本叙事、镜头、资产契合度。严格输出 JSON {"pass":true,"notes":"..."} 或 {"pass":false,"notes":"..."}。' },
         { role: 'user', content: JSON.stringify({ brief: job.input.brief, dsl }) },
-      ], signal);
-      const result = jsonText(evaluation.text);
+      ], signal, meta);
+      let result;
+      try {
+        result = jsonText(evaluation.text);
+      } catch (error) {
+        await invalidOutput(evaluation.callId, 'MODEL_RESPONSE_INVALID', `复核输出不是合法 JSON：${error.message}`.slice(0, 800));
+        throw Object.assign(new Error('导演复核没有返回有效 JSON'), { code: 'MODEL_RESPONSE_INVALID' });
+      }
       await save(job.id, 'director-review.json', result);
       if (result.pass !== true) throw new Error('导演方案需要修改，见导演复核报告');
-      return { pass: true, model: evaluation.model, tokens: evaluation.tokens };
+      return { pass: true, model: evaluation.model, tokens: evaluation.tokens, usage: evaluation.usage, callId: evaluation.callId };
     },
     async compile(job, signal) {
+      if (job.input.mode === 'plan') {
+        // 渲染工作器的 compile-plan 直接跑 dslcompiler compile-plan；
+        // 返回源画布与交付画布：源 320×180，交付 1920×1080（整数 ×6 最近邻）。
+        const result = await bridge('compile-plan', job.id, signal);
+        if (!result?.frames || !result?.fps) throw new Error('compile-plan 没有返回帧数/帧率');
+        return { ...result, portraitSafety: null };
+      }
       const result = await bridge('compile', job.id, signal);
       if (job.input.assets.some(asset => !result.assets.includes(asset))) throw new Error('实际编译资产与项目选择不一致');
       // 竖屏安全区门禁（C/D-05）：编译后用同一份已确认 DSL 校验角色/道具/接触点是否落在 810×1440 可见窗口内。
@@ -271,6 +695,19 @@ export function createPipeline({ runtime, project, urls, key, lookup }) {
 
       // 时间锚点一律取自已确认方案的镜头边界与关键事件帧，不接受人工口头时刻。
       const timeline = await timelineFor(job, plan);
+
+      // line-anchor/1 结构化路径：台词带对象条目、角色音色映射或字幕策略时，
+      // 走四类台词时间轴（真实 WAV 时长、按类型容差、subtitle_policy）。旧字符串路径保持原样。
+      const structuredLines = Array.isArray(job.input.lines) &&
+        (job.input.lines.some(item => item && typeof item === 'object') ||
+          job.input.voiceMap || job.input.subtitlePolicy);
+      if (structuredLines) {
+        const plan = job.stages.compile.result;
+        return voiceTimeline(job, signal, {
+          plan, timeline, duration: plan.frames / plan.fps,
+          audioFolder, subtitleFolder,
+        });
+      }
       const designed = validateDesignSilence(job.input.designSilence ?? [], { duration });
       const library = await ensureAudioAssets({ directory: join(runtime, 'video'), duration, gaps: designed.intervals });
 
@@ -284,12 +721,13 @@ export function createPipeline({ runtime, project, urls, key, lookup }) {
         throw new Error('上传的参考音频仅发送到本项目的 Docker 配音服务');
       }
       const reference = job.input.voiceSample ? await readFile(join(runtime, 'uploads', `${job.input.voiceSample.id}.wav`)) : null;
+      const voiceSource = job.voiceParent ?? job.parent ?? null;
       for (const [index, line] of lines.entries()) {
         const name = `voice-${index + 1}.wav`;
-        const source = job.parent && !job.parent.regenerate?.includes(index) && job.parent.lines[index] === line &&
-          job.input.voice === job.parent.voice && job.input.tones?.[index] === job.parent.tones?.[index] &&
-          job.input.voiceSample?.sha256 === job.parent.sampleHash;
-        const cached = source ? await readFile(pathFor(job.parent.id, name)).catch(error => {
+        const source = voiceSource && !voiceSource.regenerate?.includes(index) && voiceSource.lines[index] === line &&
+          job.input.voice === voiceSource.voice && job.input.tones?.[index] === voiceSource.tones?.[index] &&
+          job.input.voiceSample?.sha256 === voiceSource.sampleHash;
+        const cached = source ? await readFile(pathFor(voiceSource.id, name)).catch(error => {
           if (error.code !== 'ENOENT') throw error;
           throw new Error(`第 ${index + 1} 句缺少原录音，请明确选择重新生成该句`);
         }) : null;
@@ -306,7 +744,7 @@ export function createPipeline({ runtime, project, urls, key, lookup }) {
         const take = wav(buffer);
         takes.push(take);
         await writeFile(pathFor(job.id, name), buffer);
-        takesReport.push({ line: index, file: name, origin: cached ? 'cache' : 'generated', parent: cached ? job.parent.id : null,
+        takesReport.push({ line: index, file: name, origin: cached ? 'cache' : 'generated', parent: cached ? voiceSource.id : null,
           sha256: digest(buffer), duration: Number((take.samples.length / 2 / take.rate).toFixed(3)), rate: take.rate });
       }
 
@@ -386,14 +824,18 @@ export function createPipeline({ runtime, project, urls, key, lookup }) {
       const portrait = job.input.outputLayout === 'portrait';
       const audio = voice.mix?.path ?? voice.audio;
       const rough = portrait || voice.subtitle ? `videos/${job.id}-native.mp4` : output;
-      const { width, height } = plan.canvas;
+      // plan 模式交付 1080p：源帧由视频服务整数 ×6 最近邻放大，不做插值模糊。
+      const { width, height } = job.input.mode === 'plan'
+        ? { width: 1920, height: 1080 }
+        : plan.canvas;
       await video(job.id, '/video/encode', { frames_dir: render.directory, pattern: 'frame*.png', input_fps: plan.fps,
         frame_count: plan.frames, output: rough, canvas: { width, height, fps: plan.fps },
         ...(audio ? { audio: { path: audio } } : {}), overwrite: true }, signal);
       const input = portrait ? (await (await request(`${urls.portrait}/portrait/${job.id}`, {
         method: 'POST', headers: { 'x-studio-key': key }, timeout: 510000, signal })).json()).output : rough;
       if (voice.subtitle) await video(job.id, '/subtitle/burn', { video: input, subtitle: voice.subtitle, output,
-        style: { font_name: 'Noto Sans CJK SC', font_size: portrait ? 22 : 20, margin_v: portrait ? 42 : 18 }, overwrite: true }, signal);
+        style: { font_name: 'Noto Sans CJK SC', font_size: portrait ? 22 : Math.max(20, Math.round(height / 1080 * 48)),
+          margin_v: portrait ? 42 : Math.max(18, Math.round(height / 1080 * 48)) }, overwrite: true }, signal);
       else if (input !== output) await copyFile(join(runtime, 'video', input), join(runtime, 'video', output));
 
       let report = null;
@@ -459,3 +901,4 @@ export function createPipeline({ runtime, project, urls, key, lookup }) {
     },
   };
 }
+

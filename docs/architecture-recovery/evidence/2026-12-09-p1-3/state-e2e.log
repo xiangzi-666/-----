@@ -1,0 +1,21 @@
+﻿== state e2e 2026-12-10T15:34:00.7166311+08:00 ==
+[PASS] 读模型元数据与权威表可读取 — {"schema":"state-read-model/1","entities":10}
+[PASS] 建立两个独立项目与剧本 — {"projectA":"4501e4ca-f986-4060-8147-7a8a5d9bd1a0","projectB":"c97f7796-23c3-4ad0-b58d-5cc921fca164"}
+[PASS] 同一导演任务重复建方案 = 复用，不重复写；不同 DSL = 409 — {"planA":"53e90b5b-4ef9-4490-aefa-d4929602cf80","duplicate":true}
+[PASS] 方案状态机：submitted/draft → approved 合法，approved → draft 拒绝 — {"planB":"284f6db9-496e-46c2-8ab1-416a2ae6fe4a","illegalStatus":409}
+[PASS] 并发写入同一方案：一个成功、一个 STATE_CONFLICT，旧 rev 不覆盖新状态 — {"planC":"f92b72ef-901c-4ae0-b983-884a41ab364b","winnerStatus":"revised","conflictRev":1}
+[PASS] 任务幂等与项目隔离：同项目复用、跨项目不串、显式同 ID 409 — {"jobA":"c55563a3-e17a-4f15-fbd8-34a94d1e5afd","jobB":"3c1f51e2-edd7-6a4d-a83a-22f899055e37","cross":409}
+[PASS] 真实接口完成 A 项目全阶段：技术通过、人工待审、成片存在 — {"state":"needs_review","shots":2}
+[PASS] 版本/项目/审片队列均从统一读模型可见 — {"project":"needs_review","version":"needs_review","queue":1}
+[PASS] 同一阶段重复回调 = reused，不重复写、attempt 不增加 — {"qualityAttempt":1}
+[PASS] 失败重试：旧失败记录保留，compile attempt=2，statusHistory + 事件双历史 — {"retryCount":1,"compileAttempt":2}
+[PASS] 取消任务后，运行中的阶段回调被丢弃；不产生 succeeded 记录 — {"state":"cancelled","lateStatus":409}
+[PASS] 一致性报告：项目/任务计数正确，无重复方案写入 — {"projects":2,"scripts":2,"plans":3,"jobs":5,"conflicts":2}
+[PASS] 服务重启：queued 任务标记 interrupted，旧接口仍可读 — {"state":"interrupted"}
+[PASS] STUDIO_STATE_MODEL=legacy：状态接口 503，原 /api/jobs 正常 — {"legacyStatus":503}
+{
+  "ok": true,
+  "steps": 14,
+  "failed": 0
+}
+state_e2e_exit=0

@@ -1,0 +1,17 @@
+{
+  "at": "2026-12-09T16:30:16.770Z",
+  "phase": "pre-down",
+  "containers": {
+    "douyin-studio-studio-1": "running|2026-12-09T14:16:01.0761043Z",
+    "douyin-studio-studio-video-1": "running|2026-12-09T15:23:23.753539084Z",
+    "douyin-studio-studio-portrait-1": "running|2026-12-09T14:16:01.069932794Z",
+    "douyin-studio-studio-tts-1": "running|2026-12-09T14:16:01.071311494Z",
+    "n8n": "running|2026-12-09T15:24:32.004990139Z",
+    "asset-service": "running|2026-12-09T14:16:01.079038754Z",
+    "pg-local": "running|2026-12-09T14:16:01.080693426Z",
+    "video-service": "exited|2026-12-09T13:24:22.205851295Z",
+    "studio-integ-20261209": "running|2026-12-09T14:16:14.863836922Z"
+  },
+  "legacy_started_at": "2026-12-09T13:24:22.205851295Z",
+  "validation_8790_started_at": "2026-12-09T14:16:14.863836922Z"
+}

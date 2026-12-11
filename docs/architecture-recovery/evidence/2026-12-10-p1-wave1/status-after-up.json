@@ -1,0 +1,127 @@
+{
+  "runtime_root": "E:/抖音流水线",
+  "services": [
+    {
+      "name": "studio-video",
+      "managed": true,
+      "kind": "compose-container",
+      "group": "production",
+      "port": 8102,
+      "state": "running"
+    },
+    {
+      "name": "studio",
+      "managed": true,
+      "kind": "compose-container",
+      "group": "production",
+      "port": 8787,
+      "state": "running"
+    },
+    {
+      "name": "studio-portrait",
+      "managed": true,
+      "kind": "compose-container",
+      "group": "production-dependency",
+      "port": 8110,
+      "state": "running"
+    },
+    {
+      "name": "studio-renderer",
+      "managed": true,
+      "kind": "host-process",
+      "group": "production",
+      "port": 18767,
+      "pid": 17792,
+      "identity": "ok",
+      "port_listening": true
+    },
+    {
+      "name": "review-runner-8791",
+      "managed": true,
+      "kind": "host-process",
+      "group": "production",
+      "port": 8791,
+      "pid": 14632,
+      "identity": "ok",
+      "port_listening": true
+    },
+    {
+      "name": "model",
+      "managed": true,
+      "kind": "host-process",
+      "group": "production",
+      "port": 18080,
+      "pid": 20864,
+      "identity": "ok",
+      "port_listening": true
+    },
+    {
+      "name": "director",
+      "managed": true,
+      "kind": "host-process",
+      "group": "production",
+      "port": 17861,
+      "pid": 15132,
+      "identity": "ok",
+      "port_listening": true
+    },
+    {
+      "name": "ops",
+      "managed": true,
+      "kind": "host-process",
+      "group": "production",
+      "port": 8788,
+      "pid": 7872,
+      "identity": "ok",
+      "port_listening": true
+    },
+    {
+      "name": "studio-tts",
+      "managed": true,
+      "kind": "compose-container",
+      "group": "profile-voice",
+      "port": 5000,
+      "state": "running"
+    },
+    {
+      "name": "n8n",
+      "managed": false,
+      "kind": "container",
+      "group": "external-dependency",
+      "port": 5678,
+      "state": "running"
+    },
+    {
+      "name": "asset-service",
+      "managed": false,
+      "kind": "container",
+      "group": "external-dependency",
+      "port": 8101,
+      "state": "running"
+    },
+    {
+      "name": "pg",
+      "managed": false,
+      "kind": "container",
+      "group": "external-dependency",
+      "port": 5432,
+      "state": "running"
+    },
+    {
+      "name": "video-service",
+      "managed": false,
+      "kind": "container",
+      "group": "legacy-external",
+      "port": 8102,
+      "state": "exited"
+    },
+    {
+      "name": "studio-integ-20261209",
+      "managed": false,
+      "kind": "container",
+      "group": "legacy-validation-instance",
+      "port": 8790,
+      "state": "exited"
+    }
+  ]
+}

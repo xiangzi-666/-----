@@ -1,0 +1,499 @@
+{
+  "updatedAt": "2026-12-07T17:00:44.629Z",
+  "createdAt": "2026-12-07T15:55:21.161Z",
+  "id": "OEjhrNSRlXzx51as",
+  "name": "WF-03_创作能力进化流水线",
+  "description": null,
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "id": "e1f5c2d0-981d-4013-a2c8-352e00b6674f",
+      "name": "手动触发",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "ea5ce6ab-456a-4eb4-95a5-c0773bc8bef7",
+      "name": "填写已发布作品与对照实验",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        255,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "  function initial(input, taskId, stage) {\n    const time = new Date().toISOString();\n    return { task_id: taskId, workflow_id: $workflow.id, execution_id: String($execution.id), stage, status: 'RUNNING',\n      input, output: {}, artifacts: {}, error: null, retries: { script: 0, director: 0 },\n      created_at: time, updated_at: time, history: [{ stage, status: 'RUNNING', at: time }] };\n  }\n  function update(task, stage, status = 'RUNNING', error = null) {\n    const time = new Date().toISOString();\n    task.stage = stage;\n    task.status = status;\n    task.error = error;\n    task.updated_at = time;\n    task.history.push({ stage, status, at: time, ...(error ? { error } : {}) });\n    return { json: task };\n  }\n  function error(code, message, detail) {\n    return { code, message, ...(detail === undefined ? {} : { detail }) };\n  }\n  function callError(response, fallback) {\n    return error(response.body?.error?.code || fallback,\n      response.body?.error?.message || response.error?.message ||\n        (typeof response.error === 'string' ? response.error : null) || response.message || '服务未返回有效结果',\n      response.statusCode);\n  }\n  function approval(task, body, stage) {\n    if (body?.task_id !== task.task_id || !['approve', 'reject'].includes(body?.decision) ||\n        typeof body?.reviewer !== 'string' || !body.reviewer.trim() || typeof body?.notes !== 'string' || !body.notes.trim()) {\n      return update(task, stage, 'WAITING_INPUT', error('APPROVAL_NOT_RECORDED', '没有有效的同任务审批记录，或审批等待已到期'));\n    }\n    task.output.approval = { decision: body.decision, reviewer: body.reviewer.trim(), notes: body.notes.trim(),\n      at: new Date().toISOString(), scope: task.output.approval_request.scope };\n    if (body.decision === 'reject') return update(task, stage, 'REJECTED', error('HUMAN_REJECTED', body.notes));\n    return update(task, stage);\n  }\n\nreturn (function () { return { json: { body: {} } }; })();"
+      }
+    },
+    {
+      "id": "7d38552a-b62d-4a49-a9f3-014f035505c7",
+      "name": "经认证接收作品反馈",
+      "webhookId": "580688f7-859e-42f8-92c3-35bc771b0d31",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        255,
+        180
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "animationlab/evolution/v1",
+        "authentication": "headerAuth",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "AnimPngHookKey26",
+          "name": "AnimationLab Webhook 密钥"
+        }
+      }
+    },
+    {
+      "id": "5bf86100-ab3d-4bee-a3b9-c83e4ce43621",
+      "name": "接收作品使用线反馈",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        360
+      ],
+      "parameters": {
+        "inputSource": "passthrough"
+      }
+    },
+    {
+      "id": "a92fa83d-7d8e-44d8-b589-e5c175dacd79",
+      "name": "读取同一作品与反馈证据",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        255,
+        360
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "  function initial(input, taskId, stage) {\n    const time = new Date().toISOString();\n    return { task_id: taskId, workflow_id: $workflow.id, execution_id: String($execution.id), stage, status: 'RUNNING',\n      input, output: {}, artifacts: {}, error: null, retries: { script: 0, director: 0 },\n      created_at: time, updated_at: time, history: [{ stage, status: 'RUNNING', at: time }] };\n  }\n  function update(task, stage, status = 'RUNNING', error = null) {\n    const time = new Date().toISOString();\n    task.stage = stage;\n    task.status = status;\n    task.error = error;\n    task.updated_at = time;\n    task.history.push({ stage, status, at: time, ...(error ? { error } : {}) });\n    return { json: task };\n  }\n  function error(code, message, detail) {\n    return { code, message, ...(detail === undefined ? {} : { detail }) };\n  }\n  function callError(response, fallback) {\n    return error(response.body?.error?.code || fallback,\n      response.body?.error?.message || response.error?.message ||\n        (typeof response.error === 'string' ? response.error : null) || response.message || '服务未返回有效结果',\n      response.statusCode);\n  }\n  function approval(task, body, stage) {\n    if (body?.task_id !== task.task_id || !['approve', 'reject'].includes(body?.decision) ||\n        typeof body?.reviewer !== 'string' || !body.reviewer.trim() || typeof body?.notes !== 'string' || !body.notes.trim()) {\n      return update(task, stage, 'WAITING_INPUT', error('APPROVAL_NOT_RECORDED', '没有有效的同任务审批记录，或审批等待已到期'));\n    }\n    task.output.approval = { decision: body.decision, reviewer: body.reviewer.trim(), notes: body.notes.trim(),\n      at: new Date().toISOString(), scope: task.output.approval_request.scope };\n    if (body.decision === 'reject') return update(task, stage, 'REJECTED', error('HUMAN_REJECTED', body.notes));\n    return update(task, stage);\n  }\n\nreturn (function () {\n    return { json: { body: $json.feedback, workbench_id: $json.work_id } };\n  })();"
+      }
+    },
+    {
+      "id": "20bb476b-8ed6-4339-9cc2-410317808375",
+      "name": "校验作品与对照实验输入",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        510,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "  function initial(input, taskId, stage) {\n    const time = new Date().toISOString();\n    return { task_id: taskId, workflow_id: $workflow.id, execution_id: String($execution.id), stage, status: 'RUNNING',\n      input, output: {}, artifacts: {}, error: null, retries: { script: 0, director: 0 },\n      created_at: time, updated_at: time, history: [{ stage, status: 'RUNNING', at: time }] };\n  }\n  function update(task, stage, status = 'RUNNING', error = null) {\n    const time = new Date().toISOString();\n    task.stage = stage;\n    task.status = status;\n    task.error = error;\n    task.updated_at = time;\n    task.history.push({ stage, status, at: time, ...(error ? { error } : {}) });\n    return { json: task };\n  }\n  function error(code, message, detail) {\n    return { code, message, ...(detail === undefined ? {} : { detail }) };\n  }\n  function callError(response, fallback) {\n    return error(response.body?.error?.code || fallback,\n      response.body?.error?.message || response.error?.message ||\n        (typeof response.error === 'string' ? response.error : null) || response.message || '服务未返回有效结果',\n      response.statusCode);\n  }\n  function approval(task, body, stage) {\n    if (body?.task_id !== task.task_id || !['approve', 'reject'].includes(body?.decision) ||\n        typeof body?.reviewer !== 'string' || !body.reviewer.trim() || typeof body?.notes !== 'string' || !body.notes.trim()) {\n      return update(task, stage, 'WAITING_INPUT', error('APPROVAL_NOT_RECORDED', '没有有效的同任务审批记录，或审批等待已到期'));\n    }\n    task.output.approval = { decision: body.decision, reviewer: body.reviewer.trim(), notes: body.notes.trim(),\n      at: new Date().toISOString(), scope: task.output.approval_request.scope };\n    if (body.decision === 'reject') return update(task, stage, 'REJECTED', error('HUMAN_REJECTED', body.notes));\n    return update(task, stage);\n  }\n\nreturn (function () {\n    const input = $json.body ?? {};\n    const workId = /^work-[0-9]+$/.test($json.workbench_id ?? '') ? $json.workbench_id : null;\n    const task = initial(input, workId ?? 'evolve-' + $execution.id, '接收作品表现与反馈');\n    const exp = input.experiment ?? {};\n    const source = value => typeof value === 'string' && value.trim();\n    if (workId) task.work_id = workId;\n    if (workId && input.scope === 'internal_preview') {\n      if (input.work_id !== workId || !source(input.evidence) || !source(input.feedback) || !source(input.next_test)) {\n        return update(task, '收集试片反馈', 'WAITING_INPUT', error('PREVIEW_FEEDBACK_REQUIRED', '需要实际试片、观察记录和下一次验证内容'));\n      }\n      task.output.source = 'internal_preview';\n      return update(task, '收集试片反馈');\n    }\n    const validArm = arm => Number.isInteger(arm?.samples) && arm.samples > 0 &&\n      Number.isFinite(arm?.value) && arm.value >= 0 && source(arm.evidence);\n    if (!source(input.work_id) || !source(input.feedback) || !source(exp.hypothesis) || !source(exp.metric) ||\n        !source(exp.window) || !['up', 'down'].includes(exp.direction) || !validArm(exp.baseline) || !validArm(exp.variant) ||\n        exp.baseline.evidence === exp.variant.evidence) {\n      return update(task, '接收作品表现与反馈', 'WAITING_INPUT', error('EXPERIMENT_EVIDENCE_REQUIRED',\n        '需提供作品、评价、假设、指标、观测窗口、预期方向，以及两组样本量、指标值与各自的证据引用'));\n    }\n    task.output.source = input.test_fixture === true ? 'workflow_acceptance_fixture' : 'submitted';\n    return update(task, '接收作品表现与反馈');\n  })();"
+      }
+    },
+    {
+      "id": "540ca9a8-b9b5-4cad-b2d4-b5bc769aabf4",
+      "name": "反馈与实验数据齐备",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        765,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d6b0e261-c135-463b-b03b-ce1bec8180c3",
+              "leftValue": "={{ $json.status === 'RUNNING' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "e3719c56-4fb8-47c0-9bcc-0a7dd3403e99",
+      "name": "对照指标并整理优化提案",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1020,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "  function initial(input, taskId, stage) {\n    const time = new Date().toISOString();\n    return { task_id: taskId, workflow_id: $workflow.id, execution_id: String($execution.id), stage, status: 'RUNNING',\n      input, output: {}, artifacts: {}, error: null, retries: { script: 0, director: 0 },\n      created_at: time, updated_at: time, history: [{ stage, status: 'RUNNING', at: time }] };\n  }\n  function update(task, stage, status = 'RUNNING', error = null) {\n    const time = new Date().toISOString();\n    task.stage = stage;\n    task.status = status;\n    task.error = error;\n    task.updated_at = time;\n    task.history.push({ stage, status, at: time, ...(error ? { error } : {}) });\n    return { json: task };\n  }\n  function error(code, message, detail) {\n    return { code, message, ...(detail === undefined ? {} : { detail }) };\n  }\n  function callError(response, fallback) {\n    return error(response.body?.error?.code || fallback,\n      response.body?.error?.message || response.error?.message ||\n        (typeof response.error === 'string' ? response.error : null) || response.message || '服务未返回有效结果',\n      response.statusCode);\n  }\n  function approval(task, body, stage) {\n    if (body?.task_id !== task.task_id || !['approve', 'reject'].includes(body?.decision) ||\n        typeof body?.reviewer !== 'string' || !body.reviewer.trim() || typeof body?.notes !== 'string' || !body.notes.trim()) {\n      return update(task, stage, 'WAITING_INPUT', error('APPROVAL_NOT_RECORDED', '没有有效的同任务审批记录，或审批等待已到期'));\n    }\n    task.output.approval = { decision: body.decision, reviewer: body.reviewer.trim(), notes: body.notes.trim(),\n      at: new Date().toISOString(), scope: task.output.approval_request.scope };\n    if (body.decision === 'reject') return update(task, stage, 'REJECTED', error('HUMAN_REJECTED', body.notes));\n    return update(task, stage);\n  }\n\nreturn (function () {\n    const task = $json;\n    const { work_id, feedback } = task.input;\n    if (task.output.source === 'internal_preview') {\n      task.output.proposal = { work_id, feedback, scope: 'internal_preview', evidence: task.input.evidence,\n        next_test: task.input.next_test, status: 'PROPOSED', measured_effect: null };\n    } else {\n      const { hypothesis, metric, window, direction, baseline, variant } = task.input.experiment;\n      const change = variant.value - baseline.value;\n      task.output.proposal = { work_id, feedback, published_url: task.input.published_url,\n        hypothesis, metric, window, baseline, variant, change,\n        relative_change: baseline.value === 0 ? null : change / baseline.value,\n        direction_met: direction === 'up' ? change > 0 : change < 0, causal_claim: null };\n    }\n    task.output.approval_request = { scope: '复盘提案', task_id: task.task_id,\n      ...(!task.work_id ? { resume_url: $execution.resumeUrl } : {}) };\n    return update(task, '复盘与规则变更审批', 'WAITING_APPROVAL');\n  })();"
+      }
+    },
+    {
+      "id": "a24e787f-8882-408b-a689-3099c51b9aff",
+      "name": "由作品使用线安排复盘审核",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1275,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "9b95af75-6905-4520-b54a-e7111dd7cefc",
+              "leftValue": "={{ Boolean($json.work_id) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "09211601-9b8a-4902-a2c2-83930a272c1b",
+      "name": "把优化提案交回作品使用线",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1530,
+        360
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "  function initial(input, taskId, stage) {\n    const time = new Date().toISOString();\n    return { task_id: taskId, workflow_id: $workflow.id, execution_id: String($execution.id), stage, status: 'RUNNING',\n      input, output: {}, artifacts: {}, error: null, retries: { script: 0, director: 0 },\n      created_at: time, updated_at: time, history: [{ stage, status: 'RUNNING', at: time }] };\n  }\n  function update(task, stage, status = 'RUNNING', error = null) {\n    const time = new Date().toISOString();\n    task.stage = stage;\n    task.status = status;\n    task.error = error;\n    task.updated_at = time;\n    task.history.push({ stage, status, at: time, ...(error ? { error } : {}) });\n    return { json: task };\n  }\n  function error(code, message, detail) {\n    return { code, message, ...(detail === undefined ? {} : { detail }) };\n  }\n  function callError(response, fallback) {\n    return error(response.body?.error?.code || fallback,\n      response.body?.error?.message || response.error?.message ||\n        (typeof response.error === 'string' ? response.error : null) || response.message || '服务未返回有效结果',\n      response.statusCode);\n  }\n  function approval(task, body, stage) {\n    if (body?.task_id !== task.task_id || !['approve', 'reject'].includes(body?.decision) ||\n        typeof body?.reviewer !== 'string' || !body.reviewer.trim() || typeof body?.notes !== 'string' || !body.notes.trim()) {\n      return update(task, stage, 'WAITING_INPUT', error('APPROVAL_NOT_RECORDED', '没有有效的同任务审批记录，或审批等待已到期'));\n    }\n    task.output.approval = { decision: body.decision, reviewer: body.reviewer.trim(), notes: body.notes.trim(),\n      at: new Date().toISOString(), scope: task.output.approval_request.scope };\n    if (body.decision === 'reject') return update(task, stage, 'REJECTED', error('HUMAN_REJECTED', body.notes));\n    return update(task, stage);\n  }\n\nreturn (function () { return { json: $json }; })();"
+      }
+    },
+    {
+      "id": "b92efd81-9e09-4c8f-b7d6-904cedc1bb68",
+      "name": "等待复盘人工审批",
+      "webhookId": "cddc2b1d-3e6b-477e-a20d-a71cbc785807",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.2,
+      "position": [
+        1530,
+        0
+      ],
+      "parameters": {
+        "resume": "webhook",
+        "httpMethod": "POST",
+        "incomingAuthentication": "headerAuth",
+        "responseMode": "onReceived",
+        "limitWaitTime": true,
+        "limitType": "afterTimeInterval",
+        "resumeAmount": 7,
+        "resumeUnit": "days",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "AnimPngHookKey26",
+          "name": "AnimationLab Webhook 密钥"
+        }
+      }
+    },
+    {
+      "id": "e7d6f8c0-d29d-43b5-91b5-1526a22012bf",
+      "name": "核对复盘审批回执",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1530,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "  function initial(input, taskId, stage) {\n    const time = new Date().toISOString();\n    return { task_id: taskId, workflow_id: $workflow.id, execution_id: String($execution.id), stage, status: 'RUNNING',\n      input, output: {}, artifacts: {}, error: null, retries: { script: 0, director: 0 },\n      created_at: time, updated_at: time, history: [{ stage, status: 'RUNNING', at: time }] };\n  }\n  function update(task, stage, status = 'RUNNING', error = null) {\n    const time = new Date().toISOString();\n    task.stage = stage;\n    task.status = status;\n    task.error = error;\n    task.updated_at = time;\n    task.history.push({ stage, status, at: time, ...(error ? { error } : {}) });\n    return { json: task };\n  }\n  function error(code, message, detail) {\n    return { code, message, ...(detail === undefined ? {} : { detail }) };\n  }\n  function callError(response, fallback) {\n    return error(response.body?.error?.code || fallback,\n      response.body?.error?.message || response.error?.message ||\n        (typeof response.error === 'string' ? response.error : null) || response.message || '服务未返回有效结果',\n      response.statusCode);\n  }\n  function approval(task, body, stage) {\n    if (body?.task_id !== task.task_id || !['approve', 'reject'].includes(body?.decision) ||\n        typeof body?.reviewer !== 'string' || !body.reviewer.trim() || typeof body?.notes !== 'string' || !body.notes.trim()) {\n      return update(task, stage, 'WAITING_INPUT', error('APPROVAL_NOT_RECORDED', '没有有效的同任务审批记录，或审批等待已到期'));\n    }\n    task.output.approval = { decision: body.decision, reviewer: body.reviewer.trim(), notes: body.notes.trim(),\n      at: new Date().toISOString(), scope: task.output.approval_request.scope };\n    if (body.decision === 'reject') return update(task, stage, 'REJECTED', error('HUMAN_REJECTED', body.notes));\n    return update(task, stage);\n  }\n\nreturn (function () {\n    return approval($('对照指标并整理优化提案').first().json, $json.body, '复盘与规则变更审批');\n  })();"
+      }
+    },
+    {
+      "id": "425e1023-7999-47b5-914f-d0a86903eb0c",
+      "name": "复盘提案通过",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1785,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "31008d0c-b008-42c0-8cc0-5c60f3ab8ed4",
+              "leftValue": "={{ $json.status === 'RUNNING' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "64d18505-a9fc-47f8-b5e2-cf4c904e0276",
+      "name": "保存批准记录与规则同步状态",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2040,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "  function initial(input, taskId, stage) {\n    const time = new Date().toISOString();\n    return { task_id: taskId, workflow_id: $workflow.id, execution_id: String($execution.id), stage, status: 'RUNNING',\n      input, output: {}, artifacts: {}, error: null, retries: { script: 0, director: 0 },\n      created_at: time, updated_at: time, history: [{ stage, status: 'RUNNING', at: time }] };\n  }\n  function update(task, stage, status = 'RUNNING', error = null) {\n    const time = new Date().toISOString();\n    task.stage = stage;\n    task.status = status;\n    task.error = error;\n    task.updated_at = time;\n    task.history.push({ stage, status, at: time, ...(error ? { error } : {}) });\n    return { json: task };\n  }\n  function error(code, message, detail) {\n    return { code, message, ...(detail === undefined ? {} : { detail }) };\n  }\n  function callError(response, fallback) {\n    return error(response.body?.error?.code || fallback,\n      response.body?.error?.message || response.error?.message ||\n        (typeof response.error === 'string' ? response.error : null) || response.message || '服务未返回有效结果',\n      response.statusCode);\n  }\n  function approval(task, body, stage) {\n    if (body?.task_id !== task.task_id || !['approve', 'reject'].includes(body?.decision) ||\n        typeof body?.reviewer !== 'string' || !body.reviewer.trim() || typeof body?.notes !== 'string' || !body.notes.trim()) {\n      return update(task, stage, 'WAITING_INPUT', error('APPROVAL_NOT_RECORDED', '没有有效的同任务审批记录，或审批等待已到期'));\n    }\n    task.output.approval = { decision: body.decision, reviewer: body.reviewer.trim(), notes: body.notes.trim(),\n      at: new Date().toISOString(), scope: task.output.approval_request.scope };\n    if (body.decision === 'reject') return update(task, stage, 'REJECTED', error('HUMAN_REJECTED', body.notes));\n    return update(task, stage);\n  }\n\nreturn (function () {\n    const task = $json;\n    task.artifacts.proposal_execution = String($execution.id);\n    if (task.output.source === 'workflow_acceptance_fixture') return update(task, '审批流程验收', 'COMPLETED');\n    return update(task, '知识库与 Skills 更新', 'BLOCKED', error('KNOWLEDGE_WRITE_PENDING',\n      '批准记录已保存，正式知识库、案例库与 Skills 的写入接口待接通'));\n  })();"
+      }
+    },
+    {
+      "id": "d2e9fa67-c01c-4080-b8eb-11338c48bc90",
+      "name": "记录待补数据或驳回",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1785,
+        360
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "  function initial(input, taskId, stage) {\n    const time = new Date().toISOString();\n    return { task_id: taskId, workflow_id: $workflow.id, execution_id: String($execution.id), stage, status: 'RUNNING',\n      input, output: {}, artifacts: {}, error: null, retries: { script: 0, director: 0 },\n      created_at: time, updated_at: time, history: [{ stage, status: 'RUNNING', at: time }] };\n  }\n  function update(task, stage, status = 'RUNNING', error = null) {\n    const time = new Date().toISOString();\n    task.stage = stage;\n    task.status = status;\n    task.error = error;\n    task.updated_at = time;\n    task.history.push({ stage, status, at: time, ...(error ? { error } : {}) });\n    return { json: task };\n  }\n  function error(code, message, detail) {\n    return { code, message, ...(detail === undefined ? {} : { detail }) };\n  }\n  function callError(response, fallback) {\n    return error(response.body?.error?.code || fallback,\n      response.body?.error?.message || response.error?.message ||\n        (typeof response.error === 'string' ? response.error : null) || response.message || '服务未返回有效结果',\n      response.statusCode);\n  }\n  function approval(task, body, stage) {\n    if (body?.task_id !== task.task_id || !['approve', 'reject'].includes(body?.decision) ||\n        typeof body?.reviewer !== 'string' || !body.reviewer.trim() || typeof body?.notes !== 'string' || !body.notes.trim()) {\n      return update(task, stage, 'WAITING_INPUT', error('APPROVAL_NOT_RECORDED', '没有有效的同任务审批记录，或审批等待已到期'));\n    }\n    task.output.approval = { decision: body.decision, reviewer: body.reviewer.trim(), notes: body.notes.trim(),\n      at: new Date().toISOString(), scope: task.output.approval_request.scope };\n    if (body.decision === 'reject') return update(task, stage, 'REJECTED', error('HUMAN_REJECTED', body.notes));\n    return update(task, stage);\n  }\n\nreturn (function () { return { json: $json }; })();"
+      }
+    }
+  ],
+  "connections": {
+    "手动触发": {
+      "main": [
+        [
+          {
+            "node": "填写已发布作品与对照实验",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "填写已发布作品与对照实验": {
+      "main": [
+        [
+          {
+            "node": "校验作品与对照实验输入",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "校验作品与对照实验输入": {
+      "main": [
+        [
+          {
+            "node": "反馈与实验数据齐备",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "反馈与实验数据齐备": {
+      "main": [
+        [
+          {
+            "node": "对照指标并整理优化提案",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "记录待补数据或驳回",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "对照指标并整理优化提案": {
+      "main": [
+        [
+          {
+            "node": "由作品使用线安排复盘审核",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "由作品使用线安排复盘审核": {
+      "main": [
+        [
+          {
+            "node": "把优化提案交回作品使用线",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "等待复盘人工审批",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "经认证接收作品反馈": {
+      "main": [
+        [
+          {
+            "node": "校验作品与对照实验输入",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "接收作品使用线反馈": {
+      "main": [
+        [
+          {
+            "node": "读取同一作品与反馈证据",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "读取同一作品与反馈证据": {
+      "main": [
+        [
+          {
+            "node": "校验作品与对照实验输入",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "等待复盘人工审批": {
+      "main": [
+        [
+          {
+            "node": "核对复盘审批回执",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "核对复盘审批回执": {
+      "main": [
+        [
+          {
+            "node": "复盘提案通过",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "复盘提案通过": {
+      "main": [
+        [
+          {
+            "node": "保存批准记录与规则同步状态",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "记录待补数据或驳回",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "saveExecutionProgress": true,
+    "saveManualExecutions": true,
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": true
+  },
+  "staticData": null,
+  "meta": null,
+  "nodeGroups": [],
+  "pinData": null,
+  "versionId": "8e785b83-1d78-4151-9201-382aa320ba7a",
+  "activeVersionId": "8e785b83-1d78-4151-9201-382aa320ba7a",
+  "versionCounter": 4,
+  "triggerCount": 1,
+  "sourceWorkflowId": null,
+  "tags": [],
+  "shared": [
+    {
+      "updatedAt": "2026-12-07T15:55:21.162Z",
+      "createdAt": "2026-12-07T15:55:21.162Z",
+      "role": "workflow:owner",
+      "workflowId": "OEjhrNSRlXzx51as",
+      "projectId": "Hw8XgrqcwO7O1Snw",
+      "project": {
+        "updatedAt": "2026-12-04T17:23:41.493Z",
+        "createdAt": "2026-12-04T17:16:28.821Z",
+        "id": "Hw8XgrqcwO7O1Snw",
+        "name": "x z <1083935442@qq.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "customTelemetryTags": [],
+        "creatorId": "7a02d32c-884e-48ea-9c9e-51d4c6325f31"
+      }
+    }
+  ],
+  "versionMetadata": {
+    "name": null,
+    "description": null
+  }
+}

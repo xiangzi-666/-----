@@ -47,6 +47,17 @@ function summary(task) {
     trigger_type: task.trigger_type, status: task.status, current_stage: task.current_stage,
     started_at: task.started_at, finished_at: task.finished_at, retry_count: task.retry_count,
     error_code: task.error_code, error: task.error, warnings: task.warnings,
+    // 只暴露状态关联需要的业务标识；不把完整输入（含提示词/大对象）带出 Ops。
+    input: task.input ? {
+      job_id: task.input.job_id ?? null,
+      plan_version_id: task.input.plan_version_id ?? null,
+      project_id: task.input.project_id ?? null,
+      director_task_id: task.input.director_task_id ?? null,
+      // 审核台绑定当前成片必须核对 SHA/批次；只暴露身份字段，不带出完整输入。
+      artifact_sha256: task.input.artifact_sha256 ?? null,
+      artifact_bytes: task.input.artifact_bytes ?? null,
+      job_batch: task.input.job_batch ?? null,
+    } : null,
     artifact_refs: task.artifact_refs, confirm: task.confirm, parent_task_id: task.parent_task_id,
     stages: Object.fromEntries(Object.entries(task.stages ?? {}).map(([name, value]) => [name, {
       status: value.status, code: value.code ?? null, message: value.message ?? null,

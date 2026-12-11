@@ -1,0 +1,57 @@
+# T1-3 最终核对
+
+核对时间：2026-12-10 15:49 (UTC+8)
+
+## 主仓
+
+| 项 | 值 |
+|---|---|
+| 仓库 | `E:\抖音流水线` |
+| worktree | `E:\抖音流水线\.worktrees\T1-3` |
+| 分支 | `task/T1-3-observability` |
+| 统一开发基点 | `f02b9807deef5796e175c07e20f3164089588ff3` |
+| 基点祖先检查 | `git merge-base --is-ancestor f02b980... HEAD` → exit 0 |
+| 本地 HEAD（实现提交） | `13f325243ed19a4ca7b572c69cee84552b1c9248` |
+| 本地 tree SHA | `ff060212c2b3b144e86ffe477b1906623f0e1d26` |
+| 远端分支 HEAD | `13f325243ed19a4ca7b572c69cee84552b1c9248` |
+| 远端 main | `e9e8000ee7e77bb019ffaba46ca1de44c4828a64` |
+| 本地 vs 远端 | 一致（push 后 `ls-remote` 核对） |
+| 工作区 | 干净（本文件提交前） |
+
+## 外部 Director Agent
+
+| 项 | 值 |
+|---|---|
+| worktree | `E:\AnimationLab\director-agent-t1-3` |
+| 分支 | `task/T1-3-observability` |
+| 基点 | `c4254997b0696cb56696ec114e301717bb460abd` |
+| 本地 HEAD | `e880c849e713598332b6c8988636c44e8e6e3539` |
+| tree SHA | `0e037658b4b589b1d404d315ea8abe6d9568ad96` |
+| 基点祖先检查 | exit 0 |
+| 远端 | 无 remote，无法 push |
+| bundle | `E:\AnimationLab\t1-3-director-agent.bundle` |
+| bundle 大小 | 341948 bytes |
+| bundle SHA256 | `4881A727C558CBE2A88AAF8EC9D2915A9EFF84CFB0FA02A14828082BF1BF92A7` |
+| bundle verify | `is okay`、`records a complete history`、ref → `e880c849...` |
+| 运行仓 | `E:\AnimationLab\director-agent` 仍在 `fix/d02-dir03-eng02` / `c425499`，未切换 |
+
+## 网络与推送说明
+
+- 本机 DNS 将 `github.com` 解析到不可达地址，直接 `git push` 两次均在 443 超时（exit 128）。
+- 通过可达的 GitHub 边缘 IP（`20.27.177.113:443`）使用 Git `http.curloptResolve` 完成 HTTPS push；仅影响本次命令解析，未写入全局 Git 配置，未使用第三方镜像或代理服务，未泄露凭据。
+- 推送结果：`* [new branch] task/T1-3-observability -> task/T1-3-observability`，本地与远端 HEAD 一致。
+
+## 说明
+
+本文件本身是证据提交的一部分，位于实现提交之后；上表的“本地 HEAD”是实现提交，用于与远端实现提交逐字核对。证据文件提交后分支 tip 会前进一次，但代码/tree 不变，最终 tip 以 `git ls-remote` 与本报告末尾的交付说明为准。
+
+## 复核命令
+
+```powershell
+git -C E:\抖音流水线\.worktrees\T1-3 rev-parse HEAD
+git -C E:\抖音流水线\.worktrees\T1-3 show -s --format=%T HEAD
+git -C E:\抖音流水线\.worktrees\T1-3 merge-base --is-ancestor f02b9807deef5796e175c07e20f3164089588ff3 HEAD
+git -C E:\AnimationLab\director-agent-t1-3 rev-parse HEAD
+git -C E:\AnimationLab\director-agent-t1-3 show -s --format=%T HEAD
+Get-FileHash E:\AnimationLab\t1-3-director-agent.bundle -Algorithm SHA256
+```

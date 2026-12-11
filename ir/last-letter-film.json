@@ -1,0 +1,936 @@
+{
+  "ir": "production-ir/1",
+  "ir_version": 1,
+  "project": {
+    "id": "last-letter-film",
+    "title": "《最后一封信》三镜头测试片（sprint-01）",
+    "fps": 30,
+    "canvas": {
+      "width": 320,
+      "height": 180
+    },
+    "frame_count": 450,
+    "duration_ms": 15000
+  },
+  "provenance": {
+    "source_kind": "manual",
+    "source": {
+      "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\ir\\specs\\last-letter-film.spec.json",
+      "sha256": "dc9e7484005794dd96e4cf86a5c446c44203c07cec9d0d06932f5025de703323"
+    },
+    "compiler": {
+      "name": "sprint01-ir-authoring",
+      "version": "1.0.0"
+    },
+    "warnings": []
+  },
+  "assets": [
+    {
+      "ref": "scene/yard_day@1",
+      "kind": "scene",
+      "version": 1,
+      "descriptor": {
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\engine\\godot-asset-lab\\assets\\sprint01\\descriptors\\scene\\yard_day@1.json",
+        "sha256": "61737ff13fe310ae9fdd095902863ee9ab32d985776e687d5307eb43028da791"
+      },
+      "clip": {
+        "sheet_png": "res://assets/sprint01/scene/yard_day/v1/yard_day_sheet.png",
+        "sheet_json": "res://assets/sprint01/scene/yard_day/v1/yard_day_sheet.json"
+      }
+    },
+    {
+      "ref": "scene/room_interior@1",
+      "kind": "scene",
+      "version": 1,
+      "descriptor": {
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\engine\\godot-asset-lab\\assets\\sprint01\\descriptors\\scene\\room_interior@1.json",
+        "sha256": "cd68db0f0014c54e532c5a99bcee8440c7bafa8b5e54f2c8f41681afe33bf8b2"
+      },
+      "clip": {
+        "sheet_png": "res://assets/sprint01/scene/room_interior/v1/room_interior_sheet.png",
+        "sheet_json": "res://assets/sprint01/scene/room_interior/v1/room_interior_sheet.json"
+      }
+    },
+    {
+      "ref": "character/pilot_scout@1",
+      "kind": "character",
+      "version": 1,
+      "descriptor": {
+        "path": "E:\\AnimationLab\\assets\\descriptors\\character\\pilot_scout@1.json",
+        "sha256": "f61cc894f4a7536857d79cf352fd355b6298d0422db90645dc5243f14ce399b2"
+      }
+    },
+    {
+      "ref": "character/hero_knight@1",
+      "kind": "character",
+      "version": 1,
+      "descriptor": {
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\engine\\godot-asset-lab\\assets\\sprint01\\descriptors\\character\\hero_knight@1.json",
+        "sha256": "04967abec1aa8f1ce01dbb82bd7a5c9faadedb31ff003d6459f50326c1d76497"
+      }
+    },
+    {
+      "ref": "prop/letter@1",
+      "kind": "prop",
+      "version": 1,
+      "descriptor": {
+        "path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\engine\\godot-asset-lab\\assets\\sprint01\\descriptors\\prop\\letter@1.json",
+        "sha256": "7067b50199accb405acce6d0fd8939dcc53a13f0dfb96acb88083be7be024609"
+      },
+      "clip": {
+        "sheet_png": "res://assets/sprint01/prop/letter/v1/letter_sheet.png",
+        "sheet_json": "res://assets/sprint01/prop/letter/v1/letter_sheet.json"
+      }
+    }
+  ],
+  "scenes": [
+    {
+      "id": "yard-day",
+      "stage": {
+        "width": 320,
+        "height": 180
+      },
+      "ground_y": 139,
+      "walk_bounds": {
+        "left": 8,
+        "right": 286
+      },
+      "obstacles": [
+        {
+          "id": "tree",
+          "rect": [
+            50,
+            102,
+            62,
+            139
+          ],
+          "blocking": true
+        },
+        {
+          "id": "fence",
+          "rect": [
+            290,
+            118,
+            319,
+            139
+          ],
+          "blocking": true
+        }
+      ],
+      "backdrop": {
+        "color": "#8fc7e8",
+        "asset_ref": "scene/yard_day@1"
+      },
+      "actors": [
+        {
+          "id": "courier",
+          "asset_ref": "character/pilot_scout@1",
+          "position": {
+            "x": 20,
+            "y": 139
+          },
+          "facing": "right",
+          "initial_action": "idle",
+          "z_index": 1,
+          "foot_anchor": {
+            "x": 16,
+            "y": 31
+          }
+        },
+        {
+          "id": "waiter",
+          "asset_ref": "character/hero_knight@1",
+          "position": {
+            "x": 260,
+            "y": 139
+          },
+          "facing": "right",
+          "initial_action": "idle",
+          "z_index": 0,
+          "foot_anchor": {
+            "x": 14,
+            "y": 31
+          }
+        }
+      ],
+      "props": [
+        {
+          "id": "letter",
+          "asset_ref": "prop/letter@1",
+          "position": {
+            "x": 238,
+            "y": 139
+          },
+          "facing": "right",
+          "initial_state": "idle",
+          "z_index": 0
+        }
+      ]
+    },
+    {
+      "id": "room-interior",
+      "stage": {
+        "width": 320,
+        "height": 180
+      },
+      "ground_y": 139,
+      "walk_bounds": {
+        "left": 8,
+        "right": 316
+      },
+      "obstacles": [
+        {
+          "id": "table",
+          "rect": [
+            222,
+            118,
+            272,
+            139
+          ],
+          "blocking": true
+        }
+      ],
+      "backdrop": {
+        "color": "#7a6a58",
+        "asset_ref": "scene/room_interior@1"
+      },
+      "actors": [
+        {
+          "id": "waiter",
+          "asset_ref": "character/hero_knight@1",
+          "position": {
+            "x": 205,
+            "y": 139
+          },
+          "facing": "right",
+          "initial_action": "idle",
+          "z_index": 0,
+          "foot_anchor": {
+            "x": 14,
+            "y": 31
+          }
+        }
+      ],
+      "props": [
+        {
+          "id": "letter",
+          "asset_ref": "prop/letter@1",
+          "position": {
+            "x": 234,
+            "y": 127
+          },
+          "facing": "right",
+          "initial_state": "placed",
+          "z_index": 1
+        }
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "id": "shot-01",
+      "scene_id": "yard-day",
+      "start_frame": 0,
+      "end_frame": 150,
+      "intent": "室外广角：邮差沿路进院（walk 20→150），等待者在远处站立（面向右，望向别处）",
+      "camera": {
+        "cues": [
+          {
+            "id": "cam-wide",
+            "start_frame": 0,
+            "duration_frames": 150,
+            "mode": "fixed",
+            "zoom": 1,
+            "position": {
+              "x": 160,
+              "y": 90
+            }
+          }
+        ]
+      },
+      "events": [
+        {
+          "id": "courier-enter",
+          "kind": "move",
+          "subject": "courier",
+          "start_frame": 15,
+          "duration_frames": 80,
+          "end_frame": 95,
+          "source_ref": "last-letter-film.spec.json#events[courier-enter]",
+          "from": {
+            "x": 20,
+            "y": 139
+          },
+          "to": {
+            "x": 150,
+            "y": 139
+          },
+          "facing": "right"
+        }
+      ],
+      "tracks": [
+        {
+          "subject": "courier",
+          "kind": "actor",
+          "channels": [
+            {
+              "channel": "motion.x",
+              "keys": [
+                {
+                  "frame": 0,
+                  "value": 20,
+                  "interp": "hold"
+                },
+                {
+                  "frame": 15,
+                  "value": 20,
+                  "interp": "linear"
+                },
+                {
+                  "frame": 95,
+                  "value": 150,
+                  "interp": "hold"
+                },
+                {
+                  "frame": 150,
+                  "value": 150,
+                  "interp": "hold"
+                }
+              ]
+            },
+            {
+              "channel": "motion.y",
+              "keys": [
+                {
+                  "frame": 0,
+                  "value": 139,
+                  "interp": "hold"
+                },
+                {
+                  "frame": 150,
+                  "value": 139,
+                  "interp": "hold"
+                }
+              ]
+            },
+            {
+              "channel": "action",
+              "keys": [
+                {
+                  "frame": 0,
+                  "value": "idle",
+                  "interp": "step"
+                },
+                {
+                  "frame": 15,
+                  "value": "walk",
+                  "interp": "step"
+                },
+                {
+                  "frame": 95,
+                  "value": "idle",
+                  "interp": "step"
+                },
+                {
+                  "frame": 150,
+                  "value": "idle",
+                  "interp": "step"
+                }
+              ]
+            },
+            {
+              "channel": "facing",
+              "keys": [
+                {
+                  "frame": 0,
+                  "value": "right",
+                  "interp": "step"
+                },
+                {
+                  "frame": 150,
+                  "value": "right",
+                  "interp": "step"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "waiter",
+          "kind": "actor",
+          "channels": [
+            {
+              "channel": "motion.x",
+              "keys": [
+                {
+                  "frame": 0,
+                  "value": 260,
+                  "interp": "hold"
+                },
+                {
+                  "frame": 150,
+                  "value": 260,
+                  "interp": "hold"
+                }
+              ]
+            },
+            {
+              "channel": "motion.y",
+              "keys": [
+                {
+                  "frame": 0,
+                  "value": 139,
+                  "interp": "hold"
+                },
+                {
+                  "frame": 150,
+                  "value": 139,
+                  "interp": "hold"
+                }
+              ]
+            },
+            {
+              "channel": "action",
+              "keys": [
+                {
+                  "frame": 0,
+                  "value": "idle",
+                  "interp": "step"
+                },
+                {
+                  "frame": 150,
+                  "value": "idle",
+                  "interp": "step"
+                }
+              ]
+            },
+            {
+              "channel": "facing",
+              "keys": [
+                {
+                  "frame": 0,
+                  "value": "right",
+                  "interp": "step"
+                },
+                {
+                  "frame": 150,
+                  "value": "right",
+                  "interp": "step"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "letter",
+          "kind": "prop",
+          "channels": [
+            {
+              "channel": "state.state",
+              "keys": [
+                {
+                  "frame": 0,
+                  "value": "idle",
+                  "interp": "step"
+                },
+                {
+                  "frame": 150,
+                  "value": "idle",
+                  "interp": "step"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shot-02",
+      "scene_id": "yard-day",
+      "start_frame": 150,
+      "end_frame": 330,
+      "intent": "中景跟随：邮差接近等待者 → press_stand 递出（contact@240）→ 信件 placed + 等待者转身面向信件",
+      "camera": {
+        "cues": [
+          {
+            "id": "cam-follow",
+            "start_frame": 150,
+            "duration_frames": 90,
+            "mode": "follow",
+            "zoom": 2,
+            "target": "courier",
+            "offset": {
+              "x": 0,
+              "y": -29
+            },
+            "clamp": {
+              "x": [
+                80,
+                240
+              ],
+              "y": [
+                45,
+                135
+              ]
+            }
+          },
+          {
+            "id": "cam-handoff-close",
+            "start_frame": 240,
+            "duration_frames": 90,
+            "mode": "close_up",
+            "zoom": 2,
+            "position": {
+              "x": 232,
+              "y": 124
+            }
+          }
+        ]
+      },
+      "events": [
+        {
+          "id": "courier-approach",
+          "kind": "move",
+          "subject": "courier",
+          "start_frame": 150,
+          "duration_frames": 82,
+          "end_frame": 232,
+          "source_ref": "last-letter-film.spec.json#events[courier-approach]",
+          "from": {
+            "x": 150,
+            "y": 139
+          },
+          "to": {
+            "x": 227,
+            "y": 139
+          },
+          "facing": "right"
+        },
+        {
+          "id": "courier-drop",
+          "kind": "interact",
+          "subject": "courier",
+          "start_frame": 232,
+          "duration_frames": 36,
+          "end_frame": 268,
+          "source_ref": "last-letter-film.spec.json#events[courier-drop]",
+          "interact": {
+            "prop": "letter",
+            "point": "drop",
+            "action_id": "press_stand",
+            "contact_frame": 240,
+            "stand_x": 227,
+            "point_world": {
+              "x": 238,
+              "y": 124
+            }
+          }
+        },
+        {
+          "id": "letter-placed",
+          "kind": "set_state",
+          "subject": "letter",
+          "start_frame": 240,
+          "duration_frames": 0,
+          "end_frame": 240,
+          "source_ref": "last-letter-film.spec.json#events[letter-placed]",
+          "state": {
+            "fields": [
+              {
+                "field": "state",
+                "value": "placed"
+              }
+            ]
+          }
+        }
+      ],
+      "tracks": [
+        {
+          "subject": "courier",
+          "kind": "actor",
+          "channels": [
+            {
+              "channel": "motion.x",
+              "keys": [
+                {
+                  "frame": 150,
+                  "value": 150,
+                  "interp": "linear"
+                },
+                {
+                  "frame": 232,
+                  "value": 227,
+                  "interp": "hold"
+                },
+                {
+                  "frame": 330,
+                  "value": 227,
+                  "interp": "hold"
+                }
+              ]
+            },
+            {
+              "channel": "motion.y",
+              "keys": [
+                {
+                  "frame": 150,
+                  "value": 139,
+                  "interp": "hold"
+                },
+                {
+                  "frame": 330,
+                  "value": 139,
+                  "interp": "hold"
+                }
+              ]
+            },
+            {
+              "channel": "action",
+              "keys": [
+                {
+                  "frame": 150,
+                  "value": "walk",
+                  "interp": "step"
+                },
+                {
+                  "frame": 232,
+                  "value": "press_stand",
+                  "interp": "step"
+                },
+                {
+                  "frame": 268,
+                  "value": "idle",
+                  "interp": "step"
+                },
+                {
+                  "frame": 330,
+                  "value": "idle",
+                  "interp": "step"
+                }
+              ]
+            },
+            {
+              "channel": "facing",
+              "keys": [
+                {
+                  "frame": 150,
+                  "value": "right",
+                  "interp": "step"
+                },
+                {
+                  "frame": 330,
+                  "value": "right",
+                  "interp": "step"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "waiter",
+          "kind": "actor",
+          "channels": [
+            {
+              "channel": "motion.x",
+              "keys": [
+                {
+                  "frame": 150,
+                  "value": 260,
+                  "interp": "hold"
+                },
+                {
+                  "frame": 330,
+                  "value": 260,
+                  "interp": "hold"
+                }
+              ]
+            },
+            {
+              "channel": "motion.y",
+              "keys": [
+                {
+                  "frame": 150,
+                  "value": 139,
+                  "interp": "hold"
+                },
+                {
+                  "frame": 330,
+                  "value": 139,
+                  "interp": "hold"
+                }
+              ]
+            },
+            {
+              "channel": "action",
+              "keys": [
+                {
+                  "frame": 150,
+                  "value": "idle",
+                  "interp": "step"
+                },
+                {
+                  "frame": 330,
+                  "value": "idle",
+                  "interp": "step"
+                }
+              ]
+            },
+            {
+              "channel": "facing",
+              "keys": [
+                {
+                  "frame": 150,
+                  "value": "right",
+                  "interp": "step"
+                },
+                {
+                  "frame": 240,
+                  "value": "left",
+                  "interp": "step"
+                },
+                {
+                  "frame": 330,
+                  "value": "left",
+                  "interp": "step"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "letter",
+          "kind": "prop",
+          "channels": [
+            {
+              "channel": "state.state",
+              "keys": [
+                {
+                  "frame": 150,
+                  "value": "idle",
+                  "interp": "step"
+                },
+                {
+                  "frame": 240,
+                  "value": "placed",
+                  "interp": "step"
+                },
+                {
+                  "frame": 330,
+                  "value": "placed",
+                  "interp": "step"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shot-03",
+      "scene_id": "room-interior",
+      "start_frame": 330,
+      "end_frame": 450,
+      "intent": "切镜到室内特写：等待者立于桌旁看信，pan 微移后定格结束",
+      "camera": {
+        "cues": [
+          {
+            "id": "cam-room-pan",
+            "start_frame": 330,
+            "duration_frames": 90,
+            "mode": "pan",
+            "zoom": 2,
+            "from": {
+              "x": 232,
+              "y": 118
+            },
+            "to": {
+              "x": 238,
+              "y": 124
+            }
+          },
+          {
+            "id": "cam-room-hold",
+            "start_frame": 420,
+            "duration_frames": 30,
+            "mode": "fixed",
+            "zoom": 2,
+            "position": {
+              "x": 238,
+              "y": 124
+            }
+          }
+        ]
+      },
+      "events": [
+        {
+          "id": "waiter-gaze",
+          "kind": "action",
+          "subject": "waiter",
+          "start_frame": 390,
+          "duration_frames": 30,
+          "end_frame": 420,
+          "source_ref": "last-letter-film.spec.json#events[waiter-gaze]",
+          "action_id": "idle"
+        }
+      ],
+      "tracks": [
+        {
+          "subject": "waiter",
+          "kind": "actor",
+          "channels": [
+            {
+              "channel": "motion.x",
+              "keys": [
+                {
+                  "frame": 330,
+                  "value": 205,
+                  "interp": "hold"
+                },
+                {
+                  "frame": 450,
+                  "value": 205,
+                  "interp": "hold"
+                }
+              ]
+            },
+            {
+              "channel": "motion.y",
+              "keys": [
+                {
+                  "frame": 330,
+                  "value": 139,
+                  "interp": "hold"
+                },
+                {
+                  "frame": 450,
+                  "value": 139,
+                  "interp": "hold"
+                }
+              ]
+            },
+            {
+              "channel": "action",
+              "keys": [
+                {
+                  "frame": 330,
+                  "value": "idle",
+                  "interp": "step"
+                },
+                {
+                  "frame": 450,
+                  "value": "idle",
+                  "interp": "step"
+                }
+              ]
+            },
+            {
+              "channel": "facing",
+              "keys": [
+                {
+                  "frame": 330,
+                  "value": "right",
+                  "interp": "step"
+                },
+                {
+                  "frame": 450,
+                  "value": "right",
+                  "interp": "step"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "letter",
+          "kind": "prop",
+          "channels": [
+            {
+              "channel": "state.state",
+              "keys": [
+                {
+                  "frame": 330,
+                  "value": "placed",
+                  "interp": "step"
+                },
+                {
+                  "frame": 450,
+                  "value": "placed",
+                  "interp": "step"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "timeline": {
+    "shot_order": [
+      "shot-01",
+      "shot-02",
+      "shot-03"
+    ],
+    "total_frames": 450
+  },
+  "sync": [
+    {
+      "id": "sync-contact-240",
+      "frame": 240,
+      "kind": "contact",
+      "subjects": [
+        "courier",
+        "letter"
+      ],
+      "note": "interact.contact_frame 240 = 递信接触（press_stand 第 8 帧）"
+    },
+    {
+      "id": "sync-letter-240",
+      "frame": 240,
+      "kind": "state",
+      "subjects": [
+        "letter"
+      ],
+      "note": "信件 placed 与接触同帧"
+    },
+    {
+      "id": "sync-reaction-240",
+      "frame": 240,
+      "kind": "state",
+      "subjects": [
+        "waiter"
+      ],
+      "note": "等待者 facing right→left 转身，与接触同帧（反应）"
+    }
+  ],
+  "render": {
+    "renderer": "godot-2d",
+    "engine": {
+      "name": "godot",
+      "version": "4.7.2",
+      "binary": "E:\\AnimationLab\\tools\\Godot\\Godot_v4.7.2-stable_win64_console.exe",
+      "project_path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\engine\\godot-asset-lab"
+    },
+    "spec": {
+      "width": 320,
+      "height": 180,
+      "fps": 30,
+      "frame_range": {
+        "start": 0,
+        "end": 450
+      },
+      "pixel_format": "RGBA8",
+      "texture_filter": "nearest",
+      "scale_mode": "integer"
+    },
+    "output": {
+      "root": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\evidence\\sprint-01\\last-letter-film",
+      "format": "png",
+      "pattern": "frame%08d.png"
+    },
+    "determinism": {
+      "double_run": true,
+      "compare": "sha256"
+    },
+    "quality_profile": "quality-profile-pixel-animation-v1"
+  }
+}

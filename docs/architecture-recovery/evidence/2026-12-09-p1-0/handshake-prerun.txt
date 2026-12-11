@@ -1,0 +1,67 @@
+### PRE-HANDSHAKE informational rerun (T1-1 files uncommitted; NOT authoritative)
+2026-12-09T21:15:15+08:00
+$ cd /e/抖音流水线/.worktrees/T1-1 && node .\06_n8n调度\verify\verify-startup-table.mjs --json
+{
+  "name": "startup-table-ready",
+  "at": "2026-12-09T13:15:15.642Z",
+  "result": "PASS",
+  "repo_root": "E:/抖音流水线/.worktrees/T1-1",
+  "video_service_managed": false,
+  "production_services": [
+    "studio-video",
+    "studio",
+    "studio-renderer",
+    "review-runner-8791",
+    "model",
+    "director",
+    "ops"
+  ],
+  "up_order": [
+    "studio-video",
+    "studio",
+    "studio-renderer",
+    "review-runner-8791",
+    "model",
+    "director",
+    "ops"
+  ],
+  "forbidden_tokens": [
+    "8790",
+    "studio-integ-20261209",
+    "video-service"
+  ],
+  "forbidden_hits": [],
+  "checked_files": [
+    "stack/ports.json",
+    "stack.ps1",
+    "Start-Stack.ps1",
+    "Start-Daemon.ps1",
+    "studio/Start-Studio.ps1",
+    "studio/Start-Renderer.ps1",
+    "06_n8n调度/启动调度适配器.ps1"
+  ],
+  "failures": []
+}
+
+exit=0
+$ node -e ports summary
+{
+  "production_services": [
+    "studio-video",
+    "studio",
+    "studio-renderer",
+    "review-runner-8791",
+    "model",
+    "director",
+    "ops"
+  ],
+  "up_order": [
+    "studio-video",
+    "studio",
+    "studio-renderer",
+    "review-runner-8791",
+    "model",
+    "director",
+    "ops"
+  ]
+}

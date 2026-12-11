@@ -1,0 +1,135 @@
+{
+  "schema": "sprint1-evidence/1",
+  "generatedAt": "2026-12-10T09:13:41.971Z",
+  "projectId": "sprint1-e2e",
+  "runDir": "E:\\AnimationLab\\director-runs\\20261210091312-441d57f6",
+  "director": {
+    "runId": "20261210091312-441d57f6",
+    "status": "warning",
+    "artifacts": {
+      "input": "E:\\AnimationLab\\director-runs\\20261210091312-441d57f6\\input.json",
+      "script-profile": "E:\\AnimationLab\\director-runs\\20261210091312-441d57f6\\script-profile.json",
+      "scene-plan": "E:\\AnimationLab\\director-runs\\20261210091312-441d57f6\\scene-plan.json",
+      "shot-plan": "E:\\AnimationLab\\director-runs\\20261210091312-441d57f6\\shot-plan.json",
+      "performance-plan": "E:\\AnimationLab\\director-runs\\20261210091312-441d57f6\\performance-plan.json",
+      "timeline": "E:\\AnimationLab\\director-runs\\20261210091312-441d57f6\\timeline.json",
+      "plan": "E:\\AnimationLab\\director-runs\\20261210091312-441d57f6\\plan.json",
+      "binding": "E:\\AnimationLab\\director-runs\\20261210091312-441d57f6\\binding.json",
+      "validation": "E:\\AnimationLab\\director-runs\\20261210091312-441d57f6\\validation.json",
+      "findings": "E:\\AnimationLab\\director-runs\\20261210091312-441d57f6\\findings.json",
+      "provenance": "E:\\AnimationLab\\director-runs\\20261210091312-441d57f6\\provenance.json",
+      "run": "E:\\AnimationLab\\director-runs\\20261210091312-441d57f6\\run.json"
+    },
+    "blockedFindings": []
+  },
+  "capabilities": {
+    "path": "E:\\抖音流水线\\.worktrees\\sprint-01-director\\02_模块交付\\导演执行框架\\capabilities\\engine-capabilities.draft.json",
+    "sha256": "fbcc7da57ac38349593d5fe46702363159d8d436fa999228ece6033529cd17db",
+    "status": "draft",
+    "confirmed": false,
+    "contractVersion": "0.1.0-draft",
+    "canvas": {
+      "width": 320,
+      "height": 180,
+      "fps": 30,
+      "groundY": 139
+    },
+    "draftFields": [
+      "walkSpeedPxPerFrame",
+      "characterActions",
+      "camera.close_up.zoom",
+      "scene.depth",
+      "prop.stateAliases"
+    ],
+    "unsupported": [
+      "vertical-displacement",
+      "actor-actor-contact",
+      "facial-expression",
+      "transition-not-cut",
+      "audio-render",
+      "subtitle-render",
+      "dynamic-obstacle",
+      "camera-rotation",
+      "non-30-fps",
+      "set-state-facing"
+    ],
+    "actorFacingSetState": false
+  },
+  "hashes": {
+    "plan": "a23c53e45860b52deff18b30ae38d194ff26189d7a155ea1a9a6194e3fdeb63f",
+    "binding": "c1f77705b733a6a1e0c1419c3a09691ab3fd30ba60338d21ad31865607338f35",
+    "ir": "37af9269c5d6d816d99de11bc57e1d34d90340f5a96af9df2a810412b7ee1623"
+  },
+  "render": {
+    "summaryPath": "E:\\AnimationLab\\renders\\sprint1-e2e\\frames\\ir-render-summary-sprint1-e2e.json",
+    "projectId": "sprint1-e2e",
+    "irSha256": "37af9269c5d6d816d99de11bc57e1d34d90340f5a96af9df2a810412b7ee1623",
+    "totalFrames": 360,
+    "resolution": [
+      320,
+      180
+    ],
+    "fps": 30,
+    "determinism": "identical",
+    "identicalFrames": 360,
+    "runs": [
+      {
+        "runId": "run-a",
+        "framesDir": "E:\\AnimationLab\\renders\\sprint1-e2e\\frames\\run-a\\frames",
+        "rootSha256": "38143167c104b66bfc4b06102e81aca625bd848b82f849fad6cdb9e2b388ea15",
+        "exitCode": 0,
+        "durationMs": 3591,
+        "verify": {
+          "ok": null,
+          "frames": null,
+          "identical": null,
+          "failures": []
+        }
+      },
+      {
+        "runId": "run-b",
+        "framesDir": "E:\\AnimationLab\\renders\\sprint1-e2e\\frames\\run-b\\frames",
+        "rootSha256": "38143167c104b66bfc4b06102e81aca625bd848b82f849fad6cdb9e2b388ea15",
+        "exitCode": 0,
+        "durationMs": 3266,
+        "verify": {
+          "ok": null,
+          "frames": null,
+          "identical": null,
+          "failures": []
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "name": "director-plan",
+      "exitCode": 0,
+      "log": null
+    },
+    {
+      "name": "dsl-compile",
+      "exitCode": 0,
+      "log": "E:\\AnimationLab\\director-runs\\20261210091312-441d57f6\\step-compile.log"
+    },
+    {
+      "name": "ir-render",
+      "exitCode": 0,
+      "log": "E:\\AnimationLab\\director-runs\\20261210091312-441d57f6\\step-render.log"
+    }
+  ],
+  "repos": {
+    "pipeline": {
+      "head": "f02b9807deef5796e175c07e20f3164089588ff3",
+      "branch": "task/sprint-01-director-core"
+    },
+    "director": {
+      "head": "e880c849e713598332b6c8988636c44e8e6e3539",
+      "branch": "task/sprint-01-director-core"
+    },
+    "compiler": {
+      "head": "6354566bd6a137fc5cb9add0537f2709e432d68c",
+      "branch": "main"
+    }
+  }
+}

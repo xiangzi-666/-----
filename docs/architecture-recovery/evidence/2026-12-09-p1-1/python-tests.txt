@@ -1,0 +1,11 @@
+test_constants_are_frozen_baseline (test_portrait_geometry.PortraitWindowTest.test_constants_are_frozen_baseline) ... ok
+test_rejects_non_baseline_source (test_portrait_geometry.PortraitWindowTest.test_rejects_non_baseline_source) ... ok
+test_window_matches_audit_derivation (test_portrait_geometry.PortraitWindowTest.test_window_matches_audit_derivation) ... ok
+test_parse_and_verify_good_output (test_portrait_geometry.ProbeTest.test_parse_and_verify_good_output) ... ok
+test_rejects_missing_video_stream (test_portrait_geometry.ProbeTest.test_rejects_missing_video_stream) ... ok
+test_verify_rejects_wrong_size_fps_or_frames (test_portrait_geometry.ProbeTest.test_verify_rejects_wrong_size_fps_or_frames) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.002s
+
+OK

@@ -1,20 +1,15 @@
+# studio 下本地运行时（测试/开发生成的临时产物）
+/studio/.studio-runtime/
 /.studio-runtime/
-/studio/.env
-/studio/__pycache__/
-/studio/tts/__pycache__/
-/debug.log
-/data/*
-!/data/README.md
-!/data/MANIFEST.json
-/02_模块交付/抖音CLI接入/evidence/
-/02_模块交付/抖音CLI接入/runtime/bin/
+/.tmp/
+/config/local-keys.json
 
-# 远程桌面与个人环境文件（与项目无关）
-/远程断开-交还控制台.bat
-/配置原生远程桌面.ps1
-/_archive/Mac远程连接指南.md
-
-# 临时日志与本地备份
-/rd3.log
-/_archive/main-uncommitted-*.patch
-/_archive/merge-backup-*/
+# sprint-01 横屏引擎验证
+/engine/godot-asset-lab/.godot/
+/evidence/sprint-01/*/run-*/frames/
+/evidence/sprint-01/**/*.wav
+/external/
+__pycache__/
+# Sprint-3 本地联调临时产物
+/.tmp-runtime/
+/.tmp-browser/

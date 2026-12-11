@@ -1,0 +1,88 @@
+{
+  "status": "warning",
+  "findings": [
+    {
+      "code": "SCRIPT_FRAGMENT_UNPARSED",
+      "severity": "warning",
+      "message": "剧本片段未被词表解释：「轻轻把信按在胸前」（词表未命中：无法把这一句映射为已验证的动作语义）",
+      "hint": "需要更细的表演/画面语义时，请人工补一句可执行描述或改用结构化输入。",
+      "scope": {
+        "stage": "script",
+        "shotId": "S03",
+        "field": "unparsed"
+      },
+      "fix": null,
+      "autoFixable": false
+    },
+    {
+      "code": "CAPABILITY_UNCONFIRMED",
+      "severity": "warning",
+      "message": "动作 waiter 无 walk 动作，无法用 1px 位移翻转朝向；本轮只保留机位与停顿，不改写缺动作的资产",
+      "hint": "补充 walk/转向资产，或等 set_state facing 通过契约后重跑。",
+      "scope": {
+        "stage": "performance",
+        "shotId": "S03",
+        "eventId": "S03-turn-waiter",
+        "instanceId": "waiter"
+      },
+      "fix": null,
+      "autoFixable": false
+    },
+    {
+      "code": "ACTION_APPROXIMATION",
+      "severity": "info",
+      "message": "「看向」没有面部/视线动作：用朝向切换 + 停顿表达（已在镜头内落为 set_state facing）",
+      "hint": null,
+      "scope": {
+        "stage": "performance",
+        "shotId": "S03"
+      },
+      "fix": null,
+      "autoFixable": false
+    }
+  ],
+  "counts": {
+    "info": 1,
+    "warning": 2,
+    "error": 0
+  },
+  "stats": {
+    "scenes": 1,
+    "shots": 3,
+    "events": 4,
+    "totalFrames": 450,
+    "totalSeconds": 15
+  },
+  "checks": [
+    {
+      "id": "plan.required-fields",
+      "ok": true,
+      "detail": "10 个必填字段齐备"
+    },
+    {
+      "id": "binding.keys",
+      "ok": true,
+      "detail": "scene=1 character=2 prop=1 unbound=0"
+    },
+    {
+      "id": "scene.placement",
+      "ok": true,
+      "detail": "实例 3 个通过站位/边界/障碍检查"
+    },
+    {
+      "id": "timeline.continuity",
+      "ok": true,
+      "detail": "3 个镜头无间隙累加，总 450 帧"
+    },
+    {
+      "id": "performance.events",
+      "ok": true,
+      "detail": "4 个事件通过窗口/主体/站位/状态检查"
+    },
+    {
+      "id": "capability.gate",
+      "ok": true,
+      "detail": "status=confirmed，eventTypes=move/interact/set_state"
+    }
+  ]
+}

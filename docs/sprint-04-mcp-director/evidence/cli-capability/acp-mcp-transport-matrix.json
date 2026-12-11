@@ -1,0 +1,34 @@
+{
+  "schema": "cli-capability-matrix/1",
+  "stdio": {
+    "accepted": true,
+    "toolDiscovered": true,
+    "toolCalled": true,
+    "evidence": "acp-mcp-tool-call.json"
+  },
+  "http": {
+    "accepted": false,
+    "error": "Invalid params: Only stdio MCP servers are supported."
+  },
+  "sse": {
+    "accepted": false,
+    "error": "Invalid params: Only stdio MCP servers are supported.",
+    "note": "与 http 共用同一校验分支，返回值一致"
+  },
+  "cliSubcommand": {
+    "command": "doubao mcp --help",
+    "result": "invalid_arguments: 无法识别参数 mcp"
+  },
+  "hiddenFlag": {
+    "command": "doubao -p <prompt> --mcp-config <path>",
+    "result": "invalid_arguments: 无法识别参数 --mcp-config"
+  },
+  "envDelivery": {
+    "delivered": true,
+    "observed": "DBV_WITNESS=probe-1"
+  },
+  "argWithSpace": {
+    "delivered": true,
+    "observed": "argv=['a b']"
+  }
+}

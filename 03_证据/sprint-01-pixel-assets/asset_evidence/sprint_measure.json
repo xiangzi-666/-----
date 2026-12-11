@@ -1,0 +1,746 @@
+{
+  "character/postman_eli": {
+    "kind": "character",
+    "files": {
+      "primary": {
+        "size": [
+          32,
+          32
+        ],
+        "bbox": [
+          7,
+          2,
+          22,
+          32
+        ],
+        "alpha_min": 0,
+        "alpha_max": 255,
+        "binary_alpha": true,
+        "n_colors": 19
+      },
+      "idle": {
+        "size": [
+          128,
+          32
+        ],
+        "bbox": [
+          7,
+          1,
+          118,
+          32
+        ],
+        "alpha_min": 0,
+        "alpha_max": 255,
+        "binary_alpha": true,
+        "n_colors": 19
+      },
+      "idle_json": {
+        "frame_count": 4,
+        "frame_sizes": [
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ]
+        ],
+        "uniform_frame_size": true,
+        "frame_size_matches_canvas": true,
+        "durations_ms": [
+          267,
+          267,
+          266,
+          267
+        ],
+        "per_frame_bbox": [
+          [
+            7,
+            2,
+            22,
+            32
+          ],
+          [
+            7,
+            2,
+            22,
+            32
+          ],
+          [
+            7,
+            1,
+            22,
+            32
+          ],
+          [
+            7,
+            2,
+            22,
+            32
+          ]
+        ],
+        "all_frames_touch_anchor_row": true
+      },
+      "walk": {
+        "size": [
+          192,
+          32
+        ],
+        "bbox": [
+          7,
+          1,
+          182,
+          32
+        ],
+        "alpha_min": 0,
+        "alpha_max": 255,
+        "binary_alpha": true,
+        "n_colors": 19
+      },
+      "walk_json": {
+        "frame_count": 6,
+        "frame_sizes": [
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ]
+        ],
+        "uniform_frame_size": true,
+        "frame_size_matches_canvas": true,
+        "durations_ms": [
+          133,
+          133,
+          134,
+          133,
+          133,
+          134
+        ],
+        "per_frame_bbox": [
+          [
+            7,
+            2,
+            22,
+            32
+          ],
+          [
+            7,
+            1,
+            22,
+            32
+          ],
+          [
+            7,
+            2,
+            22,
+            32
+          ],
+          [
+            7,
+            2,
+            24,
+            32
+          ],
+          [
+            7,
+            1,
+            23,
+            32
+          ],
+          [
+            7,
+            2,
+            22,
+            32
+          ]
+        ],
+        "all_frames_touch_anchor_row": true
+      },
+      "deliver": {
+        "size": [
+          192,
+          32
+        ],
+        "bbox": [
+          9,
+          1,
+          183,
+          32
+        ],
+        "alpha_min": 0,
+        "alpha_max": 255,
+        "binary_alpha": true,
+        "n_colors": 21
+      },
+      "deliver_json": {
+        "frame_count": 6,
+        "frame_sizes": [
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ]
+        ],
+        "uniform_frame_size": true,
+        "frame_size_matches_canvas": true,
+        "durations_ms": [
+          100,
+          100,
+          100,
+          167,
+          167,
+          100
+        ],
+        "per_frame_bbox": [
+          [
+            9,
+            2,
+            23,
+            32
+          ],
+          [
+            10,
+            2,
+            26,
+            32
+          ],
+          [
+            10,
+            1,
+            28,
+            32
+          ],
+          [
+            10,
+            1,
+            31,
+            32
+          ],
+          [
+            10,
+            2,
+            31,
+            32
+          ],
+          [
+            9,
+            2,
+            23,
+            32
+          ]
+        ],
+        "all_frames_touch_anchor_row": true
+      }
+    },
+    "primary_sha256": "acc58108a47bfdd540a2b204b7f78972f62f01b58818f1c3529ba021e97785e3",
+    "anchor_pixel_opaque": true,
+    "lowest_opaque_row_primary": 31
+  },
+  "character/grandma_mira": {
+    "kind": "character",
+    "files": {
+      "primary": {
+        "size": [
+          32,
+          32
+        ],
+        "bbox": [
+          9,
+          1,
+          23,
+          32
+        ],
+        "alpha_min": 0,
+        "alpha_max": 255,
+        "binary_alpha": true,
+        "n_colors": 17
+      },
+      "idle": {
+        "size": [
+          128,
+          32
+        ],
+        "bbox": [
+          9,
+          0,
+          119,
+          32
+        ],
+        "alpha_min": 0,
+        "alpha_max": 255,
+        "binary_alpha": true,
+        "n_colors": 17
+      },
+      "idle_json": {
+        "frame_count": 4,
+        "frame_sizes": [
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ]
+        ],
+        "uniform_frame_size": true,
+        "frame_size_matches_canvas": true,
+        "durations_ms": [
+          267,
+          267,
+          266,
+          267
+        ],
+        "per_frame_bbox": [
+          [
+            9,
+            1,
+            23,
+            32
+          ],
+          [
+            9,
+            1,
+            23,
+            32
+          ],
+          [
+            9,
+            0,
+            23,
+            32
+          ],
+          [
+            9,
+            1,
+            23,
+            32
+          ]
+        ],
+        "all_frames_touch_anchor_row": true
+      },
+      "wait": {
+        "size": [
+          128,
+          32
+        ],
+        "bbox": [
+          9,
+          0,
+          119,
+          32
+        ],
+        "alpha_min": 0,
+        "alpha_max": 255,
+        "binary_alpha": true,
+        "n_colors": 16
+      },
+      "wait_json": {
+        "frame_count": 4,
+        "frame_sizes": [
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ]
+        ],
+        "uniform_frame_size": true,
+        "frame_size_matches_canvas": true,
+        "durations_ms": [
+          267,
+          267,
+          266,
+          267
+        ],
+        "per_frame_bbox": [
+          [
+            9,
+            1,
+            23,
+            32
+          ],
+          [
+            9,
+            1,
+            23,
+            32
+          ],
+          [
+            9,
+            0,
+            23,
+            32
+          ],
+          [
+            9,
+            1,
+            23,
+            32
+          ]
+        ],
+        "all_frames_touch_anchor_row": true
+      },
+      "react": {
+        "size": [
+          192,
+          32
+        ],
+        "bbox": [
+          8,
+          0,
+          183,
+          32
+        ],
+        "alpha_min": 0,
+        "alpha_max": 255,
+        "binary_alpha": true,
+        "n_colors": 17
+      },
+      "react_json": {
+        "frame_count": 6,
+        "frame_sizes": [
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ],
+          [
+            32,
+            32
+          ]
+        ],
+        "uniform_frame_size": true,
+        "frame_size_matches_canvas": true,
+        "durations_ms": [
+          100,
+          100,
+          100,
+          133,
+          133,
+          100
+        ],
+        "per_frame_bbox": [
+          [
+            8,
+            1,
+            23,
+            32
+          ],
+          [
+            7,
+            0,
+            23,
+            32
+          ],
+          [
+            7,
+            0,
+            23,
+            32
+          ],
+          [
+            7,
+            1,
+            23,
+            32
+          ],
+          [
+            8,
+            1,
+            23,
+            32
+          ],
+          [
+            9,
+            1,
+            23,
+            32
+          ]
+        ],
+        "all_frames_touch_anchor_row": true
+      }
+    },
+    "primary_sha256": "7ab0fec221fc87aad4dcdf77df3bec3ad25bb2cac360b2466ec0564277c229a3",
+    "anchor_pixel_opaque": true,
+    "lowest_opaque_row_primary": 31
+  },
+  "scene/courtyard_day": {
+    "kind": "scene",
+    "files": {
+      "primary": {
+        "size": [
+          320,
+          180
+        ],
+        "bbox": [
+          0,
+          0,
+          320,
+          180
+        ],
+        "alpha_min": 255,
+        "alpha_max": 255,
+        "binary_alpha": false,
+        "n_colors": 43
+      },
+      "sheet": {
+        "size": [
+          320,
+          180
+        ],
+        "bbox": [
+          0,
+          0,
+          320,
+          180
+        ],
+        "alpha_min": 255,
+        "alpha_max": 255,
+        "binary_alpha": false,
+        "n_colors": 43
+      }
+    },
+    "primary_sha256": "b806c74b16140701b183c0513184ae49a51ec3d0fabcc38bb425b52129640abe",
+    "measured_ground_y_check": {
+      "declared": 139,
+      "ground_color_ratio_row": 1.0,
+      "pass": true
+    },
+    "canvas_fully_painted_sampled": true
+  },
+  "scene/room_warm": {
+    "kind": "scene",
+    "files": {
+      "primary": {
+        "size": [
+          320,
+          180
+        ],
+        "bbox": [
+          0,
+          0,
+          320,
+          180
+        ],
+        "alpha_min": 255,
+        "alpha_max": 255,
+        "binary_alpha": false,
+        "n_colors": 37
+      },
+      "sheet": {
+        "size": [
+          320,
+          180
+        ],
+        "bbox": [
+          0,
+          0,
+          320,
+          180
+        ],
+        "alpha_min": 255,
+        "alpha_max": 255,
+        "binary_alpha": false,
+        "n_colors": 37
+      }
+    },
+    "primary_sha256": "e012f2acd89b03075b36eb3316240fa1776695977150434103acd018ce576728",
+    "measured_ground_y_check": {
+      "declared": 139,
+      "ground_color_ratio_row": 1.0,
+      "pass": true
+    },
+    "canvas_fully_painted_sampled": true
+  },
+  "prop/letter_env": {
+    "kind": "prop",
+    "files": {
+      "primary": {
+        "size": [
+          14,
+          10
+        ],
+        "bbox": [
+          1,
+          2,
+          13,
+          9
+        ],
+        "alpha_min": 0,
+        "alpha_max": 255,
+        "binary_alpha": true,
+        "n_colors": 7
+      }
+    },
+    "primary_sha256": "792594f92db009ffe6d0bed7f5c1ed08102f345ccaed40193c1161c8b25d1020"
+  },
+  "prop/wood_crate": {
+    "kind": "prop",
+    "files": {
+      "primary": {
+        "size": [
+          22,
+          18
+        ],
+        "bbox": [
+          1,
+          2,
+          21,
+          17
+        ],
+        "alpha_min": 0,
+        "alpha_max": 255,
+        "binary_alpha": true,
+        "n_colors": 7
+      }
+    },
+    "primary_sha256": "d8586be243487820daa6458f6bace1866d233314ae1ff81046cf68ccf2fe8e84"
+  },
+  "prop/signpost_wood": {
+    "kind": "prop",
+    "files": {
+      "primary": {
+        "size": [
+          24,
+          30
+        ],
+        "bbox": [
+          1,
+          2,
+          24,
+          29
+        ],
+        "alpha_min": 0,
+        "alpha_max": 255,
+        "binary_alpha": true,
+        "n_colors": 9
+      }
+    },
+    "primary_sha256": "353d8b358d51e7062908773201cb4c767b988dcaf66c4851effff3c457a94a7f"
+  },
+  "expression/surprise_pop": {
+    "kind": "expression",
+    "files": {
+      "primary": {
+        "size": [
+          12,
+          16
+        ],
+        "bbox": [
+          2,
+          0,
+          10,
+          16
+        ],
+        "alpha_min": 0,
+        "alpha_max": 255,
+        "binary_alpha": true,
+        "n_colors": 5
+      }
+    },
+    "primary_sha256": "bec79d768f9d72116870974561238aa106e265284f3384e236c4909edd404e96"
+  },
+  "effect/sparkle_ring": {
+    "kind": "effect",
+    "files": {
+      "primary": {
+        "size": [
+          18,
+          18
+        ],
+        "bbox": [
+          1,
+          1,
+          18,
+          17
+        ],
+        "alpha_min": 0,
+        "alpha_max": 255,
+        "binary_alpha": true,
+        "n_colors": 4
+      }
+    },
+    "primary_sha256": "4ca6eced8c9c30b1c99176b75864128a1c95f45e498d1790fdc5c15451ab7861"
+  }
+}

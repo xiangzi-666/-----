@@ -1,0 +1,18 @@
+{
+  "schema": "ir-runtime-state-visuals/1",
+  "note": "道具状态的可视化覆盖表。契约 propState 允许 optional tint；button_l 只有一张 16x24 静态图，没有 pressed 第二套图，因此 pressed 用『同一张图压暗 + 1px 下沉』表达（引擎侧变换，非新美术）。缺省规则：descriptor 未声明 tint 时，press 交互点触发的状态套用默认按压表现。",
+  "defaults": {
+    "press": {
+      "tint": "#c2cbe0",
+      "offset_y": 1
+    }
+  },
+  "assets": {
+    "prop/button_l@1": {
+      "pressed": {
+        "tint": "#c2cbe0",
+        "offset_y": 1
+      }
+    }
+  }
+}

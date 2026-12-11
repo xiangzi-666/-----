@@ -1,0 +1,20 @@
+{
+  "checkedAt": "2026-12-10T09:17:14.117Z",
+  "adapterId": "llama-cpp",
+  "baseUrl": "http://127.0.0.1:18080/v1",
+  "model": "qwen3-4b-instruct",
+  "durationMs": 564,
+  "ok": true,
+  "status": "ok",
+  "text": "{\"ok\":true,\"n\":3}",
+  "usage": {
+    "inputTokens": 30,
+    "outputTokens": 10,
+    "totalTokens": 40,
+    "cachedInputTokens": 0,
+    "reasoningTokens": null,
+    "usageSource": "provider"
+  },
+  "error": null,
+  "runtime": "C:\\Users\\10839\\AppData\\Local\\Temp\\llama-accept-3YeocM"
+}

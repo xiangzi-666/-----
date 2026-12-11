@@ -59,8 +59,12 @@ function normalizeExpected(request) {
       expectedEnd: item.expectedEnd != null ? Number(item.expectedEnd) : null,
       eventId: item.eventId ?? null,
       shotId: item.shotId ?? null,
+      // line-anchor/1：台词类型与逐条容差透传，srt 校验按类型取容差（action_sync 才是 RULE-SYNC）。
+      kind: item.kind ?? null,
+      toleranceMs: item.toleranceMs != null ? Number(item.toleranceMs) : null,
       source: item.source ?? expected.anchor_source ?? 'unknown',
     })),
+    subtitlePolicy: expected.subtitle_policy ?? null,
     anchorSource: expected.anchor_source ?? (anchors.length ? 'provided' : 'none'),
     shots: Array.isArray(expected.shots) ? expected.shots : [],
   };
@@ -134,7 +138,9 @@ export async function reviewProduction(request, options = {}) {
     fps: expected.fps, duration: expected.duration, subtitlePresence: presence,
     toleranceMs: options.subtitleAnchorToleranceMs ?? 1000,
     coverageMinRatio: options.subtitleCoverageMinRatio ?? 0.5,
-    requireSubtitle: request.require_subtitle === true || expected.lines.length > 0,
+    requireSubtitle: request.require_subtitle === true || (expected.subtitlePolicy !== 'off' && expected.lines.length > 0),
+    subtitlePolicy: expected.subtitlePolicy ?? null,
+    checkOrphans: options.subtitleCheckOrphans === true,
   });
   subtitleCheck.presence = presence;
   subtitleCheck.parse_problems = parseProblems;
@@ -230,7 +236,9 @@ export function buildReviewRequest(job, { runtimeDir, anchorsPath = null, mirror
   const manifestPath = join(jobDir, 'render-manifest.json');
   const duration = plan.frames / plan.fps;
   const portrait = job.input?.outputLayout === 'portrait';
-  const lines = Array.isArray(job.input?.lines) ? job.input.lines.map(String) : [];
+  const lines = Array.isArray(job.input?.lines)
+    ? job.input.lines.map(item => typeof item === 'string' ? item : String(item?.text ?? ''))
+    : [];
   const shots = readTimeline(jobDir, job)
     .map(shot => ({ id: shot.id, start: shot.start, end: shot.end, intent: shot.intent }));
 
@@ -262,6 +270,7 @@ export function buildReviewRequest(job, { runtimeDir, anchorsPath = null, mirror
         expectedEnd: cue?.end ?? null,
         eventId: anchor?.id ?? null,
         shotId: anchor?.shot ?? null,
+        kind: cue?.kind ?? item.kind ?? null,
         source: 'audio_plan_mapping',
       };
     });
@@ -308,6 +317,18 @@ function readTimeline(jobDir, job) {
       const fps = dsl.project?.fps ?? job.stages?.compile?.result?.fps ?? 30;
       return (dsl.timeline ?? []).map(item => ({ id: item.id, start: item.start / fps, end: item.end / fps, intent: item.intent ?? '' }));
     } catch { /* 回退到内嵌 DSL */ }
+  }
+  // plan 模式：timeLine.json 是导演的镜头边界，按绝对帧给出。
+  const planned = join(jobDir, 'timeline.json');
+  if (existsSync(planned)) {
+    try {
+      const timeline = JSON.parse(readFileSync(planned, 'utf8'));
+      const fps = timeline.fps ?? job.stages?.compile?.result?.fps ?? 30;
+      return (timeline.shots ?? []).map(shot => ({
+        id: shot.shotId, start: shot.startFrame / fps,
+        end: (shot.startFrame + shot.durationFrames) / fps, intent: '',
+      }));
+    } catch { /* 继续回退 */ }
   }
   const dsl = job.input?.dsl;
   if (dsl?.timeline) {

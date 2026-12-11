@@ -1,0 +1,120 @@
+{
+  "schema": "cli-capability-probe/1",
+  "cli": {
+    "path": "C:\\Users\\<user>\\AppData\\Local\\doubao_cli\\app\\current\\doubao.exe",
+    "version": "doubao 2.39.2",
+    "entry": "doubao acp serve",
+    "permissionMode": "default",
+    "effort": "low"
+  },
+  "mcpServers": [
+    {
+      "args": [
+        "<probe-dir>\\srv.py"
+      ],
+      "env": [],
+      "command": "C:\\Users\\<user>\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\<base>\\python\\python.exe",
+      "name": "dbv-engine"
+    }
+  ],
+  "sessionNew": {
+    "ok": true,
+    "sessionId": "<uuid>"
+  },
+  "permissionRequest": [
+    {
+      "method": "session/request_permission",
+      "params": {
+        "sessionId": "<uuid>",
+        "toolCall": {
+          "toolCallId": "<uuid>",
+          "title": "dbv-engine / get_engine_capabilities",
+          "kind": "other",
+          "rawInput": {}
+        },
+        "options": [
+          {
+            "optionId": "allow_once",
+            "kind": "allow_once",
+            "name": "Allow once"
+          },
+          {
+            "optionId": "reject_once",
+            "kind": "reject_once",
+            "name": "Reject"
+          }
+        ]
+      }
+    }
+  ],
+  "toolCallUpdates": [
+    {
+      "method": "session/update",
+      "update": "tool_call",
+      "body": "{\"sessionId\":\"<uuid>\",\"update\":{\"toolCallId\":\"<conv>:<uuid>\",\"title\":\"搜索相关工具\",\"kind\":\"other\",\"locations\":[],\"status\":\"in_progress\",\"sessionUpdate\":\"tool_call\"}}"
+    },
+    {
+      "method": "session/update",
+      "update": "tool_call_update",
+      "body": "{\"sessionId\":\"<uuid>\",\"update\":{\"toolCallId\":\"<conv>:<uuid>\",\"title\":\"搜索相关工具\",\"kind\":\"other\",\"locations\":[],\"status\":\"completed\",\"sessionUpdate\":\"tool_call_update\"}}"
+    },
+    {
+      "method": "session/update",
+      "update": "tool_call",
+      "body": "{\"sessionId\":\"<uuid>\",\"update\":{\"toolCallId\":\"<conv>:<uuid>\",\"title\":\"正在使用mcp__acp_4717c8bd5ac9ef3f__get_engine_capabilities获取引擎能力信息\",\"kind\":\"read\",\"locations\":[],\"status\":\"in_progress\",\"sessionUpdate\":\"tool_call\"}}"
+    },
+    {
+      "method": "session/update",
+      "update": "tool_call",
+      "body": "{\"sessionId\":\"<uuid>\",\"update\":{\"sessionUpdate\":\"tool_call\",\"toolCallId\":\"<uuid>\",\"title\":\"dbv-engine / get_engine_capabilities\",\"kind\":\"other\",\"rawInput\":{},\"status\":\"pending\"}}"
+    },
+    {
+      "method": "session/update",
+      "update": "tool_call_update",
+      "body": "{\"sessionId\":\"<uuid>\",\"update\":{\"sessionUpdate\":\"tool_call_update\",\"toolCallId\":\"<uuid>\",\"status\":\"in_progress\"}}"
+    },
+    {
+      "method": "session/update",
+      "update": "tool_call_update",
+      "body": "{\"sessionId\":\"<uuid>\",\"update\":{\"sessionUpdate\":\"tool_call_update\",\"toolCallId\":\"<uuid>\",\"status\":\"completed\",\"rawOutput\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"schema\\\": \\\"engine-capabilities/2\\\", \\\"contractVersion\\\": \\\"2.0.0\\\", \\\"status\\\": \\\"confirmed\\\", \\\"canvas\\\": {\\\"width\\\": 320, \\\"height\\\": 180, \\\"fps\\\": 30, \\\"groundY\\\": 139}, \\\"walkSpeedPxPerFrame\\\": 1, \\\"eventTypes\\\": [\\\"move\\\", \\\"interact\\\", \\\"set_state\\\"], \\\"cameraActions\\\": [\\\"fixed\\\", \\\"pan\\\", \\\"follow\\\", \\\"close_up\\\"], \\\"interactionKinds\\\": [\\\"press\\\", \\\"pull\\\"], \\\"source\\\": \\\"engine-capabilities.json (read at call time)\\\"}\"}],\"isError\":false}}}"
+    },
+    {
+      "method": "session/update",
+      "update": "tool_call_update",
+      "body": "{\"sessionId\":\"<uuid>\",\"update\":{\"toolCallId\":\"<conv>:<uuid>\",\"title\":\"已使用mcp__acp_4717c8bd5ac9ef3f__get_engine_capabilities获取引擎能力信息\",\"kind\":\"read\",\"locations\":[{\"path\":\"mcp__acp_4717c8bd5ac9ef3f__get_engine_capabilities\"}],\"status\":\"completed\",\"content\":[{\"type\":\"content\",\"content\":{\"type\":\"text\",\"text\":\"入参\\n{}\\n\\n执行结果\\n{\\\"schema\\\": \\\"engine-capabilities/2\\\", \\\"contractVersion\\\": \\\"2.0.0\\\", \\\"status\\\": \\\"confirmed\\\", \\\"canvas\\\": {\\\"width\\\": 320, \\\"height\\\": 180, \\\"fps\\\": 30, \\\"groundY\\\": 139}, \\\"walkSpeedPxPerFrame\\\": 1, \\\"eventTypes\\\": [\\\"move\\\", \\\"interact\\\", \\\"set_state\\\"], \\\"cameraActions\\\": [\\\"fixed\\\", \\\"pan\\\", \\\"fol"
+    }
+  ],
+  "sessionUpdates": [
+    "available_commands_update",
+    "tool_call",
+    "tool_call_update",
+    "tool_call",
+    "tool_call",
+    "tool_call_update",
+    "tool_call_update",
+    "tool_call_update",
+    "agent_message_chunk",
+    "agent_message_chunk"
+  ],
+  "promptResult": {
+    "stopReason": "end_turn"
+  },
+  "serverSideLog": [
+    "2026-12-11T19:00:08.665898 spawned pid=16396",
+    "2026-12-11T19:00:08.673549 cwd=C:\\dbv\\work",
+    "2026-12-11T19:00:08.680761 argv=[]",
+    "2026-12-11T19:00:08.687554 env.DB V_WITNESS=<unset>",
+    "2026-12-11T19:00:08.694099 ready",
+    "2026-12-11T19:00:08.701743 FRAME {\"jsonrpc\":\"2.0\",\"id\":\"aha:stdio-startup:28:discover:0\",\"method\":\"server/discover\",\"params\":{\"_meta\":{\"io.modelcontextprotocol/clientCapabilities\":{},\"io.modelcontextprotocol/clientInfo\":{\"name\":\"rmcp\",\"version\":\"3.2.0\"},\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\"}}}",
+    "2026-12-11T19:00:08.708393 SEND {\"jsonrpc\": \"2.0\", \"id\": \"aha:stdio-startup:28:discover:0\", \"error\": {\"code\": -32601, \"message\": \"method not found: server/discover\"}}",
+    "2026-12-11T19:00:08.715871 FRAME {\"jsonrpc\":\"2.0\",\"id\":\"aha:stdio-startup:28:initialize\",\"method\":\"initialize\",\"params\":{\"capabilities\":{},\"clientInfo\":{\"name\":\"rmcp\",\"version\":\"3.2.0\"},\"protocolVersion\":\"2025-11-25\"}}",
+    "2026-12-11T19:00:08.723438 SEND {\"jsonrpc\": \"2.0\", \"id\": \"aha:stdio-startup:28:initialize\", \"result\": {\"protocolVersion\": \"2025-11-25\", \"capabilities\": {\"tools\": {\"listChanged\": false}}, \"serverInfo\": {\"name\": \"dbv-probe-py\", \"version\": \"1.0.0\"}}}",
+    "2026-12-11T19:00:08.732163 FRAME {\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}",
+    "2026-12-11T19:00:08.739943 NOTIFY notifications/initialized",
+    "2026-12-11T19:00:08.748442 FRAME {\"jsonrpc\":\"2.0\",\"id\":0,\"method\":\"tools/list\",\"params\":{\"_meta\":{\"progressToken\":0}}}",
+    "2026-12-11T19:00:08.757077 SEND {\"jsonrpc\": \"2.0\", \"id\": 0, \"result\": {\"tools\": [{\"name\": \"get_engine_capabilities\", \"description\": \"Return the real engine capability contract (canvas, walk speed, actions, camera).\", \"inputSchema\": {\"type\": \"object\", \"properties\": {}, \"additionalProperties\": false}}]}}",
+    "2026-12-11T19:00:18.166429 FRAME {\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"_meta\":{\"progressToken\":1},\"arguments\":{},\"name\":\"get_engine_capabilities\"}}",
+    "2026-12-11T19:00:18.173386 SEND {\"jsonrpc\": \"2.0\", \"id\": 1, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"{\\\"schema\\\": \\\"engine-capabilities/2\\\", \\\"contractVersion\\\": \\\"2.0.0\\\", \\\"status\\\": \\\"confirmed\\\", \\\"canvas\\\": {\\\"width\\\": 320, \\\"height\\\": 180, \\\"fps\\\": 30, \\\"groundY\\\": 139}, \\\"walkSpeedPxPerFrame\\\": 1, \\\"eventTypes\\\": [\\\"move\\\", \\\"interact\\\", \\\"set_state\\\"], \\\"cameraActions\\\": [\\\"fixed\\\", \\\"pan\\\", \\\"follow\\\", \\\"close_u"
+  ],
+  "capturedAt": "2026-12-11T11:00:07.593Z"
+}

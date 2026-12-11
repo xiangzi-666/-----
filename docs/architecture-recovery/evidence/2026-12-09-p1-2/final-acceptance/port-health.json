@@ -1,0 +1,79 @@
+[
+  {
+    "port": 8787,
+    "url": "http://127.0.0.1:8787/api/health",
+    "status": 200,
+    "ok": true,
+    "snippet": "[{\"name\":\"asset\",\"ready\":true,\"state\":\"ready\",\"target\":\"http://asset-service:8101\",\"network\":\"container\",\"latencyMs\":13}"
+  },
+  {
+    "port": 8788,
+    "url": "http://127.0.0.1:8788/health",
+    "status": 200,
+    "ok": true,
+    "snippet": "{\"ok\":true,\"ready\":true,\"service\":\"ai3-n8n-orchestrator\",\"version\":\"1.0.0\",\"at\":\"2026-12-10T05:07:44.252Z\",\"timezone\":\"A"
+  },
+  {
+    "port": 8791,
+    "url": "http://127.0.0.1:8791/health",
+    "status": 200,
+    "ok": true,
+    "snippet": "{\"ready\":true,\"runtime\":\"E:\\\\抖音流水线\\\\.studio-runtime\",\"project\":\"E:\\\\抖音流水线\",\"hasToken\":true}"
+  },
+  {
+    "port": 17861,
+    "url": "http://127.0.0.1:17861/healthz",
+    "status": 200,
+    "ok": true,
+    "snippet": "{\"status\":\"ok\",\"service\":\"animationlab-director-agent\",\"requestId\":\"a850e9ff-1c2b-406b-ab3c-53506ee3b8c0\"}"
+  },
+  {
+    "port": 18080,
+    "url": "http://127.0.0.1:18080/v1/models",
+    "status": 200,
+    "ok": true,
+    "snippet": "{\"models\":[{\"name\":\"qwen3-4b-instruct\",\"model\":\"qwen3-4b-instruct\",\"modified_at\":\"\",\"size\":\"\",\"digest\":\"\",\"type\":\"model\""
+  },
+  {
+    "port": 18767,
+    "url": "http://127.0.0.1:18767/health",
+    "status": 200,
+    "ok": true,
+    "snippet": "{\"ready\":true,\"busy\":false}"
+  },
+  {
+    "port": 8101,
+    "url": "http://127.0.0.1:8101/health",
+    "status": 200,
+    "ok": true,
+    "snippet": "{\"status\":\"ok\",\"version\":\"1.0.0\",\"uptime_s\":53500,\"engine_ready\":true,\"engine_error\":null,\"asset_root\":\"/data/assets\",\"a"
+  },
+  {
+    "port": 8102,
+    "url": "http://127.0.0.1:8102/health",
+    "status": 200,
+    "ok": true,
+    "snippet": "{\"status\":\"ok\",\"service\":\"video-service\",\"version\":\"1.0.0\",\"api_version\":\"v1\",\"uptime_seconds\":968.6,\"data_root\":\"/data\""
+  },
+  {
+    "port": 5678,
+    "url": "http://127.0.0.1:5678/healthz",
+    "status": 200,
+    "ok": true,
+    "snippet": "{\"status\":\"ok\"}"
+  },
+  {
+    "port": 8110,
+    "url": "http://studio-portrait:8110/health",
+    "status": "200",
+    "ok": true,
+    "snippet": "container-network"
+  },
+  {
+    "port": 5000,
+    "url": "http://studio-tts:5000/health",
+    "status": "200",
+    "ok": true,
+    "snippet": "container-network"
+  }
+]

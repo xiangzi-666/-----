@@ -1,0 +1,121 @@
+{
+  "title": "最后一封信（院落版）",
+  "logline": "傍晚的农家院落，邮差把最后一封信交到等候的老人手里；老人读信，光线渐暗。",
+  "visualThesis": "景别序列 wide → medium → close-up（wide/medium/close-up），用特写收束到反应；机位只做有动机的切换。",
+  "narrativeBeats": [
+    {
+      "id": "B1-1",
+      "purpose": "建立空间与入场",
+      "tension": 4,
+      "description": "邮差进入场景"
+    },
+    {
+      "id": "B1-2",
+      "purpose": "等待与停顿",
+      "tension": 3,
+      "description": "等待者停留在原地等待"
+    },
+    {
+      "id": "B2-1",
+      "purpose": "缩短距离，积累期待",
+      "tension": 5,
+      "description": "邮差缩短与对方的距离"
+    },
+    {
+      "id": "B2-2",
+      "purpose": "完成动作/接触",
+      "tension": 8,
+      "description": "邮差与信件发生一次接触/交付"
+    },
+    {
+      "id": "B3-1",
+      "purpose": "转移注意力",
+      "tension": 5,
+      "description": "等待者把视线转向信件"
+    },
+    {
+      "id": "B3-2",
+      "purpose": "留白",
+      "tension": 2,
+      "description": "等待者保持当前状态一小段时间"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "SC1",
+      "name": "院落",
+      "dramaticPurpose": "把注意力固定在一次可执行的动作上",
+      "staging": "scene/courtyard_day@1：groundY=139，walk_bounds=[8,288]，障碍物 fence_left[0,112,58,139](blocking)、tree_trunk[72,96,86,139](blocking)、mailbox[292,94,312,139](blocking)、fence_right[294,108,319,139](blocking)；邮差 初始 x=272，facing=left，动作=idle；等待者 初始 x=138，facing=left，动作=idle；信件 固定在 x=182，初始状态=idle",
+      "characters": [
+        "邮差",
+        "等待者"
+      ],
+      "props": [
+        "信件"
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "id": "S01",
+      "sceneId": "SC1",
+      "shotSize": "wide",
+      "angle": "eye-level",
+      "lensMm": 28,
+      "movement": "fixed",
+      "durationSeconds": 5.2,
+      "description": "邮差进入场景；等待者停留在原地等待",
+      "action": "邮差进入场景；等待者停留在原地等待",
+      "cameraMotivation": "固定机位把入场距离完整交代",
+      "transition": "硬切"
+    },
+    {
+      "id": "S02",
+      "sceneId": "SC1",
+      "shotSize": "medium",
+      "angle": "eye-level",
+      "lensMm": 50,
+      "movement": "fixed",
+      "durationSeconds": 3.366667,
+      "description": "邮差缩短与对方的距离；邮差与信件发生一次接触/交付",
+      "action": "邮差缩短与对方的距离；邮差与信件发生一次接触/交付",
+      "cameraMotivation": "固定机位让接触动作不被镜头运动稀释",
+      "transition": "硬切"
+    },
+    {
+      "id": "S03",
+      "sceneId": "SC1",
+      "shotSize": "close-up",
+      "angle": "eye-level",
+      "lensMm": 85,
+      "movement": "close_up",
+      "durationSeconds": 3.433333,
+      "description": "等待者把视线转向信件；等待者保持当前状态一小段时间",
+      "action": "等待者把视线转向信件；等待者保持当前状态一小段时间",
+      "cameraMotivation": "机位贴近，把视线落点交代清楚",
+      "transition": "硬切"
+    }
+  ],
+  "soundPlan": [
+    "v0.1 只标注不渲染：接触瞬间给一次短促机械声（不进入 IR）"
+  ],
+  "toolUsage": [
+    {
+      "tool": "asset_index",
+      "purpose": "按动作/交互能力解析真实资产，避免硬编码资产 ID",
+      "result": "角色 courier → character/postman_eli@1；角色 waiter → character/grandma_mira@1；道具 letter → prop/letter_env@1；场景 SC1 → scene/courtyard_day@1"
+    },
+    {
+      "tool": "dsl_validate",
+      "purpose": "编译前用确定性规则校验站位/事件/时间轴",
+      "result": "见 validation.json（与编译器同口径的闭区间像素几何）"
+    }
+  ],
+  "risks": [
+    "CAPABILITY_UNCONFIRMED: 引擎能力清单缺失或未确认（status=baseline-unconfirmed），以下字段按 draft 处理：walkSpeedPxPerFrame、characterActions、camera.close_up.zoom、scene.depth、prop.stateAliases",
+    "SCRIPT_FRAGMENT_UNPARSED: 剧本片段未被词表解释：「轻轻把信按在胸前」（词表未命中：无法把这一句映射为已验证的动作语义）",
+    "CAPABILITY_UNCONFIRMED: 动作 waiter 无 walk 动作，无法用 1px 位移翻转朝向；本轮只保留机位与停顿，不改写缺动作的资产",
+    "CAPABILITY_UNCONFIRMED: engine-capabilities.json 未确认（status=baseline-unconfirmed），本轮只保证与现有引擎/描述符一致"
+  ],
+  "reviewResponse": "本方案由分阶段导演框架产出：散文仅作人读说明，执行语义全部来自 binding；镜头帧区间由整数帧时长累加。"
+}

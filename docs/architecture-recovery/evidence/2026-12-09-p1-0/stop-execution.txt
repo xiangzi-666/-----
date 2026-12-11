@@ -1,0 +1,27 @@
+### T1-0 stop execution (handshake verified)
+2026-12-09T22:03:11+08:00
+$ docker stop video-service
+video-service
+stop_legacy_exit=0
+$ docker update --restart=no studio-integ-20261209
+studio-integ-20261209
+update_8790_exit=0
+$ docker stop studio-integ-20261209
+studio-integ-20261209
+stop_8790_exit=0
+$ docker ps -a (filtered)
+NAMES                             IMAGE                                                   STATUS                                PORTS
+douyin-studio-studio-portrait-1   video-service:1.0.0                                     Up 36 minutes (healthy)               8102/tcp
+studio-integ-20261209             docker.n8n.io/n8nio/n8n                                 Exited (137) Less than a second ago   
+douyin-studio-studio-1            docker.n8n.io/n8nio/n8n                                 Up 38 minutes (healthy)               127.0.0.1:8787->8787/tcp
+studio-integ-20261209-rollback    docker.n8n.io/n8nio/n8n                                 Exited (137) 5 hours ago              
+douyin-studio-studio-video-1      video-service:1.0.0                                     Up 38 minutes (healthy)               8102/tcp
+video-service                     video-service:1.0.0                                     Exited (143) 4 seconds ago            
+$ curl health
+{"ok":true,"ready":true,"studio":{"inContainer":true,"runtime":"/runtime","at":"2026-12-09T14:03:16.191Z"},"layers":{"host":["render"],"container":["asset","video","portrait","tts"],"not_configured":[]},"readyServices":["asset","video","render","portrait","tts"],"blockedServices":[],"services":[{"name":"asset","ready":true,"state":"ready","target":"http://asset-service:8101","network":"container","latencyMs":20},{"name":"video","ready":true,"state":"ready","target":"http://studio-video:8102","network":"container","latencyMs":161},{"name":"render","ready":true,"state":"ready","target":"http://host.docker.internal:18767","network":"host","latencyMs":9},{"name":"portrait","ready":true,"state":"ready","target":"http://studio-portrait:8110","network":"container","latencyMs":6},{"name":"tts","ready":true,"state":"ready","target":"http://studio-tts:5000","network":"container","latencyMs":13}]}
+8790=000
+8102=000
+$ docker inspect post-stop
+ID=4834dd3e0f02da9a4792fc8bc859c858eb68edfd8940311ad193a06d60f6b00d Name=/video-service Image=sha256:d39de95a501eaa03a17ad594c839c85613357ae49377b377ce42a74d5945fcef Restart=unless-stopped Status=exited StartedAt=2026-12-09T13:24:22.205851295Z
+ID=cb88eb3d833c796aa97063268d14ad7d8d195ab0e87220793a73372e396c6552 Name=/studio-integ-20261209 Image=sha256:239af82b5092901ccf086942e1312a535faf6e329053ba653dad310eba119d19 Restart=no Status=exited StartedAt=2026-12-09T13:25:26.364979307Z
+2026-12-09T22:03:20+08:00

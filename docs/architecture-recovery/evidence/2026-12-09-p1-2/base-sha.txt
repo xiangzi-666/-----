@@ -1,0 +1,20 @@
+T1-2 base record
+================
+recorded_at: 2026-12-10T03:00:00+08:00 (Asia/Shanghai)
+
+repo:       E:\抖音流水线
+worktree:   E:\抖音流水线\.worktrees\T1-2
+branch:     task/T1-2-state-authority
+
+base_commit:            a5cf464d395e26b8f4405da91312faea1769afe7
+base_branch:             integ/p1-wave1-20261210
+base_subject:            test(p1): 计划校验单测显式置 pending，修正 done 任务不参与冲突扫描导致的 3 条误红
+worktree_head_at_start:  a5cf464d395e26b8f4405da91312faea1769afe7
+
+remote_main:             e9e8000ee7e77bb019ffaba46ca1de44c4828a64
+remote_p1_wave1:         a5cf464d395e26b8f4405da91312faea1769afe7
+remote:                  https://github.com/xiangzi-666/-----.git
+
+main_worktree_before:    E:\抖音流水线 @ 1a1c0d21d3ea707eb27689ec2caa1a22652847b5 (integ/arch-docs-e9-20261209)
+main_worktree_modified:  NO tracked changes — 主工作区 tracked/工作文件未被本任务修改；仅在 .studio-runtime/backups 新增只读导出的任务/数据库备份
+production_root_switch:  NOT DONE — E:\抖音流水线 缺少 stack.ps1，R1 实际切换 WAITING_APPROVAL

@@ -1,0 +1,86 @@
+{
+  "command": "compile",
+  "output": "E:\\抖音流水线\\.studio-runtime\\jobs\\bd9a0630-e2dc-3998-f172-bb1f53c760c1\\ir.json",
+  "result": {
+    "ok": true,
+    "sha256": "28ccc638fc791125eaa3bdec53fb7e74512c2bdb0d7bd6a18fa0a026d1711e4c",
+    "errors": [],
+    "error_codes": [],
+    "warnings": [
+      {
+        "code": "PROSE_RESOLVED",
+        "message": "DirectorPlan 的散文未被解析：执行语义全部来自 binding（sha256=34589202862a8bb4378b82c5d5a4ef73268d256497d730b3b8f4e55d5ff67667），镜头帧区间由 durationSeconds 累加得到",
+        "path": "E:\\抖音流水线\\.studio-runtime\\jobs\\bd9a0630-e2dc-3998-f172-bb1f53c760c1\\binding.json"
+      }
+    ],
+    "contract": {
+      "ok": true,
+      "skipped": null,
+      "schema_errors": [],
+      "semantic_errors": [],
+      "projection_errors": null,
+      "projection_skipped": "输入没有 DSL 源（plan+binding），投影层无从比对"
+    },
+    "stats": {
+      "project_id": "bd9a0630-e2dc-3998-f172-bb1f53c760c1",
+      "frame_count": 330,
+      "shot_count": 3,
+      "event_count": 4,
+      "track_count": 5,
+      "sync_count": 5,
+      "assets": [
+        "character/pilot_scout@1",
+        "prop/button_l@1",
+        "scene/room_warm@1"
+      ],
+      "contacts": [
+        {
+          "event": "S02-interact-knob",
+          "contact_frame": 159,
+          "stand_x": 171,
+          "point_world": {
+            "x": 182,
+            "y": 124
+          }
+        }
+      ]
+    },
+    "index": {
+      "index": "E:\\抖音流水线\\.studio-runtime\\jobs\\bd9a0630-e2dc-3998-f172-bb1f53c760c1\\asset-index.json",
+      "counts": {
+        "catalog_assets": 28,
+        "usable": 12,
+        "pending_descriptor": 16,
+        "pending_descriptor_quarantined": 10,
+        "pending_descriptor_audit_only": 6,
+        "descriptor_only": 0,
+        "duplicate_descriptors": 0,
+        "rejected_descriptors": 0,
+        "production_usable": 12,
+        "quarantined": 10,
+        "excluded": 16,
+        "naming_violations": 0
+      },
+      "pending": [
+        "action/knight_walk@1",
+        "character/dlv_184057@2",
+        "character/dlv_184136@2",
+        "character/dlv_184207@2",
+        "character/dlv_184251@2",
+        "character/dlv_probe1@1",
+        "character/dlv_probe2@1",
+        "character/dlvdup_184057@1",
+        "character/dlvdup_184136@1",
+        "character/dlvdup_184207@1",
+        "character/dlvdup_184251@1",
+        "character/hero_knight@1",
+        "effect/spark_burst@1",
+        "expression/hero_smile@1",
+        "prop/potion_red@1",
+        "scene/meadow_village@1"
+      ]
+    }
+  },
+  "plan": "E:\\抖音流水线\\.studio-runtime\\jobs\\bd9a0630-e2dc-3998-f172-bb1f53c760c1\\plan.json",
+  "binding": "E:\\抖音流水线\\.studio-runtime\\jobs\\bd9a0630-e2dc-3998-f172-bb1f53c760c1\\binding.json"
+}

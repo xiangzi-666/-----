@@ -1,0 +1,182 @@
+{
+  "ir_id": "the-last-letter-540f",
+  "title": "最后一封信 · Sprint 01 共同测试剧本（室外院落段，540 帧 / 18 秒）",
+  "frame_count": 540,
+  "shot_id": "shot-01",
+  "intent": "米拉奶奶在院中眺望等待 → 邮差伊莱从左侧入场走向她 → 弯腰递信（第310帧接触，信件转 in_hand）→ 奶奶作出惊喜反应（react）→ 信件转 read → 广角镜头收尾",
+  "scene": {
+    "id": "courtyard-day",
+    "ref": "scene/courtyard_day@1",
+    "descriptor": "E:\\AnimationLab\\assets\\descriptors\\scene\\courtyard_day@1.json",
+    "clip": {
+      "sheet_png": "res://assets/delivered/scene/courtyard_day/v1/courtyard_day_sheet.png",
+      "sheet_json": "res://assets/delivered/scene/courtyard_day/v1/courtyard_day_sheet.json"
+    }
+  },
+  "actors": [
+    {
+      "id": "mailer",
+      "ref": "character/postman_eli@1",
+      "descriptor": "E:\\AnimationLab\\assets\\descriptors\\character\\postman_eli@1.json",
+      "start": { "x": 30, "y": 139 },
+      "facing": "right",
+      "z_index": 1,
+      "timeline": [
+        { "frame": 0, "action": "idle" },
+        { "frame": 60, "action": "walk" },
+        { "frame": 300, "action": "deliver" },
+        { "frame": 322, "action": "idle" }
+      ],
+      "moves": [
+        {
+          "id": "walk-in",
+          "start": 60,
+          "end": 300,
+          "from": { "x": 30, "y": 139 },
+          "to": { "x": 214, "y": 139 },
+          "facing": "right"
+        }
+      ],
+      "interacts": [
+        {
+          "id": "deliver-letter",
+          "start": 300,
+          "duration": 22,
+          "prop": "letter",
+          "point": "take",
+          "action": "deliver",
+          "contact_frame": 310,
+          "stand_x": 214,
+          "point_world": { "x": 224, "y": 123 }
+        }
+      ],
+      "state_writes": [
+        { "id": "mailer-settle-idle", "frame": 322, "fields": { "action": "idle" } }
+      ]
+    },
+    {
+      "id": "mira",
+      "ref": "character/grandma_mira@1",
+      "descriptor": "E:\\AnimationLab\\assets\\descriptors\\character\\grandma_mira@1.json",
+      "start": { "x": 240, "y": 139 },
+      "facing": "left",
+      "z_index": 1,
+      "timeline": [
+        { "frame": 0, "action": "wait" },
+        { "frame": 310, "action": "react" },
+        { "frame": 330, "action": "idle" }
+      ],
+      "moves": [],
+      "interacts": [],
+      "state_writes": [
+        { "id": "mira-settle-idle", "frame": 330, "fields": { "action": "idle" } }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "id": "letter",
+      "ref": "prop/letter_env@1",
+      "descriptor": "E:\\AnimationLab\\assets\\descriptors\\prop\\letter_env@1.json",
+      "position": { "x": 224, "y": 125 },
+      "facing": "right",
+      "initial_state": "idle",
+      "z_index": 0,
+      "clip": {
+        "sheet_png": "res://assets/delivered/prop/letter_env/v1/letter_env_sheet.png",
+        "sheet_json": "res://assets/delivered/prop/letter_env/v1/letter_env_sheet.json"
+      },
+      "state_writes": [
+        { "id": "letter-in-hand", "frame": 310, "fields": { "state": "in_hand" } },
+        { "id": "letter-read", "frame": 330, "fields": { "state": "read" } }
+      ]
+    },
+    {
+      "id": "crate",
+      "ref": "prop/wood_crate@1",
+      "descriptor": "E:\\AnimationLab\\assets\\descriptors\\prop\\wood_crate@1.json",
+      "position": { "x": 224, "y": 139 },
+      "facing": "right",
+      "initial_state": "idle",
+      "z_index": 0,
+      "clip": {
+        "sheet_png": "res://assets/delivered/prop/wood_crate/v1/wood_crate_sheet.png",
+        "sheet_json": "res://assets/delivered/prop/wood_crate/v1/wood_crate_sheet.json"
+      },
+      "state_writes": []
+    },
+    {
+      "id": "signpost",
+      "ref": "prop/signpost_wood@1",
+      "descriptor": "E:\\AnimationLab\\assets\\descriptors\\prop\\signpost_wood@1.json",
+      "position": { "x": 100, "y": 139 },
+      "facing": "right",
+      "initial_state": "idle",
+      "z_index": 0,
+      "clip": {
+        "sheet_png": "res://assets/delivered/prop/signpost_wood/v1/signpost_wood_sheet.png",
+        "sheet_json": "res://assets/delivered/prop/signpost_wood/v1/signpost_wood_sheet.json"
+      },
+      "state_writes": []
+    }
+  ],
+  "camera": [
+    {
+      "id": "cam-fixed-a",
+      "start": 0,
+      "duration": 60,
+      "mode": "fixed",
+      "position": { "x": 160, "y": 90 },
+      "zoom": 1
+    },
+    {
+      "id": "cam-follow-a",
+      "start": 60,
+      "duration": 236,
+      "mode": "follow",
+      "target": "mailer",
+      "offset": { "x": 0, "y": -29 },
+      "clamp": { "x": [80, 260], "y": [45, 135] },
+      "zoom": 2
+    },
+    {
+      "id": "cam-close-a",
+      "start": 296,
+      "duration": 40,
+      "mode": "close_up",
+      "position": { "x": 226, "y": 118 },
+      "zoom": 2
+    },
+    {
+      "id": "cam-fixed-b",
+      "start": 336,
+      "duration": 204,
+      "mode": "fixed",
+      "position": { "x": 160, "y": 90 },
+      "zoom": 1
+    }
+  ],
+  "sync": [
+    {
+      "id": "sync-contact-310",
+      "frame": 310,
+      "kind": "contact",
+      "subjects": ["mailer", "letter"],
+      "note": "contact_frame = interact.start(300) + deliver.contact_frame(10) = 310"
+    },
+    {
+      "id": "sync-state-310",
+      "frame": 310,
+      "kind": "state",
+      "subjects": ["letter"],
+      "note": "信件 idle→in_hand 与接触同帧"
+    },
+    {
+      "id": "sync-react-310",
+      "frame": 310,
+      "kind": "beat",
+      "subjects": ["mira"],
+      "note": "等待者在接触同帧开始 react 惊喜反应"
+    }
+  ]
+}

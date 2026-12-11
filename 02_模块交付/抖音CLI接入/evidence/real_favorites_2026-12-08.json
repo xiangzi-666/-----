@@ -1,0 +1,582 @@
+{
+  "ok": true,
+  "data": {
+    "err_no": 0,
+    "err_msg": "success",
+    "log_id": "202612081320334D23A59B110DF67BBE4E",
+    "data": {
+      "Cursor": 1782304193052902,
+      "HasMore": true,
+      "ItemIds": [
+        7711691233659211000,
+        7709126118539873000,
+        7682570684418183000,
+        7697861895475345000,
+        7689827785376399000,
+        7696465030396513000,
+        7680572057943379000,
+        7659773753668839000,
+        7658246330103524000
+      ],
+      "Items": [
+        {
+          "ItemInfo": {
+            "BaseInfo": {
+              "Id": 7711691233659211000,
+              "CreateTime": 1795615200,
+              "GroupId": 7711691233659211000,
+              "OpenUserId": "_000z09-wurrG5-NkVYZjfs3MkPq0NW5IOKO",
+              "Desc": "审美提升｜14种网页风格，一句话让AI做出来 看完能叫出 14 种网页风格的名字，知道每种长什么样、适合做什么网站，跟 AI 说一句就能做出来。 \n00:47 氛围感：玻璃拟态、液态玻璃、极光风\n02:21 显得亲切：黏土拟态、新拟态\n03:23 有题材：赛博朋克、像素风、Y2K、手绘风\n05:08 为什么像模板：「高级一点」和暗色奢华\n05:56 换版面：Bento 网格、新粗野主义、瑞士风格、杂志风\n#网页设计 #AI #AI新星计划 #AI编程 #审美提升",
+              "Caption": "看完能叫出 14 种网页风格的名字，知道每种长什么样、适合做什么网站，跟 AI 说一句就能做出来。\n\n00:47 氛围感：玻璃拟态、液态玻璃、极光风\n02:21 显得亲切：黏土拟态、新拟态\n03:23 有题材：赛博朋克、像素风、Y2K、手绘风\n05:08 为什么像模板：「高级一点」和暗色奢华\n05:56 换版面：Bento 网格、新粗野主义、瑞士风格、杂志风\n#网页设计 #AI #AI新星计划 #AI编程 #审美提升",
+              "ItemTitle": "审美提升｜14种网页风格，一句话让AI做出来"
+            },
+            "MarkerInfo": {
+              "IsCollected": true
+            },
+            "StatusInfo": {
+              "IsUserDigged": false
+            },
+            "ShareInfo": {
+              "Url": "https://www.iesdouyin.com/share/video/7711691233659211018/?region=CN&mid=7711691399288425242&u_code=1m9kd0cdmf9j&did=MS4wLjABAAAANwkJuWIRFOzg5uCpDRpMj4OX-QryoDgn-yYlXQnRwQQ&iid=MS4wLjABAAAANwkJuWIRFOzg5uCpDRpMj4OX-QryoDgn-yYlXQnRwQQ&with_sec_did=1&video_share_track_ver=&titleType=title&share_sign=eURo9CxeO066lNCbeHsh_l80DiGvsc1ui5e_G7KgSbM-&share_version=400000&ts=1796707234&from_aid=1128&from_ssr=1&share_track_info=%7B%22link_description_type%22%3A%22%22%7D"
+            },
+            "VideoInfo": {
+              "Cover": {
+                "Width": 540,
+                "Height": 721,
+                "Uri": "tos-cn-i-dy/77e9fea854dc436394fe0b766a8b761a",
+                "UrlList": [
+                  "https://p11-sign.douyinpic.com/tos-cn-i-dy/77e9fea854dc436394fe0b766a8b761a~tplv-dy-resize-walign-adapt-aq:540:q75.jpeg?lk3s=138a59ce&x-expires=1797915600&x-signature=rXYhcR%2BMOP8ip4O5wUgShwGKrh8%3D&from=327834062&s=PackSourceEnum_COLLECTION&se=false&sc=cover&biz_tag=aweme_video&l=202612081320334D23A59B110DF67BBE4E",
+                  "https://p5-sign.douyinpic.com/tos-cn-i-dy/77e9fea854dc436394fe0b766a8b761a~tplv-dy-resize-walign-adapt-aq:540:q75.jpeg?lk3s=138a59ce&x-expires=1797915600&x-signature=zjKaUQkHs2GAXnVSI1WIE8edlN4%3D&from=327834062&s=PackSourceEnum_COLLECTION&se=false&sc=cover&biz_tag=aweme_video&l=202612081320334D23A59B110DF67BBE4E",
+                  "https://p9-sign.douyinpic.com/tos-cn-i-dy/77e9fea854dc436394fe0b766a8b761a~tplv-dy-resize-walign-adapt-aq:540:q75.jpeg?lk3s=138a59ce&x-expires=1797915600&x-signature=NgehO9HKQyKwAnAZQbvTu47S2D8%3D&from=327834062&s=PackSourceEnum_COLLECTION&se=false&sc=cover&biz_tag=aweme_video&l=202612081320334D23A59B110DF67BBE4E"
+                ]
+              }
+            },
+            "StatisticsInfo": {
+              "CommentCountI64": 3,
+              "DiggCountI64": 280,
+              "ShareCountI64": 75,
+              "CollectCount": 375
+            }
+          },
+          "RelatedUserInfo": {
+            "7711691399288425242.2130180414116915": {
+              "BaseInfo": {
+                "OpenId": "_000z09-wurrG5-NkVYZjfs3MkPq0NW5IOKO",
+                "ShortId": 33156518166,
+                "Nickname": "泊舟的AI思考",
+                "Signature": "杭州退役程序员，现一人公司创始人\n深耕 AI Infra，AI创业达成月入十万目标",
+                "UniqueId": "33156518166"
+              }
+            },
+            "7711691233659211018.2130180414116915": {
+              "BaseInfo": {
+                "OpenId": "_000z09-wurrG5-NkVYZjfs3MkPq0NW5IOKO",
+                "ShortId": 33156518166,
+                "Nickname": "泊舟的AI思考",
+                "Signature": "杭州退役程序员，现一人公司创始人\n深耕 AI Infra，AI创业达成月入十万目标",
+                "UniqueId": "33156518166"
+              }
+            }
+          }
+        },
+        {
+          "ItemInfo": {
+            "BaseInfo": {
+              "Id": 7709126118539873000,
+              "CreateTime": 1795010400,
+              "GroupId": 7709126118539873000,
+              "OpenUserId": "_000z09-wurrG5-NkVYZjfs3MkPq0NW5IOKO",
+              "Desc": "零基础让AI做出高级网页动效：鼠标点击26个名字 看完能叫出网页上鼠标一碰、手一点就有反应的 26 个动效名字，跟 AI 说一句就能做出来。 \n00:32 鼠标一碰：悬停、下拉菜单、磁吸按钮、跟随鼠标转动\n01:33 指针：自定义光标、指针响应背景、光标拖尾\n02:21 卖点卡片：倾斜卡片、悬停显现、提示气泡\n03:03 挑版本：光标聚光灯、共享元素转场\n03:43 看详情：轮播、标签切换、图标形变\n04:27 加购物袋：点击涟漪、成功反馈、数字滚动、轻提示、抽屉、布局过渡\n05:30 页尾和结账：折叠展开、骨架屏、弹窗、错误反馈、页面转场\n#动效设计 #AI #AI新星计划 #AI编程 #网页设计",
+              "Caption": "看完能叫出网页上鼠标一碰、手一点就有反应的 26 个动效名字，跟 AI 说一句就能做出来。\n\n00:32 鼠标一碰：悬停、下拉菜单、磁吸按钮、跟随鼠标转动\n01:33 指针：自定义光标、指针响应背景、光标拖尾\n02:21 卖点卡片：倾斜卡片、悬停显现、提示气泡\n03:03 挑版本：光标聚光灯、共享元素转场\n03:43 看详情：轮播、标签切换、图标形变\n04:27 加购物袋：点击涟漪、成功反馈、数字滚动、轻提示、抽屉、布局过渡\n05:30 页尾和结账：折叠展开、骨架屏、弹窗、错误反馈、页面转场\n#动效设计 #AI #AI新星计划 #AI编程 #网页设计",
+              "ItemTitle": "零基础让AI做出高级网页动效：鼠标点击26个名字"
+            },
+            "MarkerInfo": {
+              "IsCollected": true
+            },
+            "StatusInfo": {
+              "IsUserDigged": true
+            },
+            "ShareInfo": {
+              "Url": "https://www.iesdouyin.com/share/video/7709126118539873587/?region=CN&mid=7709126306868333366&u_code=1m9kd0cdmf9j&did=MS4wLjABAAAANwkJuWIRFOzg5uCpDRpMj4OX-QryoDgn-yYlXQnRwQQ&iid=MS4wLjABAAAANwkJuWIRFOzg5uCpDRpMj4OX-QryoDgn-yYlXQnRwQQ&with_sec_did=1&video_share_track_ver=&titleType=title&share_sign=vxpAzc3ed6.1qYzlNI0PBcOCHDxiYu0LfUpx.1wxZmI-&share_version=400000&ts=1796707234&from_aid=1128&from_ssr=1&share_track_info=%7B%22link_description_type%22%3A%22%22%7D"
+            },
+            "VideoInfo": {
+              "Cover": {
+                "Width": 540,
+                "Height": 721,
+                "Uri": "tos-cn-i-dy/62ac465379f84def8bbc5e4075dd8a1a",
+                "UrlList": [
+                  "https://p5-ex-gddgtc-sign.douyinpic.com/tos-cn-i-dy/62ac465379f84def8bbc5e4075dd8a1a~tplv-dy-resize-walign-adapt-aq:540:q75.jpeg?lk3s=138a59ce&x-expires=1797915600&x-signature=mhoIvcR8Zl81EU3O%2FJW9LXAAV84%3D&from=327834062&s=PackSourceEnum_COLLECTION&se=false&sc=cover&biz_tag=aweme_video&l=202612081320334D23A59B110DF67BBE4E",
+                  "https://p11-sign.douyinpic.com/tos-cn-i-dy/62ac465379f84def8bbc5e4075dd8a1a~tplv-dy-resize-walign-adapt-aq:540:q75.jpeg?lk3s=138a59ce&x-expires=1797915600&x-signature=Mat1CnvZbOoXwfMEBRI8LHMDyxY%3D&from=327834062&s=PackSourceEnum_COLLECTION&se=false&sc=cover&biz_tag=aweme_video&l=202612081320334D23A59B110DF67BBE4E",
+                  "https://p26-sign.douyinpic.com/tos-cn-i-dy/62ac465379f84def8bbc5e4075dd8a1a~tplv-dy-resize-walign-adapt-aq:540:q75.jpeg?lk3s=138a59ce&x-expires=1797915600&x-signature=lYX3zTkJp4QihEktl2%2FGORv7zCo%3D&from=327834062&s=PackSourceEnum_COLLECTION&se=false&sc=cover&biz_tag=aweme_video&l=202612081320334D23A59B110DF67BBE4E"
+                ]
+              }
+            },
+            "StatisticsInfo": {
+              "CommentCountI64": 67,
+              "DiggCountI64": 5502,
+              "ShareCountI64": 1048,
+              "CollectCount": 5753
+            }
+          },
+          "RelatedUserInfo": {
+            "7709126306868333366.2130180414116915": {
+              "BaseInfo": {
+                "OpenId": "_000z09-wurrG5-NkVYZjfs3MkPq0NW5IOKO",
+                "ShortId": 33156518166,
+                "Nickname": "泊舟的AI思考",
+                "Signature": "杭州退役程序员，现一人公司创始人\n深耕 AI Infra，AI创业达成月入十万目标",
+                "UniqueId": "33156518166"
+              }
+            },
+            "7709126118539873587.2130180414116915": {
+              "BaseInfo": {
+                "OpenId": "_000z09-wurrG5-NkVYZjfs3MkPq0NW5IOKO",
+                "ShortId": 33156518166,
+                "Nickname": "泊舟的AI思考",
+                "Signature": "杭州退役程序员，现一人公司创始人\n深耕 AI Infra，AI创业达成月入十万目标",
+                "UniqueId": "33156518166"
+              }
+            }
+          }
+        },
+        {
+          "ItemInfo": {
+            "BaseInfo": {
+              "Id": 7682570684418183000,
+              "CreateTime": 1788737878,
+              "GroupId": 7682568855361712000,
+              "OpenUserId": "_000zm_piufVOjEarnR2EUpK4E2ryjp6DGRo",
+              "Desc": "防止AI防御性写作的Skill 被验证过的好用\n#ai #防御性写作 #科研 #skill #英国留子",
+              "Caption": "被验证过的好用\n#ai #防御性写作 #科研 #skill #英国留子",
+              "ItemTitle": "防止AI防御性写作的Skill"
+            },
+            "MarkerInfo": {
+              "IsCollected": true
+            },
+            "StatusInfo": {
+              "IsUserDigged": false
+            },
+            "ShareInfo": {
+              "Url": "https://www.iesdouyin.com/share/video/7682570684418182769/?region=CN&mid=7669532138295445540&u_code=1m9kd0cdmf9j&did=MS4wLjABAAAANwkJuWIRFOzg5uCpDRpMj4OX-QryoDgn-yYlXQnRwQQ&iid=MS4wLjABAAAANwkJuWIRFOzg5uCpDRpMj4OX-QryoDgn-yYlXQnRwQQ&with_sec_did=1&video_share_track_ver=&titleType=title&share_sign=vVIr9mOXzlJ_RcdwPXXi50Q47Hjz.ULB7DgCB2uZ98Y-&share_version=400000&ts=1796707234&from_aid=1128&from_ssr=1&share_track_info=%7B%22link_description_type%22%3A%22%22%7D"
+            },
+            "VideoInfo": {
+              "Cover": {
+                "Width": 540,
+                "Height": 720,
+                "Uri": "tos-cn-i-0813c000-ce/oQe7pVKIAs2KAQTIlJLqAeEGA64TATJVefdDC1",
+                "UrlList": [
+                  "https://p5-ex-gddgtc-sign.douyinpic.com/tos-cn-i-0813c000-ce/oQe7pVKIAs2KAQTIlJLqAeEGA64TATJVefdDC1~tplv-dy-resize-walign-adapt-aq:540:q75.jpeg?lk3s=138a59ce&x-expires=1797915600&x-signature=RlnWIKvWX%2FKQwhQHca7OJHBSjxs%3D&from=327834062&s=PackSourceEnum_COLLECTION&se=false&sc=cover&biz_tag=aweme_video&l=202612081320334D23A59B110DF67BBE4E",
+                  "https://p26-sign.douyinpic.com/tos-cn-i-0813c000-ce/oQe7pVKIAs2KAQTIlJLqAeEGA64TATJVefdDC1~tplv-dy-resize-walign-adapt-aq:540:q75.jpeg?lk3s=138a59ce&x-expires=1797915600&x-signature=CPOm50OloxiZEdLzGHBNLt5KdvQ%3D&from=327834062&s=PackSourceEnum_COLLECTION&se=false&sc=cover&biz_tag=aweme_video&l=202612081320334D23A59B110DF67BBE4E",
+                  "https://p11-sign.douyinpic.com/tos-cn-i-0813c000-ce/oQe7pVKIAs2KAQTIlJLqAeEGA64TATJVefdDC1~tplv-dy-resize-walign-adapt-aq:540:q75.jpeg?lk3s=138a59ce&x-expires=1797915600&x-signature=ykxKgEBe3RgXFy4wqI8R2UWNURg%3D&from=327834062&s=PackSourceEnum_COLLECTION&se=false&sc=cover&biz_tag=aweme_video&l=202612081320334D23A59B110DF67BBE4E"
+                ]
+              }
+            },
+            "StatisticsInfo": {
+              "CommentCountI64": 6194,
+              "DiggCountI64": 80810,
+              "ShareCountI64": 10881,
+              "CollectCount": 74796
+            }
+          },
+          "RelatedUserInfo": {
+            "7682570684418182769.2787994147499815": {
+              "BaseInfo": {
+                "OpenId": "_000zm_piufVOjEarnR2EUpK4E2ryjp6DGRo",
+                "ShortId": 4028877422,
+                "Nickname": "不是文三石（AI版）",
+                "Signature": "投行➡️量化➡️AI工程师\nEx-workbuddy，Ex-Top1CEX\n帝国理工Fintech，solotrip 30国\n金融男幼体，反防御性写作skill作者",
+                "UniqueId": "bushiwensans"
+              }
+            },
+            "7669532138295445540.7611122186938303546": {
+              "BaseInfo": {
+                "OpenId": "_000G_14Gxlq6CAfJbZLTWz9e70pKB4n8_O7",
+                "ShortId": 88991968600,
+                "Nickname": "纳油塔",
+                "Signature": "sig:\n感谢大家的来访\n❗这里声明一下歌曲授权问题，歌曲并没有授权任何机构与个体，未经授权采用任何形式的Remix作用于商业行为，一律视为侵权行为。\n😖现在外面盗版侵权的太多了,我已经想掏🔪了\n（新建了个群欢迎大家来玩哦，更新都会第一时间发群里）\n🤯已与抖音汽水签约独家，代理发行目前只发行☁️村\n🔍各平台同搜索id:纳油塔",
+                "UniqueId": "88991968600"
+              }
+            }
+          }
+        },
+        {
+          "ItemInfo": {
+            "BaseInfo": {
+              "Id": 7697861895475345000,
+              "CreateTime": 1792298141,
+              "GroupId": 7697861895475345000,
+              "OpenUserId": "_000Ewh4WNpO2O4bT0SK8H8SommCDVHebj9S",
+              "Desc": "细思极恐 GhostTrack 是 GitHub 上一个开源的用户名追踪工具，它最特别的地方是输入用户名，就能批量查询该账号在哪些平台注册过。一次性检索20多个网站平台，社交、代码、短视频站点都支持，所有查询在本地运行，无需复杂配置，借助豆包就能一键完成部署。#GitHub #豆包 #开源项目 #电脑工具 #技术教程",
+              "Caption": "GhostTrack 是 GitHub 上一个开源的用户名追踪工具，它最特别的地方是输入用户名，就能批量查询该账号在哪些平台注册过。一次性检索20多个网站平台，社交、代码、短视频站点都支持，所有查询在本地运行，无需复杂配置，借助豆包就能一键完成部署。#GitHub #豆包 #开源项目 #电脑工具 #技术教程",
+              "ItemTitle": "细思极恐"
+            },
+            "MarkerInfo": {
+              "IsCollected": true
+            },
+            "StatusInfo": {
+              "IsUserDigged": false
+            },
+            "ShareInfo": {
+              "Url": "https://www.iesdouyin.com/share/video/7697861895475345546/?region=CN&mid=7693534907138279465&u_code=1m9kd0cdmf9j&did=MS4wLjABAAAANwkJuWIRFOzg5uCpDRpMj4OX-QryoDgn-yYlXQnRwQQ&iid=MS4wLjABAAAANwkJuWIRFOzg5uCpDRpMj4OX-QryoDgn-yYlXQnRwQQ&with_sec_did=1&video_share_track_ver=&titleType=title&share_sign=egYuXNeAnQoSQ9y_8j8_mFHj2y4nl2YUCHZxfwzJLSw-&share_version=400000&ts=1796707234&from_aid=1128&from_ssr=1&share_track_info=%7B%22link_description_type%22%3A%22%22%7D"
+            },
+            "VideoInfo": {
+              "Cover": {
+                "Width": 720,
+                "Height": 450,
+                "Uri": "tos-cn-p-0015/oYAwAATqDEOCv9fQyqofBFm1uDIiAEIjpm3Vjg",
+                "UrlList": [
+                  "https://p11-sign.douyinpic.com/tos-cn-p-0015/oYAwAATqDEOCv9fQyqofBFm1uDIiAEIjpm3Vjg~tplv-dy-resize-walign-adapt-aq:720:q75.jpeg?lk3s=138a59ce&x-expires=1797915600&x-signature=prX7hN%2FnbwVa%2F8XYWSIgynzC%2B0g%3D&from=327834062&s=PackSourceEnum_COLLECTION&se=false&sc=cover&biz_tag=aweme_video&l=202612081320334D23A59B110DF67BBE4E",
+                  "https://p26-sign.douyinpic.com/tos-cn-p-0015/oYAwAATqDEOCv9fQyqofBFm1uDIiAEIjpm3Vjg~tplv-dy-resize-walign-adapt-aq:720:q75.jpeg?lk3s=138a59ce&x-expires=1797915600&x-signature=pZjOGYW7uWzb94UlfTy%2F8sJc6xE%3D&from=327834062&s=PackSourceEnum_COLLECTION&se=false&sc=cover&biz_tag=aweme_video&l=202612081320334D23A59B110DF67BBE4E",
+                  "https://p9-sign.douyinpic.com/tos-cn-p-0015/oYAwAATqDEOCv9fQyqofBFm1uDIiAEIjpm3Vjg~tplv-dy-resize-walign-adapt-aq:720:q75.jpeg?lk3s=138a59ce&x-expires=1797915600&x-signature=LipjslpiBsms%2BtGSrvE%2Bdzb1vuo%3D&from=327834062&s=PackSourceEnum_COLLECTION&se=false&sc=cover&biz_tag=aweme_video&l=202612081320334D23A59B110DF67BBE4E"
+                ]
+              }
+            },
+            "StatisticsInfo": {
+              "CommentCountI64": 8,
+              "DiggCountI64": 386,
+              "ShareCountI64": 47,
+              "CollectCount": 248
+            }
+          },
+          "RelatedUserInfo": {
+            "7697861895475345546.2697543143137066": {
+              "BaseInfo": {
+                "OpenId": "_000Ewh4WNpO2O4bT0SK8H8SommCDVHebj9S",
+                "ShortId": 51416329472,
+                "Nickname": "我baby",
+                "Signature": "(宝藏博主还是被你发现了)🥰\n指令在视频中有介绍或者评论区/多翻翻\n跟着视频操作/把指令给电脑豆包就行了\n分享有用好用实用技能🧐",
+                "UniqueId": "51416329472"
+              }
+            },
+            "7693534907138279465.53294170904": {
+              "BaseInfo": {
+                "OpenId": "_000og_zakD-mV5XohtimtWXrW1ic31FT5VA",
+                "ShortId": 287689329,
+                "Nickname": "ToveBall（透玻）",
+                "Signature": "ToveBall 透玻\n音乐人｜词曲创作者｜雷霆音乐制作人\n🎧 音乐全网累计播放量超千亿次\n合作可私 接混音｜演唱｜翻唱｜词曲\n商务联系：15928038614",
+                "UniqueId": "O_o._.o_0"
+              }
+            }
+          }
+        },
+        {
+          "ItemInfo": {
+            "BaseInfo": {
+              "Id": 7689827785376399000,
+              "CreateTime": 1790427553,
+              "GroupId": 7689827785376399000,
+              "OpenUserId": "_000GTUsLlrl3raAukO8yltNnUBZN9HPAalr",
+              "Desc": "盘点一百多家大厂幼年体 #大学生#找工作#大厂#干货分享#应届生",
+              "Caption": "#大学生#找工作#大厂#干货分享#应届生",
+              "ItemTitle": "盘点一百多家大厂幼年体"
+            },
+            "MarkerInfo": {
+              "IsCollected": true
+            },
+            "StatusInfo": {
+              "IsUserDigged": false
+            },
+            "ShareInfo": {
+              "Url": "https://www.iesdouyin.com/share/video/7689827785376399537/?region=CN&mid=7689827731919407908&u_code=1m9kd0cdmf9j&did=MS4wLjABAAAANwkJuWIRFOzg5uCpDRpMj4OX-QryoDgn-yYlXQnRwQQ&iid=MS4wLjABAAAANwkJuWIRFOzg5uCpDRpMj4OX-QryoDgn-yYlXQnRwQQ&with_sec_did=1&video_share_track_ver=&titleType=title&share_sign=m2xyy01A1xlG9WLSmbCDPOnwo0QF.za2Gyoko7GOCWk-&share_version=400000&ts=1796707234&from_aid=1128&from_ssr=1&share_track_info=%7B%22link_description_type%22%3A%22%22%7D"
+            },
+            "VideoInfo": {
+              "Cover": {
+                "Width": 540,
+                "Height": 719,
+                "Uri": "tos-cn-i-0813c000-ce/oY4VEveAIjqL2FgAzghIbC8A7KQfGJA1BeOQu8",
+                "UrlList": [
+                  "https://p11-sign.douyinpic.com/tos-cn-i-0813c000-ce/oY4VEveAIjqL2FgAzghIbC8A7KQfGJA1BeOQu8~tplv-dy-resize-walign-adapt-aq:540:q75.jpeg?lk3s=138a59ce&x-expires=1797915600&x-signature=ksfy9%2F20wkLjYB%2F5oE%2FNsilpAMg%3D&from=327834062&s=PackSourceEnum_COLLECTION&se=false&sc=cover&biz_tag=aweme_video&l=202612081320334D23A59B110DF67BBE4E",
+                  "https://p26-sign.douyinpic.com/tos-cn-i-0813c000-ce/oY4VEveAIjqL2FgAzghIbC8A7KQfGJA1BeOQu8~tplv-dy-resize-walign-adapt-aq:540:q75.jpeg?lk3s=138a59ce&x-expires=1797915600&x-signature=EWbp%2B8Z5CYwu80CfuTyQeUZHncg%3D&from=327834062&s=PackSourceEnum_COLLECTION&se=false&sc=cover&biz_tag=aweme_video&l=202612081320334D23A59B110DF67BBE4E",
+                  "https://p5-ex-gddgtc-sign.douyinpic.com/tos-cn-i-0813c000-ce/oY4VEveAIjqL2FgAzghIbC8A7KQfGJA1BeOQu8~tplv-dy-resize-walign-adapt-aq:540:q75.jpeg?lk3s=138a59ce&x-expires=1797915600&x-signature=6XUtDi9f1khK%2FSjO%2Fku9EawdyBo%3D&from=327834062&s=PackSourceEnum_COLLECTION&se=false&sc=cover&biz_tag=aweme_video&l=202612081320334D23A59B110DF67BBE4E"
+                ]
+              }
+            },
+            "StatisticsInfo": {
+              "CommentCountI64": 902,
+              "DiggCountI64": 22142,
+              "ShareCountI64": 3865,
+              "CollectCount": 16335
+            }
+          },
+          "RelatedUserInfo": {
+            "7689827731919407908.2505151117795355": {
+              "BaseInfo": {
+                "OpenId": "_000GTUsLlrl3raAukO8yltNnUBZN9HPAalr",
+                "ShortId": 90632666530,
+                "Nickname": "冤种小徐",
+                "Signature": "星图合作+V:XLJ2002XH（备注产品）\n本号不回消息-简历/面试/陪跑/求职找@徐立求职",
+                "UniqueId": "90632666530"
+              }
+            },
+            "7689827785376399537.2505151117795355": {
+              "BaseInfo": {
+                "OpenId": "_000GTUsLlrl3raAukO8yltNnUBZN9HPAalr",
+                "ShortId": 90632666530,
+                "Nickname": "冤种小徐",
+                "Signature": "星图合作+V:XLJ2002XH（备注产品）\n本号不回消息-简历/面试/陪跑/求职找@徐立求职",
+                "UniqueId": "90632666530"
+              }
+            }
+          }
+        },
+        {
+          "ItemInfo": {
+            "BaseInfo": {
+              "Id": 7696465030396513000,
+              "CreateTime": 1791974080,
+              "GroupId": 7696465030396513000,
+              "OpenUserId": "_000tJ4oTLk9TtwHU_gsLt61bu0P4N7vBRxV",
+              "Desc": "RAG要凉了？LLM Wiki 对 RAG 到底哪个强？ 带你看明白RAG和LLM Wiki各自都干什么的，以及都有什么作用和区别，各自在什么场景下合适使用。\n#RAG #LLMWiki #大模型 #Agent",
+              "Caption": "带你看明白RAG和LLM Wiki各自都干什么的，以及都有什么作用和区别，各自在什么场景下合适使用。\n#RAG #LLMWiki #大模型 #Agent",
+              "ItemTitle": "RAG要凉了？LLM Wiki 对 RAG 到底哪个强？"
+            },
+            "MarkerInfo": {
+              "IsCollected": true
+            },
+            "StatusInfo": {
+              "IsUserDigged": false
+            },
+            "ShareInfo": {
+              "Url": "https://www.iesdouyin.com/share/video/7696465030396513571/?region=CN&mid=7696465041398844203&u_code=1m9kd0cdmf9j&did=MS4wLjABAAAANwkJuWIRFOzg5uCpDRpMj4OX-QryoDgn-yYlXQnRwQQ&iid=MS4wLjABAAAANwkJuWIRFOzg5uCpDRpMj4OX-QryoDgn-yYlXQnRwQQ&with_sec_did=1&video_share_track_ver=&titleType=title&share_sign=HtfGGO9lMspe1QKTXTcBE0nHXdGIX0cN3czH1Q4JW4Y-&share_version=400000&ts=1796707234&from_aid=1128&from_ssr=1&share_track_info=%7B%22link_description_type%22%3A%22%22%7D"
+            },
+            "VideoInfo": {
+              "Cover": {
+                "Width": 540,
+                "Height": 720,
+                "Uri": "tos-cn-i-dy/2803db46363345518e945d01fb271c17",
+                "UrlList": [
+                  "https://p5-ex-gddgtc-sign.douyinpic.com/tos-cn-i-dy/2803db46363345518e945d01fb271c17~tplv-dy-resize-walign-adapt-aq:540:q75.jpeg?lk3s=138a59ce&x-expires=1797915600&x-signature=BBEmYog3Uu%2Bz%2BGdO1oeEswYyxB0%3D&from=327834062&s=PackSourceEnum_COLLECTION&se=false&sc=cover&biz_tag=aweme_video&l=202612081320334D23A59B110DF67BBE4E",
+                  "https://p3-sign.douyinpic.com/tos-cn-i-dy/2803db46363345518e945d01fb271c17~tplv-dy-resize-walign-adapt-aq:540:q75.jpeg?lk3s=138a59ce&x-expires=1797915600&x-signature=%2B3spu6t0MrEO4bYEL0j%2FcXsnuNc%3D&from=327834062&s=PackSourceEnum_COLLECTION&se=false&sc=cover&biz_tag=aweme_video&l=202612081320334D23A59B110DF67BBE4E",
+                  "https://p26-sign.douyinpic.com/tos-cn-i-dy/2803db46363345518e945d01fb271c17~tplv-dy-resize-walign-adapt-aq:540:q75.jpeg?lk3s=138a59ce&x-expires=1797915600&x-signature=323qpV%2BbPYuc%2FG%2FuKJd8tCCkYaU%3D&from=327834062&s=PackSourceEnum_COLLECTION&se=false&sc=cover&biz_tag=aweme_video&l=202612081320334D23A59B110DF67BBE4E"
+                ]
+              }
+            },
+            "StatisticsInfo": {
+              "CommentCountI64": 3,
+              "DiggCountI64": 201,
+              "ShareCountI64": 20,
+              "CollectCount": 196
+            }
+          },
+          "RelatedUserInfo": {
+            "7696465030396513571.98700288471": {
+              "BaseInfo": {
+                "OpenId": "_000tJ4oTLk9TtwHU_gsLt61bu0P4N7vBRxV",
+                "ShortId": 952537849,
+                "Nickname": "阿星不是程序员",
+                "Signature": "来这里就对啦😎\n听我给你唠各种科技狠活儿",
+                "UniqueId": ""
+              }
+            },
+            "7696465041398844203.98700288471": {
+              "BaseInfo": {
+                "OpenId": "_000tJ4oTLk9TtwHU_gsLt61bu0P4N7vBRxV",
+                "ShortId": 952537849,
+                "Nickname": "阿星不是程序员",
+                "Signature": "来这里就对啦😎\n听我给你唠各种科技狠活儿",
+                "UniqueId": ""
+              }
+            }
+          }
+        },
+        {
+          "ItemInfo": {
+            "BaseInfo": {
+              "Id": 7680572057943379000,
+              "CreateTime": 1788272550,
+              "GroupId": 7680572057943379000,
+              "OpenUserId": "_000NfllMCK9askrSeKyJQCj3tUu9DJ__y7N",
+              "Desc": "3块钱，2小时，完整训练一个大语言模型（LLM） #AI #大语言模型 #LLM #github #免费",
+              "Caption": "#AI #大语言模型 #LLM #github #免费",
+              "ItemTitle": "3块钱，2小时，完整训练一个大语言模型（LLM）"
+            },
+            "MarkerInfo": {
+              "IsCollected": true
+            },
+            "StatusInfo": {
+              "IsUserDigged": false
+            },
+            "ShareInfo": {
+              "Url": "https://www.iesdouyin.com/share/video/7680572057943379235/?region=CN&mid=7680572114600266506&u_code=1m9kd0cdmf9j&did=MS4wLjABAAAANwkJuWIRFOzg5uCpDRpMj4OX-QryoDgn-yYlXQnRwQQ&iid=MS4wLjABAAAANwkJuWIRFOzg5uCpDRpMj4OX-QryoDgn-yYlXQnRwQQ&with_sec_did=1&video_share_track_ver=&titleType=title&share_sign=I9c84yl4Hfrzh20BpZwESPgYKnn0fwjqEBHBvcJJgtk-&share_version=400000&ts=1796707234&from_aid=1128&from_ssr=1&share_track_info=%7B%22link_description_type%22%3A%22%22%7D"
+            },
+            "VideoInfo": {
+              "Cover": {
+                "Width": 540,
+                "Height": 721,
+                "Uri": "tos-cn-i-dy/569dd5d3108c425d978884ce45200f04",
+                "UrlList": [
+                  "https://p26-sign.douyinpic.com/tos-cn-i-dy/569dd5d3108c425d978884ce45200f04~tplv-dy-resize-walign-adapt-aq:540:q75.jpeg?lk3s=138a59ce&x-expires=1797915600&x-signature=GLwmMDKMaH7YmyZgUb1ph3yOPPk%3D&from=327834062&s=PackSourceEnum_COLLECTION&se=false&sc=cover&biz_tag=aweme_video&l=202612081320334D23A59B110DF67BBE4E",
+                  "https://p5-ex-gddgtc-sign.douyinpic.com/tos-cn-i-dy/569dd5d3108c425d978884ce45200f04~tplv-dy-resize-walign-adapt-aq:540:q75.jpeg?lk3s=138a59ce&x-expires=1797915600&x-signature=VBd6a4YvNGW%2F8j%2BMmIJZbMCKyrE%3D&from=327834062&s=PackSourceEnum_COLLECTION&se=false&sc=cover&biz_tag=aweme_video&l=202612081320334D23A59B110DF67BBE4E",
+                  "https://p11-sign.douyinpic.com/tos-cn-i-dy/569dd5d3108c425d978884ce45200f04~tplv-dy-resize-walign-adapt-aq:540:q75.jpeg?lk3s=138a59ce&x-expires=1797915600&x-signature=Y%2BxDDL58wliVEZ%2F9CohU8sKGsN8%3D&from=327834062&s=PackSourceEnum_COLLECTION&se=false&sc=cover&biz_tag=aweme_video&l=202612081320334D23A59B110DF67BBE4E"
+                ]
+              }
+            },
+            "StatisticsInfo": {
+              "CommentCountI64": 10,
+              "DiggCountI64": 1251,
+              "ShareCountI64": 199,
+              "CollectCount": 1689
+            }
+          },
+          "RelatedUserInfo": {
+            "7680572057943379235.3512278743526052": {
+              "BaseInfo": {
+                "OpenId": "_000NfllMCK9askrSeKyJQCj3tUu9DJ__y7N",
+                "ShortId": 53511736292,
+                "Nickname": "空间OK了恐龙",
+                "Signature": "",
+                "UniqueId": "53511736292"
+              }
+            },
+            "7680572114600266506.3512278743526052": {
+              "BaseInfo": {
+                "OpenId": "_000NfllMCK9askrSeKyJQCj3tUu9DJ__y7N",
+                "ShortId": 53511736292,
+                "Nickname": "空间OK了恐龙",
+                "Signature": "",
+                "UniqueId": "53511736292"
+              }
+            }
+          }
+        },
+        {
+          "ItemInfo": {
+            "BaseInfo": {
+              "Id": 7658246330103524000,
+              "CreateTime": 1783074422,
+              "GroupId": 7658246330103524000,
+              "OpenUserId": "_00086gahh5ip_dWGvKpkDJMl9Q1k5RDH5Dk",
+              "Desc": "有人需要我做的 ai 自动找好工作系统吗。俺需要好多好多人帮忙试试我的 ai 自动化简历吗 纯免费 打算开源  帮我点点小心 ❤️ 评论区放一个小人拉内测 好用帮我宣发就好#工作offer #职场offer #求职 #找工作 #vibecoding大赏",
+              "Caption": "",
+              "ItemTitle": ""
+            },
+            "MarkerInfo": {
+              "IsCollected": true
+            },
+            "StatusInfo": {
+              "IsUserDigged": false
+            },
+            "ShareInfo": {
+              "Url": "https://www.iesdouyin.com/share/note/7658246330103524721/?region=CN&mid=7616308264187300650&u_code=1m9kd0cdmf9j&did=MS4wLjABAAAANwkJuWIRFOzg5uCpDRpMj4OX-QryoDgn-yYlXQnRwQQ&iid=MS4wLjABAAAANwkJuWIRFOzg5uCpDRpMj4OX-QryoDgn-yYlXQnRwQQ&with_sec_did=1&video_share_track_ver=&titleType=title&schema_type=37&share_sign=.PBJDZyfmqJQbrEJYA3R.8Bp_aX_EEEYcAvKJ2WFg9Q-&share_version=400000&ts=1796707234&from_aid=1128&from_ssr=1&share_track_info=%7B%22link_description_type%22%3A%22%22%7D"
+            },
+            "VideoInfo": {
+              "Cover": {
+                "Width": 540,
+                "Height": 618,
+                "Uri": "tos-cn-i-0813c000-ce/oMpAzBFR1EDAX5AA5RAwfUEKqHIc9oeEeAl4jE",
+                "UrlList": [
+                  "https://p5-ex-gddgtc-sign.douyinpic.com/tos-cn-i-0813c000-ce/oMpAzBFR1EDAX5AA5RAwfUEKqHIc9oeEeAl4jE~tplv-dy-resize-walign-adapt-aq:540:q75.jpeg?lk3s=138a59ce&x-expires=1797915600&x-signature=Adts8hstwnd9ZXqXh2t4QDePKcQ%3D&from=327834062&s=PackSourceEnum_COLLECTION&se=false&sc=cover&biz_tag=aweme_images&l=202612081320334D23A59B110DF67BBE4E",
+                  "https://p11-sign.douyinpic.com/tos-cn-i-0813c000-ce/oMpAzBFR1EDAX5AA5RAwfUEKqHIc9oeEeAl4jE~tplv-dy-resize-walign-adapt-aq:540:q75.jpeg?lk3s=138a59ce&x-expires=1797915600&x-signature=emrsXAHlbMlqPh7CgGqNztVBldU%3D&from=327834062&s=PackSourceEnum_COLLECTION&se=false&sc=cover&biz_tag=aweme_images&l=202612081320334D23A59B110DF67BBE4E",
+                  "https://p26-sign.douyinpic.com/tos-cn-i-0813c000-ce/oMpAzBFR1EDAX5AA5RAwfUEKqHIc9oeEeAl4jE~tplv-dy-resize-walign-adapt-aq:540:q75.jpeg?lk3s=138a59ce&x-expires=1797915600&x-signature=N1vcMD6MHR%2BAcOd7uQEdJzreL0Q%3D&from=327834062&s=PackSourceEnum_COLLECTION&se=false&sc=cover&biz_tag=aweme_images&l=202612081320334D23A59B110DF67BBE4E"
+                ]
+              }
+            },
+            "StatisticsInfo": {
+              "CommentCountI64": 173,
+              "DiggCountI64": 2083,
+              "ShareCountI64": 398,
+              "CollectCount": 1996
+            },
+            "Images": [
+              {
+                "UrlList": [
+                  "https://p5-ex-gddgtc-sign.douyinpic.com/tos-cn-i-0813c000-ce/oMpAzBFR1EDAX5AA5RAwfUEKqHIc9oeEeAl4jE~tplv-dy-aweme-images:q75.webp?lk3s=138a59ce&x-expires=1799298000&x-signature=bmt2oX4xNWo10vTiN2NCfyx7nag%3D&from=327834062&s=PackSourceEnum_COLLECTION&se=false&sc=image&biz_tag=aweme_images&l=202612081320334D23A59B110DF67BBE4E",
+                  "https://p11-sign.douyinpic.com/tos-cn-i-0813c000-ce/oMpAzBFR1EDAX5AA5RAwfUEKqHIc9oeEeAl4jE~tplv-dy-aweme-images:q75.webp?lk3s=138a59ce&x-expires=1799298000&x-signature=WyM9KOxZALFL38gCuoEEVvXqZdM%3D&from=327834062&s=PackSourceEnum_COLLECTION&se=false&sc=image&biz_tag=aweme_images&l=202612081320334D23A59B110DF67BBE4E",
+                  "https://p26-sign.douyinpic.com/tos-cn-i-0813c000-ce/oMpAzBFR1EDAX5AA5RAwfUEKqHIc9oeEeAl4jE~tplv-dy-aweme-images:q75.webp?lk3s=138a59ce&x-expires=1799298000&x-signature=%2FoPDRzdKiEZp%2FO9IQraBeWjJYug%3D&from=327834062&s=PackSourceEnum_COLLECTION&se=false&sc=image&biz_tag=aweme_images&l=202612081320334D23A59B110DF67BBE4E",
+                  "https://p5-ex-gddgtc-sign.douyinpic.com/tos-cn-i-0813c000-ce/oMpAzBFR1EDAX5AA5RAwfUEKqHIc9oeEeAl4jE~tplv-dy-aweme-images:q75.jpeg?lk3s=138a59ce&x-expires=1799298000&x-signature=yeHxRbn5LSN85OG0nAR8%2BgC0Zj0%3D&from=327834062&s=PackSourceEnum_COLLECTION&se=false&sc=image&biz_tag=aweme_images&l=202612081320334D23A59B110DF67BBE4E"
+                ]
+              },
+              {
+                "UrlList": [
+                  "https://p5-ex-gddgtc-sign.douyinpic.com/tos-cn-i-0813c000-ce/ogRAzBFR1ED8X5AA5SAwfUEKqHIc9seEeAl4jE~tplv-dy-aweme-images:q75.webp?lk3s=138a59ce&x-expires=1799298000&x-signature=lPlVCLrUcDyUny9vWbf%2BduFhwck%3D&from=327834062&s=PackSourceEnum_COLLECTION&se=false&sc=image&biz_tag=aweme_images&l=202612081320334D23A59B110DF67BBE4E",
+                  "https://p11-sign.douyinpic.com/tos-cn-i-0813c000-ce/ogRAzBFR1ED8X5AA5SAwfUEKqHIc9seEeAl4jE~tplv-dy-aweme-images:q75.webp?lk3s=138a59ce&x-expires=1799298000&x-signature=YEqF3WB7oVg5C0tUEl%2FsN1%2BgS3k%3D&from=327834062&s=PackSourceEnum_COLLECTION&se=false&sc=image&biz_tag=aweme_images&l=202612081320334D23A59B110DF67BBE4E",
+                  "https://p26-sign.douyinpic.com/tos-cn-i-0813c000-ce/ogRAzBFR1ED8X5AA5SAwfUEKqHIc9seEeAl4jE~tplv-dy-aweme-images:q75.webp?lk3s=138a59ce&x-expires=1799298000&x-signature=ZUI7OutE76YygkH6HuxdDSeKMq8%3D&from=327834062&s=PackSourceEnum_COLLECTION&se=false&sc=image&biz_tag=aweme_images&l=202612081320334D23A59B110DF67BBE4E",
+                  "https://p5-ex-gddgtc-sign.douyinpic.com/tos-cn-i-0813c000-ce/ogRAzBFR1ED8X5AA5SAwfUEKqHIc9seEeAl4jE~tplv-dy-aweme-images:q75.jpeg?lk3s=138a59ce&x-expires=1799298000&x-signature=OJP1bjGEiCaui16v%2BAeNeAvoQB8%3D&from=327834062&s=PackSourceEnum_COLLECTION&se=false&sc=image&biz_tag=aweme_images&l=202612081320334D23A59B110DF67BBE4E"
+                ]
+              },
+              {
+                "UrlList": [
+                  "https://p5-ex-gddgtc-sign.douyinpic.com/tos-cn-i-0813c000-ce/o04EAnXfCPSqFEA5I5Km9HqDwEkAeeAUK9RVQA~tplv-dy-aweme-images:q75.webp?lk3s=138a59ce&x-expires=1799298000&x-signature=8%2Fx0%2F%2F9ukM%2B5PsZPx%2BE1WPSf5%2F0%3D&from=327834062&s=PackSourceEnum_COLLECTION&se=false&sc=image&biz_tag=aweme_images&l=202612081320334D23A59B110DF67BBE4E",
+                  "https://p11-sign.douyinpic.com/tos-cn-i-0813c000-ce/o04EAnXfCPSqFEA5I5Km9HqDwEkAeeAUK9RVQA~tplv-dy-aweme-images:q75.webp?lk3s=138a59ce&x-expires=1799298000&x-signature=sUTt50ufUBXmlYj2Q6xjZVteOwA%3D&from=327834062&s=PackSourceEnum_COLLECTION&se=false&sc=image&biz_tag=aweme_images&l=202612081320334D23A59B110DF67BBE4E",
+                  "https://p26-sign.douyinpic.com/tos-cn-i-0813c000-ce/o04EAnXfCPSqFEA5I5Km9HqDwEkAeeAUK9RVQA~tplv-dy-aweme-images:q75.webp?lk3s=138a59ce&x-expires=1799298000&x-signature=nCr2Qz6Z5tCMBDexPQjslhKOflY%3D&from=327834062&s=PackSourceEnum_COLLECTION&se=false&sc=image&biz_tag=aweme_images&l=202612081320334D23A59B110DF67BBE4E",
+                  "https://p5-ex-gddgtc-sign.douyinpic.com/tos-cn-i-0813c000-ce/o04EAnXfCPSqFEA5I5Km9HqDwEkAeeAUK9RVQA~tplv-dy-aweme-images:q75.jpeg?lk3s=138a59ce&x-expires=1799298000&x-signature=RyxUikGnKBva32TparKlZnBkykQ%3D&from=327834062&s=PackSourceEnum_COLLECTION&se=false&sc=image&biz_tag=aweme_images&l=202612081320334D23A59B110DF67BBE4E"
+                ]
+              },
+              {
+                "UrlList": [
+                  "https://p26-sign.douyinpic.com/tos-cn-i-0813c000-ce/o8F5KA1qRAsnEqXAE5U4C9HEeePfQB9AAKowID~tplv-dy-aweme-images:q75.webp?lk3s=138a59ce&x-expires=1799298000&x-signature=XK3XdL%2FO5eZ%2BZmvT2OGQ8p2nPiY%3D&from=327834062&s=PackSourceEnum_COLLECTION&se=false&sc=image&biz_tag=aweme_images&l=202612081320334D23A59B110DF67BBE4E",
+                  "https://p11-sign.douyinpic.com/tos-cn-i-0813c000-ce/o8F5KA1qRAsnEqXAE5U4C9HEeePfQB9AAKowID~tplv-dy-aweme-images:q75.webp?lk3s=138a59ce&x-expires=1799298000&x-signature=biAVqBaFt6sL3s9HBPVcG1aQpV0%3D&from=327834062&s=PackSourceEnum_COLLECTION&se=false&sc=image&biz_tag=aweme_images&l=202612081320334D23A59B110DF67BBE4E",
+                  "https://p5-ex-gddgtc-sign.douyinpic.com/tos-cn-i-0813c000-ce/o8F5KA1qRAsnEqXAE5U4C9HEeePfQB9AAKowID~tplv-dy-aweme-images:q75.webp?lk3s=138a59ce&x-expires=1799298000&x-signature=58WXM3uRLPnQw9fvKRN%2FDLWIQTo%3D&from=327834062&s=PackSourceEnum_COLLECTION&se=false&sc=image&biz_tag=aweme_images&l=202612081320334D23A59B110DF67BBE4E",
+                  "https://p26-sign.douyinpic.com/tos-cn-i-0813c000-ce/o8F5KA1qRAsnEqXAE5U4C9HEeePfQB9AAKowID~tplv-dy-aweme-images:q75.jpeg?lk3s=138a59ce&x-expires=1799298000&x-signature=EJGxUL6fwPwOXAJcKl0KXl4fsEA%3D&from=327834062&s=PackSourceEnum_COLLECTION&se=false&sc=image&biz_tag=aweme_images&l=202612081320334D23A59B110DF67BBE4E"
+                ]
+              },
+              {
+                "UrlList": [
+                  "https://p5-ex-gddgtc-sign.douyinpic.com/tos-cn-i-0813c000-ce/oQ59AP5E4XIqRAKqAKAQ9HUFhfCBneAeEDqEwn~tplv-dy-aweme-images:q75.webp?lk3s=138a59ce&x-expires=1799298000&x-signature=XDQv7UcLmcfQe8KpP7XcQ5SF3B0%3D&from=327834062&s=PackSourceEnum_COLLECTION&se=false&sc=image&biz_tag=aweme_images&l=202612081320334D23A59B110DF67BBE4E",
+                  "https://p3-sign.douyinpic.com/tos-cn-i-0813c000-ce/oQ59AP5E4XIqRAKqAKAQ9HUFhfCBneAeEDqEwn~tplv-dy-aweme-images:q75.webp?lk3s=138a59ce&x-expires=1799298000&x-signature=H25hQsL0gNsxKOZeofD1CkLcDo8%3D&from=327834062&s=PackSourceEnum_COLLECTION&se=false&sc=image&biz_tag=aweme_images&l=202612081320334D23A59B110DF67BBE4E",
+                  "https://p26-sign.douyinpic.com/tos-cn-i-0813c000-ce/oQ59AP5E4XIqRAKqAKAQ9HUFhfCBneAeEDqEwn~tplv-dy-aweme-images:q75.webp?lk3s=138a59ce&x-expires=1799298000&x-signature=F4bkc%2Flh2Stz%2FH2ltujb56hrtiY%3D&from=327834062&s=PackSourceEnum_COLLECTION&se=false&sc=image&biz_tag=aweme_images&l=202612081320334D23A59B110DF67BBE4E",
+                  "https://p5-ex-gddgtc-sign.douyinpic.com/tos-cn-i-0813c000-ce/oQ59AP5E4XIqRAKqAKAQ9HUFhfCBneAeEDqEwn~tplv-dy-aweme-images:q75.jpeg?lk3s=138a59ce&x-expires=1799298000&x-signature=8qkUQiEOr3waRFQXhQoQ2wUxGAw%3D&from=327834062&s=PackSourceEnum_COLLECTION&se=false&sc=image&biz_tag=aweme_images&l=202612081320334D23A59B110DF67BBE4E"
+                ]
+              },
+              {
+                "UrlList": [
+                  "https://p26-sign.douyinpic.com/tos-cn-i-0813c000-ce/oUAmAf1UDEBqFAeAXHEj4NElREeIKWzw5d9a5A~tplv-dy-aweme-images:q75.webp?lk3s=138a59ce&x-expires=1799298000&x-signature=NJ%2Bf5bahpxhkbZHG8BjlSwK7xIY%3D&from=327834062&s=PackSourceEnum_COLLECTION&se=false&sc=image&biz_tag=aweme_images&l=202612081320334D23A59B110DF67BBE4E",
+                  "https://p3-sign.douyinpic.com/tos-cn-i-0813c000-ce/oUAmAf1UDEBqFAeAXHEj4NElREeIKWzw5d9a5A~tplv-dy-aweme-images:q75.webp?lk3s=138a59ce&x-expires=1799298000&x-signature=gaUFdSM%2Bw3VPWqlp%2B9AYYeqUK8w%3D&from=327834062&s=PackSourceEnum_COLLECTION&se=false&sc=image&biz_tag=aweme_images&l=202612081320334D23A59B110DF67BBE4E",
+                  "https://p5-ex-gddgtc-sign.douyinpic.com/tos-cn-i-0813c000-ce/oUAmAf1UDEBqFAeAXHEj4NElREeIKWzw5d9a5A~tplv-dy-aweme-images:q75.webp?lk3s=138a59ce&x-expires=1799298000&x-signature=OHx7WLEIZJLIfg8JOhIgsHbczrM%3D&from=327834062&s=PackSourceEnum_COLLECTION&se=false&sc=image&biz_tag=aweme_images&l=202612081320334D23A59B110DF67BBE4E",
+                  "https://p26-sign.douyinpic.com/tos-cn-i-0813c000-ce/oUAmAf1UDEBqFAeAXHEj4NElREeIKWzw5d9a5A~tplv-dy-aweme-images:q75.jpeg?lk3s=138a59ce&x-expires=1799298000&x-signature=%2FNYDuDLZJUcjmhpVmgh6V9ctgZ8%3D&from=327834062&s=PackSourceEnum_COLLECTION&se=false&sc=image&biz_tag=aweme_images&l=202612081320334D23A59B110DF67BBE4E"
+                ]
+              },
+              {
+                "UrlList": [
+                  "https://p5-ex-gddgtc-sign.douyinpic.com/tos-cn-i-0813c000-ce/oUUlHAzJ4eAdeEIqBRFfEEw01j3A5XEK9AD5AX~tplv-dy-aweme-images:q75.webp?lk3s=138a59ce&x-expires=1799298000&x-signature=%2BUB6UqkojevMeMFWdorTEGd6b8Y%3D&from=327834062&s=PackSourceEnum_COLLECTION&se=false&sc=image&biz_tag=aweme_images&l=202612081320334D23A59B110DF67BBE4E",
+                  "https://p11-sign.douyinpic.com/tos-cn-i-0813c000-ce/oUUlHAzJ4eAdeEIqBRFfEEw01j3A5XEK9AD5AX~tplv-dy-aweme-images:q75.webp?lk3s=138a59ce&x-expires=1799298000&x-signature=biW%2FSNssf13LJ%2BKzu%2B7BYYmaGPg%3D&from=327834062&s=PackSourceEnum_COLLECTION&se=false&sc=image&biz_tag=aweme_images&l=202612081320334D23A59B110DF67BBE4E",
+                  "https://p26-sign.douyinpic.com/tos-cn-i-0813c000-ce/oUUlHAzJ4eAdeEIqBRFfEEw01j3A5XEK9AD5AX~tplv-dy-aweme-images:q75.webp?lk3s=138a59ce&x-expires=1799298000&x-signature=cPISa%2FaCPxY%2B7owrRvxlqZzJA6M%3D&from=327834062&s=PackSourceEnum_COLLECTION&se=false&sc=image&biz_tag=aweme_images&l=202612081320334D23A59B110DF67BBE4E",
+                  "https://p5-ex-gddgtc-sign.douyinpic.com/tos-cn-i-0813c000-ce/oUUlHAzJ4eAdeEIqBRFfEEw01j3A5XEK9AD5AX~tplv-dy-aweme-images:q75.jpeg?lk3s=138a59ce&x-expires=1799298000&x-signature=KvDYbgRAlbLG8Lfsl1QXTzoJlp8%3D&from=327834062&s=PackSourceEnum_COLLECTION&se=false&sc=image&biz_tag=aweme_images&l=202612081320334D23A59B110DF67BBE4E"
+                ]
+              },
+              {
+                "UrlList": [
+                  "https://p5-ex-gddgtc-sign.douyinpic.com/tos-cn-i-0813c000-ce/oEDUAE5A5QHRXFiAqeffC97KonAwE9wKPqI4AE~tplv-dy-aweme-images:q75.webp?lk3s=138a59ce&x-expires=1799298000&x-signature=oxD%2F8bA2AOodzVTbcPLadp4fwYY%3D&from=327834062&s=PackSourceEnum_COLLECTION&se=false&sc=image&biz_tag=aweme_images&l=202612081320334D23A59B110DF67BBE4E",
+                  "https://p11-sign.douyinpic.com/tos-cn-i-0813c000-ce/oEDUAE5A5QHRXFiAqeffC97KonAwE9wKPqI4AE~tplv-dy-aweme-images:q75.webp?lk3s=138a59ce&x-expires=1799298000&x-signature=hczSMlA1qH%2B%2FWZXhoO5NSGjb%2F38%3D&from=327834062&s=PackSourceEnum_COLLECTION&se=false&sc=image&biz_tag=aweme_images&l=202612081320334D23A59B110DF67BBE4E",
+                  "https://p26-sign.douyinpic.com/tos-cn-i-0813c000-ce/oEDUAE5A5QHRXFiAqeffC97KonAwE9wKPqI4AE~tplv-dy-aweme-images:q75.webp?lk3s=138a59ce&x-expires=1799298000&x-signature=RotkxlY9soVFfb9RssuH%2FlI8R9g%3D&from=327834062&s=PackSourceEnum_COLLECTION&se=false&sc=image&biz_tag=aweme_images&l=202612081320334D23A59B110DF67BBE4E",
+                  "https://p5-ex-gddgtc-sign.douyinpic.com/tos-cn-i-0813c000-ce/oEDUAE5A5QHRXFiAqeffC97KonAwE9wKPqI4AE~tplv-dy-aweme-images:q75.jpeg?lk3s=138a59ce&x-expires=1799298000&x-signature=g40BRwM4WwqGcHSxtMaEdfukAYQ%3D&from=327834062&s=PackSourceEnum_COLLECTION&se=false&sc=image&biz_tag=aweme_images&l=202612081320334D23A59B110DF67BBE4E"
+                ]
+              },
+              {
+                "UrlList": [
+                  "https://p26-sign.douyinpic.com/tos-cn-i-0813c000-ce/oAAA1dEIEEwqXPRfUjFeHnBzZl5eyAAKDE49A5~tplv-dy-aweme-images:q75.webp?lk3s=138a59ce&x-expires=1799298000&x-signature=JJuvaroYan3DJmKLSX9HGrWjVZE%3D&from=327834062&s=PackSourceEnum_COLLECTION&se=false&sc=image&biz_tag=aweme_images&l=202612081320334D23A59B110DF67BBE4E",
+                  "https://p3-sign.douyinpic.com/tos-cn-i-0813c000-ce/oAAA1dEIEEwqXPRfUjFeHnBzZl5eyAAKDE49A5~tplv-dy-aweme-images:q75.webp?lk3s=138a59ce&x-expires=1799298000&x-signature=TDVlpHHdwPhZX7rIH7dV1UDIlN4%3D&from=327834062&s=PackSourceEnum_COLLECTION&se=false&sc=image&biz_tag=aweme_images&l=202612081320334D23A59B110DF67BBE4E",
+                  "https://p5-ex-gddgtc-sign.douyinpic.com/tos-cn-i-0813c000-ce/oAAA1dEIEEwqXPRfUjFeHnBzZl5eyAAKDE49A5~tplv-dy-aweme-images:q75.webp?lk3s=138a59ce&x-expires=1799298000&x-signature=sC48Idw9bPYfM31tSWd6Bqlt0Io%3D&from=327834062&s=PackSourceEnum_COLLECTION&se=false&sc=image&biz_tag=aweme_images&l=202612081320334D23A59B110DF67BBE4E",
+                  "https://p26-sign.douyinpic.com/tos-cn-i-0813c000-ce/oAAA1dEIEEwqXPRfUjFeHnBzZl5eyAAKDE49A5~tplv-dy-aweme-images:q75.jpeg?lk3s=138a59ce&x-expires=1799298000&x-signature=LgN7tHoKr%2FAsqB8XbotlES02AFc%3D&from=327834062&s=PackSourceEnum_COLLECTION&se=false&sc=image&biz_tag=aweme_images&l=202612081320334D23A59B110DF67BBE4E"
+                ]
+              }
+            ]
+          },
+          "RelatedUserInfo": {
+            "7616308264187300650.2409774410120944": {
+              "BaseInfo": {
+                "OpenId": "_000QvqPWmKm2YwV6mDUyCUw50Z1wL-zVTkT",
+                "ShortId": 3973720495,
+                "Nickname": "LINGZE",
+                "Signature": "为你千千万万遍",
+                "UniqueId": "EA29292"
+              }
+            },
+            "7658246330103524721.101145686621": {
+              "BaseInfo": {
+                "OpenId": "_00086gahh5ip_dWGvKpkDJMl9Q1k5RDH5Dk",
+                "ShortId": 1122856097,
+                "Nickname": "最爱螺蛳粉",
+                "Signature": "一个喜欢用 ai 解决大众需求的人 期待可以加入 team 一起打黑客松的可以看过来",
+                "UniqueId": ""
+              }
+            }
+          }
+        }
+      ],
+      "FilterReason": {
+        "7711355344991813203": "status_self_see"
+      }
+    }
+  }
+}

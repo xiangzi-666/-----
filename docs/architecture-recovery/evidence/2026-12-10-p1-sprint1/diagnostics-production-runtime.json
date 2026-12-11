@@ -1,0 +1,797 @@
+{
+  "schemaVersion": "studio.observability.live-diagnostics.v1",
+  "generatedAt": "2026-12-10T08:57:58.155Z",
+  "readOnly": true,
+  "source": {
+    "studio": "E:\\抖音流水线\\.studio-runtime\\studio.sqlite",
+    "ops": "E:\\抖音流水线\\06_n8n调度\\data\\ops.sqlite",
+    "copiedTo": "C:\\Users\\10839\\AppData\\Local\\Temp\\t1-3-live-7B8Pjq"
+  },
+  "available": {
+    "studio": true,
+    "ops": true
+  },
+  "jobs": [
+    {
+      "jobId": "7fe18100-c00b-4767-91ec-7345cbefb072",
+      "status": "cancelled",
+      "business": {
+        "id": "7fe18100-c00b-4767-91ec-7345cbefb072",
+        "status": "cancelled",
+        "technicalStatus": "cancelled",
+        "failureKind": "cancelled",
+        "resumeFrom": null,
+        "batch": null,
+        "projectId": "4c73b9da-fd4f-4262-9aab-e2bab301395e",
+        "planVersionId": null,
+        "directorTaskId": null,
+        "executionId": "469",
+        "createdAt": null
+      },
+      "verdict": "cancelled",
+      "waitingOn": null,
+      "currentStage": null,
+      "failedStage": null,
+      "lastProgressAt": "2026-12-08T09:09:00.153Z",
+      "basis": [
+        "业务状态 cancelled，且未发现仍在运行的阶段"
+      ],
+      "suggestedAction": "无需恢复；如需继续，从取消前的最后成功阶段新建任务。",
+      "calls": 0,
+      "sentCalls": 0,
+      "knownTotalTokens": 0,
+      "tokensComplete": null
+    },
+    {
+      "jobId": "05a46270-1e71-4937-ad81-bbf13bfd2312",
+      "status": "failed",
+      "business": {
+        "id": "05a46270-1e71-4937-ad81-bbf13bfd2312",
+        "status": "failed",
+        "technicalStatus": "failed",
+        "failureKind": "stage_failed",
+        "resumeFrom": "direct",
+        "batch": null,
+        "projectId": null,
+        "planVersionId": null,
+        "directorTaskId": null,
+        "executionId": "3536",
+        "createdAt": null
+      },
+      "verdict": "failed",
+      "waitingOn": null,
+      "currentStage": "direct",
+      "failedStage": "direct",
+      "lastProgressAt": "2026-12-09T16:27:10.042Z",
+      "basis": [
+        "业务状态 failed，失败阶段 direct（stage_failed）"
+      ],
+      "suggestedAction": "修复失败原因后从 direct 阶段恢复；不要重跑已成功阶段。",
+      "calls": 0,
+      "sentCalls": 0,
+      "knownTotalTokens": 0,
+      "tokensComplete": null
+    },
+    {
+      "jobId": "199bc290-1171-4206-b83b-3de146a02dc4",
+      "status": "failed",
+      "business": {
+        "id": "199bc290-1171-4206-b83b-3de146a02dc4",
+        "status": "partial",
+        "technicalStatus": "failed",
+        "failureKind": "stage_failed",
+        "resumeFrom": "compile",
+        "batch": null,
+        "projectId": null,
+        "planVersionId": null,
+        "directorTaskId": null,
+        "executionId": "40",
+        "createdAt": null
+      },
+      "verdict": "failed",
+      "waitingOn": null,
+      "currentStage": "compile",
+      "failedStage": "compile",
+      "lastProgressAt": "2026-12-07T19:31:02.556Z",
+      "basis": [
+        "业务状态 partial，失败阶段 compile（stage_failed）"
+      ],
+      "suggestedAction": "修复失败原因后从 compile 阶段恢复；不要重跑已成功阶段。",
+      "calls": 0,
+      "sentCalls": 0,
+      "knownTotalTokens": 0,
+      "tokensComplete": null
+    },
+    {
+      "jobId": "61cbbc4a-b25e-4de4-ba3f-63441dc39c32",
+      "status": "failed",
+      "business": {
+        "id": "61cbbc4a-b25e-4de4-ba3f-63441dc39c32",
+        "status": "partial",
+        "technicalStatus": "failed",
+        "failureKind": "stage_failed",
+        "resumeFrom": "quality",
+        "batch": null,
+        "projectId": null,
+        "planVersionId": null,
+        "directorTaskId": null,
+        "executionId": "42",
+        "createdAt": null
+      },
+      "verdict": "failed",
+      "waitingOn": null,
+      "currentStage": "quality",
+      "failedStage": "quality",
+      "lastProgressAt": "2026-12-07T19:38:02.195Z",
+      "basis": [
+        "业务状态 partial，失败阶段 quality（stage_failed）"
+      ],
+      "suggestedAction": "修复失败原因后从 quality 阶段恢复；不要重跑已成功阶段。",
+      "calls": 0,
+      "sentCalls": 0,
+      "knownTotalTokens": 0,
+      "tokensComplete": null
+    },
+    {
+      "jobId": "9201f632-f909-4e4d-a6e2-c9774f34d60a",
+      "status": "failed",
+      "business": {
+        "id": "9201f632-f909-4e4d-a6e2-c9774f34d60a",
+        "status": "partial",
+        "technicalStatus": "failed",
+        "failureKind": "stage_failed",
+        "resumeFrom": "quality",
+        "batch": null,
+        "projectId": null,
+        "planVersionId": null,
+        "directorTaskId": null,
+        "executionId": "41",
+        "createdAt": null
+      },
+      "verdict": "failed",
+      "waitingOn": null,
+      "currentStage": "quality",
+      "failedStage": "quality",
+      "lastProgressAt": "2026-12-07T19:34:36.428Z",
+      "basis": [
+        "业务状态 partial，失败阶段 quality（stage_failed）"
+      ],
+      "suggestedAction": "修复失败原因后从 quality 阶段恢复；不要重跑已成功阶段。",
+      "calls": 0,
+      "sentCalls": 0,
+      "knownTotalTokens": 0,
+      "tokensComplete": null
+    },
+    {
+      "jobId": "c9a1289f-1b91-44a9-baff-f07cebb3fb6c",
+      "status": "failed",
+      "business": {
+        "id": "c9a1289f-1b91-44a9-baff-f07cebb3fb6c",
+        "status": "failed",
+        "technicalStatus": "failed",
+        "failureKind": "stage_failed",
+        "resumeFrom": "direct",
+        "batch": null,
+        "projectId": null,
+        "planVersionId": null,
+        "directorTaskId": null,
+        "executionId": "3511",
+        "createdAt": null
+      },
+      "verdict": "failed",
+      "waitingOn": null,
+      "currentStage": "direct",
+      "failedStage": "direct",
+      "lastProgressAt": "2026-12-09T16:14:13.006Z",
+      "basis": [
+        "业务状态 failed，失败阶段 direct（stage_failed）"
+      ],
+      "suggestedAction": "修复失败原因后从 direct 阶段恢复；不要重跑已成功阶段。",
+      "calls": 0,
+      "sentCalls": 0,
+      "knownTotalTokens": 0,
+      "tokensComplete": null
+    },
+    {
+      "jobId": "03d7615a-ed11-4330-b302-5ed770e2e6ed",
+      "status": "succeeded",
+      "business": {
+        "id": "03d7615a-ed11-4330-b302-5ed770e2e6ed",
+        "status": "needs_review",
+        "technicalStatus": "succeeded",
+        "failureKind": null,
+        "resumeFrom": null,
+        "batch": null,
+        "projectId": "1f6bddf4-0973-46e1-863e-6e7c1115f12c",
+        "planVersionId": null,
+        "directorTaskId": null,
+        "executionId": "82",
+        "createdAt": null
+      },
+      "verdict": "waiting_human_review",
+      "waitingOn": "human",
+      "currentStage": null,
+      "failedStage": null,
+      "lastProgressAt": "2026-12-08T05:41:25.196Z",
+      "basis": [
+        "技术审核已完成，等待人工确认（pending）",
+        "人工等待已超过提醒阈值，但这不构成工作流空转（51h）"
+      ],
+      "suggestedAction": "等待人工审核；不要自动取消或重跑。",
+      "calls": 0,
+      "sentCalls": 0,
+      "knownTotalTokens": 0,
+      "tokensComplete": null
+    },
+    {
+      "jobId": "0dbf74cf-32b8-47ca-a838-f31d4b7cd645",
+      "status": "succeeded",
+      "business": {
+        "id": "0dbf74cf-32b8-47ca-a838-f31d4b7cd645",
+        "status": "needs_review",
+        "technicalStatus": "succeeded",
+        "failureKind": null,
+        "resumeFrom": null,
+        "batch": null,
+        "projectId": null,
+        "planVersionId": null,
+        "directorTaskId": null,
+        "executionId": "39",
+        "createdAt": null
+      },
+      "verdict": "waiting_human_review",
+      "waitingOn": "human",
+      "currentStage": null,
+      "failedStage": null,
+      "lastProgressAt": "2026-12-07T19:20:25.579Z",
+      "basis": [
+        "技术审核已完成，等待人工确认（pending）",
+        "人工等待已超过提醒阈值，但这不构成工作流空转（62h）"
+      ],
+      "suggestedAction": "等待人工审核；不要自动取消或重跑。",
+      "calls": 0,
+      "sentCalls": 0,
+      "knownTotalTokens": 0,
+      "tokensComplete": null
+    },
+    {
+      "jobId": "46e3c655-fcb1-4b6a-b6c3-02cbbc39746b",
+      "status": "succeeded",
+      "business": {
+        "id": "46e3c655-fcb1-4b6a-b6c3-02cbbc39746b",
+        "status": "needs_review",
+        "technicalStatus": "succeeded",
+        "failureKind": null,
+        "resumeFrom": null,
+        "batch": null,
+        "projectId": null,
+        "planVersionId": null,
+        "directorTaskId": null,
+        "executionId": "49",
+        "createdAt": null
+      },
+      "verdict": "waiting_human_review",
+      "waitingOn": "human",
+      "currentStage": null,
+      "failedStage": null,
+      "lastProgressAt": "2026-12-08T02:28:07.498Z",
+      "basis": [
+        "技术审核已完成，等待人工确认（pending）",
+        "人工等待已超过提醒阈值，但这不构成工作流空转（54h）"
+      ],
+      "suggestedAction": "等待人工审核；不要自动取消或重跑。",
+      "calls": 0,
+      "sentCalls": 0,
+      "knownTotalTokens": 0,
+      "tokensComplete": null
+    },
+    {
+      "jobId": "55b059ca-1329-4bb1-b988-a1bbb4d7cc53",
+      "status": "succeeded",
+      "business": {
+        "id": "55b059ca-1329-4bb1-b988-a1bbb4d7cc53",
+        "status": "approved",
+        "technicalStatus": "succeeded",
+        "failureKind": null,
+        "resumeFrom": null,
+        "batch": null,
+        "projectId": "2ff1f6b8-8ffb-4b5c-8ad0-a048bccc6703",
+        "planVersionId": null,
+        "directorTaskId": "task-mxegq826-86aeaf",
+        "executionId": "458",
+        "createdAt": null
+      },
+      "verdict": "succeeded",
+      "waitingOn": null,
+      "currentStage": null,
+      "failedStage": null,
+      "lastProgressAt": "2026-12-08T09:08:47.781Z",
+      "basis": [
+        "业务状态 approved，最后成功阶段 quality（2026-12-10T08:57:58.421Z）"
+      ],
+      "suggestedAction": "无需恢复；产物可直接追溯。",
+      "calls": 0,
+      "sentCalls": 0,
+      "knownTotalTokens": 0,
+      "tokensComplete": null
+    },
+    {
+      "jobId": "71aed8b2-5669-498e-9aeb-80af68af49e6",
+      "status": "succeeded",
+      "business": {
+        "id": "71aed8b2-5669-498e-9aeb-80af68af49e6",
+        "status": "needs_review",
+        "technicalStatus": "succeeded",
+        "failureKind": null,
+        "resumeFrom": null,
+        "batch": null,
+        "projectId": "4c73b9da-fd4f-4262-9aab-e2bab301395e",
+        "planVersionId": null,
+        "directorTaskId": null,
+        "executionId": "439",
+        "createdAt": null
+      },
+      "verdict": "waiting_human_review",
+      "waitingOn": "human",
+      "currentStage": null,
+      "failedStage": null,
+      "lastProgressAt": "2026-12-08T08:57:08.864Z",
+      "basis": [
+        "技术审核已完成，等待人工确认（pending）",
+        "人工等待已超过提醒阈值，但这不构成工作流空转（48h）"
+      ],
+      "suggestedAction": "等待人工审核；不要自动取消或重跑。",
+      "calls": 0,
+      "sentCalls": 0,
+      "knownTotalTokens": 0,
+      "tokensComplete": null
+    },
+    {
+      "jobId": "72d1f3be-2e7f-48dd-962c-4068fb22cbfc",
+      "status": "succeeded",
+      "business": {
+        "id": "72d1f3be-2e7f-48dd-962c-4068fb22cbfc",
+        "status": "needs_review",
+        "technicalStatus": "succeeded",
+        "failureKind": null,
+        "resumeFrom": null,
+        "batch": null,
+        "projectId": null,
+        "planVersionId": null,
+        "directorTaskId": null,
+        "executionId": "45",
+        "createdAt": null
+      },
+      "verdict": "waiting_human_review",
+      "waitingOn": "human",
+      "currentStage": null,
+      "failedStage": null,
+      "lastProgressAt": "2026-12-07T19:48:18.354Z",
+      "basis": [
+        "技术审核已完成，等待人工确认（pending）",
+        "人工等待已超过提醒阈值，但这不构成工作流空转（61h）"
+      ],
+      "suggestedAction": "等待人工审核；不要自动取消或重跑。",
+      "calls": 0,
+      "sentCalls": 0,
+      "knownTotalTokens": 0,
+      "tokensComplete": null
+    },
+    {
+      "jobId": "75c06478-288f-4f44-ac72-0cfb6b96f801",
+      "status": "succeeded",
+      "business": {
+        "id": "75c06478-288f-4f44-ac72-0cfb6b96f801",
+        "status": "needs_review",
+        "technicalStatus": "succeeded",
+        "failureKind": null,
+        "resumeFrom": null,
+        "batch": null,
+        "projectId": null,
+        "planVersionId": null,
+        "directorTaskId": null,
+        "executionId": "51",
+        "createdAt": null
+      },
+      "verdict": "waiting_human_review",
+      "waitingOn": "human",
+      "currentStage": null,
+      "failedStage": null,
+      "lastProgressAt": "2026-12-08T02:30:22.027Z",
+      "basis": [
+        "技术审核已完成，等待人工确认（pending）",
+        "人工等待已超过提醒阈值，但这不构成工作流空转（54h）"
+      ],
+      "suggestedAction": "等待人工审核；不要自动取消或重跑。",
+      "calls": 0,
+      "sentCalls": 0,
+      "knownTotalTokens": 0,
+      "tokensComplete": null
+    },
+    {
+      "jobId": "77145e32-f8db-43e3-be07-f977422444c4",
+      "status": "succeeded",
+      "business": {
+        "id": "77145e32-f8db-43e3-be07-f977422444c4",
+        "status": "approved",
+        "technicalStatus": "succeeded",
+        "failureKind": null,
+        "resumeFrom": null,
+        "batch": null,
+        "projectId": "6d340799-12f4-4b1e-877f-a623cac44b38",
+        "planVersionId": null,
+        "directorTaskId": null,
+        "executionId": "63",
+        "createdAt": null
+      },
+      "verdict": "succeeded",
+      "waitingOn": null,
+      "currentStage": null,
+      "failedStage": null,
+      "lastProgressAt": "2026-12-08T05:56:24.141Z",
+      "basis": [
+        "业务状态 approved，最后成功阶段 quality（2026-12-10T08:57:58.330Z）"
+      ],
+      "suggestedAction": "无需恢复；产物可直接追溯。",
+      "calls": 0,
+      "sentCalls": 0,
+      "knownTotalTokens": 0,
+      "tokensComplete": null
+    },
+    {
+      "jobId": "7ba9b664-b4ab-42ad-bd15-1f142afd93b8",
+      "status": "succeeded",
+      "business": {
+        "id": "7ba9b664-b4ab-42ad-bd15-1f142afd93b8",
+        "status": "needs_review",
+        "technicalStatus": "succeeded",
+        "failureKind": null,
+        "resumeFrom": null,
+        "batch": null,
+        "projectId": "1f6bddf4-0973-46e1-863e-6e7c1115f12c",
+        "planVersionId": null,
+        "directorTaskId": null,
+        "executionId": "75",
+        "createdAt": null
+      },
+      "verdict": "waiting_human_review",
+      "waitingOn": "human",
+      "currentStage": null,
+      "failedStage": null,
+      "lastProgressAt": "2026-12-08T05:39:05.265Z",
+      "basis": [
+        "技术审核已完成，等待人工确认（pending）",
+        "人工等待已超过提醒阈值，但这不构成工作流空转（51h）"
+      ],
+      "suggestedAction": "等待人工审核；不要自动取消或重跑。",
+      "calls": 0,
+      "sentCalls": 0,
+      "knownTotalTokens": 0,
+      "tokensComplete": null
+    },
+    {
+      "jobId": "7c0273c0-2471-4319-b9c1-eb719177ccd7",
+      "status": "succeeded",
+      "business": {
+        "id": "7c0273c0-2471-4319-b9c1-eb719177ccd7",
+        "status": "needs_review",
+        "technicalStatus": "succeeded",
+        "failureKind": null,
+        "resumeFrom": null,
+        "batch": null,
+        "projectId": null,
+        "planVersionId": null,
+        "directorTaskId": null,
+        "executionId": "50",
+        "createdAt": null
+      },
+      "verdict": "waiting_human_review",
+      "waitingOn": "human",
+      "currentStage": null,
+      "failedStage": null,
+      "lastProgressAt": "2026-12-08T02:28:34.487Z",
+      "basis": [
+        "技术审核已完成，等待人工确认（pending）",
+        "人工等待已超过提醒阈值，但这不构成工作流空转（54h）"
+      ],
+      "suggestedAction": "等待人工审核；不要自动取消或重跑。",
+      "calls": 0,
+      "sentCalls": 0,
+      "knownTotalTokens": 0,
+      "tokensComplete": null
+    },
+    {
+      "jobId": "b065085a-b095-447a-ba50-8f0af955a386",
+      "status": "succeeded",
+      "business": {
+        "id": "b065085a-b095-447a-ba50-8f0af955a386",
+        "status": "needs_review",
+        "technicalStatus": "succeeded",
+        "failureKind": null,
+        "resumeFrom": null,
+        "batch": null,
+        "projectId": null,
+        "planVersionId": null,
+        "directorTaskId": null,
+        "executionId": "43",
+        "createdAt": null
+      },
+      "verdict": "waiting_human_review",
+      "waitingOn": "human",
+      "currentStage": null,
+      "failedStage": null,
+      "lastProgressAt": "2026-12-07T19:40:29.237Z",
+      "basis": [
+        "技术审核已完成，等待人工确认（pending）",
+        "人工等待已超过提醒阈值，但这不构成工作流空转（61h）"
+      ],
+      "suggestedAction": "等待人工审核；不要自动取消或重跑。",
+      "calls": 0,
+      "sentCalls": 0,
+      "knownTotalTokens": 0,
+      "tokensComplete": null
+    },
+    {
+      "jobId": "b106bb05-5ae3-45e0-8aa1-9b22b7531fc9",
+      "status": "succeeded",
+      "business": {
+        "id": "b106bb05-5ae3-45e0-8aa1-9b22b7531fc9",
+        "status": "needs_review",
+        "technicalStatus": "succeeded",
+        "failureKind": null,
+        "resumeFrom": null,
+        "batch": null,
+        "projectId": null,
+        "planVersionId": null,
+        "directorTaskId": null,
+        "executionId": "48",
+        "createdAt": null
+      },
+      "verdict": "waiting_human_review",
+      "waitingOn": "human",
+      "currentStage": null,
+      "failedStage": null,
+      "lastProgressAt": "2026-12-08T02:28:01.118Z",
+      "basis": [
+        "技术审核已完成，等待人工确认（pending）",
+        "人工等待已超过提醒阈值，但这不构成工作流空转（54h）"
+      ],
+      "suggestedAction": "等待人工审核；不要自动取消或重跑。",
+      "calls": 0,
+      "sentCalls": 0,
+      "knownTotalTokens": 0,
+      "tokensComplete": null
+    },
+    {
+      "jobId": "b376588a-ac54-af79-9486-76147ad2f43c",
+      "status": "succeeded",
+      "business": {
+        "id": "b376588a-ac54-af79-9486-76147ad2f43c",
+        "status": "needs_review",
+        "technicalStatus": "succeeded",
+        "failureKind": null,
+        "resumeFrom": null,
+        "batch": null,
+        "projectId": null,
+        "planVersionId": null,
+        "directorTaskId": null,
+        "executionId": "2687",
+        "createdAt": null
+      },
+      "verdict": "waiting_human_review",
+      "waitingOn": "human",
+      "currentStage": null,
+      "failedStage": null,
+      "lastProgressAt": "2026-12-09T08:12:17.886Z",
+      "basis": [
+        "技术审核已完成，等待人工确认（pending）",
+        "人工等待已超过提醒阈值，但这不构成工作流空转（25h）"
+      ],
+      "suggestedAction": "等待人工审核；不要自动取消或重跑。",
+      "calls": 0,
+      "sentCalls": 0,
+      "knownTotalTokens": 0,
+      "tokensComplete": null
+    },
+    {
+      "jobId": "c460eb87-b361-4706-9f70-33a147fab974",
+      "status": "succeeded",
+      "business": {
+        "id": "c460eb87-b361-4706-9f70-33a147fab974",
+        "status": "needs_review",
+        "technicalStatus": "succeeded",
+        "failureKind": null,
+        "resumeFrom": null,
+        "batch": null,
+        "projectId": null,
+        "planVersionId": null,
+        "directorTaskId": null,
+        "executionId": "47",
+        "createdAt": null
+      },
+      "verdict": "waiting_human_review",
+      "waitingOn": "human",
+      "currentStage": null,
+      "failedStage": null,
+      "lastProgressAt": "2026-12-07T19:57:16.347Z",
+      "basis": [
+        "技术审核已完成，等待人工确认（pending）",
+        "人工等待已超过提醒阈值，但这不构成工作流空转（61h）"
+      ],
+      "suggestedAction": "等待人工审核；不要自动取消或重跑。",
+      "calls": 0,
+      "sentCalls": 0,
+      "knownTotalTokens": 0,
+      "tokensComplete": null
+    },
+    {
+      "jobId": "e902af04-7e44-40d2-98fa-50c5975fe269",
+      "status": "succeeded",
+      "business": {
+        "id": "e902af04-7e44-40d2-98fa-50c5975fe269",
+        "status": "needs_review",
+        "technicalStatus": "succeeded",
+        "failureKind": null,
+        "resumeFrom": null,
+        "batch": null,
+        "projectId": "4c73b9da-fd4f-4262-9aab-e2bab301395e",
+        "planVersionId": null,
+        "directorTaskId": null,
+        "executionId": "420",
+        "createdAt": null
+      },
+      "verdict": "waiting_human_review",
+      "waitingOn": "human",
+      "currentStage": null,
+      "failedStage": null,
+      "lastProgressAt": "2026-12-08T08:45:46.518Z",
+      "basis": [
+        "技术审核已完成，等待人工确认（pending）",
+        "人工等待已超过提醒阈值，但这不构成工作流空转（48h）"
+      ],
+      "suggestedAction": "等待人工审核；不要自动取消或重跑。",
+      "calls": 0,
+      "sentCalls": 0,
+      "knownTotalTokens": 0,
+      "tokensComplete": null
+    },
+    {
+      "jobId": "ea607f3a-0709-4dc6-b0f5-ea77361d7cfc",
+      "status": "succeeded",
+      "business": {
+        "id": "ea607f3a-0709-4dc6-b0f5-ea77361d7cfc",
+        "status": "needs_review",
+        "technicalStatus": "succeeded",
+        "failureKind": null,
+        "resumeFrom": null,
+        "batch": null,
+        "projectId": "6d340799-12f4-4b1e-877f-a623cac44b38",
+        "planVersionId": null,
+        "directorTaskId": null,
+        "executionId": "105",
+        "createdAt": null
+      },
+      "verdict": "waiting_human_review",
+      "waitingOn": "human",
+      "currentStage": null,
+      "failedStage": null,
+      "lastProgressAt": "2026-12-08T05:56:24.141Z",
+      "basis": [
+        "技术审核已完成，等待人工确认（pending）",
+        "人工等待已超过提醒阈值，但这不构成工作流空转（51h）"
+      ],
+      "suggestedAction": "等待人工审核；不要自动取消或重跑。",
+      "calls": 0,
+      "sentCalls": 0,
+      "knownTotalTokens": 0,
+      "tokensComplete": null
+    }
+  ],
+  "verdictCounts": {
+    "waiting_human_review": 14,
+    "failed": 5,
+    "succeeded": 2,
+    "cancelled": 1
+  },
+  "legacyUsageFindings": {
+    "rows": 15,
+    "jobs": 8,
+    "rowsWithZeroTokens": 15,
+    "rowsWithStageField": 0,
+    "rowsWithAttemptField": 0,
+    "rowsWithCallIds": 0,
+    "rowsWithCallsOne": 15,
+    "sample": [
+      {
+        "id": "5e5c8adc-3ebc-41c4-b538-c877daf2d9f9",
+        "projectId": "6d340799-12f4-4b1e-877f-a623cac44b38",
+        "jobId": "77145e32-f8db-43e3-be07-f977422444c4",
+        "agentKey": "director",
+        "modelId": null,
+        "providerId": null,
+        "calls": 1,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "totalTokens": 0,
+        "durationMs": 10,
+        "status": "ok",
+        "error": null,
+        "costUsd": null,
+        "recordedAt": "2026-12-08T05:33:45.570Z"
+      },
+      {
+        "id": "9f2afc8b-fe7a-46dc-a56c-8f3c97486688",
+        "projectId": "6d340799-12f4-4b1e-877f-a623cac44b38",
+        "jobId": "77145e32-f8db-43e3-be07-f977422444c4",
+        "agentKey": "reviewer",
+        "modelId": null,
+        "providerId": null,
+        "calls": 1,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "totalTokens": 0,
+        "durationMs": 8,
+        "status": "ok",
+        "error": null,
+        "costUsd": null,
+        "recordedAt": "2026-12-08T05:33:45.600Z"
+      },
+      {
+        "id": "22f98167-9055-48fd-bb48-1b8c405e50f7",
+        "projectId": "1f6bddf4-0973-46e1-863e-6e7c1115f12c",
+        "jobId": "7ba9b664-b4ab-42ad-bd15-1f142afd93b8",
+        "agentKey": "director",
+        "modelId": null,
+        "providerId": null,
+        "calls": 1,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "totalTokens": 0,
+        "durationMs": 20,
+        "status": "ok",
+        "error": null,
+        "costUsd": null,
+        "recordedAt": "2026-12-08T05:38:26.480Z"
+      },
+      {
+        "id": "4fb17d11-14d1-44e7-abb9-ae317a421cb8",
+        "projectId": "1f6bddf4-0973-46e1-863e-6e7c1115f12c",
+        "jobId": "7ba9b664-b4ab-42ad-bd15-1f142afd93b8",
+        "agentKey": "reviewer",
+        "modelId": null,
+        "providerId": null,
+        "calls": 1,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "totalTokens": 0,
+        "durationMs": 8,
+        "status": "ok",
+        "error": null,
+        "costUsd": null,
+        "recordedAt": "2026-12-08T05:38:26.520Z"
+      },
+      {
+        "id": "63cb4adb-fe38-4a05-9bd6-9e68c712ef36",
+        "projectId": "6d340799-12f4-4b1e-877f-a623cac44b38",
+        "jobId": "ea607f3a-0709-4dc6-b0f5-ea77361d7cfc",
+        "agentKey": "director",
+        "modelId": null,
+        "providerId": null,
+        "calls": 1,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "totalTokens": 0,
+        "durationMs": 8,
+        "status": "ok",
+        "error": null,
+        "costUsd": null,
+        "recordedAt": "2026-12-08T05:52:01.903Z"
+      }
+    ]
+  },
+  "notes": [
+    "生产库仅通过 VACUUM INTO 生成临时副本；所有读取发生在副本上。",
+    "历史任务早于 T1-2/T1-3，缺少 state_events 与 model_calls 时输出 insufficient_evidence，不编造调用次数。",
+    "成片/证据文件按生产 runtime 读取（E:\\抖音流水线\\.studio-runtime）；不再用空临时目录判断成片丢失。"
+  ]
+}

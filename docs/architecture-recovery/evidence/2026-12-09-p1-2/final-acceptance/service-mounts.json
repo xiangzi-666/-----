@@ -1,0 +1,72 @@
+[
+  {
+    "name": "douyin-studio-studio-1",
+    "image": "docker.n8n.io/n8nio/n8n",
+    "status": "running",
+    "composeProject": "douyin-studio",
+    "composeService": "studio",
+    "workingDir": "E:\\抖音流水线",
+    "ports": "{\"8787/tcp\":[{\"HostIp\":\"127.0.0.1\",\"HostPort\":\"8787\"}]}",
+    "mounts": "[{\"Type\":\"bind\",\"Source\":\"E:\\\\抖音流水线\\\\studio\",\"Destination\":\"/app\",\"ReadOnly\":null},{\"Type\":\"bind\",\"Source\":\"E:/AnimationLab/assets\",\"Destination\":\"/assets\",\"ReadOnly\":null},{\"Type\":\"bind\",\"Source\":\"E:\\\\抖音流水线\",\"Destination\":\"/project\",\"ReadOnly\":null},{\"Type\":\"bind\",\"Source\":\"E:\\\\抖音流水线\\\\.studio-runtime\",\"Destination\":\"/runtime\",\"ReadOnly\":null}]"
+  },
+  {
+    "name": "douyin-studio-studio-video-1",
+    "image": "video-service:1.0.0",
+    "status": "running",
+    "composeProject": "douyin-studio",
+    "composeService": "studio-video",
+    "workingDir": "E:\\抖音流水线",
+    "ports": "{\"8102/tcp\":[{\"HostIp\":\"127.0.0.1\",\"HostPort\":\"8102\"}]}",
+    "mounts": "[{\"Type\":\"bind\",\"Source\":\"E:\\\\抖音流水线\\\\.studio-runtime\\\\video\",\"Destination\":\"/data\",\"ReadOnly\":null},{\"Type\":\"bind\",\"Source\":\"E:\\\\抖音流水线\\\\.studio-runtime\\\\renders\",\"Destination\":\"/data/renders\",\"ReadOnly\":null}]"
+  },
+  {
+    "name": "douyin-studio-studio-portrait-1",
+    "image": "video-service:1.0.0",
+    "status": "running",
+    "composeProject": "douyin-studio",
+    "composeService": "studio-portrait",
+    "workingDir": "E:\\抖音流水线",
+    "ports": "{\"8102/tcp\":null}",
+    "mounts": "[{\"Type\":\"bind\",\"Source\":\"E:\\\\抖音流水线\\\\.studio-runtime\\\\video\\\\videos\",\"Destination\":\"/data/videos\",\"ReadOnly\":null},{\"Type\":\"bind\",\"Source\":\"E:\\\\抖音流水线\\\\.studio-runtime\\\\worker.key\",\"Destination\":\"/run/studio-worker.key\",\"ReadOnly\":null},{\"Type\":\"bind\",\"Source\":\"E:\\\\抖音流水线\\\\studio\\\\portrait.py\",\"Destination\":\"/studio/portrait.py\",\"ReadOnly\":null},{\"Type\":\"bind\",\"Source\":\"E:\\\\抖音流水线\\\\studio\\\\portrait_geometry.py\",\"Destination\":\"/studio/portrait_geometry.py\",\"ReadOnly\":null}]"
+  },
+  {
+    "name": "douyin-studio-studio-tts-1",
+    "image": "python:3.11-slim-bookworm",
+    "status": "running",
+    "composeProject": "douyin-studio",
+    "composeService": "studio-tts",
+    "workingDir": "E:\\抖音流水线",
+    "ports": "{}",
+    "mounts": "[{\"Type\":\"bind\",\"Source\":\"E:\\\\抖音流水线\\\\.studio-runtime\\\\models\",\"Destination\":\"/models\",\"ReadOnly\":null},{\"Type\":\"bind\",\"Source\":\"E:\\\\抖音流水线\\\\studio\\\\tts\",\"Destination\":\"/setup\",\"ReadOnly\":null},{\"Type\":\"bind\",\"Source\":\"E:\\\\抖音流水线\\\\.studio-runtime\\\\cosyvoice\",\"Destination\":\"/opt/cosyvoice\",\"ReadOnly\":null},{\"Type\":\"bind\",\"Source\":\"E:\\\\抖音流水线\\\\.studio-runtime\\\\cosyvoice-matcha\",\"Destination\":\"/opt/cosyvoice/third_party/Matcha-TTS\",\"ReadOnly\":null}]"
+  },
+  {
+    "name": "asset-service",
+    "image": "asset-service:1.0.0",
+    "status": "running",
+    "composeProject": "asset-service",
+    "composeService": "asset-service",
+    "workingDir": "C:\\Users\\10839\\Doubao\\chats\\2026-12-07\\new-chat-2\\asset-service",
+    "ports": "{\"8101/tcp\":[{\"HostIp\":\"127.0.0.1\",\"HostPort\":\"8101\"}]}",
+    "mounts": "[{\"Type\":\"bind\",\"Source\":\"E:/AnimationLab/exchange\",\"Destination\":\"/exchange\",\"ReadOnly\":null},{\"Type\":\"bind\",\"Source\":\"C:\\\\Users\\\\10839\\\\Doubao\\\\chats\\\\2026-12-07\\\\new-chat-2\\\\asset-service\\\\assets\",\"Destination\":\"/data/assets\",\"ReadOnly\":null},{\"Type\":\"bind\",\"Source\":\"C:\\\\Users\\\\10839\\\\Doubao\\\\chats\\\\2026-12-07\\\\new-chat-2\\\\asset-service\\\\temp\",\"Destination\":\"/data/temp\",\"ReadOnly\":null}]"
+  },
+  {
+    "name": "pg-local",
+    "image": "postgres:17-alpine",
+    "status": "running",
+    "composeProject": "pg-local",
+    "composeService": "postgres",
+    "workingDir": "C:\\Users\\10839\\Doubao\\chats\\2026-12-07\\new-chat-1\\postgres",
+    "ports": "{\"5432/tcp\":[{\"HostIp\":\"127.0.0.1\",\"HostPort\":\"5432\"}]}",
+    "mounts": "[{\"Type\":\"bind\",\"Source\":\"C:\\\\Users\\\\10839\\\\Doubao\\\\chats\\\\2026-12-07\\\\new-chat-1\\\\postgres\\\\init\",\"Destination\":\"/docker-entrypoint-initdb.d\",\"ReadOnly\":null},{\"Type\":\"volume\",\"Source\":\"/var/lib/docker/volumes/pg-local-data/_data\",\"Destination\":\"/var/lib/postgresql/data\",\"ReadOnly\":null}]"
+  },
+  {
+    "name": "n8n",
+    "image": "docker.n8n.io/n8nio/n8n",
+    "status": "running",
+    "composeProject": null,
+    "composeService": null,
+    "workingDir": null,
+    "ports": "{\"5678/tcp\":[{\"HostIp\":\"0.0.0.0\",\"HostPort\":\"5678\"},{\"HostIp\":\"::\",\"HostPort\":\"5678\"}]}",
+    "mounts": "{\"Type\":\"bind\",\"Source\":\"D:\\\\docker\\\\n8n\",\"Destination\":\"/home/node/.n8n\",\"ReadOnly\":null}"
+  }
+]

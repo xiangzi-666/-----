@@ -1,4 +1,4 @@
-param(
+﻿param(
     [string]$AnimationLab = 'E:/AnimationLab',
     [string]$ProjectRoot = (Split-Path -Parent $PSScriptRoot),
     [int]$TimeoutSec = 60
@@ -37,11 +37,13 @@ $stderr = Join-Path $runtime 'renderer-stderr.log'
 $pidFile = Join-Path $runtime 'renderer.pid'
 $helper = Join-Path (Split-Path -Parent $PSScriptRoot) 'Start-Daemon.ps1'
 if (!(Test-Path -LiteralPath $helper)) { throw "缺少后台启动助手：$helper" }
+$psExe = Get-Command pwsh.exe -ErrorAction SilentlyContinue
+if (-not $psExe) { $psExe = Get-Command powershell.exe -ErrorAction Stop }
 $envMap = @{
     'ANIMATION_LAB' = $AnimationLab
     'STUDIO_RENDER_BIND' = '0.0.0.0'
     'STUDIO_RUNTIME' = $runtime
-    'STUDIO_PWSH' = (Get-Command pwsh.exe -ErrorAction Stop).Source
+    'STUDIO_PWSH' = $psExe.Source
 }
 $startedPid = [int](& $helper -Name 'renderer' -FilePath (Get-Command node.exe -ErrorAction Stop).Source `
     -Arguments @('studio/renderer.mjs') -WorkingDirectory $ProjectRoot -Environment $envMap `

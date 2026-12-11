@@ -1,0 +1,12 @@
+{
+  "schema": "ir-runtime-compare/1",
+  "ir_path": "E:\\抖音流水线\\.worktrees\\sprint-01-engine\\ir\\probe-occlusion-depth.json",
+  "ir_sha256": "55f291241adb7c26cacec56095a6f70469814dde9f8548d065dfb5ab588d7d18",
+  "total_frames": 150,
+  "comparability_errors": [],
+  "integrity_errors": [],
+  "frame_diffs": [],
+  "verdict": "identical",
+  "method": "sha256",
+  "identical_frames": 150
+}

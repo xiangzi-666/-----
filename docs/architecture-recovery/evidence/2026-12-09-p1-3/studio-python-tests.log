@@ -1,0 +1,22 @@
+﻿== python tests 2026-12-10T15:33:40.8699631+08:00 ==
+python.exe : test_constants_are_frozen_baseline (test_portrait_geometry.PortraitWindowTest.test_constants_are_frozen_ba
+seline) ... ok
+所在位置 行:1 字符: 273
++ ... -3\studio'; & 'E:/AnimationLab/.venv-contracts/Scripts/python.exe' -m ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (test_constants_...aseline) ... ok:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+test_rejects_non_baseline_source (test_portrait_geometry.PortraitWindowTest.test_rejects_non_baseline_source) ... ok
+test_window_matches_audit_derivation (test_portrait_geometry.PortraitWindowTest.test_window_matches_audit_derivation) .
+.. ok
+test_parse_and_verify_good_output (test_portrait_geometry.ProbeTest.test_parse_and_verify_good_output) ... ok
+test_rejects_missing_video_stream (test_portrait_geometry.ProbeTest.test_rejects_missing_video_stream) ... ok
+test_verify_rejects_wrong_size_fps_or_frames (test_portrait_geometry.ProbeTest.test_verify_rejects_wrong_size_fps_or_fr
+ames) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.000s
+
+OK
+python_exit=0

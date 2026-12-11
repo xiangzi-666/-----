@@ -1,0 +1,30 @@
+{
+  "branch": "integ/arch-plan-hardening-20261209",
+  "base_commit": "1a1c0d21d3ea707eb27689ec2caa1a22652847b5",
+  "base_parent": "155d7ee019123235530c997187d60a53c795b3b6",
+  "base_tree": "52fdc7c41baf3e6f69a7935cf531f7ee6ae6f447",
+  "content_commit": "bf7c229f42ba14f64bea6303bf03fa3fe8f9d540",
+  "content_tree": "446d25122fd0068507b401a9653f9abb71d2c13f",
+  "evidence_commit": "0965c4a4526e1058efed958fd45fb1c4401864f4",
+  "evidence_tree": "3e216fa30245a63eaec4e1626ebf113ecbddd843",
+  "remote_branch_head_at_content_push": "bf7c229f42ba14f64bea6303bf03fa3fe8f9d540",
+  "remote_tree_at_content_push": "446d25122fd0068507b401a9653f9abb71d2c13f",
+  "local_tree_at_content_push": "446d25122fd0068507b401a9653f9abb71d2c13f",
+  "tree_equal": true,
+  "main_commit": "e9e8000ee7e77bb019ffaba46ca1de44c4828a64",
+  "remote_main": "e9e8000ee7e77bb019ffaba46ca1de44c4828a64",
+  "main_unchanged": true,
+  "worktree_clean": true,
+  "remote": "https://github.com/xiangzi-666/-----.git",
+  "push_transport": "direct failed with Recv failure: Connection was reset; retried via local HTTP proxy 127.0.0.1:10808 for this command only, no global git config change",
+  "verification_time": "2026-12-09T20:37:45+08:00",
+  "note": "本文件记录内容提交 bf7c229 的远端核对结果。由于 Git 提交无法包含自身 SHA，本文件所在证据提交仅追加 evidence 目录，不再修改计划或校验器；最终 HEAD 与远端 HEAD 的实时核对结果由交付报告给出，tree 只差本证据目录。",
+  "commands": [
+    "git push -u origin integ/arch-plan-hardening-20261209",
+    "git ls-remote origin refs/heads/integ/arch-plan-hardening-20261209 refs/heads/main",
+    "git fetch origin integ/arch-plan-hardening-20261209",
+    "git rev-parse 'origin/integ/arch-plan-hardening-20261209^{tree}'",
+    "git rev-parse 'HEAD^{tree}'",
+    "git rev-parse origin/main"
+  ]
+}

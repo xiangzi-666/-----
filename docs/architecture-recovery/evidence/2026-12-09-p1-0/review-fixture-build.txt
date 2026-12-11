@@ -1,0 +1,42 @@
+== bad_black (black_gap_1.5s)
+   frames: 240 @ 320x180 / 30.0fps
+  -> /video/encode job 15ef14e189924ab68f9258e3bf2939cf
+    encode-bad_black: queued 0.0% queued
+    encode-bad_black: running 3.0% resolving frames
+    encode-bad_black: running 8.0% encoding frames
+    encode-bad_black: succeeded 100.0% done
+== bad_freeze (freeze_7s)
+   frames: 300 @ 320x180 / 30.0fps
+  -> /video/encode job c0b848350df04105bba2fa6d0d62c3f6
+    encode-bad_freeze: running 1.0% starting
+    encode-bad_freeze: running 3.0% resolving frames
+    encode-bad_freeze: running 8.0% encoding frames
+    encode-bad_freeze: succeeded 100.0% done
+== bad_short (duration_6s_expected_10s)
+   frames: 180 @ 320x180 / 30.0fps
+  -> /video/encode job bd2860269a6c4c45be6d23c14bc52d6e
+    encode-bad_short: running 1.0% starting
+    encode-bad_short: running 3.0% resolving frames
+    encode-bad_short: running 8.0% encoding frames
+    encode-bad_short: succeeded 100.0% done
+== bad_fps (fps_15_expected_30)
+   frames: 90 @ 320x180 / 15.0fps
+  -> /video/encode job a2a1ce7dc7ac49fbbf03391e03f09948
+    encode-bad_fps: queued 0.0% queued
+    encode-bad_fps: running 8.0% encoding frames
+    encode-bad_fps: succeeded 100.0% done
+== bad_resolution (resolution_640x360_expected_320x180)
+   frames: 180 @ 640x360 / 30.0fps
+  -> /video/encode job 7382df5198d0411fbf767013b460bc86
+    encode-bad_resolution: running 1.0% starting
+    encode-bad_resolution: running 3.0% resolving frames
+    encode-bad_resolution: running 8.0% encoding frames
+    encode-bad_resolution: succeeded 100.0% done
+== bad_silent_audio (audio_track_digital_silence)
+   frames: 180 @ 320x180 / 30.0fps
+  -> /video/encode job 005eef9a7c7f4b7fb89144b5ada01ef8
+    encode-bad_silent_audio: queued 0.0% queued
+    encode-bad_silent_audio: running 3.0% resolving frames
+    encode-bad_silent_audio: running 8.0% encoding frames
+    encode-bad_silent_audio: succeeded 100.0% done
+manifest: E:\AnimationLab\review-runtime\out\fixtures\fixtures.json

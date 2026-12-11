@@ -1,0 +1,209 @@
+{
+  "schemaVersion": "state-read-model/1",
+  "model": "v1",
+  "generatedAt": "2026-12-10T05:07:24.164Z",
+  "project": {
+    "id": "2ff1f6b8-8ffb-4b5c-8ad0-a048bccc6703",
+    "name": "集成验收·像素邮差",
+    "brief": "15–30 秒竖屏二维像素短片：一名邮差走到门口，按下门铃按钮，等待片刻后把信递进画面。全片只有一个角色与一个按钮道具，强调等待与交付的情绪。",
+    "archived": false,
+    "activeVersionId": null,
+    "createdAt": "2026-12-08T08:49:52.238Z",
+    "updatedAt": "2026-12-08T08:49:52.238Z"
+  },
+  "state": {
+    "activeVersionId": "ba6628d4-3409-40b3-9c22-65894859d923",
+    "latestVersionId": "ba6628d4-3409-40b3-9c22-65894859d923",
+    "activeVersionSource": "latest_version_fallback",
+    "activeVersionNo": 2,
+    "activeJobId": "55b059ca-1329-4bb1-b988-a1bbb4d7cc53",
+    "activeJobIds": [
+      "55b059ca-1329-4bb1-b988-a1bbb4d7cc53"
+    ],
+    "historyVersionCount": 0,
+    "historyJobCount": 0,
+    "historyAlerts": [],
+    "releasableArtifacts": [
+      {
+        "projectId": "2ff1f6b8-8ffb-4b5c-8ad0-a048bccc6703",
+        "versionId": "ba6628d4-3409-40b3-9c22-65894859d923",
+        "jobId": "55b059ca-1329-4bb1-b988-a1bbb4d7cc53",
+        "path": "video/videos/55b059ca-1329-4bb1-b988-a1bbb4d7cc53.mp4",
+        "bytes": 743814,
+        "sha256": "b44a991d49c5a082a919bacca71006709a5c794b431e4cce4b1e634900752bda",
+        "reviewTaskId": "9215d38c-74d5-42b4-887b-f87a977d0882",
+        "reviewedAt": "2026-12-08T09:08:36.408Z"
+      }
+    ],
+    "status": "approved_release",
+    "alerts": [],
+    "nextAction": "release"
+  },
+  "scripts": [
+    {
+      "scriptVersionId": "155af4fe-27a5-4c7c-a6a6-158221a84187",
+      "projectId": "2ff1f6b8-8ffb-4b5c-8ad0-a048bccc6703",
+      "versionNo": 1,
+      "title": "第一版·门铃",
+      "status": "draft",
+      "parentId": null,
+      "lineCount": 3,
+      "createdAt": "2026-12-08T08:49:52.266Z"
+    }
+  ],
+  "versions": [
+    {
+      "planId": "aa79fab5-8dea-48fb-8f66-0a3647b62179",
+      "versionId": "aa79fab5-8dea-48fb-8f66-0a3647b62179",
+      "projectId": "2ff1f6b8-8ffb-4b5c-8ad0-a048bccc6703",
+      "versionNo": 1,
+      "label": "v1",
+      "status": "plan_review",
+      "parentId": null,
+      "scriptVersionId": "155af4fe-27a5-4c7c-a6a6-158221a84187",
+      "directorTaskId": "task-mxegktxj-a0a437",
+      "dslSha256": "80f90f14b8fe1ce878a01fa31144825d1b62a074960ae707405c18efa0a37e44",
+      "createdAt": "2026-12-08T08:53:52.345Z",
+      "updatedAt": "2026-12-08T08:53:52.345Z",
+      "active": false,
+      "jobs": [],
+      "jobCount": 0,
+      "releasableCount": 0
+    },
+    {
+      "planId": "ba6628d4-3409-40b3-9c22-65894859d923",
+      "versionId": "ba6628d4-3409-40b3-9c22-65894859d923",
+      "projectId": "2ff1f6b8-8ffb-4b5c-8ad0-a048bccc6703",
+      "versionNo": 2,
+      "label": "v2",
+      "status": "approved_release",
+      "parentId": null,
+      "scriptVersionId": "155af4fe-27a5-4c7c-a6a6-158221a84187",
+      "directorTaskId": "task-mxegq826-86aeaf",
+      "dslSha256": "81ccd60bddb999951a2b7244a8c314fd8e88227706f71f8c412ca51388c7d141",
+      "createdAt": "2026-12-08T08:59:32.407Z",
+      "updatedAt": "2026-12-08T09:01:51.349Z",
+      "active": true,
+      "jobs": [
+        "55b059ca-1329-4bb1-b988-a1bbb4d7cc53"
+      ],
+      "jobCount": 1,
+      "releasableCount": 1
+    }
+  ],
+  "jobs": [
+    {
+      "jobId": "55b059ca-1329-4bb1-b988-a1bbb4d7cc53",
+      "versionId": "ba6628d4-3409-40b3-9c22-65894859d923",
+      "status": "succeeded",
+      "businessStatus": "approved",
+      "failureKind": null,
+      "review": {
+        "techStatus": "pass",
+        "artStatus": "blocked",
+        "humanStatus": "approved",
+        "overall": "approved",
+        "releaseEligible": true,
+        "humanAuthority": "ops.w5.confirm",
+        "humanEvidence": {
+          "taskId": "9215d38c-74d5-42b4-887b-f87a977d0882",
+          "bound": true,
+          "artifact": {
+            "path": "video/videos/55b059ca-1329-4bb1-b988-a1bbb4d7cc53.mp4",
+            "bytes": 743814,
+            "mtime": "2026-12-08T09:07:29.5Z",
+            "sha256": "b44a991d49c5a082a919bacca71006709a5c794b431e4cce4b1e634900752bda",
+            "capturedAt": "2026-12-08T09:07:29.5Z",
+            "batch": null
+          },
+          "decidedAt": "2026-12-08T09:08:36.408Z"
+        }
+      },
+      "final": {
+        "kind": "final_video",
+        "name": "final.mp4",
+        "group": "production",
+        "path": "video/videos/55b059ca-1329-4bb1-b988-a1bbb4d7cc53.mp4",
+        "exists": true,
+        "bytes": 743814,
+        "mtime": "2026-12-08T09:07:29.5Z",
+        "sha256": "b44a991d49c5a082a919bacca71006709a5c794b431e4cce4b1e634900752bda"
+      },
+      "created": "2026-12-08T09:03:45.537Z"
+    }
+  ],
+  "releasableArtifacts": [
+    {
+      "projectId": "2ff1f6b8-8ffb-4b5c-8ad0-a048bccc6703",
+      "versionId": "ba6628d4-3409-40b3-9c22-65894859d923",
+      "jobId": "55b059ca-1329-4bb1-b988-a1bbb4d7cc53",
+      "path": "video/videos/55b059ca-1329-4bb1-b988-a1bbb4d7cc53.mp4",
+      "bytes": 743814,
+      "sha256": "b44a991d49c5a082a919bacca71006709a5c794b431e4cce4b1e634900752bda",
+      "reviewTaskId": "9215d38c-74d5-42b4-887b-f87a977d0882",
+      "reviewedAt": "2026-12-08T09:08:36.408Z"
+    }
+  ],
+  "directorTasks": [
+    {
+      "taskId": "task-mxegktxj-a0a437",
+      "status": "not_checked",
+      "state": null,
+      "planId": "aa79fab5-8dea-48fb-8f66-0a3647b62179",
+      "failure": null,
+      "targetShotId": null
+    },
+    {
+      "taskId": "task-mxegq826-86aeaf",
+      "status": "not_checked",
+      "state": null,
+      "planId": "ba6628d4-3409-40b3-9c22-65894859d923",
+      "failure": null,
+      "targetShotId": null
+    }
+  ],
+  "ops": {
+    "available": true,
+    "strongCount": 0,
+    "weakCount": 3
+  },
+  "conflicts": [
+    {
+      "code": "JOB_STAGE_ATTEMPT_MISSING",
+      "severity": "info",
+      "message": "历史阶段没有 attempt，无法区分重复执行",
+      "refs": {
+        "job": "55b059ca-1329-4bb1-b988-a1bbb4d7cc53",
+        "stages": 7
+      }
+    },
+    {
+      "code": "PLAN_PRODUCTION_ID_NOT_JOB",
+      "severity": "warn",
+      "message": "plan.productionId 不是 studio jobId（历史字段混用），不得作为任务关联",
+      "refs": {
+        "planId": "aa79fab5-8dea-48fb-8f66-0a3647b62179",
+        "productionId": "2ff1f6b8-8ffb-4b5c-8ad0-a048bccc6703"
+      }
+    },
+    {
+      "code": "PLAN_PRODUCTION_ID_NOT_JOB",
+      "severity": "warn",
+      "message": "plan.productionId 不是 studio jobId（历史字段混用），不得作为任务关联",
+      "refs": {
+        "planId": "ba6628d4-3409-40b3-9c22-65894859d923",
+        "productionId": "2ff1f6b8-8ffb-4b5c-8ad0-a048bccc6703"
+      }
+    },
+    {
+      "code": "PLAN_VERSION_PARENT_GAP",
+      "severity": "warn",
+      "message": "同一项目存在多个版本，但该版本没有父版本，版本树无法闭合",
+      "refs": {
+        "planId": "ba6628d4-3409-40b3-9c22-65894859d923",
+        "versionNo": 2,
+        "siblings": 2
+      }
+    }
+  ]
+}

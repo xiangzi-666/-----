@@ -1,0 +1,17 @@
+List user favorites
+
+Usage:
+  douyin-open-cli user favorites [flags]
+
+Flags:
+      --count int       count (default 20)
+      --data string     Complete OpenAPI parameters (JSON, @FILE or -)
+      --debug           Print redacted curl request
+      --debug-unsafe    Print curl including credentials
+      --dry-run         Preview without sending
+      --extra string    extra
+  -h, --help            help for favorites
+      --max-time int    Exclusive upper timestamp (defaults to now)
+      --min-time int    Inclusive lower timestamp
+      --output string   Output format (json) (default "json")
+      --yes             Confirm write operation

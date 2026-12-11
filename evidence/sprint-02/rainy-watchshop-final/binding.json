@@ -1,0 +1,129 @@
+{
+  "schema": "plan-binding/1",
+  "scene_map": {
+    "SC1": {
+      "scene_ref": "scene/room_warm@1"
+    }
+  },
+  "character_map": {
+    "学徒": {
+      "instance_id": "apprentice",
+      "asset_ref": "character/pilot_scout@1",
+      "position": {
+        "x": 91,
+        "y": 139
+      },
+      "facing": "right",
+      "action": "idle"
+    }
+  },
+  "prop_map": {
+    "铜旋钮": {
+      "instance_id": "knob",
+      "asset_ref": "prop/button_l@1",
+      "position": {
+        "x": 182,
+        "y": 139
+      },
+      "facing": "right",
+      "state": "idle"
+    }
+  },
+  "camera_map": {
+    "S01": [
+      {
+        "id": "S01-cam",
+        "start": 0,
+        "duration": 143,
+        "action": "fixed",
+        "position": {
+          "x": 160,
+          "y": 90
+        },
+        "zoom": 1
+      }
+    ],
+    "S02": [
+      {
+        "id": "S02-cam",
+        "start": 0,
+        "duration": 93,
+        "action": "fixed",
+        "position": {
+          "x": 160,
+          "y": 90
+        },
+        "zoom": 1
+      }
+    ],
+    "S03": [
+      {
+        "id": "S03-cam",
+        "start": 0,
+        "duration": 94,
+        "action": "close_up",
+        "position": {
+          "x": 182,
+          "y": 119
+        },
+        "zoom": 2
+      }
+    ]
+  },
+  "event_map": {
+    "S01": [
+      {
+        "id": "S01-move-apprentice",
+        "type": "move",
+        "subject": "apprentice",
+        "start_frame": 0,
+        "duration_frames": 80,
+        "to": {
+          "x": 171,
+          "y": 139
+        },
+        "facing": "right"
+      }
+    ],
+    "S02": [
+      {
+        "id": "S02-interact-knob",
+        "type": "interact",
+        "subject": "apprentice",
+        "start_frame": 8,
+        "duration_frames": 26,
+        "target": "knob",
+        "point": "press",
+        "kind": "press",
+        "pose": "press_stand"
+      },
+      {
+        "id": "S02-state-knob",
+        "type": "set_state",
+        "subject": "knob",
+        "start_frame": 16,
+        "duration_frames": 0,
+        "state": {
+          "state": "pressed"
+        }
+      },
+      {
+        "id": "S02-recover-apprentice",
+        "type": "set_state",
+        "subject": "apprentice",
+        "start_frame": 36,
+        "duration_frames": 0,
+        "state": {
+          "action": "idle"
+        }
+      }
+    ],
+    "S03": []
+  },
+  "transition_map": {
+    "S01": "cut",
+    "S02": "cut",
+    "S03": "cut"
+  },
+  "unbound": []
+}

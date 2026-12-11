@@ -1,0 +1,139 @@
+{
+  "startedAt": "2026-12-09T18:53:34.549Z",
+  "work": "E:/t1-2-e2e",
+  "runtime": "E:\\t1-2-e2e\\runtime",
+  "steps": [
+    {
+      "name": "读模型元数据与权威表可读取",
+      "detail": {
+        "schema": "state-read-model/1",
+        "entities": 10
+      },
+      "status": "PASS",
+      "at": "2026-12-09T18:53:34.885Z"
+    },
+    {
+      "name": "建立两个独立项目与剧本",
+      "detail": {
+        "projectA": "884758dd-b892-4769-aecf-5eea80aa8ee6",
+        "projectB": "c9cdfb35-b853-4840-857e-109a2337fc77"
+      },
+      "status": "PASS",
+      "at": "2026-12-09T18:53:34.932Z"
+    },
+    {
+      "name": "同一导演任务重复建方案 = 复用，不重复写；不同 DSL = 409",
+      "detail": {
+        "planA": "112315f4-6c99-44f8-a787-fa817e288b79",
+        "duplicate": true
+      },
+      "status": "PASS",
+      "at": "2026-12-09T18:53:34.966Z"
+    },
+    {
+      "name": "方案状态机：submitted/draft → approved 合法，approved → draft 拒绝",
+      "detail": {
+        "planB": "ac30f670-5eab-4db7-8e0b-a554ce9207e3",
+        "illegalStatus": 409
+      },
+      "status": "PASS",
+      "at": "2026-12-09T18:53:35.009Z"
+    },
+    {
+      "name": "并发写入同一方案：一个成功、一个 STATE_CONFLICT，旧 rev 不覆盖新状态",
+      "detail": {
+        "planC": "bf16c633-0831-4d0c-bcfa-a6f402190e92",
+        "winnerStatus": "approved",
+        "conflictRev": 1
+      },
+      "status": "PASS",
+      "at": "2026-12-09T18:53:35.033Z"
+    },
+    {
+      "name": "任务幂等与项目隔离：同项目复用、跨项目不串、显式同 ID 409",
+      "detail": {
+        "jobA": "12f9650c-f3d9-a05d-053e-e9386af0904b",
+        "jobB": "3d68f234-e812-d5ff-264f-1140eaaa2a00",
+        "cross": 409
+      },
+      "status": "PASS",
+      "at": "2026-12-09T18:53:35.181Z"
+    },
+    {
+      "name": "真实接口完成 A 项目全阶段：技术通过、人工待审、成片存在",
+      "detail": {
+        "state": "needs_review",
+        "shots": 2
+      },
+      "status": "PASS",
+      "at": "2026-12-09T18:53:35.897Z"
+    },
+    {
+      "name": "版本/项目/审片队列均从统一读模型可见",
+      "detail": {
+        "project": "needs_review",
+        "version": "needs_review",
+        "queue": 1
+      },
+      "status": "PASS",
+      "at": "2026-12-09T18:53:35.948Z"
+    },
+    {
+      "name": "同一阶段重复回调 = reused，不重复写、attempt 不增加",
+      "detail": {
+        "qualityAttempt": 1
+      },
+      "status": "PASS",
+      "at": "2026-12-09T18:53:35.992Z"
+    },
+    {
+      "name": "失败重试：旧失败记录保留，compile attempt=2，statusHistory + 事件双历史",
+      "detail": {
+        "retryCount": 1,
+        "compileAttempt": 2
+      },
+      "status": "PASS",
+      "at": "2026-12-09T18:53:36.983Z"
+    },
+    {
+      "name": "取消任务后，运行中的阶段回调被丢弃；不产生 succeeded 记录",
+      "detail": {
+        "state": "cancelled",
+        "lateStatus": 409
+      },
+      "status": "PASS",
+      "at": "2026-12-09T18:53:37.201Z"
+    },
+    {
+      "name": "一致性报告：项目/任务计数正确，无重复方案写入",
+      "detail": {
+        "projects": 2,
+        "scripts": 2,
+        "plans": 3,
+        "jobs": 5,
+        "conflicts": 2
+      },
+      "status": "PASS",
+      "at": "2026-12-09T18:53:37.223Z"
+    },
+    {
+      "name": "服务重启：queued 任务标记 interrupted，旧接口仍可读",
+      "detail": {
+        "state": "interrupted"
+      },
+      "status": "PASS",
+      "at": "2026-12-09T18:53:37.646Z"
+    },
+    {
+      "name": "STUDIO_STATE_MODEL=legacy：状态接口 503，原 /api/jobs 正常",
+      "detail": {
+        "legacyStatus": 503
+      },
+      "status": "PASS",
+      "at": "2026-12-09T18:53:38.044Z"
+    }
+  ],
+  "data": {},
+  "finishedAt": "2026-12-09T18:53:38.044Z",
+  "ok": true
+}

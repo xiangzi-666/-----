@@ -1,0 +1,57 @@
+{
+  "schema": "stack-versions/1",
+  "generated_at": "2026-12-09T21:25:00+08:00",
+  "description": "版本锁定唯一数据源。doctor 必须核对实际运行值，不把 JSON 中的声明当作验证结果。",
+  "host_node": {
+    "version": "24.16.0",
+    "path": "C:/Program Files/nodejs/node.exe",
+    "path_windows": "C:\\Program Files\\nodejs\\node.exe",
+    "verified_live": true,
+    "source": "实测：C:/Program Files/nodejs/node.exe --version -> v24.16.0"
+  },
+  "container_node": {
+    "version": "26.13.0",
+    "containers": ["douyin-studio-studio-1", "n8n"],
+    "verified_live": true,
+    "source": "实测：docker exec <container> node --version -> v26.13.0（studio 与 n8n 一致），证据 docs/architecture-recovery/evidence/2026-12-09-p1-1/versions-live.json"
+  },
+  "n8n": {
+    "version": "3.4.4",
+    "container": "n8n",
+    "image": "docker.n8n.io/n8nio/n8n@sha256:239af82b5092901ccf086942e1312a535faf6e329053ba653dad310eba119d19",
+    "expected_digest": "sha256:239af82b5092901ccf086942e1312a535faf6e329053ba653dad310eba119d19",
+    "verified_live": true,
+    "source": "实测：容器内 n8n --version -> 3.4.4；docker image inspect 摘要与运行容器 ImageID 一致，证据 docs/architecture-recovery/evidence/2026-12-09-p1-1/versions-live.json"
+  },
+  "python": {
+    "version": "3.13.16",
+    "path": "E:/AnimationLab/.venv-contracts/Scripts/python.exe",
+    "verified_live": true,
+    "source": "实测：E:/AnimationLab/.venv-contracts/Scripts/python.exe --version -> Python 3.13.16"
+  },
+  "expected_runtime": {
+    "runtime_root": "E:/抖音流水线",
+    "runtime_dir": "E:/抖音流水线/.studio-runtime",
+    "review_runner": "E:/抖音流水线/.studio-runtime",
+    "forbidden_runtime_prefixes": ["C:/Users/10839/Doubao/chats/", "E:/验收_2026-12-09/runtime"]
+  },
+  "expected_mounts": {
+    "douyin-studio-studio-1": {
+      "/app": "E:/抖音流水线/studio",
+      "/runtime": "E:/抖音流水线/.studio-runtime",
+      "/project": "E:/抖音流水线",
+      "/assets": "E:/AnimationLab/assets"
+    },
+    "douyin-studio-studio-video-1": {
+      "/data": "E:/抖音流水线/.studio-runtime/video"
+    }
+  },
+  "injection_env": [
+    "T1_INJECT_HOST_NODE_VERSION",
+    "T1_INJECT_CONTAINER_NODE_VERSION",
+    "T1_INJECT_N8N_VERSION",
+    "T1_INJECT_N8N_DIGEST",
+    "T1_INJECT_PYTHON_VERSION",
+    "T1_INJECT_WORKFLOW_COUNT"
+  ]
+}

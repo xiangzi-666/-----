@@ -1,0 +1,462 @@
+{
+  "schemaVersion": "state-read-model/1",
+  "model": "v1",
+  "generatedAt": "2026-12-10T05:07:16.988Z",
+  "count": 14,
+  "byProject": {
+    "unlinked": 9,
+    "1f6bddf4-0973-46e1-863e-6e7c1115f12c": 2,
+    "6d340799-12f4-4b1e-877f-a623cac44b38": 1,
+    "4c73b9da-fd4f-4262-9aab-e2bab301395e": 2
+  },
+  "items": [
+    {
+      "jobId": "0dbf74cf-32b8-47ca-a838-f31d4b7cd645",
+      "projectId": null,
+      "projectName": null,
+      "versionId": null,
+      "versionLabel": null,
+      "businessStatus": "needs_review",
+      "techStatus": "pass",
+      "artStatus": "blocked",
+      "humanStatus": "pending",
+      "humanAuthority": "none",
+      "releaseEligible": false,
+      "releaseBlockers": [
+        "REVIEW_RELEASE_HUMAN_NOT_APPROVED",
+        "REVIEW_RELEASE_HUMAN_AUTHORITY_NOT_OPS",
+        "REVIEW_RELEASE_HUMAN_UNBOUND"
+      ],
+      "humanEvidence": null,
+      "opsTasks": [],
+      "final": {
+        "kind": "final_video",
+        "name": "final.mp4",
+        "group": "production",
+        "path": "video/videos/0dbf74cf-32b8-47ca-a838-f31d4b7cd645.mp4",
+        "exists": true,
+        "bytes": 64808,
+        "mtime": "2026-12-07T19:20:23.539Z",
+        "sha256": "06fe3e8de13432724834d5dc50b24159d3a6cb2cfa1f7d9f811f1f9b1fda2d18"
+      },
+      "createdAt": "2026-12-07T19:15:56.113Z",
+      "nextAction": "open_review"
+    },
+    {
+      "jobId": "b065085a-b095-447a-ba50-8f0af955a386",
+      "projectId": null,
+      "projectName": null,
+      "versionId": null,
+      "versionLabel": null,
+      "businessStatus": "needs_review",
+      "techStatus": "pass",
+      "artStatus": "blocked",
+      "humanStatus": "pending",
+      "humanAuthority": "none",
+      "releaseEligible": false,
+      "releaseBlockers": [
+        "REVIEW_RELEASE_HUMAN_NOT_APPROVED",
+        "REVIEW_RELEASE_HUMAN_AUTHORITY_NOT_OPS",
+        "REVIEW_RELEASE_HUMAN_UNBOUND"
+      ],
+      "humanEvidence": null,
+      "opsTasks": [],
+      "final": {
+        "kind": "final_video",
+        "name": "final.mp4",
+        "group": "production",
+        "path": "video/videos/b065085a-b095-447a-ba50-8f0af955a386.mp4",
+        "exists": true,
+        "bytes": 876944,
+        "mtime": "2026-12-07T19:40:25.13Z",
+        "sha256": "05604b53a8c54aa9539a4809398dd2ac52cf0d5514b5a7223a1ec686732c71f3"
+      },
+      "createdAt": "2026-12-07T19:39:41.955Z",
+      "nextAction": "open_review"
+    },
+    {
+      "jobId": "72d1f3be-2e7f-48dd-962c-4068fb22cbfc",
+      "projectId": null,
+      "projectName": null,
+      "versionId": null,
+      "versionLabel": null,
+      "businessStatus": "needs_review",
+      "techStatus": "pass",
+      "artStatus": "blocked",
+      "humanStatus": "pending",
+      "humanAuthority": "none",
+      "releaseEligible": false,
+      "releaseBlockers": [
+        "REVIEW_RELEASE_HUMAN_NOT_APPROVED",
+        "REVIEW_RELEASE_HUMAN_AUTHORITY_NOT_OPS",
+        "REVIEW_RELEASE_HUMAN_UNBOUND"
+      ],
+      "humanEvidence": null,
+      "opsTasks": [],
+      "final": {
+        "kind": "final_video",
+        "name": "final.mp4",
+        "group": "production",
+        "path": "video/videos/72d1f3be-2e7f-48dd-962c-4068fb22cbfc.mp4",
+        "exists": true,
+        "bytes": 64808,
+        "mtime": "2026-12-07T19:48:16.352Z",
+        "sha256": "06fe3e8de13432724834d5dc50b24159d3a6cb2cfa1f7d9f811f1f9b1fda2d18"
+      },
+      "createdAt": "2026-12-07T19:47:43.591Z",
+      "nextAction": "open_review"
+    },
+    {
+      "jobId": "c460eb87-b361-4706-9f70-33a147fab974",
+      "projectId": null,
+      "projectName": null,
+      "versionId": null,
+      "versionLabel": null,
+      "businessStatus": "needs_review",
+      "techStatus": "pass",
+      "artStatus": "blocked",
+      "humanStatus": "pending",
+      "humanAuthority": "none",
+      "releaseEligible": false,
+      "releaseBlockers": [
+        "REVIEW_RELEASE_HUMAN_NOT_APPROVED",
+        "REVIEW_RELEASE_HUMAN_AUTHORITY_NOT_OPS",
+        "REVIEW_RELEASE_HUMAN_UNBOUND"
+      ],
+      "humanEvidence": null,
+      "opsTasks": [],
+      "final": {
+        "kind": "final_video",
+        "name": "final.mp4",
+        "group": "production",
+        "path": "video/videos/c460eb87-b361-4706-9f70-33a147fab974.mp4",
+        "exists": true,
+        "bytes": 64808,
+        "mtime": "2026-12-07T19:57:14.267Z",
+        "sha256": "06fe3e8de13432724834d5dc50b24159d3a6cb2cfa1f7d9f811f1f9b1fda2d18"
+      },
+      "createdAt": "2026-12-07T19:55:27.752Z",
+      "nextAction": "open_review"
+    },
+    {
+      "jobId": "b106bb05-5ae3-45e0-8aa1-9b22b7531fc9",
+      "projectId": null,
+      "projectName": null,
+      "versionId": null,
+      "versionLabel": null,
+      "businessStatus": "needs_review",
+      "techStatus": "pass",
+      "artStatus": "blocked",
+      "humanStatus": "pending",
+      "humanAuthority": "none",
+      "releaseEligible": false,
+      "releaseBlockers": [
+        "REVIEW_RELEASE_HUMAN_NOT_APPROVED",
+        "REVIEW_RELEASE_HUMAN_AUTHORITY_NOT_OPS",
+        "REVIEW_RELEASE_HUMAN_UNBOUND"
+      ],
+      "humanEvidence": null,
+      "opsTasks": [],
+      "final": {
+        "kind": "final_video",
+        "name": "final.mp4",
+        "group": "production",
+        "path": "video/videos/b106bb05-5ae3-45e0-8aa1-9b22b7531fc9.mp4",
+        "exists": true,
+        "bytes": 100947,
+        "mtime": "2026-12-08T02:27:59.336Z",
+        "sha256": "b468a90b0a9e12ba9858ddd21c8f6e2fcdb4d5d8d802db06f3ded4955522d32d"
+      },
+      "createdAt": "2026-12-08T02:27:53.129Z",
+      "nextAction": "open_review"
+    },
+    {
+      "jobId": "46e3c655-fcb1-4b6a-b6c3-02cbbc39746b",
+      "projectId": null,
+      "projectName": null,
+      "versionId": null,
+      "versionLabel": null,
+      "businessStatus": "needs_review",
+      "techStatus": "pass",
+      "artStatus": "blocked",
+      "humanStatus": "pending",
+      "humanAuthority": "none",
+      "releaseEligible": false,
+      "releaseBlockers": [
+        "REVIEW_RELEASE_HUMAN_NOT_APPROVED",
+        "REVIEW_RELEASE_HUMAN_AUTHORITY_NOT_OPS",
+        "REVIEW_RELEASE_HUMAN_UNBOUND"
+      ],
+      "humanEvidence": null,
+      "opsTasks": [],
+      "final": {
+        "kind": "final_video",
+        "name": "final.mp4",
+        "group": "production",
+        "path": "video/videos/46e3c655-fcb1-4b6a-b6c3-02cbbc39746b.mp4",
+        "exists": true,
+        "bytes": 100980,
+        "mtime": "2026-12-08T02:28:05.699Z",
+        "sha256": "0d4efc5575010e3b9d6d491de0822dc897df240dabdb1022265dd2afc7d0e50f"
+      },
+      "createdAt": "2026-12-08T02:28:01.279Z",
+      "nextAction": "open_review"
+    },
+    {
+      "jobId": "7c0273c0-2471-4319-b9c1-eb719177ccd7",
+      "projectId": null,
+      "projectName": null,
+      "versionId": null,
+      "versionLabel": null,
+      "businessStatus": "needs_review",
+      "techStatus": "pass",
+      "artStatus": "blocked",
+      "humanStatus": "pending",
+      "humanAuthority": "none",
+      "releaseEligible": false,
+      "releaseBlockers": [
+        "REVIEW_RELEASE_HUMAN_NOT_APPROVED",
+        "REVIEW_RELEASE_HUMAN_AUTHORITY_NOT_OPS",
+        "REVIEW_RELEASE_HUMAN_UNBOUND"
+      ],
+      "humanEvidence": null,
+      "opsTasks": [],
+      "final": {
+        "kind": "final_video",
+        "name": "final.mp4",
+        "group": "production",
+        "path": "video/videos/7c0273c0-2471-4319-b9c1-eb719177ccd7.mp4",
+        "exists": true,
+        "bytes": 940457,
+        "mtime": "2026-12-08T02:28:29.693Z",
+        "sha256": "b7554f9bf8ca3efb22eee1ca6db3b1c4c814168161f6cf0b924ab5de2d104957"
+      },
+      "createdAt": "2026-12-08T02:28:09.396Z",
+      "nextAction": "open_review"
+    },
+    {
+      "jobId": "75c06478-288f-4f44-ac72-0cfb6b96f801",
+      "projectId": null,
+      "projectName": null,
+      "versionId": null,
+      "versionLabel": null,
+      "businessStatus": "needs_review",
+      "techStatus": "pass",
+      "artStatus": "blocked",
+      "humanStatus": "pending",
+      "humanAuthority": "none",
+      "releaseEligible": false,
+      "releaseBlockers": [
+        "REVIEW_RELEASE_HUMAN_NOT_APPROVED",
+        "REVIEW_RELEASE_HUMAN_AUTHORITY_NOT_OPS",
+        "REVIEW_RELEASE_HUMAN_UNBOUND"
+      ],
+      "humanEvidence": null,
+      "opsTasks": [],
+      "final": {
+        "kind": "final_video",
+        "name": "final.mp4",
+        "group": "production",
+        "path": "video/videos/75c06478-288f-4f44-ac72-0cfb6b96f801.mp4",
+        "exists": true,
+        "bytes": 103598,
+        "mtime": "2026-12-08T02:30:20.256Z",
+        "sha256": "9ba091a376952d7edd3f2407d9ba0538184cd68feb527dccc6aad666089c3d52"
+      },
+      "createdAt": "2026-12-08T02:30:13.308Z",
+      "nextAction": "open_review"
+    },
+    {
+      "jobId": "7ba9b664-b4ab-42ad-bd15-1f142afd93b8",
+      "projectId": "1f6bddf4-0973-46e1-863e-6e7c1115f12c",
+      "projectName": "QA_Independent_20261208",
+      "versionId": null,
+      "versionLabel": null,
+      "businessStatus": "needs_review",
+      "techStatus": "pass",
+      "artStatus": "blocked",
+      "humanStatus": "pending",
+      "humanAuthority": "none",
+      "releaseEligible": false,
+      "releaseBlockers": [
+        "REVIEW_RELEASE_HUMAN_NOT_APPROVED",
+        "REVIEW_RELEASE_HUMAN_AUTHORITY_NOT_OPS",
+        "REVIEW_RELEASE_HUMAN_UNBOUND"
+      ],
+      "humanEvidence": null,
+      "opsTasks": [],
+      "final": {
+        "kind": "final_video",
+        "name": "final.mp4",
+        "group": "production",
+        "path": "video/videos/7ba9b664-b4ab-42ad-bd15-1f142afd93b8.mp4",
+        "exists": true,
+        "bytes": 148125,
+        "mtime": "2026-12-08T05:39:02.668Z",
+        "sha256": "37598d86838e8ec8c87d49f3cb59602727c4c90f9ae39248bb3f07a9156f7761"
+      },
+      "createdAt": "2026-12-08T05:38:26.26Z",
+      "nextAction": "open_review"
+    },
+    {
+      "jobId": "03d7615a-ed11-4330-b302-5ed770e2e6ed",
+      "projectId": "1f6bddf4-0973-46e1-863e-6e7c1115f12c",
+      "projectName": "QA_Independent_20261208",
+      "versionId": null,
+      "versionLabel": null,
+      "businessStatus": "needs_review",
+      "techStatus": "pass",
+      "artStatus": "blocked",
+      "humanStatus": "pending",
+      "humanAuthority": "none",
+      "releaseEligible": false,
+      "releaseBlockers": [
+        "REVIEW_RELEASE_HUMAN_NOT_APPROVED",
+        "REVIEW_RELEASE_HUMAN_AUTHORITY_NOT_OPS",
+        "REVIEW_RELEASE_HUMAN_UNBOUND"
+      ],
+      "humanEvidence": null,
+      "opsTasks": [],
+      "final": {
+        "kind": "final_video",
+        "name": "final.mp4",
+        "group": "production",
+        "path": "video/videos/03d7615a-ed11-4330-b302-5ed770e2e6ed.mp4",
+        "exists": true,
+        "bytes": 166249,
+        "mtime": "2026-12-08T05:41:22.691Z",
+        "sha256": "865525c80ea161f73ac3ded3d45801ca54cd096b44f2399b938fd41ce72289c9"
+      },
+      "createdAt": "2026-12-08T05:41:12.027Z",
+      "nextAction": "open_review"
+    },
+    {
+      "jobId": "ea607f3a-0709-4dc6-b0f5-ea77361d7cfc",
+      "projectId": "6d340799-12f4-4b1e-877f-a623cac44b38",
+      "projectName": "[AI-3 联测] W0 人工素材选题",
+      "versionId": "25bfd12b-352d-4b40-ae7b-bc64ceceefba",
+      "versionLabel": "v1",
+      "businessStatus": "needs_review",
+      "techStatus": "pass",
+      "artStatus": "blocked",
+      "humanStatus": "pending",
+      "humanAuthority": "none",
+      "releaseEligible": false,
+      "releaseBlockers": [
+        "REVIEW_RELEASE_HUMAN_NOT_APPROVED",
+        "REVIEW_RELEASE_HUMAN_AUTHORITY_NOT_OPS",
+        "REVIEW_RELEASE_HUMAN_UNBOUND"
+      ],
+      "humanEvidence": null,
+      "opsTasks": [],
+      "final": {
+        "kind": "final_video",
+        "name": "final.mp4",
+        "group": "production",
+        "path": "video/videos/ea607f3a-0709-4dc6-b0f5-ea77361d7cfc.mp4",
+        "exists": true,
+        "bytes": 191078,
+        "mtime": "2026-12-08T05:53:59.462Z",
+        "sha256": "44e4c067098f7d879bb58167c3067b62592bc344c25b564ed827ccf8dc2cc89f"
+      },
+      "createdAt": "2026-12-08T05:52:01.813Z",
+      "nextAction": "open_review"
+    },
+    {
+      "jobId": "e902af04-7e44-40d2-98fa-50c5975fe269",
+      "projectId": "4c73b9da-fd4f-4262-9aab-e2bab301395e",
+      "projectName": "QA_独立验收_20261208_端到端",
+      "versionId": "41edf344-5a26-470d-a181-0784a705ef6c",
+      "versionLabel": "v2",
+      "businessStatus": "needs_review",
+      "techStatus": "pass",
+      "artStatus": "blocked",
+      "humanStatus": "pending",
+      "humanAuthority": "none",
+      "releaseEligible": false,
+      "releaseBlockers": [
+        "REVIEW_RELEASE_HUMAN_NOT_APPROVED",
+        "REVIEW_RELEASE_HUMAN_AUTHORITY_NOT_OPS",
+        "REVIEW_RELEASE_HUMAN_UNBOUND"
+      ],
+      "humanEvidence": null,
+      "opsTasks": [],
+      "final": {
+        "kind": "final_video",
+        "name": "final.mp4",
+        "group": "production",
+        "path": "video/videos/e902af04-7e44-40d2-98fa-50c5975fe269.mp4",
+        "exists": true,
+        "bytes": 490763,
+        "mtime": "2026-12-08T08:45:42.369Z",
+        "sha256": "7d1f87fbd083f56641625ee276f7eaf119c2ebbc87d91c324a9e4912bd7720e7"
+      },
+      "createdAt": "2026-12-08T08:44:50.965Z",
+      "nextAction": "open_review"
+    },
+    {
+      "jobId": "71aed8b2-5669-498e-9aeb-80af68af49e6",
+      "projectId": "4c73b9da-fd4f-4262-9aab-e2bab301395e",
+      "projectName": "QA_独立验收_20261208_端到端",
+      "versionId": "41edf344-5a26-470d-a181-0784a705ef6c",
+      "versionLabel": "v2",
+      "businessStatus": "needs_review",
+      "techStatus": "pass",
+      "artStatus": "blocked",
+      "humanStatus": "pending",
+      "humanAuthority": "none",
+      "releaseEligible": false,
+      "releaseBlockers": [
+        "REVIEW_RELEASE_HUMAN_NOT_APPROVED",
+        "REVIEW_RELEASE_HUMAN_AUTHORITY_NOT_OPS",
+        "REVIEW_RELEASE_HUMAN_UNBOUND"
+      ],
+      "humanEvidence": null,
+      "opsTasks": [],
+      "final": {
+        "kind": "final_video",
+        "name": "final.mp4",
+        "group": "production",
+        "path": "video/videos/71aed8b2-5669-498e-9aeb-80af68af49e6.mp4",
+        "exists": true,
+        "bytes": 612977,
+        "mtime": "2026-12-08T08:57:01.318Z",
+        "sha256": "5433956ab04f8317369878bb1d655c91d04fd396d20e6ac6d6d9e11d06d62fde"
+      },
+      "createdAt": "2026-12-08T08:46:45.869Z",
+      "nextAction": "open_review"
+    },
+    {
+      "jobId": "b376588a-ac54-af79-9486-76147ad2f43c",
+      "projectId": null,
+      "projectName": null,
+      "versionId": null,
+      "versionLabel": null,
+      "businessStatus": "needs_review",
+      "techStatus": "pass",
+      "artStatus": "blocked",
+      "humanStatus": "pending",
+      "humanAuthority": "none",
+      "releaseEligible": false,
+      "releaseBlockers": [
+        "REVIEW_RELEASE_HUMAN_NOT_APPROVED",
+        "REVIEW_RELEASE_HUMAN_AUTHORITY_NOT_OPS",
+        "REVIEW_RELEASE_HUMAN_UNBOUND"
+      ],
+      "humanEvidence": null,
+      "opsTasks": [],
+      "final": {
+        "kind": "final_video",
+        "name": "final.mp4",
+        "group": "production",
+        "path": "video/videos/b376588a-ac54-af79-9486-76147ad2f43c.mp4",
+        "exists": true,
+        "bytes": 233106,
+        "mtime": "2026-12-09T08:12:07.111Z",
+        "sha256": "85f21cd5a0e016e5d0e12a91174f9bdb4e7d914c9beadbe3a99f1e7f73b6627e"
+      },
+      "createdAt": "2026-12-09T08:11:46.788Z",
+      "nextAction": "open_review"
+    }
+  ]
+}
