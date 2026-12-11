@@ -1189,6 +1189,7 @@ function bindingStatus(db, sealer, agentKey) {
     probe: matrix.probe,
     gaps,
     activeStrategy: matrix.satisfiedStrategy ?? binding.executionStrategy ?? null,
+    strategyEffort: binding.params?.effort ?? resolved.model.custom?.doubao?.defaultEffort ?? null,
     strategies: matrix.strategies ?? [],
     reasons: ready ? [] : [
       ...(matrix.probe.state !== 'fresh' ? [`能力探测${matrix.probe.state === 'stale' ? '已失效' : '缺失'}：${matrix.probe.reasons.join('；')}`] : []),

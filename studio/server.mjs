@@ -1161,7 +1161,7 @@ function redactDirectorTask(body) {
       parentId: payload.parentPlanId ?? null, dsl: bridge.dsl, plan: result.plan ?? null,
       source: 'agent', status: 'draft',
       reviewNotes: (result.review?.aiReview?.notes ?? []).join('\n').slice(0, 5000) || null,
-      directorTaskId, productionId: result.productionId ?? null,
+      directorTaskId, productionId: null,
       preview: result.preview ?? null,
       toolUsage: result.plan?.toolUsage ?? [],
     }, { db });
