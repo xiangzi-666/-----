@@ -185,7 +185,7 @@
       "stderr": "E:/抖音流水线/.studio-runtime/director-stderr.log",
       "script": "dist/server.js",
       "arguments": ["dist/server.js"],
-      "working_directory": "E:/AnimationLab/production/director-agent",
+      "working_directory": "E:/AnimationLab/director-agent",
       "identity_contains": ["dist/server.js", "E:\\AnimationLab\\production\\director-agent"],
       "launcher": "Start-Daemon.ps1"
     },
