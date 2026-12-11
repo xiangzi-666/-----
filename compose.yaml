@@ -18,6 +18,8 @@ services:
       STUDIO_PORTRAIT: http://studio-portrait:8110
       STUDIO_TTS: http://studio-tts:5000
       DIRECTOR_AGENT_URL: ${DIRECTOR_AGENT_URL:-http://host.docker.internal:17861}
+      # 豆包 CLI 宿主桥接：令牌从挂载的 /runtime/doubao.key 读取，地址必须走 docker 宿主别名。
+      DOUBAO_BRIDGE_URL: ${DOUBAO_BRIDGE_URL:-http://host.docker.internal:8793}
       STUDIO_OPS: http://host.docker.internal:8788
       STUDIO_OPS_FALLBACK: http://host.docker.internal:8788
       STUDIO_N8N_W2: http://n8n:5678/webhook/ai3/w2
