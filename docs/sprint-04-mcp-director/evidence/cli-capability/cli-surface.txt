@@ -1,0 +1,38 @@
+# doubao CLI 表面能力采集（脱敏，2026-12-11）
+
+## version
+doubao 2.39.2
+
+## --help 中与 mcp/acp 相关的行
+doubao acp serve [--model <模型>] [--effort <强度>]
+ACP 客户端接入：
+acp serve / --acp          通过标准输入输出提供 ACP v1 JSON-RPC 服务
+acp --help                查看 ACP 参数说明
+先执行 doubao login；登录或退出账号后重新启动 ACP 连接
+ACP 使用支持 ACP Native 接口的 CLI 包，默认逐次审批有副作用的工具
+
+## acp --help
+用法：doubao acp serve [选项]
+      doubao --acp [选项]
+
+通过标准输入输出与 ACP v1 客户端通信。请在单独的终端运行 doubao login。
+
+  --model <ID或名称>       选择模型
+  --effort <推理强度>     指定所选模型支持的推理强度
+  -C <目录>              指定默认工作目录；相对路径基于启动目录
+  --permission-mode <模式> default、auto、plan、bypass_permissions
+  -y, --yolo              等价于 --dangerously-bypass-approvals-and-sandbox
+  -h, --help              查看 ACP 帮助
+
+## doubao mcp --help
+invalid_arguments: 无法识别参数 mcp，请使用 doubao --help 查看用法。
+
+## doubao -p <prompt> --mcp-config <path>
+invalid_arguments: 无法识别参数 --mcp-config，请使用 doubao --help 查看用法。
+
+## npm 两个发行线
+doubao-cli 0.23.4 : Doubao CLI with Linux/macOS headless HTTP and macOS desktop backends
+@bytedance/doubao-cli 2.40.2 : Doubao CLI for terminal and automation workflows (本机安装 2.39.2)
+
+## 官方帮助中心交互命令清单（节选）
+/new /resume /exit /logout /model /permissions /skills /status /help （未见 /mcp）

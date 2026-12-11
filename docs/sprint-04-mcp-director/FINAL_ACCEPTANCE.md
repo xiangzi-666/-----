@@ -187,3 +187,17 @@ Director Agent 仓库
 - `src/config.ts`（新增 `protocol.engineCapabilitiesPath`、`mcpAgent` 配置块、`mode` 增加 `mcp`）
 - `src/core/acpClient.ts`（新增）
 - `src/test/mcp.test.ts`（断言改为「等于策略允许集合」）
+
+---
+
+## 2026-12-11 补充：CLI 侧阻断已定位并被绕开
+
+本节只作结论修正，原始记录保持原样不改写。
+
+- `HELPER_UNAVAILABLE` 的根因已定位为 **Node 运行时在 helper 子进程环境里启动即崩溃**
+  （`ncrypto::CSPRNG` 断言），不是 MCP 协议不支持、也不是 `env`/参数未投递。
+- 同一 `session/new` 链路改用 **Python stdio MCP 服务**后一次通过，并产出了由豆包模型真实发起的
+  `tools/call` 记录（`get_engine_capabilities` 返回真实 `engine-capabilities.json`）。
+- 因此「MCP 子进程从未被启动」的表述对 Node 服务成立、对 Python 服务不成立；
+  导演接入应走 ACP + Python stdio MCP，详见
+  `CLI_CAPABILITY_VERIFICATION_2026-12-11.md` 与 `evidence/cli-capability/acp-mcp-tool-call.json`。
