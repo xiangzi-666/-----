@@ -168,8 +168,11 @@ cd studio; node --test model-mcp-strategy.test.mjs
 
 ## 7. Git 提交
 
-- 外部 Director Agent：`a1047ae909b437da348fc5612dbc7d8c92875b5e`（分支 `fix/d02-dir03-eng02`）
-- 主仓库（本分支）：见 `git log task/sprint-04-mcp-director` 与本报告提交说明。
+- 主仓库 `task/sprint-04-mcp-director`：
+  - `8fe2e6a6ab5c4d1e38119a273183b97136b4a369` — 导演双执行策略 + 验收取证（本报告主体）
+  - 报告 SHA 回填提交见该分支 tip（`git ls-remote --heads origin task/sprint-04-mcp-director` 与本地 `git rev-parse HEAD` 一致）
+- 外部 Director Agent：`a1047ae909b437da348fc5612dbc7d8c92875b5e`（分支 `fix/d02-dir03-eng02`，未推送，按要求单独提交并记录）
+- 远端核对：`git ls-remote --heads origin task/sprint-04-mcp-director` 返回 `8fe2e6a6ab5c4d1e38119a273183b97136b4a369`，与本地一致；未合并 main、未强推、未重写历史。
 
 修改文件清单：
 
