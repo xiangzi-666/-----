@@ -1,0 +1,551 @@
+
+================ a3e19df1-10eb-4d16-ae2d-f2a202df6b41 ================
+{
+ "id": "a3e19df1-10eb-4d16-ae2d-f2a202df6b41",
+ "input": {
+  "mode": "plan",
+  "brief": "",
+  "assets": [],
+  "lines": [
+   {
+    "kind": "narration",
+    "shotId": "S01",
+    "text": "最后一封信，终于在黄昏前送到了奶奶手里。"
+   },
+   {
+    "kind": "dialogue",
+    "shotId": "S02",
+    "text": "孩子，我等这封信很久了，谢谢你。",
+    "speaker": "奶奶"
+   }
+  ],
+  "starts": [],
+  "tones": [],
+  "outputLayout": "native",
+  "voice": "温和的普通话叙述，老年女声与年轻男声",
+  "assetVersions": [],
+  "subtitlePolicy": "full",
+  "directorModel": "none",
+  "maxModelCalls": 3,
+  "lineAnchors": [
+   "S01",
+   "S02"
+  ],
+  "projectId": "c58df1bd-7569-483b-9aa3-58b323fc0014",
+  "scriptVersionId": "e52248a3-117f-4ca7-839d-3d893801ddad",
+  "planVersionId": "23173d31-a4ac-4292-9ef7-febd54b43234",
+  "directorTaskId": null,
+  "parentPlanVersionId": null,
+  "modelOverrides": {},
+  "budget": null,
+  "confirmedPlan": true,
+  "planFormat": "director-plan/1",
+  "plan": {
+   "title": "最后一封信 · 人工方案 v2（避障）",
+   "logline": "邮差把最后一封信交给等候的奶奶",
+   "visualThesis": "人工配置横屏 320×180（×6 输出 1920×1080）舞台调度方案。",
+   "narrativeBeats": [
+    {
+     "id": "B01",
+     "purpose": "人工分镜",
+     "tension": 5,
+     "description": "邮差从院门走入"
+    },
+    {
+     "id": "B02",
+     "purpose": "人工分镜",
+     "tension": 5,
+     "description": "奶奶接过信"
+    }
+   ],
+   "scenes": [
+    {
+     "id": "SC1",
+     "name": "院落日景",
+     "dramaticPurpose": "人工搭建的舞台场景",
+     "staging": "scene/courtyard_day@1：groundY=139",
+     "characters": [
+      "邮差",
+      "奶奶"
+     ],
+     "props": [
+      "信"
+     ]
+    }
+   ],
+   "shots": [
+    {
+     "id": "S01",
+     "sceneId": "SC1",
+     "shotSize": "medium",
+     "angle": "eye-level",
+     "lensMm": 50,
+     "movement": "fixed",
+     "durationSeconds": 5,
+     "description": "邮差从院门走入",
+     "action": "walk",
+     "cameraMotivation": "人工配置固定机位",
+     "transition": "硬切"
+    },
+    {
+     "id": "S02",
+     "sceneId": "SC1",
+     "shotSize": "close-up",
+     "angle": "eye-level",
+     "lensMm": 85,
+     "movement": "close_up",
+     "durationSeconds": 6,
+     "description": "奶奶接过信",
+     "action": "idle",
+     "cameraMotivation": "人工配置特写机位",
+     "transition": "硬切"
+    }
+   ],
+   "soundPlan": [
+    "按人工台词与锚点在 voice 阶段配音并混音"
+   ],
+   "toolUsage": [],
+   "risks": [],
+   "reviewResponse": "人工在工作台直接构建的 director-plan/1 方案（未调用 AI 模型）。"
+  },
+  "binding": {
+   "schema": "plan-binding/1",
+   "scene_map": {
+    "SC1": {
+     "scene_ref": "scene/courtyard_day@1"
+    }
+   },
+   "character_map": {
+    "邮差": {
+     "instance_id": "courier",
+     "asset_ref": "character/postman_eli@1",
+     "position": {
+      "x": 110,
+      "y": 139
+     },
+     "facing": "right",
+     "action": "walk"
+    },
+    "奶奶": {
+     "instance_id": "elder",
+     "asset_ref": "character/grandma_mira@1",
+     "position": {
+      "x": 212,
+      "y": 139
+     },
+     "facing": "left",
+     "action": "idle"
+    }
+   },
+   "prop_map": {
+    "信": {
+     "instance_id": "letter",
+     "asset_ref": "prop/letter_env@1",
+     "position": {
+      "x": 160,
+      "y": 139
+     },
+     "facing": "right",
+     "state": "idle"
+    }
+   },
+   "camera_map": {
+    "S01": [
+     {
+      "id": "cam-S01",
+      "start": 0,
+      "duration": 150,
+      "action": "fixed",
+      "position": {
+       "x": 160,
+       "y": 90
+      }
+     }
+    ],
+    "S02": [
+     {
+      "id": "cam-S02",
+      "start": 0,
+      "duration": 180,
+      "action": "close_up",
+      "position": {
+       "x": 150,
+       "y": 90
+      },
+      "zoom": 2
+     }
+    ]
+   },
+   "event_map": {
+    "S01": [
+     {
+      "id": "S01-move-courier",
+      "type": "move",
+      "subject": "courier",
+      "start_frame": 6,
+      "duration_frames": 40,
+      "to": {
+       "x": 150,
+       "y": 139
+      },
+      "facing": "right"
+     }
+    ],
+    "S02": []
+   },
+   "transition_map": {
+    "S01": "cut",
+    "S02": "cut"
+   },
+   "unbound": []
+  },
+  "timeline": {
+   "schema": "director-timeline/1",
+   "fps": 30,
+   "totalFrames": 330,
+   "shots": [
+    {
+     "shotId": "S01",
+     "startFrame": 0,
+     "endFrame": 150,
+     "durationFrames": 150,
+     "events": [
+      "S01-move-courier"
+     ]
+    },
+    {
+     "shotId": "S02",
+     "startFrame": 150,
+     "endFrame": 330,
+     "durationFrames": 180,
+     "events": []
+    }
+   ]
+  },
+  "validation": {
+   "status": "pass",
+   "counts": {
+    "info": 0,
+    "warning": 0,
+    "error": 0
+   },
+   "totalFrames": 330,
+   "fps": 30
+  },
+  "findings": [],
+  "planSha256": "58c68b228ddfdf975971dbd8742296cf6e63a30dd93588ecca78373f79e2ae1b",
+  "directorRunId": null,
+  "directorInput": {
+   "schema": "director-input/1",
+   "title": "最后一封信 · 人工方案 v2（避障）",
+   "brief": "邮差把最后一封信交给等候的奶奶",
+   "script": "院落日景。邮差 Eli 从门外走入。\n奶奶在门边等候，接过信。\n奶奶：孩子，我等这封信很久了。\n邮差：奶奶，信送到了。",
+   "cast": [
+    {
+     "id": "courier",
+     "role": "邮差",
+     "kind": "character",
+     "requiresActions": [
+      "walk"
+     ],
+     "aliases": []
+    },
+    {
+     "id": "elder",
+     "role": "奶奶",
+     "kind": "character",
+     "requiresActions": [
+      "idle"
+     ],
+     "aliases": []
+    }
+   ],
+   "props": [
+    {
+     "id": "letter",
+     "role": "信",
+     "kind": "prop",
+     "aliases": []
+    }
+   ],
+   "locations": [
+    {
+     "key": "SC1",
+     "name": "院落日景",
+     "space": "outdoor",
+     "features": []
+    }
+   ],
+   "durationTargetSeconds": {
+    "min": 11,
+    "max": 13
+   },
+   "production": true,
+   "adjustments": []
+  }
+ },
+ "config": {
+  "director": {
+   "url": "http://host.docker.internal:18080/v1",
+   "model": "qwen3-4b-instruct",
+   "key": "vnTYHieLoPP+MdhH82IbxuMUw4likqqgNTIslZAcDYqGVW8RGGycs7Yj",
+   "modelId": "220ec212-0e2b-42e7-977e-ebdb1331570c",
+   "providerId": "f58ca4cd-adae-4830-a9ac-55d9ab510415",
+   "providerName": "本地 llama.cpp",
+   "providerModelName": "qwen3-4b-instruct",
+   "providerProtocol": "openai-compatible",
+   "modelVersion": null,
+   "agentRole": "director",
+   "role": "director",
+   "configVersion": 1,
+   "modelConfigVersion": 1,
+   "capabilities": {
+    "text": true,
+    "image": false,
+    "multimodal": false,
+    "tools": true,
+    "toolResult": true,
+    "structuredOutput": true,
+    "streaming": false
+   },
+   "params": {
+    "temperature": 0.25,
+    "topP": 0.9,
+    "maxTokens": 4096,
+    "timeoutMs": 300000,
+    "retries": 1
+   },
+   "body": {
+    "temperature": 0.25,
+    "top_p": 0.9,
+    "max_tokens": 4096
+   },
+   "paramsApplied": [
+    "temperature",
+    "topP",
+    "maxTokens"
+   ],
+   "paramsSkipped": [],
+   "timeoutMs": 300000,
+   "contextWindowTokens": null,
+   "maxOutputTokens": null,
+   "budget": null,
+   "probe": {
+    "state": "stale",
+    "testedAt": "2026-12-08T08:49:12.706Z",
+    "fingerprint": null,
+    "schema": 1
+   },
+   "requiredCapabilities": [
+    "text",
+    "tools",
+    "toolResult"
+   ],
+   "optionalCapabilities": [
+    "structuredOutput",
+    "streaming"
+   ],
+   "snapshot": {
+    "schema": "model-config-snapshot/1",
+    "agentRole": "director",
+    "providerId": "f58ca4cd-adae-4830-a9ac-55d9ab510415",
+    "providerName": "本地 llama.cpp",
+    "modelId": "220ec212-0e2b-42e7-977e-ebdb1331570c",
+    "providerModelName": "qwen3-4b-instruct",
+    "modelName": "qwen3-4b-instruct",
+    "modelVersion": null,
+    "baseUrl": "http://host.docker.internal:18080/v1",
+    "configVersion": 1,
+    "modelConfigVersion": 1,
+    "params": {
+     "temperature": 0.25,
+     "topP": 0.9,
+     "maxTokens": 4096,
+     "timeoutMs": 300000,
+     "retries": 1
+    },
+    "paramsApplied": [
+     "temperature",
+     "topP",
+     "maxTokens"
+    ],
+    "paramsSkipped": [],
+    "capabilities": {
+     "text": true,
+     "image": false,
+     "multimodal": false,
+     "tools": true,
+     "toolResult": true,
+     "structuredOutput": true,
+     "streaming": false
+    },
+    "probe": {
+     "state": "stale",
+     "testedAt": "2026-12-08T08:49:12.706Z",
+     "fingerprint": null,
+     "schema": 1
+    },
+    "budget": null,
+    "configSnapshotId": "ef53d94eb2ea2d347f1afb53ed10046d",
+    "frozenAt": "2026-12-10T16:49:06.114Z",
+    "hash": "ef53d94eb2ea2d347f1afb53ed10046d"
+   },
+   "configSnapshotId": "ef53d94eb2ea2d347f1afb53ed10046d"
+  }
+ },
+ "status": "succeeded",
+ "created": "2026-12-10T16:49:06.115Z",
+ "stages": {
+  "direct": {
+   "status": "succeeded",
+   "result": {
+    "source": "confirmed-plan",
+    "planVersionId": "23173d31-a4ac-4292-9ef7-febd54b43234",
+    "planSha256": "58c68b228ddfdf975971dbd8742296cf6e63a30dd93588ecca78373f79e2ae1b",
+    "runId": null,
+    "status": "pass",
+    "validation": "pass",
+    "findings": 0,
+    "policy": null
+   },
+   "started": "2026-12-10T16:49:06.185Z",
+   "ended": "2026-12-10T16:49:06.209Z",
+   "attempt": 1,
+   "executionId": "6072",
+   "error": null,
+   "errorCode": null,
+   "model": {
+    "agentRole": "director",
+    "providerId": "f58ca4cd-adae-4830-a9ac-55d9ab510415",
+    "modelId": "220ec212-0e2b-42e7-977e-ebdb1331570c",
+    "providerModelName": "qwen3-4b-instruct",
+    "configVersion": 1,
+    "configSnapshotId": "ef53d94eb2ea2d347f1afb53ed10046d"
+   },
+   "attempts": [
+    {
+     "attempt": 1,
+     "status": "running",
+     "started": "2026-12-10T16:49:06.185Z",
+     "executionId": "6072",
+     "model": {
+      "agentRole": "director",
+      "providerId": "f58ca4cd-adae-4830-a9ac-55d9ab510415",
+      "modelId": "220ec212-0e2b-42e7-977e-ebdb1331570c",
+      "providerModelName": "qwen3-4b-instruct",
+      "configVersion": 1,
+      "configSnapshotId": "ef53d94eb2ea2d347f1afb53ed10046d"
+     }
+    },
+    {
+     "attempt": 1,
+     "status": "succeeded",
+     "started": "2026-12-10T16:49:06.185Z",
+     "ended": "2026-12-10T16:49:06.209Z",
+     "executionId": "6072",
+     "model": {
+      "agentRole": "director",
+      "providerId": "f58ca4cd-adae-4830-a9ac-55d9ab510415",
+      "modelId": "220ec212-0e2b-42e7-977e-ebdb1331570c",
+      "providerModelName": "qwen3-4b-instruct",
+      "configVersion": 1,
+      "configSnapshotId": "ef53d94eb2ea2d347f1afb53ed10046d"
+     }
+    }
+   ]
+  },
+  "review": {
+   "status": "succeeded",
+   "result": {
+    "pass": true,
+    "source": "director-validation",
+    "status": "pass",
+    "errors": 0,
+    "warnings": 0
+   },
+   "started": "2026-12-10T16:49:06.234Z",
+   "ended": "2026-12-10T16:49:06.252Z",
+   "attempt": 1,
+   "executionId": "6072",
+   "error": null,
+   "errorCode": null,
+   "model": null,
+   "attempts": [
+    {
+     "attempt": 1,
+     "status": "running",
+     "started": "2026-12-10T16:49:06.234Z",
+     "executionId": "6072",
+     "model": null
+    },
+    {
+     "attempt": 1,
+     "status": "succeeded",
+     "started": "2026-12-10T16:49:06.234Z",
+     "ended": "2026-12-10T16:49:06.252Z",
+     "executionId": "6072",
+     "model": null
+    }
+   ]
+  },
+  "compile": {
+   "status": "succeeded",
+   "result": {
+    "fps": 30,
+    "frames": 330,
+    "sourceCanvas": {
+     "width": 320,
+     "height": 180
+    },
+    "canvas": {
+     "width": 1920,
+     "height": 1080
+    },
+    "assets": [
+     "character/grandma_mira@1",
+     "character/postman_eli@1",
+     "prop/letter_env@1",
+     "scene/courtyard_day@1"
+    ],
+    "portraitSafety": null
+   },
+   "started": "2026-12-10T16:49:06.279Z",
+   "ended": "2026-12-10T16:49:06.571Z",
+   "attempt": 1,
+   "executionId": "6072",
+   "error": null,
+   "errorCode": null,
+   "model": null,
+   "attempts": [
+    {
+     "attempt": 1,
+     "status": "running",
+     "started": "2026-12-10T16:49:06.279Z",
+     "executionId": "6072",
+     "model": null
+    },
+    {
+     "attempt": 1,
+     "status": "succeeded",
+     "started": "2026-12-10T16:49:06.279Z",
+     "ended": "2026-12-10T16:49:06.571Z",
+     "executionId": "6072",
+     "model": null
+    }
+   ]
+  },
+  "render": {
+   "status": "succeeded",
+   "result": {
+    "frames": 330,
+    "hash": "e15913e3d7370ff244face1fd91e58fc037fce1201c7e4316463a1897448aa0d",
+    "directory": "renders/a3e19df1-10eb-4d16-ae2d-f2a202df6b41/attempt-1796921346609/run-a/frames"
+   },
+   "started": "2026-12-10T16:49:06.595Z",
+   "ended": "2026-12-10T16:49:22.593Z",
+   "attempt": 1,
+   "executionId": "6072",
+   "error": null,
+   "errorCode": null,
+   "model": null,
+   "attempt

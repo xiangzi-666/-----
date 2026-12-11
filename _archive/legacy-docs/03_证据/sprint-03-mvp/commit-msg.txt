@@ -1,0 +1,17 @@
+fix(sprint-03): 收口真实生产链路的四个阻断缺陷
+
+- 人工方案不再把中文角色名当 instance_id（normalizeInstanceId → actor1/prop1），
+  修复编译器 INSTANCE_ID_INVALID 硬失败。
+- 工作台校验补场景几何：读描述符 ground_y/walk_bounds/obstacles，
+  新增 ACTOR_POSITION_BLOCKED / ACTOR_OUT_OF_WALK_BOUNDS，与编译期同口径；
+  默认站位 72/96 → 160（三场景实测空位），不再出现「校验 pass，编译 422」。
+- 新增 MOVE_ACTION_UNSUPPORTED：move 事件要求角色描述符真有 walk，
+  避免 ACTION_MISSING 拖到编译期才炸；默认角色优先选有 walk 的资产。
+- 审片台补 renderPendingRework()：父版本审片台上按 childVersions 渲染
+  「确认子方案 / 开始返工生产」，修掉返工闭环在 UI 上断链。
+- GET /api/jobs 支持 projectId 过滤，跨项目隔离不再只靠前端。
+- 资产交付溯源：tools/sprint03/reconcile-asset-provenance.mjs 回填
+  bundle_id/registry_version（不改 ref/hash/current），/api/resources 暴露
+  versionDrift，显式标注 postman_eli@1、surprise_pop@1 的 v1 标签 / v2 内容。
+- 新增 studio/test/plan-geometry.test.mjs（5 项），全量 184/184 通过。
+- docs/sprint-03/FINAL_ACCEPTANCE.md：真实验收证据与 15 问回答。

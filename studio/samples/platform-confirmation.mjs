@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
-const template = new URL('../../03_证据/I2_I3_集成验收_2026-12-07/inputs/dsl.json', import.meta.url);
+const template = new URL('./fixture-dsl.json', import.meta.url);
 const dsl = JSON.parse(readFileSync(template, 'utf8'));
 dsl.project.id = 'platform-confirmation';
 dsl.project.title = '灯亮之后';

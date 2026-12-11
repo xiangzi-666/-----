@@ -1,0 +1,93 @@
+# 抖音 AI 动画生产系统 — 问题清单与改造 TODO
+
+> 对照目标：[PROJECT_VISION.md](PROJECT_VISION.md) · 当前前端技术栈决策：**Vite + Vue 3 + TypeScript**  
+> 生成日期：2026-12-11 · 当前基线分支：`feat/sprint-4.3-model-pool-ux`（`943c757`）
+
+---
+
+## Phase 0：本地文件与仓库大扫除（立即执行）
+
+> 目标：在不动运行中容器数据（`studio.sqlite`、`models/`、`uploads/`、`*.key`）和活跃服务引用目录的前提下，清除 2GB+ 冗余工作树、临时垃圾和杂乱根目录文档，为 Vite + Vue 3 重建腾出干净空间。
+
+- [x] **P0-1 清理 33 个残留 Git Worktree（`.worktrees/`，约 2.12 GB / 131k 文件）**：已完成 Git worktree 注销与文件清理（`git worktree list` 仅剩主工作区），其中 `sprint-03-mvp` 仅剩一个被系统句柄占用的空目录 `.worktrees/sprint-03-mvp`（可关闭占用窗口后删除，且已被 `.gitignore` 忽略）。
+- [x] **P0-2 安全清理已合并本地分支**：已完成，通过 `git branch -d` 安全清理 33 个已合并本地分支，保留 `main`、`develop`、当前分支及所有未合并分支（12 个）。
+- [x] **P0-3 补全 `.gitignore` 防漏防泄密**：已完成，已忽略 `/.worktrees/`、`/data/`、`/studio/.env`、`/debug.log`、`/.screenshots/`、`/_inbox/`、`/*.log`、`/studio/web/node_modules/`、`/studio/web/dist/`。
+- [x] **P0-4 删除根目录明确临时垃圾与重复/历史副本**：已完成，清除 `debug.log`、`survey-list-jobs.ps1`、`.screenshots/`、`.tmp-browser/`、`.tmp-runtime/`、重复的 `_inbox/`，以及未挂载的 2026-12-07 历史数据备份副本 `data/`（267.6 MB / 8,130 文件）。
+- [x] **P0-5 迁移代码中仍在引用的旧证据/文档夹具**：已完成，将 `dsl.json` 与 `last-letter.director-input.json` 迁入 `studio/samples/`，同步更新 `studio/pipeline.mjs`、`studio/samples/platform-confirmation.mjs` 与 `studio/sprint3.plan.integration.test.mjs`。
+- [x] **P0-6 归档根目录过程文档与旧验收目录**：已完成，将 `00_总控`、`01_基线`、`03_证据`、`04_数据位置`、`05_导演工作台V1`、`07_独立验收_2026-12-08`、`prototypes`、`修复验证记录_阶段2.md`、`evidence/` 以及 `docs/` 下的历史 `sprint-*` / `memory-governance` 报告统一移入 `_archive/legacy-docs/`；`docs/` 仅保留当前有效的 `architecture-recovery/`、`design/`、`runbook/`。
+- [x] **P0-7 深度清理 `.studio-runtime/` 临时产物与孤儿渲染帧**：已完成，共清除 41 项临时目录/截图/旧备份/源码包/旧验证日志，清空 `video/temp`（195 MB）与 `video/analysis`（122 MB），删除 `backups/`（55 MB）及 29 个未关联数据库任务的孤儿 `renders/` 目录；完整保留 `models/`（17.1 GB）、`studio.sqlite*`、`cosyvoice/`、`uploads/`、`jobs/`、有效 `video/`、`exports/`、`asset-index.json`、`*.key`、`*.pid*` 等核心运行数据。
+- [ ] **暂保留目录说明（待 Phase 3 统一收敛路径）**：
+  - `06_n8n调度/`：被 `studio/server.mjs`、`studio/state.mjs`、`studio/reviewDesk/ops.mjs`、`stack.ps1` 直接引用（含 `ops.sqlite` 与 `ops.token`）。
+  - `02_模块交付/`：被 `06_n8n调度/orchestrator/config.mjs` 与 `workflows.mjs` 直接引用。
+  - `拆解素材/`：含用户研究素材包 `video_1_pixel_animation_research_pack.zip` 与拆解笔记。
+
+---
+
+## Phase 1：Vite + Vue 3 前端重建 & 后端刚需能力补全
+
+> 目标：解决用户吐槽最痛的 5 个日常使用问题，跑通「输入故事/剧本 → AI 自动拆镜规划 → 分镜检查/调整 → 出片 → 原生暗色审片」顺滑闭环。
+
+### 1.1 后端刚需接口补齐与 Bug 修复
+- [ ] **P1-1 补全项目管理 CRUD（`studio/projects.mjs`）**：
+  - 实现 `PUT / PATCH /api/projects/:id`（修改名称、创作简介、`archived` 归档/取消归档）。
+  - 实现 `DELETE /api/projects/:id`（支持删除项目及关联草稿/或归档保护校验，清理对应记录）。
+- [ ] **P1-2 补全资产统一管理与修复假保存 Bug（`studio/server.mjs` & `studio/resourceMeta.mjs`）**：
+  - 实现 `DELETE /api/resources/:id`（删除参考文件，并同步清理 `uploads/` 文件与索引记录）。
+  - 修复生产资产编辑/归档“假保存”Bug：`server.mjs` 编辑资产写入 SQLite `resources`，但 `resourceMeta.mjs` 的 `assetCatalog()` 不读 SQLite 覆盖字段（名称、备注、归档状态），刷新即还原。
+  - 打通网页上传素材 → 补充元数据/审核注册为可用资产的流程，减少工程化阻断噪声。
+- [ ] **P1-3 提供「剧本 / 故事一键进流水线」编排入口**：
+  - 新增后端一键入口接口（或接通 `script_writer` 角色 + 自动匹配可用可执行资产 + 调用导演规划），允许用户直接粘贴一段故事或完整剧本，自动完成建项目、存剧本、匹配默认场景/角色资产并生成可审分镜方案，不再强迫填写 `cast`、`groundY`、`JSON` 数组。
+- [ ] **P1-4 收敛冲突配置与角色真实状态**：
+  - 废弃或收口 `settings.js` 中与 `/api/model-pool` + `/api/agent-bindings` 冲突的旧版 `director / reviewer / voice` URL+密钥表单。
+  - 接口与界面明确区分已接通角色（`director`、`reviewer`）与尚未接通扩展角色（`script_writer`、`asset_generator`、`video_reviewer`、`optimizer`、`voice_tts`）。
+
+### 1.2 Vite + Vue 3 + TypeScript 新前端工程（`studio/web/` → `studio/public/`）
+- [ ] **P1-5 搭建 `studio/web/` 前端工程并接入后端静态路由**：
+  - 初始化 Vite + Vue 3 + TypeScript + Vue Router + Pinia + 桌面暗色 UI 组件库（Modal / Drawer / Popconfirm / Tabs / DataTable / Toast）。
+  - 配置 `vite.config.ts` 本地 `/api` 代理至 `http://127.0.0.1:8787`，构建产物输出到 `studio/public/`；在 `studio/server.mjs` 添加 SPA History 路由回退。
+- [ ] **P1-6 重构信息架构为 4 大主区（解决“不知道管什么”）**：
+  1. **项目中心**：卡片网格 + 搜索/状态筛选/归档切换 + **「新建作品 / 贴故事自动创建」弹窗** + 重命名/归档/删除确认框。
+  2. **单项目三步制作台**：顶部清晰步骤条串联主线：
+     - `① 故事与剧本`（剧本编辑器 + 版本列表 + 一键 AI 规划启动）
+     - `② 分镜与预演`（16:9 舞台 + 底部交互式时间轴 + 右侧选中镜头属性抽屉/面板，点击镜头/保存修改局部更新不丢位置）
+     - `③ 成片与审片`（后台任务进度静默轮询 + 成片播放 + 批注与返工）
+  3. **统一资产库**：筛选栏 + 卡片网格 + **侧滑抽屉（Drawer）查看详情/编辑/归档/删除**（解决详情放页面最底部），支持一键上传与分类管理，“不可执行/工程哈希”收敛进高级信息折叠区。
+  4. **系统设置**：整合模型供应商/目录/角色绑定/调用统计与服务健康，隐藏工程诊断细节（读模型、适配器、Git 导出）到「高级诊断」Tab。
+- [ ] **P1-7 彻底消灭整页刷新、路由重绘与割裂样式**：
+  - 清除原有 8 处 `location.reload()`、修复路由更新触发全屏销毁重建的问题、取消任务页每 4 秒重刷清输入框行为。
+  - 用 Vue 3 原生暗色组件重写审片台，移除 `#f5f6f4` 刺眼白色 `iframe`（`studio/public/review/`）及重复的项目/任务选择器。
+
+---
+
+## Phase 2：对齐 `PROJECT_VISION.md` 核心创作闭环
+
+> 目标：实现愿景 §4、§6.3、§7、§8 中用户最核心的导演与评审体验。
+
+- [ ] **P2-1 方案生成后自动触发 Godot 预演帧**：确认方案前即可在工作台直接观看真实预演画面，不再盯着纯文字和帧号“盲审”。
+- [ ] **P2-2 打通自然语言镜头级局部返工（解决 `README` 已知失败项）**：
+  - 修复导演局部返工时的上下文超限、DSL 帧重基错位与 JSON 截断问题。
+  - 实现真正的「选镜头提自然语言意见 → 生成子版本 + 前后差异对比 + 保留未改镜头」，并逐步推进镜头级增量渲染以替代整片重渲。
+- [ ] **P2-3 配音与节奏交互优化（Vision §7）**：
+  - 实跑并稳定 CosyVoice 本地配音服务链路，补齐角色音色试听/绑定、BGM 与音效轨道。
+  - 改善台词时长超出镜头时的硬中断逻辑（`studio/pipeline.mjs`），提供自动延长镜头或时间轴交互微调提示。
+- [ ] **P2-4 接通多模态艺术评审与本地离线终审（Vision §8）**：
+  - 接通 `video_reviewer` 多模态 L2/L3 评审链路并基于真实样片标定九维评分阈值。
+  - 解除人工终审与成片导出对外部 `Ops W5 (8788)` 的强耦合，支持本地工作台离线可靠终审与导出。
+
+---
+
+## Phase 3：引擎表现力、知识进化、抖音闭环与架构收敛
+
+> 目标：拉高作品表现上限，落地愿景第三条工作流，消除本地碎片化与硬编码。
+
+- [ ] **P3-1 提升 Godot 舞台演绎能力与资产供给（Vision §3 / §7）**：
+  - 逐步补齐当前 `engine-capabilities.json` 中 `unsupported` 的关键能力：面部表情、粒子/特效、手持道具跟随人物移动、角色间接触交互、非硬切转场（淡入淡出/叠化）、原地转身、以及无头（headless）后台渲染。
+  - 突破现有 12 个可用生产资产限制，接通 `asset_generator` 与前端资产审核注册流程。
+- [ ] **P3-2 落地「参考视频拆解 → 知识沉淀 → 进化」第三条工作流（Vision §5.3 / §9）**：
+  - 在工作台增加参考视频多模态拆解入口、结构化案例库、经验证的导演/美术规则库。
+  - 实现按题材/阶段按需检索注入知识（避免全量塞入上下文），接通 `optimizer` 并支持控制变量的前后对照验证与回滚。
+- [ ] **P3-3 工作台集成抖音选题、定时与运营反馈（Vision §10）**：
+  - 接入 `W0` 选题线索池、定时任务授权/启停控制、`W7` 人工/受控发布回填、`W8` 播放/完播反馈记录（缺失指标保留真实缺失）。
+- [ ] **P3-4 本地服务收敛与仓库目录最终规范化（Vision §11）**：
+  - 精简整合 10+ 零散服务进程与 4 套分散数据库/目录，消除 `compose.yaml` / `stack.ps1` / `studio/renderer.mjs` 对仓库外 `E:/AnimationLab` 的硬编码依赖。
+  - 拆分巨型单文件 `studio/server.mjs`（1757 行）与 `studio/models.mjs`（2000+ 行），将 `studio/` 根目录 20+ 测试与 `.ps1` 脚本收拢归位，完成 `06_n8n调度` 与 `02_模块交付` 向规范英文目录的迁移，并轮换历史上明文入库的 n8n JWT（`P0-1`）。

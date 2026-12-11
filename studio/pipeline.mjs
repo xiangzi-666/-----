@@ -223,7 +223,7 @@ export function createPipeline({ runtime, project, urls, key, lookup, telemetry 
   };
   const bridge = async (stage, id, signal) => (await request(`${urls.render}/${stage}/${id}`, {
     method: 'POST', headers: { 'x-studio-key': key }, timeout: 660000, signal })).json();
-  const fixture = join(project, '03_证据', 'I2_I3_集成验收_2026-12-07', 'inputs', 'dsl.json');
+  const fixture = join(import.meta.dirname, 'samples', 'fixture-dsl.json');
 
   /**
    * 素材描述符（C 竖屏安全区校核用）。asset-index 里是宿主绝对路径；

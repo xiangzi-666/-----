@@ -1,0 +1,85 @@
+{
+  "project": "d55b3af5-4317-4063-9ba1-e996296b115b",
+  "plan": "ef3e7574-fe78-43c9-a0ba-8a2ed25750a3",
+  "steps": [
+    {
+      "n": "plan-confirmed",
+      "toolbar": "创作版本 v5 已确认 格式：director-plan/1 来源：人工结构化 最新版本 校验：pass 校验方案 提交制作 进入审片 刷新 校验：暂无 finding。",
+      "hasSubmit": true
+    },
+    {
+      "n": "job-submitted",
+      "jobId": "8afb1fc7-a94a-41a7-8c40-eb5b4075e9c5",
+      "url": "http://127.0.0.1:8787/#/view=workbench&project=d55b3af5-4317-4063-9ba1-e996296b115b&plan=ef3e7574-fe78-43c9-a0ba-8a2ed25750a3&job=8afb1fc7-a94a-41a7-8c40-eb5b4075e9c5&script=104e1f35-bd24-4970-a866-89bc2646dae8"
+    },
+    {
+      "n": "job-finished",
+      "status": "succeeded",
+      "stages": {
+        "direct": "succeeded",
+        "review": "succeeded",
+        "compile": "succeeded",
+        "render": "succeeded",
+        "voice": "succeeded",
+        "compose": "succeeded",
+        "quality": "succeeded"
+      },
+      "error": "",
+      "elapsedS": 61
+    },
+    {
+      "n": "video-playback",
+      "media": {
+        "src": "http://127.0.0.1:8787/api/jobs/8afb1fc7-a94a-41a7-8c40-eb5b4075e9c5/files/final.mp4",
+        "readyState": 4,
+        "duration": 16,
+        "w": 1920,
+        "h": 1080
+      },
+      "play": {
+        "ok": true,
+        "t0": 0,
+        "t1": 2.449712,
+        "paused": true
+      }
+    }
+  ],
+  "job": {
+    "id": "8afb1fc7-a94a-41a7-8c40-eb5b4075e9c5",
+    "status": "succeeded",
+    "planVersionId": "ef3e7574-fe78-43c9-a0ba-8a2ed25750a3",
+    "planSha256": "e37f39381c27d3ccb65c3867631157d1ef37653ae16c82f42359fb62cf65e3f0",
+    "finalArtifact": {
+      "path": "video/videos/8afb1fc7-a94a-41a7-8c40-eb5b4075e9c5.mp4",
+      "bytes": 588568,
+      "mtime": "2026-12-10T18:08:30.938Z",
+      "sha256": "0f6ea1be1924a0f867b562788ace699c5811a9de80c25500bc621e0d623ee2fb",
+      "capturedAt": "2026-12-10T18:08:51.615Z",
+      "batch": 1,
+      "attempt": 1,
+      "executionId": "6227"
+    },
+    "quality": {
+      "report": "quality-review.json",
+      "evidence": "review-evidence.json",
+      "l1": "review-l1.json",
+      "verdict": "conditional_pass",
+      "technicalPass": true,
+      "finalStatus": "pending_human_final",
+      "gateDecision": "hold_for_human",
+      "blocking": [],
+      "semantic": "blocked",
+      "aestheticWeighted": null
+    },
+    "stages": {
+      "direct": "succeeded",
+      "review": "succeeded",
+      "compile": "succeeded",
+      "render": "succeeded",
+      "voice": "succeeded",
+      "compose": "succeeded",
+      "quality": "succeeded"
+    }
+  },
+  "errors": []
+}

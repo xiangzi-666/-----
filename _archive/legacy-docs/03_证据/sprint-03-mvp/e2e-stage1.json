@@ -1,0 +1,33 @@
+{
+  "steps": [
+    {
+      "name": "reuse-project",
+      "projectId": "d55b3af5-4317-4063-9ba1-e996296b115b"
+    },
+    {
+      "name": "planner-cards",
+      "cardCount": 3
+    },
+    {
+      "name": "plan-created",
+      "planId": "ef3e7574-fe78-43c9-a0ba-8a2ed25750a3",
+      "toolbar": "创作版本 v5 草稿 格式：director-plan/1 来源：人工结构化 最新版本 校验：pass 未确认，提交制作会被门禁拒绝 校验方案 确认方案 进入审片 刷新 校验：暂无 finding。",
+      "findings": "校验：暂无 finding。"
+    }
+  ],
+  "sceneOptions": [
+    {
+      "v": "scene/courtyard_day@1",
+      "t": "院落白天（室外）（scene/courtyard_day@1）"
+    },
+    {
+      "v": "scene/platform_dusk@1",
+      "t": "platform_dusk（scene/platform_dusk@1）"
+    },
+    {
+      "v": "scene/room_warm@1",
+      "t": "温暖居室（室内）（scene/room_warm@1）"
+    }
+  ],
+  "errors": []
+}

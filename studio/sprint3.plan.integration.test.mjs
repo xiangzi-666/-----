@@ -26,7 +26,7 @@ const RUNTIME = join(E2E_ROOT, 'runtime');
 const DIRECTOR_TOKEN = 'sprint3-e2e-director-key';
 const SECRET_A = 'sk-plan-provider-a-never-leak';
 
-const inputDoc = JSON.parse(readFileSync(join(STUDIO_ROOT, 'docs/sprint-02/stories/last-letter.director-input.json'), 'utf8'));
+const inputDoc = JSON.parse(readFileSync(join(STUDIO_ROOT, 'studio/samples/last-letter.director-input.json'), 'utf8'));
 
 function freePort() {
   return new Promise((resolvePort, reject) => {

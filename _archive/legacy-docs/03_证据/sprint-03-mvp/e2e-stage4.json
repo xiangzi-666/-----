@@ -1,0 +1,21 @@
+{
+  "job": "beaa50a2-e7d1-a1b6-075d-5bb149585112",
+  "steps": [
+    {
+      "n": "human-approved",
+      "uiShowsApproved": true
+    },
+    {
+      "n": "exported",
+      "exports": [
+        {
+          "text": "beaa50a2-e7d1-a1b6-075d-5bb149585112-b1-2d5e84b45060.mp4",
+          "href": "http://127.0.0.1:8787/api/review/exports/8acf32fc-c070-4298-b3dd-2787cf4e209d/file"
+        }
+      ]
+    }
+  ],
+  "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ]
+}

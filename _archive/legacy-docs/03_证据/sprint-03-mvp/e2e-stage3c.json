@@ -1,0 +1,61 @@
+{
+  "parentJob": "8afb1fc7-a94a-41a7-8c40-eb5b4075e9c5",
+  "steps": [
+    {
+      "n": "rework-submitted",
+      "toast": "已存在同一返工子版本，直接复用"
+    },
+    {
+      "n": "child-plan-approved",
+      "clicked": false,
+      "note": "子方案已确认，直接生产"
+    },
+    {
+      "n": "child-job",
+      "id": "beaa50a2-e7d1-a1b6-075d-5bb149585112",
+      "status": "succeeded",
+      "error": "",
+      "elapsedS": 57
+    },
+    {
+      "n": "child-playback",
+      "media": {
+        "src": "final.mp4",
+        "duration": 16,
+        "w": 1920,
+        "h": 1080
+      },
+      "play": {
+        "ok": true,
+        "t": 2.937959
+      }
+    }
+  ],
+  "childJob": {
+    "id": "beaa50a2-e7d1-a1b6-075d-5bb149585112",
+    "status": "succeeded",
+    "finalArtifact": {
+      "path": "video/videos/beaa50a2-e7d1-a1b6-075d-5bb149585112.mp4",
+      "bytes": 585721,
+      "mtime": "2026-12-10T18:14:01.295Z",
+      "sha256": "2d5e84b45060e5b8ace1e49db13bdc448cd37688497a58352a72d94a429ad798",
+      "capturedAt": "2026-12-10T18:14:20.559Z",
+      "batch": 1,
+      "attempt": 1,
+      "executionId": "6237"
+    },
+    "stages": {
+      "direct": "succeeded",
+      "review": "succeeded",
+      "compile": "succeeded",
+      "render": "succeeded",
+      "voice": "succeeded",
+      "compose": "succeeded",
+      "quality": "succeeded"
+    }
+  },
+  "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ]
+}

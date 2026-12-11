@@ -13,3 +13,14 @@ __pycache__/
 # Sprint-3 本地联调临时产物
 /.tmp-runtime/
 /.tmp-browser/
+
+# 仓库级忽略与密钥防误提交
+/.worktrees/
+/data/
+/studio/.env
+/debug.log
+/.screenshots/
+/_inbox/
+/*.log
+/studio/web/node_modules/
+/studio/web/dist/
