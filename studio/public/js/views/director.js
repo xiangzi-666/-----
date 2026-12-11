@@ -4,7 +4,7 @@
  * 不给模型加任何"看起来在工作"的假进度：阶段与工具调用全部来自导演服务的事件流。
  */
 import { api, ApiError } from '../api.js';
-import { element, button, pill, muted, card, field, input, area, element as el, toast, shortId, fmtTime } from '../ui.js';
+import { element, button, pill, muted, card, field, input, area, toast, shortId } from '../ui.js';
 import { navigate } from '../store.js';
 
 const STATE_TEXT = {
@@ -65,7 +65,7 @@ export async function directorView({ route, signal, rerender }) {
         renderTasks();
         refresh(task.id);
       }, 'primary')),
-    muted('发起后由绑定的豆包模型自主调用工具完成资产/引擎查询与方案校验；一次任务至少一次真实模型调用。'));
+    muted('发起后由绑定的豆包模型自主调用工具完成资产/引擎查询与方案校验；一次任务至少一次真实模型调用。')));
 
   /* ---- 任务卡 ---- */
   function renderTasks() {
