@@ -32,9 +32,9 @@ const MCP_PROBE_ITEMS = [
   ['text', '文本生成'],
 ];
 
-function mergeMcpProbeItems(model, probe, testedAt) {
+export function mergeMcpProbeItems(model, probe, testedAt) {
   const ids = new Set(MCP_PROBE_ITEMS.map(([id]) => id));
-  const kept = probeItemsOf(model.probe).filter((item) => !ids.has(item.id));
+  const kept = [...probeItemsOf(model.probe).values()].filter((item) => !ids.has(item.id));
   const fresh = MCP_PROBE_ITEMS.map(([id, label]) => {
     const ok = probe.capabilities?.[id] === true;
     return {
