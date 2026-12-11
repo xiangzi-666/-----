@@ -144,17 +144,23 @@ export async function directorView({ route, signal, rerender }) {
   }
 
   async function showResult(taskId, planBox, actions) {
-    const result = await api(`/api/director/tasks/${taskId}/result`).catch(error => ({ error }));
-    if (result?.error) {
-      planBox.append(muted(`读取结果失败：${result.error.message}`));
+    const payload = await api(`/api/director/tasks/${taskId}/result`).catch(error => ({ error }));
+    if (payload?.error) {
+      planBox.append(muted(`读取结果失败：${payload.error.message}`));
       return;
     }
+    // 导演服务返回 { task, result }；result 里才是方案/DSL/预演/复核，这里不猜字段直接取。
+    const result = payload.result ?? payload;
     const plan = result.plan ?? null;
     const preview = result.preview ?? null;
+    const review = result.review ?? null;
     planBox.replaceChildren(
       element('h4', {}, plan?.title ?? '导演方案'),
       muted(plan?.logline ?? ''),
-      muted(`场景 ${plan?.scenes?.length ?? 0} · 镜头 ${plan?.shots?.length ?? 0} · DSL ${result.dsl?.path ? '已产出' : '未产出'}${preview?.frames ? ` · 预演 ${preview.frames} 帧` : ''}`),
+      muted(`场景 ${plan?.scenes?.length ?? 0} · 镜头 ${plan?.shots?.length ?? 0} · DSL ${result.dsl?.valid ? `已产出（${result.dsl.frames ?? '?'} 帧）` : '未产出'}${preview?.frames ? ` · 真实预演 ${preview.frames} 帧` : ' · 未产生预演'}`),
+      review?.aiReview?.summary
+        ? element('div', { class: 'notice' }, `AI 复核：${review.aiReview.status}${review.aiReview.score != null ? `（${review.aiReview.score} 分）` : ''} · ${review.aiReview.summary}`)
+        : null,
       Array.isArray(plan?.toolUsage) && plan.toolUsage.length
         ? element('details', { class: 'panel' }, element('summary', {}, `工具调用记录（${plan.toolUsage.length}）`),
           element('pre', {}, plan.toolUsage.map(item => `${item.tool}：${item.purpose ?? ''} → ${String(item.result ?? '').slice(0, 160)}`).join('\n')))

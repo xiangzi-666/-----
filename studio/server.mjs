@@ -1102,6 +1102,14 @@ async function handle(requestIn, response) {
     db.prepare('INSERT INTO settings VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET value=excluded.value').run(node, JSON.stringify(value));
     return reply({ ok: true });
   }
+/** 浏览器不该看到任何凭据：导演任务里的 modelConfig.apiKey 一律抹掉后再下发。 */
+function redactDirectorTask(body) {
+  if (!body || typeof body !== 'object' || !body.task) return body;
+  const task = body.task;
+  const modelConfig = task.modelConfig;
+  if (!modelConfig || !modelConfig.apiKey) return body;
+  return { ...body, task: { ...task, modelConfig: { ...modelConfig, apiKey: null, apiKeyRedacted: true } } };
+}
   // ---- 导演任务：真实模型绑定下发 + 异步任务代理 ----
   if (method === 'POST' && path === '/api/director/tasks') {
     const modelConfig = directorModelConfig(payload?.modelOverrides?.director ?? null);
@@ -1115,12 +1123,12 @@ async function handle(requestIn, response) {
       ...(mode ? { mode } : {}),
       executionStrategy: executionStrategy ?? null,
     });
-    return reply(started.body, started.status);
+    return reply(redactDirectorTask(started.body), started.status);
   }
   // ---- 导演任务只读代理：状态/事件/结果/取消全部转发到导演服务，工作台不补造状态 ----
   if (/^\/api\/director\/tasks\/[a-z0-9-]+(?:\/(events|result|cancel))?$/.test(path)) {
     const proxied = await directorApi(method, path, payload);
-    if (proxied) return reply(proxied.body, proxied.status);
+    if (proxied) return reply(redactDirectorTask(proxied.body), proxied.status);
   }
 
   // ---- 导演产物入库：展示方案与可编译 DSL 分开保存，并回填导演任务 / 方案版本关联 ----
