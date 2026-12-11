@@ -11,6 +11,7 @@
     "studio",
     "studio-renderer",
     "review-runner-8791",
+    "doubao-bridge",
     "model",
     "director",
     "ops"
@@ -20,6 +21,7 @@
     "studio",
     "studio-renderer",
     "review-runner-8791",
+    "doubao-bridge",
     "model",
     "director",
     "ops"
@@ -28,6 +30,7 @@
     "ops",
     "director",
     "model",
+    "doubao-bridge",
     "review-runner-8791",
     "studio-renderer",
     "studio",
@@ -128,6 +131,29 @@
       "token_check_only": true,
       "launcher": "Start-Daemon.ps1",
       "note": "8791 必须被真正启动和诊断；密钥只从官方 studio/.env 读取且只检查存在性，绝不打印。"
+    },
+    "doubao-bridge": {
+      "kind": "host-process",
+      "managed": true,
+      "group": "production",
+      "port": 8793,
+      "url": "http://127.0.0.1:8793",
+      "health": "http://127.0.0.1:8793/health",
+      "health_layer": "process",
+      "pid_file": "E:/抖音流水线/.studio-runtime/doubao-bridge.pid",
+      "stdout": "E:/抖音流水线/.studio-runtime/doubao-bridge-stdout.log",
+      "stderr": "E:/抖音流水线/.studio-runtime/doubao-bridge-stderr.log",
+      "script": "studio/doubao/bridge.mjs",
+      "arguments": ["studio/doubao/bridge.mjs"],
+      "working_directory": "E:/抖音流水线",
+      "identity_contains": ["studio/doubao/bridge.mjs"],
+      "environment": {
+        "STUDIO_RUNTIME": "E:/抖音流水线/.studio-runtime",
+        "DOUBAO_BRIDGE_PORT": "8793",
+        "DOUBAO_BRIDGE_HOST": "127.0.0.1"
+      },
+      "launcher": "Start-Daemon.ps1",
+      "note": "豆包 CLI 宿主桥接：只在本机回环 8793 暴露固定接口（status/catalog/run/chat completions/cancel），执行固定可执行文件+argv，令牌在 .studio-runtime/doubao.key。studio 容器通过 DOUBAO_BRIDGE_URL=http://host.docker.internal:8793 访问；登录状态完全由 CLI 自持，不复制凭据。"
     },
     "model": {
       "kind": "host-process",

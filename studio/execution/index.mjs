@@ -15,6 +15,8 @@
 import { createAdapterRegistry } from './registry.mjs';
 import { createChatAdapter } from './adapters/openaiCompatible.mjs';
 import { cliAdapterDescriptor } from './adapters/agentCli.mjs';
+import { createDoubaoCliAdapter } from './adapters/doubaoCli.mjs';
+import { createDoubaoCliAgentAdapter } from './adapters/doubaoCliAgent.mjs';
 import {
   EXECUTION_SCHEMA_VERSION,
   MODEL_CAPABILITIES,
@@ -38,6 +40,7 @@ export const PROTOCOL_ADAPTERS = {
   'openai-compatible': 'openai-compatible',
   'llama-cpp': 'llama-cpp',
   'custom-endpoint': 'custom-endpoint',
+  'doubao-cli': 'doubao-cli',
 };
 
 export function adapterForProtocol(protocol) {
@@ -120,11 +123,41 @@ export function createExecutionLayer({ telemetry = null, logger = console } = {}
       label: 'Antigravity（未接入）',
       notes: '本轮不安装、不调用；仅登记执行语义与配置边界。',
     }),
-    cliAdapterDescriptor({
+    {
       id: 'doubao-cli',
-      label: '豆包 CLI（未接入）',
-      notes: '本轮不安装、不调用；仅登记执行语义与配置边界。',
-    }),
+      label: '豆包 CLI（账号积分）',
+      semantics: 'model',
+      status: 'available',
+      implemented: true,
+      protocols: ['doubao-cli'],
+      kinds: ['language'],
+      // CLI 没有原生 response_format / tool_calls：只声明文本与提示词级 JSON。
+      capabilities: ['text', 'jsonPrompt'],
+      configFields: [
+        { key: 'timeoutMs', label: '执行超时（毫秒）', type: 'number', required: false, default: 180000, help: '单次 CLI 执行上限；超时会终止整棵进程树' },
+        { key: 'permissionMode', label: 'CLI 权限模式', type: 'select', required: false, default: 'ask_risky', options: ['ask_risky', 'ask_always'], help: '文本模型场景只允许受限模式；always_allow 仅用于显式登记的智能体任务' },
+        { key: 'maxConcurrency', label: '最大并发', type: 'number', required: false, default: 2, help: '由宿主桥接统一排队，容器侧只做提示' },
+      ],
+      notes: '不填 Base URL / API Key；模型目录来自 `doubao model list --json`，经宿主桥接执行 `-p` 非交互调用。CLI 不返回 token 用量与积分明细，按 unknown 记录。',
+      execute: { kind: 'model', run: createDoubaoCliAdapter().execute },
+    },
+    {
+      id: 'doubao-cli-agent',
+      label: '豆包 CLI 智能体（有副作用）',
+      semantics: 'agent',
+      status: 'available',
+      implemented: true,
+      protocols: [],
+      kinds: ['agent'],
+      capabilities: AGENT_CAPABILITIES,
+      configFields: [
+        { key: 'timeoutMs', label: '任务超时（毫秒）', type: 'number', required: true, default: 300000 },
+        { key: 'workdir', label: '任务工作目录', type: 'text', required: true, help: '必须位于 .studio-runtime/doubao-runs 之下；默认不继承业务仓库' },
+        { key: 'permissionMode', label: 'CLI 权限模式', type: 'select', required: false, default: 'ask_risky', options: ['ask_risky', 'always_allow'] },
+      ],
+      notes: '智能体任务模式：读写独立工作目录、可能执行命令，与无副作用文本模型严格区分；产物从工作目录回收。',
+      execute: { kind: 'agent', run: createDoubaoCliAgentAdapter().execute },
+    },
     {
       id: 'agent-cli',
       label: '通用 CLI 智能体（骨架）',

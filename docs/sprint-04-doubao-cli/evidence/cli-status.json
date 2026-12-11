@@ -1,0 +1,43 @@
+{
+  "schema": "studio.doubao.bridge/1",
+  "cli": {
+    "found": true,
+    "kind": "native",
+    "exe": "C:\\Users\\10839\\AppData\\Local\\doubao_cli\\app\\current\\doubao.exe",
+    "searched": null,
+    "version": "2.39.2",
+    "versionCheckedAt": "2026-12-11T06:08:27.007Z"
+  },
+  "auth": {
+    "loggedIn": true,
+    "accountHint": "…2969",
+    "checkedAt": "2026-12-11T06:08:27.462Z",
+    "note": "登录成功（账号由 CLI 自行维护，系统未读取任何凭据）"
+  },
+  "catalog": {
+    "count": 18,
+    "fetchedAt": "2026-12-11T06:01:23.829Z",
+    "fingerprint": "e1464674e23c7d84fe9e9a7c"
+  },
+  "queue": {
+    "running": 0,
+    "waiting": 0,
+    "maxConcurrency": 2,
+    "maxQueue": 20
+  },
+  "capabilities": {
+    "modelCatalog": true,
+    "textModelExecution": true,
+    "jsonOutput": true,
+    "effortSelection": true,
+    "structuredOutputProtocol": false,
+    "openaiTools": false,
+    "imageInput": false,
+    "videoInput": false,
+    "fileInput": false,
+    "creditsQuery": false,
+    "multiplierQuery": false,
+    "agentTaskMode": true
+  },
+  "tokenSource": "runtime-file"
+}

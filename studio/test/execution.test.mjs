@@ -44,9 +44,13 @@ test('注册表：可用适配器有实现，未实现的一律 not_installed / 
   assert.equal(byId['custom-endpoint'].status, 'available');
   assert.equal(byId.codex.status, 'not_installed');
   assert.equal(byId.antigravity.status, 'not_installed');
-  assert.equal(byId['doubao-cli'].status, 'not_installed');
+  // Sprint-4：豆包 CLI 已接入（模型语义 + 智能体语义各一个适配器），不再是占位。
+  assert.equal(byId['doubao-cli'].status, 'available');
+  assert.equal(byId['doubao-cli'].implemented, true);
+  assert.equal(byId['doubao-cli'].semantics, 'model');
+  assert.equal(byId['doubao-cli-agent'].semantics, 'agent');
   assert.equal(byId['agent-cli'].status, 'unavailable');
-  for (const id of ['codex', 'antigravity', 'doubao-cli', 'agent-cli']) {
+  for (const id of ['codex', 'antigravity', 'agent-cli']) {
     assert.equal(byId[id].implemented, false, `${id} 本轮不得实现`);
     assert.equal(byId[id].semantics, 'agent');
     assert.ok(byId[id].configFields.some(field => field.key === 'timeoutMs'));
@@ -54,6 +58,7 @@ test('注册表：可用适配器有实现，未实现的一律 not_installed / 
   // 供应商协议到适配器的映射只有一张表。
   assert.equal(PROTOCOL_ADAPTERS['openai-compatible'], 'openai-compatible');
   assert.equal(PROTOCOL_ADAPTERS['llama-cpp'], 'llama-cpp');
+  assert.equal(PROTOCOL_ADAPTERS['doubao-cli'], 'doubao-cli');
 });
 
 test('动态配置字段：按适配器返回不同字段，且不泄漏密钥默认值', () => {

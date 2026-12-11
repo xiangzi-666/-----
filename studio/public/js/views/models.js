@@ -6,7 +6,7 @@ import {
 } from '../ui.js';
 
 const PROVIDER_KINDS = [['language', '通用语言模型'], ['vision', '视觉模型'], ['image', '图像生成模型'], ['tts', 'TTS 模型']];
-const PROVIDER_PROTOCOLS = [['openai-compatible', 'OpenAI Compatible'], ['llama-cpp', 'llama.cpp 本地'], ['custom-endpoint', '自定义第三方兼容端点'], ['cosyvoice-local', 'CosyVoice 本地'], ['image-generic', '图像生成通用']];
+const PROVIDER_PROTOCOLS = [['openai-compatible', 'OpenAI Compatible'], ['llama-cpp', 'llama.cpp 本地'], ['custom-endpoint', '自定义第三方兼容端点'], ['cosyvoice-local', 'CosyVoice 本地'], ['image-generic', '图像生成通用'], ['doubao-cli', '豆包 CLI（账号积分）']];
 const ADAPTER_STATUS_TEXT = { available: '可用', not_installed: '未安装', unavailable: '不可用' };
 const MODEL_CATEGORIES = [['language', '语言'], ['vision', '视觉理解'], ['image', '图像生成'], ['tts', '语音'], ['embedding', '向量'], ['other', '其他']];
 const CAP_LABELS = {
@@ -22,15 +22,15 @@ const ROLE_STATUS_TEXT = {
 const FUTURE_ADAPTERS = [
   ['Codex CLI', '编码智能体适配器', '规划中，未接入执行层'],
   ['Antigravity CLI', '智能体适配器', '规划中，未接入执行层'],
-  ['豆包 CLI', '发布渠道适配器', '规划中，未接入执行层'],
 ];
 
 export async function modelsView(ctx) {
-  const [providers, models, bindings, usage, readiness, migration, executionCatalog] = await Promise.all([
+  const [providers, models, bindings, usage, readiness, migration, executionCatalog, doubaoCli] = await Promise.all([
     api('/api/providers', undefined, ctx.signal), api('/api/models', undefined, ctx.signal),
     api('/api/agent-bindings', undefined, ctx.signal), api('/api/usage', undefined, ctx.signal),
     api('/api/model-readiness', undefined, ctx.signal), api('/api/model-migration/report', undefined, ctx.signal).catch(() => null),
     api('/api/execution/adapters', undefined, ctx.signal).catch(() => ({ adapters: [] })),
+    api('/api/doubao-cli/status', undefined, ctx.signal).catch(error => ({ error: String(error.message ?? error) })),
   ]);
   const adapters = executionCatalog.adapters ?? [];
   const modelsByProvider = new Map(providers.map(item => [item.id, models.filter(model => model.providerId === item.id)]));
@@ -54,7 +54,9 @@ export async function modelsView(ctx) {
         pill(PROVIDER_KINDS.find(kind => kind[0] === provider.providerType)?.[1] ?? provider.providerType, 'neutral'),
         connectionBadge(provider),
         pill(provider.enabled ? '启用' : '已停用', provider.enabled ? 'ok' : 'warn'),
-        pill(provider.credential?.configured ? `密钥已配置 · 尾号 ${provider.keyLast4}` : '无密钥（本地服务）', 'neutral')),
+        provider.protocol === 'doubao-cli'
+          ? pill('认证：宿主桥接令牌（自动维护）', 'neutral')
+          : pill(provider.credential?.configured ? `密钥已配置 · 尾号 ${provider.keyLast4}` : '无密钥（本地服务）', 'neutral')),
       kv([
         ['协议', PROVIDER_PROTOCOLS.find(kind => kind[0] === provider.protocol)?.[1] ?? provider.protocol],
         ['Base URL', provider.baseUrl],
@@ -89,21 +91,27 @@ export async function modelsView(ctx) {
           location.reload();
         })),
       form(submit('保存供应商'), async data => {
-        await apiRequest('PUT', `/api/providers/${provider.id}`, {
-          name: data.get('name'), baseUrl: data.get('baseUrl'), enabled: data.has('enabled'),
-          note: data.get('note'), apiKey: data.get('apiKey') || undefined, clearKey: data.has('clearKey'),
-        });
+        await apiRequest('PUT', `/api/providers/${provider.id}`, provider.protocol === 'doubao-cli'
+          ? { name: data.get('name'), enabled: data.has('enabled'), note: data.get('note') }
+          : {
+            name: data.get('name'), baseUrl: data.get('baseUrl'), enabled: data.has('enabled'),
+            note: data.get('note'), apiKey: data.get('apiKey') || undefined, clearKey: data.has('clearKey'),
+          });
         toast('供应商已保存');
         location.reload();
       },
         element('div', { class: 'grid-2' },
           field('名称', input('name', { value: provider.name, required: true })),
-          field('Base URL', input('baseUrl', { type: 'url', value: provider.baseUrl, required: true })),
-          field('API Key（留空保留）', input('apiKey', { type: 'password', autocomplete: 'new-password' })),
+          provider.protocol === 'doubao-cli'
+            ? field('Base URL（由宿主桥接决定，不可编辑）', input('baseUrl', { value: provider.baseUrl, disabled: true }))
+            : field('Base URL', input('baseUrl', { type: 'url', value: provider.baseUrl, required: true })),
+          provider.protocol === 'doubao-cli'
+            ? field('认证方式', input('apiKey', { value: '豆包 CLI 本机登录态（不使用 API Key）', disabled: true }))
+            : field('API Key（留空保留）', input('apiKey', { type: 'password', autocomplete: 'new-password' })),
           field('备注', input('note', { value: provider.note ?? '' }))),
         element('div', { class: 'cap-row' },
           element('label', {}, input('enabled', { type: 'checkbox', checked: provider.enabled }), '启用'),
-          element('label', {}, input('clearKey', { type: 'checkbox' }), '清除已保存密钥')))));
+          provider.protocol === 'doubao-cli' ? null : element('label', {}, input('clearKey', { type: 'checkbox' }), '清除已保存密钥')))));
   }
   if (!providers.length) providerCards.append(statePanel('empty', '尚未配置供应商', '本地 llama.cpp 可以不填密钥；Base URL 填 http://127.0.0.1:18080/v1。'));
 
@@ -172,6 +180,7 @@ export async function modelsView(ctx) {
         pill(model.enabled ? '启用' : '已停用', model.enabled ? 'ok' : 'warn'),
         matrix?.probe?.state === 'fresh' ? pill('探测有效', 'ok') : pill(matrix?.probe?.state === 'stale' ? '探测失效' : '未探测', 'warn')),
       muted(`供应商：${provider?.name ?? '—'} · 实际模型名：${model.providerModelName} · 绑定角色：${boundRole ? AGENT_LABELS[boundRole] : '未绑定'}`),
+      model.doubao ? muted(`豆包 CLI：${model.doubao.cliModelId} · 推理强度 ${(model.doubao.efforts ?? []).join('/') || '未知'} · 倍率 ${model.doubao.multiplier == null ? '未知（CLI 未提供）' : `${model.doubao.multiplier}×`} · ${model.available === false ? '已从目录下架，需重新选择' : '目录中可售'}`) : null,
       muted(`上下文：${model.contextWindowTokens ?? '未知（未伪造）'} · 最大输出：${model.maxOutputTokens ?? '未知'} · 参数：temperature ${model.params?.temperature ?? '—'} · 超时 ${model.params?.timeoutMs ?? '—'}ms`),
       capabilityPanel(matrix),
       form(submit('保存模型配置'), async data => {
@@ -295,6 +304,101 @@ export async function modelsView(ctx) {
           })))));
   }
 
+  /* 豆包 CLI 供应来源（Sprint-4） */
+  const doubaoProvider = doubaoCli?.provider ?? null;
+  const doubaoModels = (doubaoCli?.models ?? []).filter(model => model.doubao);
+  const bridge = doubaoCli?.bridge ?? null;
+  const bridgeOk = bridge?.reachable === true;
+  const cliOk = bridge?.cli?.found === true;
+  const loginOk = bridge?.auth?.loggedIn === true;
+  const catalogSync = doubaoCli?.catalogSync ?? null;
+
+  const catalogSearch = input('doubaoSearch', { placeholder: '搜索模型名 / CLI ID / 系列', 'aria-label': '搜索豆包模型' });
+  const seriesSelect = element('select', { 'aria-label': '按系列筛选' });
+  const sortSelect = element('select', { 'aria-label': '排序' },
+    element('option', { value: 'default' }, '默认顺序（CLI 目录）'),
+    element('option', { value: 'name' }, '按名称'),
+    element('option', { value: 'effort' }, '按最高推理强度'),
+    element('option', { value: 'available' }, '可用优先'));
+  const catalogRows = element('div', { class: 'table-list' });
+
+  const seriesList = [...new Set(doubaoModels.map(model => model.doubao.series).filter(Boolean))].sort();
+  seriesSelect.append(element('option', { value: '' }, '全部系列'), ...seriesList.map(series => element('option', { value: series }, series)));
+
+  const effortRank = levels => Math.max(...(levels ?? []).map(level => ['none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max'].indexOf(level)), -1);
+  function renderDoubaoRows() {
+    const keyword = String(catalogSearch.value ?? '').trim().toLowerCase();
+    const series = seriesList.includes(seriesSelect.value) ? seriesSelect.value : '';
+    const sort = sortSelect.value;
+    let rows = doubaoModels.filter(model => {
+      const haystack = `${model.displayName ?? ''} ${model.doubao.cliModelId ?? ''} ${model.doubao.series ?? ''}`.toLowerCase();
+      if (keyword && !haystack.includes(keyword)) return false;
+      if (series && model.doubao.series !== series) return false;
+      return true;
+    });
+    if (sort === 'name') rows = [...rows].sort((a, b) => String(a.displayName).localeCompare(String(b.displayName), 'zh-Hans-CN'));
+    if (sort === 'effort') rows = [...rows].sort((a, b) => effortRank(b.doubao.efforts) - effortRank(a.doubao.efforts));
+    if (sort === 'available') rows = [...rows].sort((a, b) => Number(b.available !== false) - Number(a.available !== false));
+    catalogRows.replaceChildren(...(rows.length ? rows.map(model => card(
+      element('div', { class: 'row' },
+        element('h3', {}, model.displayName),
+        pill(model.doubao.series ?? '系列未知', 'neutral'),
+        model.doubao.isDefault ? pill('CLI 默认', 'ok') : null,
+        model.available === false ? pill('已下架', 'danger') : pill('可售', 'ok'),
+        model.capabilityMatrix?.probe?.state === 'fresh' ? pill('探测有效', 'ok') : pill('未探测', 'warn')),
+      muted(`CLI 模型 ID：${model.doubao.cliModelId} · 推理强度：${(model.doubao.efforts ?? []).join(' / ') || '未知'}${model.doubao.defaultEffort ? `（默认 ${model.doubao.defaultEffort}）` : ''}`),
+      muted(`倍率：${model.doubao.multiplier == null ? '未知（CLI 未提供）' : `${model.doubao.multiplier}×`} · 积分消耗：未知（CLI 未返回 token/积分明细）`),
+      muted(`角色：${AGENT_LABELS[model.role] ?? model.role} · 最近出现在目录：${model.doubao.lastSeenAt ? fmtDate(model.doubao.lastSeenAt) : '—'}${model.doubao.unavailableSince ? ` · 下架时间：${fmtDate(model.doubao.unavailableSince)}` : ''}`)
+    )) : [statePanel('empty', '目录为空', '点击“连接并同步目录”，模型列表完全来自 `doubao model list --json`。')]));
+  }
+  catalogSearch.addEventListener('input', renderDoubaoRows);
+  seriesSelect.addEventListener('change', renderDoubaoRows);
+  sortSelect.addEventListener('change', renderDoubaoRows);
+  renderDoubaoRows();
+
+  const doubaoCard = card(
+    element('h2', {}, '豆包 CLI 供应来源（账号积分）'),
+    element('div', { class: 'row' },
+      pill(bridgeOk ? '宿主桥接可达' : '宿主桥接不可达', bridgeOk ? 'ok' : 'danger'),
+      pill(cliOk ? `CLI ${bridge?.cli?.version ?? '版本未知'}` : 'CLI 未安装', cliOk ? 'ok' : 'warn'),
+      pill(loginOk ? `已登录 ${bridge?.auth?.accountHint ?? ''}` : '未登录', loginOk ? 'ok' : 'warn'),
+      pill(`目录 ${doubaoProvider ? doubaoModels.length : 0} 个模型`, doubaoProvider ? 'neutral' : 'warn')),
+    kv([
+      ['桥接地址', bridge?.baseUrl ?? doubaoCli?.health?.baseUrl ?? '—（DOUBAO_BRIDGE_URL 未配置）'],
+      ['CLI 路径', bridge?.cli?.exe ?? '—'],
+      ['目录同步', catalogSync?.lastSuccessAt ? `${fmtDate(catalogSync.lastSuccessAt)}${catalogSync.stale ? '（已过期，需重新同步）' : ''}` : '从未同步'],
+      ['倍率', '未知：CLI 未提供倍率字段，界面不推算'],
+      ['积分余额', '未知：CLI 没有余额查询接口'],
+      ['执行协议', '固定可执行文件 + argv 数组，经宿主桥接调用 `-p`，不使用 API Key'],
+    ]),
+    catalogSync?.error ? muted(`最近同步失败：${catalogSync.error.message ?? catalogSync.error.code}（已保留上次成功目录，旧模型未删除）`) : null,
+    muted(`计费提醒：豆包 CLI 每次真实调用按账号积分扣费。能力探测默认只发 1 次最短文本请求；完整探测请显式选择能力。CLI 不支持图片/视频输入、原生结构化输出与 OpenAI 工具调用，这些能力在模型卡片上显示为不支持而不是“未知通过”。`),
+    group(
+      button(doubaoProvider ? '重新连接并同步' : '连接并同步目录', async () => {
+        const result = await api('/api/doubao-cli/connect', { defaultRole: 'reviewer' });
+        toast(`已连接：新增 ${result.sync.created.length} 个模型，更新 ${result.sync.updated.length} 个`);
+        location.reload();
+      }),
+      button('仅刷新目录', async () => {
+        const result = await api('/api/doubao-cli/refresh', {});
+        toast(`目录已刷新：${result.count} 个模型，新增 ${result.created.length}，下架 ${result.unavailable.length}`);
+        location.reload();
+      }),
+      button('测试连接（不扣积分）', async () => {
+        if (!doubaoProvider) { toast('请先连接豆包 CLI 来源'); return; }
+        const report = await api(`/api/providers/${doubaoProvider.id}/test`, {});
+        toast(report.ok ? `桥接正常：CLI ${report.cli?.version ?? '—'}，已登录，排队 ${report.queue?.waiting ?? 0}` : `检测未通过：${report.status} · ${report.note ?? ''}`);
+        location.reload();
+      })),
+    element('details', { class: 'panel' },
+      element('summary', {}, `模型目录（${doubaoModels.length}）`),
+      element('div', { class: 'stack' },
+        element('div', { class: 'grid-2' },
+          field('搜索', catalogSearch),
+          field('系列', seriesSelect),
+          field('排序', sortSelect)),
+        catalogRows)));
+
   /* 迁移 */
   let migrationCard = muted('迁移报告不可用。');
   if (migration) {
@@ -332,8 +436,9 @@ export async function modelsView(ctx) {
 
   return element('div', { class: 'stack' },
     readinessCard,
+    doubaoCard,
     card(element('h2', {}, '执行适配器'),
-      muted('适配器由后端注册。规划中的 Codex / Antigravity / 豆包 CLI 尚未接入，一律显示为未接入状态，不伪造可用性。'),
+      muted('适配器由后端注册。豆包 CLI 已接入模型执行与智能体任务两种语义；Codex / Antigravity 未安装，一律显示为未接入，不伪造可用性。'),
       element('div', { class: 'table-list' },
         ...adapters.map(adapter => card(
           element('div', { class: 'row' }, element('h3', {}, adapter.label),
@@ -458,6 +563,22 @@ function addProviderForm(adapters = []) {
   }
   adapterSelect.addEventListener('change', renderFields);
 
+  const baseUrlInput = input('baseUrl', { type: 'url', required: true, placeholder: 'http://127.0.0.1:18080/v1' });
+  const protocolSelect = element('select', { name: 'protocol' }, ...PROVIDER_PROTOCOLS.map(([value, label]) => element('option', { value }, label)));
+  const kindSelect = element('select', { name: 'kind' }, ...PROVIDER_KINDS.map(([value, label]) => element('option', { value }, label)));
+  function syncProtocolFields() {
+    const isDoubao = protocolSelect.value === 'doubao-cli';
+    baseUrlInput.required = !isDoubao;
+    baseUrlInput.disabled = isDoubao;
+    baseUrlInput.placeholder = isDoubao ? '由宿主桥接自动配置，无需填写' : 'http://127.0.0.1:18080/v1';
+    if (isDoubao) {
+      baseUrlInput.value = '';
+      kindSelect.value = 'language';
+      adapterSelect.value = 'doubao-cli';
+    }
+  }
+  protocolSelect.addEventListener('change', syncProtocolFields);
+
   return form(submit('添加供应商'), async data => {
     const descriptor = adapters.find(adapter => adapter.id === data.get('adapterId'));
     const adapterConfig = {};
@@ -472,19 +593,20 @@ function addProviderForm(adapters = []) {
       name: data.get('name'), kind: data.get('kind'), protocol: data.get('protocol'),
       adapterId: data.get('adapterId') || undefined,
       adapterConfig: Object.keys(adapterConfig).length ? adapterConfig : undefined,
-      baseUrl: data.get('baseUrl'), apiKey: data.get('apiKey') || '', enabled: data.has('enabled'), note: data.get('note'),
+      baseUrl: String(data.get('baseUrl') ?? '').trim() || undefined,
+      apiKey: data.get('apiKey') || '', enabled: data.has('enabled'), note: data.get('note'),
     });
     toast('供应商已创建');
     location.reload();
   },
     element('div', { class: 'grid-2' },
       field('供应商名称', input('name', { required: true, maxlength: '120' })),
-      field('类别', element('select', { name: 'kind' }, ...PROVIDER_KINDS.map(([value, label]) => element('option', { value }, label)))),
-      field('协议', element('select', { name: 'protocol' }, ...PROVIDER_PROTOCOLS.map(([value, label]) => element('option', { value }, label)))),
+      field('类别', kindSelect),
+      field('协议', protocolSelect),
       field('执行适配器', adapterSelect)),
     extra,
     element('div', { class: 'grid-2' },
-      field('Base URL', input('baseUrl', { type: 'url', required: true, placeholder: 'http://127.0.0.1:18080/v1' })),
+      field('Base URL', baseUrlInput),
       field('API Key（本地无密钥服务可留空）', input('apiKey', { type: 'password', autocomplete: 'new-password' })),
       field('备注', input('note', { maxlength: '500' }))),
     element('div', { class: 'cap-row' }, element('label', {}, input('enabled', { type: 'checkbox', checked: true }), '启用')));

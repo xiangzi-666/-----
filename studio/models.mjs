@@ -10,9 +10,11 @@ import {
 } from './modelCapability.mjs';
 import { PROBE_PNG_RED_DATA_URL, PROBE_PNG_BLUE_DATA_URL, PROBE_MP4_DATA_URL } from './probeMedia.mjs';
 import { adapterForProtocol, createExecutionLayer } from './execution/index.mjs';
+import { bridgeBaseUrl, bridgeStatus, bridgeCatalog, bridgeHealth, describeBridgeFailure, readBridgeToken } from './doubao/client.mjs';
+import { DOUBAO_PROVIDER_PROTOCOL, DOUBAO_PROVIDER_NAME, diffCatalog, catalogFingerprint, UNKNOWN_FIELDS } from './doubao/catalog.mjs';
 
 const VALID_KINDS = ['language', 'vision', 'image', 'tts'];
-const VALID_PROTOCOLS = ['openai-compatible', 'llama-cpp', 'custom-endpoint', 'cosyvoice-local', 'image-generic'];
+const VALID_PROTOCOLS = ['openai-compatible', 'llama-cpp', 'custom-endpoint', 'cosyvoice-local', 'image-generic', DOUBAO_PROVIDER_PROTOCOL];
 const VALID_CATEGORIES = ['language', 'vision', 'image', 'tts', 'embedding', 'other'];
 const BILLING = ['free', 'paid', 'unknown'];
 const DEFAULT_PARAMS = { temperature: 0.7, topP: 1.0, maxTokens: 2048, timeoutMs: 30000, retries: 1 };
@@ -88,6 +90,9 @@ function publicModel(db, record) {
     configVersion: Number(record.configVersion ?? 1),
     provider: provider ? { id: provider.id, name: provider.name, enabled: Boolean(provider.enabled), baseUrl: provider.baseUrl } : null,
     capabilityMatrix: matrix,
+    // 豆包 CLI 模型：附上 CLI 真实倍率（未知即 null）、推理强度与可售状态。
+    available: record.available !== false,
+    doubao: record.custom?.doubao ? doubaoModelView(record) : null,
   };
 }
 
@@ -98,6 +103,303 @@ function listModels(db, filter = {}) {
   if (filter.providerId) records = records.filter(m => m.providerId === filter.providerId);
   if (filter.enabled !== undefined) records = records.filter(m => Boolean(m.enabled) === filter.enabled);
   return records.map(record => publicModel(db, record));
+}
+
+/* ───────────────────────── 豆包 CLI（Sprint-4） ───────────────────────── */
+
+export function isDoubaoProvider(provider) {
+  return provider?.protocol === DOUBAO_PROVIDER_PROTOCOL;
+}
+
+/** 豆包 CLI 只有一个供应来源：按协议查，不用固定 UUID 猜。 */
+export function findDoubaoProvider(db) {
+  return listRecords(db, 'providers').find(provider => isDoubaoProvider(provider) && !provider.archived) ?? null;
+}
+
+/** 供应来源的 baseUrl 指向宿主桥接的 OpenAI 兼容前缀（内部使用，不要求用户填写）。 */
+function doubaoProviderBaseUrl() {
+  return `${bridgeBaseUrl()}/v1`;
+}
+
+/**
+ * 建立/修复豆包 CLI 供应来源：不写 API Key，不要求 Base URL。
+ * 连接前先体检桥接、CLI 版本与登录状态，任一项不满足就明确失败，不登记假来源。
+ */
+async function ensureDoubaoProvider(db, { name = DOUBAO_PROVIDER_NAME, sealer = null } = {}) {
+  const health = await bridgeHealth();
+  if (!health.reachable) {
+    throw coded(503, 'DOUBAO_BRIDGE_UNREACHABLE', `豆包 CLI 宿主桥接不可达（${health.baseUrl ?? bridgeBaseUrl()}）：${health.error ?? '未响应'}。请先在宿主机启动 studio/doubao/bridge.mjs。`);
+  }
+  let status;
+  try {
+    status = await bridgeStatus();
+  } catch (error) {
+    throw coded(error.httpStatus === 401 ? 409 : 503, error.code ?? 'DOUBAO_BRIDGE_ERROR', `无法读取豆包 CLI 状态：${describeBridgeFailure(error)}`);
+  }
+  if (!status?.cli?.found) throw coded(503, 'DOUBAO_CLI_NOT_INSTALLED', '宿主机没有检测到豆包 CLI，请先安装后重试');
+  if (status.auth?.loggedIn !== true) throw coded(409, 'DOUBAO_CLI_NOT_LOGGED_IN', '豆包 CLI 未登录：需要账号本人执行 doubao login 扫码登录后重试');
+
+  const existing = findDoubaoProvider(db);
+  const baseUrl = doubaoProviderBaseUrl();
+  // 桥接令牌只在本机 .studio-runtime/doubao.key 里；把它当作“供应商密钥”密封保存，
+  // 供能力探测 / 导演复核 / pipeline.chat 这些只会带 Bearer 的调用方使用。
+  const bridgeToken = await readBridgeToken();
+  const sealedBridge = sealer ? sealer.seal(bridgeToken) : '';
+  const keyLast4 = bridgeToken.slice(-4);
+  if (existing) {
+    const next = {
+      ...existing,
+      baseUrl,
+      enabled: true,
+      adapterId: 'doubao-cli',
+      apiKeySealed: sealedBridge || existing.apiKeySealed,
+      keyLast4,
+      cli: {
+        version: status.cli.version ?? null,
+        installedPath: status.cli.exe ?? null,
+        loggedInAt: status.auth.checkedAt ?? now(),
+        accountHint: status.auth.accountHint ?? null,
+      },
+      connection: {
+        status: 'ok', ok: true, checkedAt: now(), latencyMs: null, error: null,
+        errorKind: null, httpStatus: 200, modelsCount: status.catalog?.count ?? null, shape: 'doubao-cli',
+      },
+      updatedAt: now(),
+    };
+    putRecord(db, 'providers', existing.id, next);
+    return { provider: next, created: false, status };
+  }
+  const record = {
+    id: randomUUID(),
+    name,
+    kind: 'language',
+    providerType: 'language',
+    protocol: DOUBAO_PROVIDER_PROTOCOL,
+    adapterId: 'doubao-cli',
+    adapterConfig: { timeoutMs: 180000, permissionMode: 'ask_risky', maxConcurrency: 2 },
+    baseUrl,
+    apiKeySealed: sealedBridge,
+    keyLast4,
+    // 豆包账号按积分计费；倍率与余额 CLI 未提供，只能记 unknown。
+    billing: 'unknown',
+    billingNote: '账号积分计费；CLI 未提供倍率与余额查询接口，系统不推算单价',
+    enabled: true,
+    note: '豆包 CLI 账号积分来源：模型目录与执行均经宿主桥接，不使用 API Key',
+    supportedInterfaces: ['doubao-cli-catalog', 'openai-chat-shim'],
+    cli: {
+      version: status.cli.version ?? null,
+      installedPath: status.cli.exe ?? null,
+      loggedInAt: status.auth.checkedAt ?? now(),
+      accountHint: status.auth.accountHint ?? null,
+    },
+    connection: {
+      status: 'ok', ok: true, checkedAt: now(), latencyMs: null, error: null,
+      errorKind: null, httpStatus: 200, modelsCount: status.catalog?.count ?? null, shape: 'doubao-cli',
+    },
+    catalogSync: { lastSyncAt: null, lastSuccessAt: null, fingerprint: null, count: null, stale: true, error: null },
+    configVersion: 1,
+    createdAt: now(), updatedAt: now(),
+  };
+  putRecord(db, 'providers', record.id, record);
+  return { provider: record, created: true, status };
+}
+
+function doubaoModelView(record) {
+  const doubao = record.custom?.doubao ?? {};
+  return {
+    cliModelId: doubao.cliModelId ?? record.modelName,
+    displayName: record.displayName ?? record.modelName,
+    series: doubao.series ?? null,
+    seriesSource: doubao.seriesSource ?? null,
+    modelVersion: doubao.modelVersion ?? null,
+    efforts: doubao.efforts ?? [],
+    defaultEffort: doubao.defaultEffort ?? null,
+    isDefault: doubao.isDefault === true,
+    available: record.available !== false,
+    enabled: record.enabled !== false,
+    multiplier: doubao.multiplier ?? null,
+    multiplierUnit: doubao.multiplierUnit ?? null,
+    multiplierSource: doubao.multiplierSource ?? UNKNOWN_FIELDS.multiplier,
+    credits: null,
+    creditsSource: UNKNOWN_FIELDS.credits,
+    unknownFields: doubao.unknownFields ?? UNKNOWN_FIELDS,
+    lastSeenAt: record.sourceMeta?.lastSeenAt ?? null,
+    unavailableSince: record.unavailableSince ?? null,
+  };
+}
+
+/**
+ * 模型目录同步（豆包）：新增 / 更新 / 下架标记，不删除、不改名、不自动换模型。
+ * CLI 断开或同步失败时保留上次目录并标 stale，历史用量与绑定不受影响。
+ */
+async function syncDoubaoCatalog(db, provider, { refresh = true, defaultRole = 'reviewer' } = {}) {
+  if (!MODEL_ROLES.includes(defaultRole)) throw fail(400, '默认角色无效');
+  let catalog;
+  try {
+    catalog = await bridgeCatalog({ refresh });
+  } catch (error) {
+    const next = {
+      ...provider,
+      catalogSync: {
+        ...(provider.catalogSync ?? {}),
+        lastSyncAt: now(),
+        stale: true,
+        error: { code: error.code ?? 'DOUBAO_CATALOG_FAILED', message: describeBridgeFailure(error), at: now() },
+      },
+      connection: { ...(provider.connection ?? {}), ok: false, status: 'error', checkedAt: now(), error: describeBridgeFailure(error) },
+      updatedAt: now(),
+    };
+    putRecord(db, 'providers', provider.id, next);
+    // 关键：不删除已登记模型，也不清空角色绑定。
+    throw coded(error.httpStatus && error.httpStatus >= 400 ? 502 : 503, error.code ?? 'DOUBAO_CATALOG_FAILED', `豆包 CLI 模型目录同步失败：${describeBridgeFailure(error)}（已保留上次成功目录并标记过期）`);
+  }
+
+  const existing = listRecords(db, 'models').filter(model => model.providerId === provider.id);
+  const existingWithCli = existing.map(model => ({
+    id: model.id,
+    cliModelId: model.custom?.doubao?.cliModelId ?? model.modelName,
+    displayName: model.displayName ?? model.modelName,
+    efforts: model.custom?.doubao?.efforts ?? null,
+  }));
+  const diff = diffCatalog(existingWithCli, catalog);
+  const created = [];
+  const updated = [];
+  const unavailable = [];
+
+  for (const entry of catalog.models) {
+    const found = existing.find(model => (model.custom?.doubao?.cliModelId ?? model.modelName) === entry.cliModelId);
+    const doubaoMeta = {
+      cliModelId: entry.cliModelId,
+      efforts: entry.efforts,
+      defaultEffort: entry.defaultEffort,
+      isDefault: entry.isDefault,
+      series: entry.series,
+      seriesSource: entry.seriesSource,
+      multiplier: null,
+      multiplierUnit: null,
+      multiplierSource: UNKNOWN_FIELDS.multiplier,
+      modelVersion: null,
+      versionSource: entry.versionSource,
+      unknownFields: UNKNOWN_FIELDS,
+      capabilitiesDeclaredBy: 'cli_catalog+protocol',
+    };
+    if (found) {
+      const next = {
+        ...found,
+        displayName: found.displayName && found.displayName !== (found.sourceMeta?.catalogName ?? '') ? found.displayName : entry.displayName,
+        available: true,
+        unavailableSince: null,
+        paramSupport: { ...(found.paramSupport ?? {}), reasoningEffort: true, efforts: entry.efforts, defaultEffort: entry.defaultEffort },
+        custom: { ...(found.custom ?? {}), doubao: doubaoMeta },
+        sourceMeta: {
+          ...(found.sourceMeta ?? {}),
+          lastSeenAt: now(),
+          catalogName: entry.displayName,
+          shape: 'doubao-cli',
+          raw: entry.raw,
+        },
+        updatedAt: now(),
+        configVersion: Number(found.configVersion ?? 1) + 1,
+      };
+      // CLI 改名只同步展示名，模型 ID 与绑定不动。
+      if (next.displayName !== found.displayName || JSON.stringify(next.custom) !== JSON.stringify(found.custom) || found.available === false) {
+        putRecord(db, 'models', found.id, next);
+        updated.push({ modelId: found.id, cliModelId: entry.cliModelId, name: next.displayName });
+      }
+    } else {
+      const record = {
+        id: randomUUID(),
+        providerId: provider.id,
+        // modelName 必须是 CLI `--model` 接受的真实 ID，展示名另存。
+        modelName: entry.cliModelId,
+        providerModelName: entry.cliModelId,
+        displayName: entry.displayName,
+        role: defaultRole,
+        category: 'language',
+        capabilities: {
+          text: true,
+          image: false,
+          multimodal: false,
+          // CLI 没有 OpenAI tools 协议：这里是协议级事实，不是猜测。
+          tools: false,
+          toolResult: false,
+          // 仅提示词级 JSON，原生 response_format 未声明。
+          structuredOutput: false,
+          jsonPrompt: true,
+          streaming: false,
+          imageInput: false,
+          videoInput: false,
+        },
+        params: { ...DEFAULT_PARAMS, timeoutMs: 180000, retries: 0 },
+        paramSupport: { reasoningEffort: true, efforts: entry.efforts, defaultEffort: entry.defaultEffort },
+        modelVersion: null,
+        contextWindowTokens: null,
+        maxOutputTokens: null,
+        enabled: true,
+        available: true,
+        source: 'doubao-cli-catalog',
+        sourceMeta: { firstSeenAt: now(), lastSeenAt: now(), shape: 'doubao-cli', catalogName: entry.displayName, raw: entry.raw },
+        custom: { doubao: doubaoMeta, billing: { model: 'account-credits', multiplier: null, source: UNKNOWN_FIELDS.multiplier } },
+        configVersion: 1,
+        probe: { ok: null, latencyMs: null, detail: null, testedAt: null },
+        createdAt: now(), updatedAt: now(),
+      };
+      putRecord(db, 'models', record.id, record);
+      existing.push(record);
+      created.push({ modelId: record.id, cliModelId: entry.cliModelId, name: entry.displayName });
+    }
+  }
+
+  // 目录里没有返回的模型：标记不可用，保留记录与绑定，明确要求人工重新选择。
+  for (const model of existing) {
+    const cliId = model.custom?.doubao?.cliModelId ?? model.modelName;
+    if (catalog.models.some(entry => entry.cliModelId === cliId)) continue;
+    if (model.available === false) continue;
+    const next = {
+      ...model,
+      available: false,
+      unavailableSince: now(),
+      updatedAt: now(),
+      configVersion: Number(model.configVersion ?? 1) + 1,
+    };
+    putRecord(db, 'models', model.id, next);
+    unavailable.push({ modelId: model.id, cliModelId: cliId, name: model.displayName });
+  }
+
+  const fingerprint = catalogFingerprint(catalog);
+  const nextProvider = {
+    ...provider,
+    baseUrl: doubaoProviderBaseUrl(),
+    cli: {
+      ...(provider.cli ?? {}),
+      version: catalog.cliVersion ?? provider.cli?.version ?? null,
+    },
+    connection: { ...(provider.connection ?? {}), ok: true, status: 'ok', checkedAt: now(), modelsCount: catalog.count, shape: 'doubao-cli' },
+    catalogSync: {
+      lastSyncAt: now(),
+      lastSuccessAt: now(),
+      fingerprint,
+      previousFingerprint: provider.catalogSync?.fingerprint ?? null,
+      count: catalog.count,
+      stale: false,
+      error: null,
+      // 倍率变化：CLI 未提供倍率，这里如实记录“无可比字段”。
+      multiplierComparison: 'cli_not_exposed',
+    },
+    updatedAt: now(),
+  };
+  putRecord(db, 'providers', provider.id, nextProvider);
+  return {
+    providerId: provider.id,
+    shape: 'doubao-cli',
+    count: catalog.count,
+    created, updated, unavailable,
+    changed: diff.changed,
+    unchanged: diff.unchanged.length,
+    multiplierAvailable: false,
+    fingerprint,
+    note: '倍率/积分未由 CLI 提供，未做任何推算；下架模型只标记不可用，记录与绑定保留',
+  };
 }
 
 export function getBinding(db, agentKey) {
@@ -122,6 +424,16 @@ export function resolveModelDetailed(db, sealer, modelId) {
   if (!model) return { model: null, provider: null, key: '', problem: { code: 'MODEL_NOT_FOUND', status: 409, message: `模型 ${modelId} 不存在` } };
   if (model.archived) return { model, provider: null, key: '', problem: { code: 'MODEL_DISABLED', status: 409, message: `模型「${model.displayName || model.modelName}」已归档停用` } };
   if (!model.enabled) return { model, provider: null, key: '', problem: { code: 'MODEL_DISABLED', status: 409, message: `模型「${model.displayName || model.modelName}」已停用` } };
+  // 来源目录里已下架/不可用：明确要求重新选择，绝不静默换模型。
+  if (model.available === false) {
+    return {
+      model, provider: null, key: '',
+      problem: {
+        code: 'MODEL_UNAVAILABLE', status: 409,
+        message: `模型「${model.displayName || model.modelName}」已从 CLI 模型目录中下架或不可用（${model.unavailableSince ?? '时间未知'}）。请刷新模型目录后重新选择，系统不会自动切换到其他模型。`,
+      },
+    };
+  }
   const provider = getRecord(db, 'providers', model.providerId);
   if (!provider) return { model, provider: null, key: '', problem: { code: 'PROVIDER_NOT_FOUND', status: 409, message: '模型所属供应商不存在' } };
   if (provider.archived) return { model, provider, key: '', problem: { code: 'PROVIDER_DISABLED', status: 409, message: `供应商「${provider.name}」已归档停用` } };
@@ -843,6 +1155,19 @@ export async function modelApi(method, path, body, deps) {
     const protocol = String(body.protocol ?? (kind === 'tts' ? 'cosyvoice-local' : 'openai-compatible'));
     if (!VALID_KINDS.includes(kind)) throw fail(400, '供应商类别无效');
     if (!VALID_PROTOCOLS.includes(protocol)) throw fail(400, '供应商协议无效');
+    // 豆包 CLI 来源：不要求 Base URL / API Key，先体检再登记，并立即同步真实模型目录。
+    if (protocol === DOUBAO_PROVIDER_PROTOCOL) {
+      const { provider, created } = await ensureDoubaoProvider(db, {
+        name: String(body.name ?? '').trim().slice(0, 120) || DOUBAO_PROVIDER_NAME,
+        sealer,
+      });
+      const sync = await syncDoubaoCatalog(db, provider, {
+        refresh: true,
+        defaultRole: MODEL_ROLES.includes(String(body.defaultRole ?? '')) ? String(body.defaultRole) : 'reviewer',
+      });
+      const stored = getRecord(db, 'providers', provider.id);
+      return { status: created ? 201 : 200, body: { ...publicProvider(stored), catalogSync: stored.catalogSync ?? null, sync } };
+    }
     // 执行适配器由注册表裁决：未实现/未安装的适配器不能被登记成生产来源。
     const adapterId = body.adapterId ? String(body.adapterId) : adapterForProtocol(protocol);
     let adapterConfig = null;
@@ -900,9 +1225,15 @@ export async function modelApi(method, path, body, deps) {
     if (method === 'GET' && !action) return { status: 200, body: publicProvider(provider) };
 
     if (method === 'PUT' && !action) {
+      if (isDoubaoProvider(provider) && body.baseUrl !== undefined) {
+        throw coded(400, 'DOUBAO_BASE_URL_MANAGED', '豆包 CLI 来源的地址由宿主桥接决定，不能手工修改；如需换机请调整 DOUBAO_BRIDGE_URL 并重启桥接');
+      }
+      if (isDoubaoProvider(provider) && body.clearKey) {
+        throw coded(400, 'DOUBAO_KEY_MANAGED', '豆包 CLI 来源的认证令牌由宿主桥接自动维护，不能手工清除；请重新连接以刷新');
+      }
       const next = { ...provider };
       if (body.name !== undefined) next.name = String(body.name).trim().slice(0, 120);
-      if (body.baseUrl !== undefined) next.baseUrl = validateBaseUrl(body.baseUrl);
+      if (body.baseUrl !== undefined && !isDoubaoProvider(provider)) next.baseUrl = validateBaseUrl(body.baseUrl);
       if (body.enabled !== undefined) next.enabled = Boolean(body.enabled);
       if (body.note !== undefined) next.note = String(body.note).slice(0, 500);
       if (body.billing !== undefined) {
@@ -944,6 +1275,45 @@ export async function modelApi(method, path, body, deps) {
     }
 
     if (action === 'test' && method === 'POST') {
+      if (isDoubaoProvider(provider)) {
+        // 豆包 CLI 的“测试连接”只验证桥接、CLI 版本与登录状态，不消耗积分。
+        let status;
+        try {
+          status = await bridgeStatus();
+        } catch (error) {
+          const result = {
+            ok: false, status: 'error', checkedAt: now(), latencyMs: null,
+            error: describeBridgeFailure(error), errorKind: error.code ?? 'DOUBAO_BRIDGE_ERROR', httpStatus: error.httpStatus ?? null,
+            modelsCount: null, shape: 'doubao-cli', capabilitiesProbed: false,
+            note: '桥接不可达：未发起任何模型调用，未消耗积分',
+          };
+          const next = { ...provider, connection: { status: 'error', ok: false, checkedAt: result.checkedAt, latencyMs: null, error: result.error, errorKind: result.errorKind, httpStatus: result.httpStatus }, updatedAt: now() };
+          putRecord(db, 'providers', id, next);
+          return { status: 200, body: { ...result, provider: publicProvider(next) } };
+        }
+        const result = {
+          ok: status.cli?.found === true && status.auth?.loggedIn === true,
+          status: status.cli?.found !== true ? 'cli_missing' : status.auth?.loggedIn !== true ? 'login_required' : 'ok',
+          checkedAt: now(),
+          latencyMs: null,
+          cli: status.cli,
+          auth: status.auth,
+          queue: status.queue,
+          capabilities: status.capabilities,
+          modelsCount: status.catalog?.count ?? null,
+          shape: 'doubao-cli',
+          capabilitiesProbed: false,
+          note: '只检查安装与登录状态，不发起模型调用；模型能力请在具体模型上单独探测（会消耗积分）',
+        };
+        const next = {
+          ...provider,
+          cli: { ...(provider.cli ?? {}), version: status.cli?.version ?? null, installedPath: status.cli?.exe ?? null, loggedInAt: status.auth?.checkedAt ?? null, accountHint: status.auth?.accountHint ?? null },
+          connection: { status: result.status, ok: result.ok, checkedAt: result.checkedAt, latencyMs: null, error: result.ok ? null : (status.auth?.note ?? '未登录'), errorKind: null, httpStatus: 200, modelsCount: result.modelsCount, shape: 'doubao-cli' },
+          updatedAt: now(),
+        };
+        putRecord(db, 'providers', id, next);
+        return { status: 200, body: { ...result, provider: publicProvider(next) } };
+      }
       const key = provider.apiKeySealed ? sealer.open(provider.apiKeySealed) : '';
       const result = await testProviderConnection(provider, key, { modelName: String(body.modelName ?? '').trim(), timeoutMs: body.timeoutMs });
       const next = {
@@ -960,6 +1330,22 @@ export async function modelApi(method, path, body, deps) {
     }
 
     if (action === 'models' && method === 'GET') {
+      if (isDoubaoProvider(provider)) {
+        try {
+          const catalog = await bridgeCatalog({ refresh: true });
+          return {
+            status: 200,
+            body: {
+              available: true, shape: 'doubao-cli', count: catalog.count,
+              models: catalog.models.map(model => ({ name: model.cliModelId, displayName: model.displayName, efforts: model.efforts, defaultEffort: model.defaultEffort, isDefault: model.isDefault })),
+              multiplierAvailable: catalog.multiplierAvailable,
+              note: catalog.note,
+            },
+          };
+        } catch (error) {
+          return { status: 200, body: { available: false, shape: 'doubao-cli', count: 0, models: [], code: error.code ?? null, note: describeBridgeFailure(error) } };
+        }
+      }
       const key = provider.apiKeySealed ? sealer.open(provider.apiKeySealed) : '';
       try {
         const catalog = await fetchModelCatalog(provider, key);
@@ -975,6 +1361,13 @@ export async function modelApi(method, path, body, deps) {
     const [, id] = providerSyncMatch;
     const provider = getRecord(db, 'providers', id);
     if (!provider) throw fail(404, '供应商不存在');
+    if (isDoubaoProvider(provider)) {
+      const sync = await syncDoubaoCatalog(db, provider, {
+        refresh: body.refresh !== false,
+        defaultRole: MODEL_ROLES.includes(String(body.defaultRole ?? '')) ? String(body.defaultRole) : 'reviewer',
+      });
+      return { status: 200, body: { providerId: id, ...sync } };
+    }
     const key = provider.apiKeySealed ? sealer.open(provider.apiKeySealed) : '';
     let entries;
     let shape = 'manual';
@@ -1111,7 +1504,10 @@ export async function modelApi(method, path, body, deps) {
     if (action === 'test' && method === 'POST') {
       const resolved = resolveModelDetailed(db, sealer, id);
       if (resolved.problem) throw coded(resolved.problem.status, resolved.problem.code, resolved.problem.message);
-      const scope = String(body.scope ?? 'full');
+      const isDoubaoModel = resolved.provider?.protocol === DOUBAO_PROVIDER_PROTOCOL;
+      let scope = String(body.scope ?? 'full');
+      // 豆包 CLI 每次探测都会真实扣积分：未显式指定能力时只做 1 次最短文本请求。
+      if (isDoubaoModel && !Array.isArray(body.capabilities)) scope = 'role';
       const required = ROLE_REQUIREMENTS[resolved.model.role] ?? [];
       const capabilities = Array.isArray(body.capabilities) && body.capabilities.length
         ? body.capabilities
@@ -1137,7 +1533,18 @@ export async function modelApi(method, path, body, deps) {
       };
       putRecord(db, 'models', id, next);
       const view = publicModel(db, next);
-      return { status: 200, body: { model: view, probe: next.probe, capabilityMatrix: view.capabilityMatrix } };
+      return {
+        status: 200,
+        body: {
+          model: view,
+          probe: next.probe,
+          capabilityMatrix: view.capabilityMatrix,
+          // 豆包 CLI 没有 token/积分返回值：这里说明探测的真实代价与未知项，不伪造消耗。
+          creditNote: isDoubaoModel
+            ? `本次对豆包 CLI 发起了 ${capabilities.length} 项真实请求（按账号积分计费）；CLI 不返回 token 与积分明细，系统不推算单价。`
+            : null,
+        },
+      };
     }
     if (method === 'PUT') {
       const next = { ...model };
@@ -1185,6 +1592,60 @@ export async function modelApi(method, path, body, deps) {
       putRecord(db, 'models', id, next);
       return { status: 200, body: { ok: true, archived: true, model: publicModel(db, next) } };
     }
+  }
+
+  // 豆包 CLI 供应来源状态（Sprint-4）
+  if (method === 'GET' && path === '/api/doubao-cli/status') {
+    const provider = findDoubaoProvider(db);
+    const health = await bridgeHealth();
+    let bridge = null;
+    try {
+      bridge = await bridgeStatus();
+    } catch (error) {
+      bridge = { reachable: false, code: error.code ?? 'DOUBAO_BRIDGE_ERROR', error: describeBridgeFailure(error), baseUrl: bridgeBaseUrl() };
+    }
+    const models = provider
+      ? listRecords(db, 'models').filter(model => model.providerId === provider.id).map(model => publicModel(db, model))
+      : [];
+    return {
+      status: 200,
+      body: {
+        bridge: { ...bridge, reachable: bridge.reachable !== false && health.reachable === true },
+        health,
+        provider: provider ? publicProvider(provider) : null,
+        catalogSync: provider?.catalogSync ?? null,
+        models,
+        availableCount: models.filter(model => model.available !== false).length,
+        totalCount: models.length,
+        // 倍率与积分：CLI 无查询接口，界面必须显示“未知”，不能显示 0 或 1×。
+        multiplierAvailable: false,
+        creditsAvailable: false,
+        credits: { balance: null, source: UNKNOWN_FIELDS.credits, note: '豆包 CLI 未提供积分余额查询接口' },
+        note: '模型目录来自 `doubao model list --json`；执行经宿主桥接调用 `-p`，不使用 API Key',
+      },
+    };
+  }
+
+  if (method === 'POST' && path === '/api/doubao-cli/connect') {
+    const { provider, created } = await ensureDoubaoProvider(db, {
+      name: String(body.name ?? '').trim().slice(0, 120) || DOUBAO_PROVIDER_NAME,
+      sealer,
+    });
+    const sync = await syncDoubaoCatalog(db, provider, {
+      refresh: true,
+      defaultRole: MODEL_ROLES.includes(String(body.defaultRole ?? '')) ? String(body.defaultRole) : 'reviewer',
+    });
+    return { status: created ? 201 : 200, body: { providerId: provider.id, created, sync } };
+  }
+
+  if (method === 'POST' && path === '/api/doubao-cli/refresh') {
+    const provider = findDoubaoProvider(db);
+    if (!provider) throw coded(409, 'DOUBAO_PROVIDER_MISSING', '还没有登记豆包 CLI 供应来源，请先连接');
+    const sync = await syncDoubaoCatalog(db, provider, {
+      refresh: true,
+      defaultRole: MODEL_ROLES.includes(String(body.defaultRole ?? '')) ? String(body.defaultRole) : 'reviewer',
+    });
+    return { status: 200, body: { providerId: provider.id, ...sync } };
   }
 
   // Agent 绑定
