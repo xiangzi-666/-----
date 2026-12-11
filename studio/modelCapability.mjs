@@ -231,8 +231,13 @@ export function capabilityMatrix(model, provider, options = {}) {
   const state = probeState(model, provider, options);
   const stale = state.state === 'stale';
   const items = probeItemsOf(model?.probe);
-  const role = model?.role ?? null;
-  const profile = roleProfile(role);
+  // Sprint 4.3：同一个模型可以被多个业务角色复用，能力要按「调用方声明的角色」计算；
+  // options.role === null 表示模型池视角（不按角色要求判缺口）。
+  const hasRoleOption = Object.prototype.hasOwnProperty.call(options, 'role');
+  const role = hasRoleOption ? options.role : (model?.role ?? null);
+  const profile = role
+    ? roleProfile(role)
+    : { label: '模型池', required: [], optional: [], wired: false, wiring: '全局模型池不绑定业务角色', strategies: [] };
   const required = profile.required;
   const optional = profile.optional;
   const rows = CAPABILITY_ITEMS.map(item => {
@@ -301,6 +306,9 @@ export function capabilityMatrix(model, provider, options = {}) {
     strategies,
     satisfiedStrategy: satisfiedStrategy ? satisfiedStrategy.id : null,
     readyForRole: readyByStrategy && state.state === 'fresh',
+    // 模型池视角：只关心「能力是否真实验证过」，不按某个角色的门槛下结论。
+    poolReady: state.state === 'fresh',
+    checkedForRole: role ?? null,
     summary: {
       declared: rows.filter(row => row.declared === true).length,
       verified: rows.filter(row => row.status === 'verified' || row.status === 'probe-only').length,
@@ -313,8 +321,7 @@ export function capabilityMatrix(model, provider, options = {}) {
   };
 }
 
-/** 模型支持的推理参数（未声明一律不发送，避免无条件传 reasoning_effort 导致 400）。 */
-export const PARAM_SUPPORT = {
+/** 模型支持的推理参数（未声明一律不发送，避免无条件传 reasoning_effort 导致 400）。 */export const PARAM_SUPPORT = {
   temperature: 'standard',
   topP: 'standard',
   maxTokens: 'standard',
@@ -352,3 +359,19 @@ export function requestBodyFor(model, params = {}) {
   }
   return { body, applied, skipped };
 }
+
+/**
+ * 推理强度档位：只认模型真实声明的档位（豆包 CLI 目录 / paramSupport.efforts）。
+ * 未声明就是「该模型不提供推理强度」，界面不显示可选项，也不会把 effort 发出去。
+ */
+export function effortLevelsOf(model) {
+  const doubao = model?.custom?.doubao ?? {};
+  const declared = Array.isArray(model?.paramSupport?.efforts)
+    ? model.paramSupport.efforts
+    : (Array.isArray(doubao.efforts) ? doubao.efforts : []);
+  const supported = model?.paramSupport?.reasoningEffort === true || declared.length > 0;
+  const levels = declared.length ? [...declared] : (supported ? ['low', 'medium', 'high'] : []);
+  const defaultLevel = model?.paramSupport?.defaultEffort ?? doubao.defaultEffort ?? levels[0] ?? null;
+  return { supported, levels, defaultLevel };
+}
+

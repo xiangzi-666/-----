@@ -329,10 +329,14 @@ test('角色绑定：三个角色独立、能力不足拒绝、无绑定明确�
     assert.equal(bindings.script_writer.status, 'configured_not_wired');
     assert.equal(bindings.director.status, 'ready');
 
-    await modelApi('PUT', '/api/agent-bindings/director', { modelId: reviewer.id }, { db, sealer }).then(
-      () => assert.fail('角色不匹配不应绑定成功'),
-      error => assert.match(error.message, /不能绑定/),
-    );
+    // Sprint 4.3：模型不属于角色。同一个模型可以同时被导演与复核引用，模型池不重复建记录。
+    const shared = await modelApi('PUT', '/api/agent-bindings/director', { modelId: reviewer.id }, { db, sealer });
+    assert.equal(shared.body.modelId, reviewer.id);
+    assert.equal(shared.body.saved, true);
+    const reviewerBound = (await modelApi('GET', '/api/agent-bindings/reviewer', undefined, { db, sealer })).body;
+    assert.equal(reviewerBound.modelId, reviewer.id, '同一模型可被多个角色同时引用');
+    assert.equal((await modelApi('GET', '/api/models', undefined, { db, sealer })).body.filter(item => item.id === reviewer.id).length, 1, '模型池里只有一个模型记录');
+    await modelApi('PUT', '/api/agent-bindings/director', { modelId: director.id }, { db, sealer });
     await modelApi('PUT', `/api/models/${writer.id}`, { enabled: false }, { db, sealer });
     const afterDisable = (await modelApi('GET', '/api/agent-bindings/script_writer', undefined, { db, sealer })).body;
     assert.equal(afterDisable.status, 'disabled');
@@ -400,13 +404,18 @@ test('推理参数：只发送白名单；reasoningEffort 未声明不发送；�
   });
 });
 
-test('绑定校验：模型不存在、能力不足、停用模型都明确拒绝', async () => {
+test('绑定校验：未验证可保存为待验证；模型不存在、停用模型仍明确拒绝', async () => {
   const db = memoryDb();
   await withStub({}, async ({ baseUrl }) => {
     const provider = await createProvider(db, baseUrl, { name: '校验' });
     const weak = await createModel(db, provider.id, 'director', { modelName: 'stub-weak', capabilities: { text: true } });
     await modelApi('POST', `/api/models/${weak.id}/test`, { capabilities: ['text'] }, { db, sealer });
-    await assert.rejects(() => modelApi('PUT', '/api/agent-bindings/director', { modelId: weak.id }, { db, sealer }), /缺少|探测/);
+    // Sprint 4.3：不要求先跑通探测才能保存；未验证的配置保存为「待验证」，不伪装成可用。
+    const pending = await modelApi('PUT', '/api/agent-bindings/director', { modelId: weak.id }, { db, sealer });
+    assert.equal(pending.body.saved, true);
+    assert.equal(pending.body.status, 'pending_verification');
+    assert.equal(pending.body.ready, false);
+    await assert.rejects(async () => resolveAgentConfig(db, sealer, 'director'), /缺少实测能力/);
     await assert.rejects(() => modelApi('PUT', '/api/agent-bindings/director', { modelId: '00000000-0000-0000-0000-000000000000' }, { db, sealer }), /不存在/);
     const disabled = await createModel(db, provider.id, 'reviewer', { modelName: 'stub-disabled', enabled: false });
     await assert.rejects(() => modelApi('PUT', '/api/agent-bindings/reviewer', { modelId: disabled.id }, { db, sealer }), /停用/);
@@ -461,7 +470,10 @@ test('探测失效：模型名变化后旧结论不可用于绑定', async () =>
     const record = JSON.parse(db.prepare('SELECT record FROM models WHERE id=?').get(model.id).record);
     const state = probeState(record, JSON.parse(db.prepare('SELECT record FROM providers WHERE id=?').get(provider.id).record));
     assert.equal(state.state, 'stale');
-    await assert.rejects(() => modelApi('PUT', '/api/agent-bindings/director', { modelId: model.id }, { db, sealer }), /探测/);
+    // 探测失效可以保存为待验证，但执行门禁不变：旧结论不能用于真实任务。
+    const saved = await modelApi('PUT', '/api/agent-bindings/director', { modelId: model.id }, { db, sealer });
+    assert.equal(saved.body.pendingVerification, true);
+    await assert.rejects(async () => resolveAgentConfig(db, sealer, 'director'), /能力探测|缺少实测能力/);
   });
 });
 
@@ -485,3 +497,41 @@ test('用量口径：未知 token 不计 0，已知部分单独给出', async ()
   assert.equal(unknown.tokensStatus, 'partial');
 });
 
+
+test('Sprint 4.3 任务级覆盖：临时模型与推理强度只影响本次解析，不写回绑定；快照记录档位', async () => {
+  const db = memoryDb();
+  await withStub({}, async ({ baseUrl }) => {
+    const provider = await createProvider(db, baseUrl, { name: '任务覆盖' });
+    const a = await createModel(db, provider.id, 'director', { modelName: 'stub-a', paramSupport: { reasoningEffort: true } });
+    const b = await createModel(db, provider.id, 'director', { modelName: 'stub-b', paramSupport: { reasoningEffort: true } });
+    for (const model of [a, b]) await modelApi('POST', `/api/models/${model.id}/test`, { scope: 'full' }, { db, sealer });
+    await modelApi('PUT', '/api/agent-bindings/director', { modelId: a.id, params: { effort: 'low' } }, { db, sealer });
+
+    const base = resolveAgentConfig(db, sealer, 'director');
+    assert.equal(base.modelId, a.id);
+    assert.equal(base.effectiveEffort, 'low');
+
+    const overridden = resolveAgentConfig(db, sealer, 'director', { modelId: b.id, reasoningEffort: 'high' });
+    assert.equal(overridden.modelId, b.id);
+    assert.equal(overridden.effectiveEffort, 'high');
+    assert.equal(overridden.effortApplied, true);
+
+    const binding = (await modelApi('GET', '/api/agent-bindings/director', undefined, { db, sealer })).body;
+    assert.equal(binding.modelId, a.id, '任务级覆盖不能改角色默认绑定');
+    assert.equal(binding.effectiveEffort, 'low');
+
+    const snapshot = freezeModelSnapshot(overridden);
+    assert.equal(snapshot.reasoningEffort, 'high');
+    assert.equal(snapshot.effortSource, 'task-override');
+    assert.equal(snapshot.modelId, b.id);
+
+    await assert.rejects(async () => resolveAgentConfig(db, sealer, 'director', { modelId: b.id, reasoningEffort: 'ultra' }), /不支持推理强度/);
+
+    const preview = await modelApi('GET', `/api/model-config/preview?agentKey=director&modelId=${b.id}&reasoningEffort=high`, undefined, { db, sealer });
+    assert.equal(preview.body.ok, true);
+    assert.equal(preview.body.effort, 'high');
+    assert.equal(preview.body.modelId, b.id);
+    assert.equal(preview.body.source, 'task-override');
+    assert.equal(preview.body.configSnapshotId, snapshot.hash, '预览与执行必须使用同一份配置哈希');
+  });
+});

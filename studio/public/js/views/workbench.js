@@ -10,6 +10,7 @@ import {
 import { navigate, setRouteSilently, routeValue, setContextMeta, hashFor } from '../store.js';
 import { createPlayer } from '../player.js';
 import { createTimeline } from '../timeline.js';
+import { createModelPicker } from '../components/modelPicker.js';
 
 const LAYOUT_KEY = 'wb:layout';
 const EXECUTABLE_KINDS = ['character', 'scene', 'prop'];
@@ -28,6 +29,8 @@ export async function workbenchView(ctx) {
   const project = projects.find(item => item.id === route.project) ?? projects[0];
   if (project.id !== route.project) setRouteSilently({ project: project.id, plan: null, shot: null, job: null, script: null });
   const detail = await api(`/api/projects/${project.id}`, undefined, signal);
+  // 任务级模型选择复用统一模型池：AI 规划页只做「临时覆盖」，不改角色默认配置。
+  const modelPool = await api('/api/model-pool', undefined, signal).catch(() => ({ models: [], roles: {} }));
 
   /* 解析当前创作版本：路由 > 项目激活版本 > 已确认 > 最新 */
   const plans = detail.plans ?? [];
@@ -76,7 +79,7 @@ export async function workbenchView(ctx) {
   const left = element('div', { class: 'wb-left' },
     buildProjectSection(project),
     buildScriptSection(detail, scriptId, planRecord),
-    buildPlanSection(project, detail, plans, planRecord, scriptId, assets),
+    buildPlanSection(project, detail, plans, planRecord, scriptId, assets, modelPool),
     planRecord ? buildSceneSection(planRecord, shots, selectedShot, fps) : null);
 
   /* ---------------- 中间：工具栏 + 播放器 ---------------- */
@@ -329,7 +332,7 @@ function buildScriptSection(detail, scriptId, planRecord) {
       }, field('版本标题', editorTitle), field('剧本正文（每行一句台词或场景说明）', editorBody))));
 }
 
-function buildPlanSection(project, detail, plans, planRecord, scriptId, assets) {
+function buildPlanSection(project, detail, plans, planRecord, scriptId, assets, modelPool) {
   const list = element('div', { class: 'shot-list' });
   for (const item of plans) {
     const origin = item.planOrigin ?? (item.source === 'agent' ? 'ai' : item.source);
@@ -347,7 +350,7 @@ function buildPlanSection(project, detail, plans, planRecord, scriptId, assets) 
   if (!plans.length) list.append(muted('还没有创作版本。'));
 
   const manual = buildManualPlanner(project, detail, assets, scriptId);
-  const generate = buildGeneratePlanner(project, detail, assets, scriptId);
+  const generate = buildGeneratePlanner(project, detail, assets, scriptId, modelPool);
   const importForm = buildLegacyImport(project, scriptId);
 
   return element('section', { class: 'wb-section' },
@@ -525,12 +528,21 @@ function buildManualPlanner(project, detail, assets, scriptId) {
 
 /* ---- 确定性 / AI 规划 ---- */
 
-function buildGeneratePlanner(project, detail, assets, scriptId) {
+function buildGeneratePlanner(project, detail, assets, scriptId, modelPool = { models: [], roles: {} }) {
   const scenes = execAssets(assets, 'scene');
   const characters = execAssets(assets, 'character');
   const props = execAssets(assets, 'prop');
   const scripts = detail.scripts ?? [];
   const currentScript = scripts.find(item => item.id === scriptId) ?? scripts[0] ?? null;
+  const directorBinding = modelPool.roles?.director ?? null;
+  const taskPicker = createModelPicker({
+    models: modelPool.models ?? [],
+    modelId: null,
+    effort: directorBinding?.effectiveEffort ?? null,
+    allowGlobal: true,
+    globalLabel: directorBinding?.modelName ?? '导演角色尚未绑定模型',
+    ariaLabel: '本次规划导演模型',
+  });
 
   const mode = selectOf([['deterministic', '确定性规划（不调用模型）'], ['ai', 'AI 规划（使用已绑定导演模型）']], 'deterministic');
   const title = input('title', { value: project.name, maxlength: '200' });
@@ -594,18 +606,24 @@ function buildGeneratePlanner(project, detail, assets, scriptId) {
       production: true,
       adjustments: parsedAdjustments,
     };
+    const override = taskPicker.getValue();
     const created = await api('/api/plans/generate', {
       projectId: project.id,
       scriptVersionId: scriptId ?? null,
       planningMode: mode.value,
       directorInput,
       autoApprove: false,
+      // 只在 AI 规划且显式临时指定模型时下发；确定性规划不会带模型参数。
+      ...(mode.value === 'ai' && override.modelId
+        ? { modelOverride: { modelId: override.modelId, reasoningEffort: override.reasoningEffort } }
+        : {}),
     });
     navigate({ plan: created.id, shot: null, job: null, at: null });
     toast(`${ORIGIN_LABEL[originOf(created)] ?? '规划'}方案 v${created.versionNo} 已保存${created.validation?.status === 'blocked' ? '（存在阻断项）' : ''}`);
   },
     field('规划方式', mode),
     element('div', { class: 'grid-2' }, field('方案标题', title), field('一句话梗概', brief)),
+    field('本次规划模型（仅 AI 规划使用；临时修改只影响这次）', taskPicker.node),
     field('剧本（按行写，导演服务会拆镜）', script),
     element('div', { class: 'grid-2' }, field('场景资产', scene), field('空间', space)),
     element('div', { class: 'grid-2' }, field('目标最短（秒）', minSeconds), field('目标最长（秒）', maxSeconds)),

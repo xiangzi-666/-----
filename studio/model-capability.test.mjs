@@ -3,7 +3,7 @@ import http from 'node:http';
 import { test } from 'node:test';
 import { DatabaseSync } from 'node:sqlite';
 import { capabilityMatrix, probeState, probeFingerprint, normalizeEndpoint, PROBE_SCHEMA } from './modelCapability.mjs';
-import { modelApi, classifyFailure, recordUsage } from './models.mjs';
+import { modelApi, classifyFailure, recordUsage, resolveAgentConfig } from './models.mjs';
 
 const provider = { id: 'p', name: '本地测试供应商', protocol: 'openai-compatible', baseUrl: 'http://host.docker.internal:18080/v1', billing: 'free' };
 
@@ -269,17 +269,24 @@ test('供应商测试不再凭空给出模型能力结论', async () => {
   });
 });
 
-test('导演绑定只接受最新可信探测（stale 拒绝，fresh 通过）', async () => {
+test('导演绑定：fresh 直接可用；stale 允许保存为待验证，但执行前仍被拒绝', async () => {
   await withStub({ tools: true }, async ({ baseUrl }) => {
     const db = memoryDb();
     const { modelId } = await seedModel(db, baseUrl);
     await modelApi('POST', `/api/models/${modelId}/test`, {}, { db, sealer });
     const ok = await modelApi('PUT', '/api/agent-bindings/director', { modelId }, { db, sealer });
     assert.equal(ok.body.modelId, modelId);
+    assert.equal(ok.body.ready, true);
 
     // 改模型名 → 指纹失效 → 旧探测不可再用
     await modelApi('PUT', `/api/models/${modelId}`, { modelName: 'stub-model-v2' }, { db, sealer });
-    await assert.rejects(() => modelApi('PUT', '/api/agent-bindings/director', { modelId }, { db, sealer }), /能力探测/);
+    // Sprint 4.3：界面允许先把配置保存下来（待验证），不再要求先探测才能保存。
+    const pending = await modelApi('PUT', '/api/agent-bindings/director', { modelId }, { db, sealer });
+    assert.equal(pending.body.saved, true);
+    assert.equal(pending.body.pendingVerification, true);
+    assert.equal(pending.body.status, 'pending_verification');
+    // 但真正的执行门禁不变：未验证/失效不能被当成可执行。
+    await assert.rejects(async () => resolveAgentConfig(db, sealer, 'director'), /能力探测|缺少实测能力/);
   });
 });
 

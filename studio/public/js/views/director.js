@@ -6,6 +6,7 @@
 import { api, ApiError } from '../api.js';
 import { element, button, pill, muted, card, field, input, area, toast, shortId } from '../ui.js';
 import { navigate } from '../store.js';
+import { createModelPicker, effortLabel } from '../components/modelPicker.js';
 
 const STATE_TEXT = {
   queued: '排队中', running: '创作中', awaiting_review: '待确认',
@@ -18,7 +19,46 @@ const PHASE_TEXT = {
 export async function directorView({ route, signal, rerender }) {
   const projects = await api('/api/projects', undefined, signal);
   const bindings = await api('/api/agent-bindings', undefined, signal).catch(() => ({ director: null }));
+  const pool = await api('/api/model-pool', undefined, signal).catch(() => ({ models: [] }));
   const director = bindings.director ?? null;
+
+  /* ---- 任务级模型：默认跟随角色绑定，可临时覆盖（只影响本次任务） ---- */
+  const picker = createModelPicker({
+    models: pool.models ?? [],
+    modelId: null,
+    effort: director?.effectiveEffort ?? null,
+    allowGlobal: true,
+    globalLabel: director?.modelName
+      ? `${director.modelName}${director.effectiveEffort ? ` · ${effortLabel(director.effectiveEffort)}` : ''}`
+      : '导演角色尚未绑定模型',
+    ariaLabel: '本次任务导演模型',
+    onChange: () => schedulePreview(),
+  });
+  const previewLine = element('div', { class: 'muted', 'data-role': 'model-preview' }, '正在读取实际执行参数…');
+  let previewTimer = null;
+  function schedulePreview() {
+    if (previewTimer) clearTimeout(previewTimer);
+    previewTimer = setTimeout(refreshPreview, 180);
+  }
+  async function refreshPreview() {
+    const value = picker.getValue();
+    const query = new URLSearchParams({ agentKey: 'director' });
+    if (value.modelId) query.set('modelId', value.modelId);
+    if (value.reasoningEffort) query.set('reasoningEffort', value.reasoningEffort);
+    const info = await api(`/api/model-config/preview?${query.toString()}`).catch(error => ({ ok: false, message: error.message }));
+    if (!info?.ok) {
+      previewLine.replaceChildren(element('span', { class: 'pill pill-danger' }, '不可执行'), ` ${info?.message ?? '无法解析执行参数'}`);
+      return;
+    }
+    previewLine.replaceChildren(
+      element('span', { class: 'tag' }, info.source === 'task-override' ? '本次临时指定' : '跟随角色默认'),
+      ` 实际执行：${info.displayName} · ${info.providerName}${info.strategy ? ` · 策略 ${info.strategyLabel ?? info.strategy}` : ''}${info.effort ? ` · 推理强度 ${effortLabel(info.effort)}` : ' · 无推理强度'}`,
+      info.transport === 'mcp-cli'
+        ? ' · MCP 会话：推理强度按会话参数下发'
+        : ` · 发送 ${info.paramsApplied?.length ? info.paramsApplied.join('/') : '默认参数'}${info.paramsSkipped?.length ? `（${info.paramsSkipped.map(item => item.key).join('、')} 未发送）` : ''}`,
+      info.ready ? '' : ` · 待验证：${(info.pendingReasons ?? []).join('；')}`);
+  }
+  refreshPreview();
 
   const wrap = element('div', { class: 'stack' });
   wrap.append(card(
@@ -27,10 +67,10 @@ export async function directorView({ route, signal, rerender }) {
       director?.ready ? pill('导演已绑定', 'ok') : pill('导演未就绪', 'warn'),
       director?.activeStrategy ? pill(`策略 ${director.activeStrategy}`, 'neutral') : null),
     director?.modelName
-      ? muted(`模型：${director.modelName} · ${director.providerName ?? '—'} · 推理强度 ${director.strategyEffort ?? '默认'} · ${director.ready ? '能力已实测' : (director.reasons ?? []).join('；')}`)
-      : muted('尚未绑定导演模型：先到「模型」页完成 MCP 能力检测并绑定导演。'),
+      ? muted(`默认模型：${director.modelName} · ${director.providerName ?? '—'} · 推理强度 ${director.effectiveEffort ? effortLabel(director.effectiveEffort) : '默认'} · ${director.ready ? '能力已实测' : (director.reasons ?? []).join('；')}`)
+      : muted('尚未绑定导演模型：先到「模型与系统设置 → 角色配置」完成绑定与检测。'),
     element('div', { class: 'actions' },
-      button('去模型页', () => navigate({ view: 'models' }), 'ghost'))));
+      button('去配置', () => navigate({ view: 'models' }), 'ghost'))));
 
   /* ---- 发起任务 ---- */
   const projectSelect = element('select', { name: 'projectId' },
@@ -53,22 +93,34 @@ export async function directorView({ route, signal, rerender }) {
       field('项目', projectSelect),
       field('标题', titleInput),
       field('创作要求', brief)),
+    element('div', { class: 'grid-2' },
+      element('div', { class: 'stack', style: 'gap:4px' },
+        element('div', { class: 'row' },
+          element('span', { class: 'muted' }, '本次任务模型（临时修改只影响这次任务）'),
+          button('恢复全局默认', () => { picker.setValue(null); refreshPreview(); }, 'ghost')),
+        picker.node),
+      element('div', { class: 'stack', style: 'gap:4px' },
+        element('span', { class: 'muted' }, '实际执行参数'),
+        previewLine)),
     field('剧本（短片即可，导演会自己拆镜）', script),
     element('div', { class: 'actions' },
       button('开始创作', async () => {
         if (!script.value.trim()) throw new Error('请先写一段剧本：导演需要一个真实输入');
+        const value = picker.getValue();
         const created = await api('/api/director/tasks', {
           title: titleInput.value.trim() || '未命名导演任务',
           brief: brief.value.trim() || titleInput.value.trim() || '未命名导演任务',
           script: script.value,
           projectId: projectSelect.value || null,
+          // 只有显式临时指定时才下发覆盖；否则沿用角色默认绑定。
+          ...(value.modelId ? { modelOverrides: { director: { modelId: value.modelId, reasoningEffort: value.reasoningEffort } } } : {}),
         });
         const task = created?.task ?? created;
         if (!task?.id) throw new Error('导演服务没有返回任务号');
         toast(`导演任务已创建：${shortId(task.id, 10)}（真实模型调用，按账号积分计费）`);
         tasks.unshift({ id: task.id, title: task.title ?? titleInput.value });
+        // 任务卡自带轮询，重新渲染即可开始跟踪真实进度；不需要整页刷新。
         renderTasks();
-        refresh(task.id);
       }, 'primary')),
     muted('发起后由绑定的豆包模型自主调用工具完成资产/引擎查询与方案校验；一次任务至少一次真实模型调用。')));
 
@@ -84,12 +136,14 @@ export async function directorView({ route, signal, rerender }) {
 
   function taskCard(entry) {
     const head = element('div', { class: 'row' }, element('h3', {}, entry.title || '导演任务'), pill(shortId(entry.id, 10), 'neutral'));
+    // 任务卡直接展示「这次真正用了哪个模型、哪个推理强度」，与创建时的选择对得上。
+    const modelLine = muted('执行模型：读取中…');
     const statePill = element('span', {});
     const phaseLine = muted('等待导演服务…');
     const toolList = element('div', { class: 'stack', style: 'gap:2px' });
     const planBox = element('div', { class: 'stack' });
     const actions = element('div', { class: 'actions' });
-    const cardNode = card(head, element('div', { class: 'row' }, statePill), phaseLine,
+    const cardNode = card(head, modelLine, element('div', { class: 'row' }, statePill), phaseLine,
       element('details', { class: 'panel' }, element('summary', {}, '工具调用与阶段（事件流）'), toolList),
       planBox, actions);
 
@@ -104,6 +158,12 @@ export async function directorView({ route, signal, rerender }) {
         const task = detail?.task ?? detail;
         const state = task?.state ?? 'running';
         statePill.replaceChildren(pill(STATE_TEXT[state] ?? state, state === 'succeeded' ? 'ok' : state === 'failed' ? 'danger' : state === 'awaiting_review' ? 'warn' : 'neutral'));
+        const config = task?.modelConfig ?? null;
+        if (config) {
+          const effort = config.params?.effort ?? config.params?.reasoningEffort ?? null;
+          modelLine.replaceChildren(
+            `执行模型：${config.modelName ?? config.modelId ?? '—'} · ${config.providerName ?? '供应商未知'}${effort ? ` · 推理强度 ${effortLabel(effort)}` : ''}${config.configSnapshotId ? ` · 快照 ${shortId(config.configSnapshotId, 8)}` : ''}`);
+        }
         phaseLine.textContent = [
           `阶段：${PHASE_TEXT[task?.phase] ?? task?.phase ?? '—'}`,
           task?.usage?.modelCalls ? `模型调用 ${task.usage.modelCalls} 次` : null,

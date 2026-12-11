@@ -19,7 +19,20 @@ function appendChildren(node, children) {
 }
 
 export function button(text, onClick, style = 'secondary') {
-  return element('button', { type: 'button', class: style, onclick: onClick }, text);
+  // 按钮里的异步动作失败必须变成可见提示，不能变成静默的 unhandled rejection。
+  return element('button', {
+    type: 'button', class: style,
+    onclick: (event) => {
+      try {
+        const result = onClick?.(event);
+        if (result && typeof result.then === 'function') {
+          result.catch(error => toast(error?.message ?? String(error)));
+        }
+      } catch (error) {
+        toast(error?.message ?? String(error));
+      }
+    },
+  }, text);
 }
 
 export function pill(text, tone) {

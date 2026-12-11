@@ -6,7 +6,7 @@ import {
 } from './db.mjs';
 import {
   PROBE_SCHEMA, PROBE_SET, ROLE_REQUIREMENTS, ROLE_PROFILES, roleProfile,
-  probeFingerprint, capabilityMatrix, requestBodyFor, probeItemsOf,
+  probeFingerprint, capabilityMatrix, requestBodyFor, probeItemsOf, effortLevelsOf,
 } from './modelCapability.mjs';
 import { PROBE_PNG_RED_DATA_URL, PROBE_PNG_BLUE_DATA_URL, PROBE_MP4_DATA_URL } from './probeMedia.mjs';
 import { adapterForProtocol, createExecutionLayer } from './execution/index.mjs';
@@ -501,8 +501,13 @@ function describeGaps(gaps) {
  * 严格模式（默认）：无绑定、模型/供应商停用、角色不匹配、能力未实测，一律抛出带原因的错误；
  * 绝不从其他角色或其他模型静默回退。
  */
-export function resolveAgentConfig(db, sealer, agentKey, overrideModelId, { requireReady = true } = {}) {
+export function resolveAgentConfig(db, sealer, agentKey, override, { requireReady = true } = {}) {
   if (!AGENT_KEYS.includes(agentKey)) throw coded(400, 'AGENT_KEY_INVALID', `未知业务角色 ${agentKey}`);
+  // 任务级覆盖：兼容旧的「只传 modelId 字符串」与新的 { modelId, reasoningEffort } 对象。
+  const overrideModelId = typeof override === 'string' ? override : (override?.modelId ?? null);
+  const overrideEffort = override && typeof override === 'object'
+    ? (override.reasoningEffort ?? override.effort ?? null)
+    : null;
   const binding = getBinding(db, agentKey);
   const profile = roleProfile(agentKey);
   if (!binding.enabled && !overrideModelId) {
@@ -518,10 +523,8 @@ export function resolveAgentConfig(db, sealer, agentKey, overrideModelId, { requ
   }
   const { model, provider, key } = resolved;
   const providerModelName = model.providerModelName ?? model.modelName;
-  if (model.role !== agentKey) {
-    throw coded(409, 'MODEL_ROLE_MISMATCH', `角色「${profile.label}」不能使用角色为「${roleProfile(model.role).label}」的模型「${model.displayName || providerModelName}」`, { agentKey, modelId, modelRole: model.role });
-  }
-  const matrix = capabilityMatrix(model, provider);
+  // 模型不再专属于某个角色：只按本次调用角色的能力契约判定，角色不一致不再阻断。
+  const matrix = capabilityMatrix(model, provider, { role: agentKey });
   const extraRequired = binding.requiredCapabilities ?? [];
   const extraOptional = binding.optionalCapabilities ?? [];
   const gaps = capabilityGaps(matrix, extraRequired, extraOptional);
@@ -538,6 +541,20 @@ export function resolveAgentConfig(db, sealer, agentKey, overrideModelId, { requ
       { agentKey, modelId, gaps: effectiveGaps, probeState: matrix.probe.state, probeReasons: matrix.probe.reasons, strategies: matrix.strategies });
   }
   const params = { ...DEFAULT_PARAMS, ...(model.params ?? {}), ...(binding.params ?? {}) };
+  const efforts = effortLevelsOf(model);
+  // 任务级推理强度只覆盖本次调用，不写回角色绑定；档位不在模型声明范围内直接拒绝，
+  // 避免界面显示与实际执行参数不一致。
+  const effectiveEffort = overrideEffort ?? params.effort ?? params.reasoningEffort ?? null;
+  if (overrideEffort) {
+    if (!efforts.supported) {
+      throw coded(400, 'MODEL_EFFORT_UNSUPPORTED', `模型「${model.displayName || providerModelName}」不提供推理强度档位，不能指定 ${overrideEffort}`, { agentKey, modelId });
+    }
+    if (efforts.levels.length && !efforts.levels.includes(overrideEffort)) {
+      throw coded(400, 'MODEL_EFFORT_INVALID', `模型「${model.displayName || providerModelName}」不支持推理强度 ${overrideEffort}（可选：${efforts.levels.join('/')}）`, { agentKey, modelId, levels: efforts.levels });
+    }
+    params.effort = overrideEffort;
+    params.reasoningEffort = overrideEffort;
+  }
   const mapped = requestBodyFor(model, params);
   return {
     url: provider.baseUrl,
@@ -574,6 +591,10 @@ export function resolveAgentConfig(db, sealer, agentKey, overrideModelId, { requ
     executionStrategy: matrix.satisfiedStrategy ?? binding.executionStrategy ?? null,
     strategies: matrix.strategies ?? [],
     doubao: model.custom?.doubao ?? null,
+    efforts,
+    effectiveEffort,
+    effortApplied: Boolean(overrideEffort),
+    override: { modelId: overrideModelId ?? null, reasoningEffort: overrideEffort },
   };
 }
 
@@ -591,6 +612,9 @@ export function freezeModelSnapshot(config) {
     baseUrl: config.url ?? config.baseUrl ?? null,
     configVersion: config.configVersion ?? config.bindingVersion ?? null,
     modelConfigVersion: config.modelConfigVersion ?? null,
+    // 任务级覆盖也要进快照：历史任务必须能复现「当时用的是哪个档位」。
+    reasoningEffort: config.effectiveEffort ?? null,
+    effortSource: config.effortApplied ? 'task-override' : 'binding-default',
     params: config.params ?? null,
     paramsApplied: config.paramsApplied ?? null,
     paramsSkipped: config.paramsSkipped ?? null,
@@ -1168,7 +1192,8 @@ function bindingStatus(db, sealer, agentKey) {
   if (resolved.problem) {
     return { ...base, status: 'disabled', ready: false, modelName: resolved.model?.displayName ?? resolved.model?.modelName ?? null, providerName: resolved.provider?.name ?? null, reasons: [resolved.problem.message], nextAction: '重新启用模型/供应商，或改绑其他模型', code: resolved.problem.code };
   }
-  const matrix = capabilityMatrix(resolved.model, resolved.provider);
+  const matrix = capabilityMatrix(resolved.model, resolved.provider, { role: agentKey });
+  const efforts = effortLevelsOf(resolved.model);
   // 双执行策略下不能再按「原生 tools 能力」一刀切：MCP 模型走 mcp-agent，
   // 只要有一条策略被真实探测满足就算可用，缺什么按最接近的那条策略报。
   const strategyAware = Array.isArray(matrix.strategies) && matrix.strategies.length > 0;
@@ -1179,17 +1204,23 @@ function bindingStatus(db, sealer, agentKey) {
     ? (matrix.satisfiedStrategy ? [] : closest.gaps)
     : capabilityGaps(matrix, binding.requiredCapabilities ?? [], binding.optionalCapabilities ?? []);
   const ready = (strategyAware ? Boolean(matrix.satisfiedStrategy) : gaps.length === 0) && matrix.probe.state === 'fresh';
+  // 已保存但还没验证通过：保留绑定，明确标为「待验证」，执行时仍然会阻断。
+  const status = ready ? (profile.wired ? 'ready' : 'configured_not_wired') : 'pending_verification';
   return {
     ...base,
-    status: ready ? (profile.wired ? 'ready' : 'configured_not_wired') : 'capability_gap',
+    status,
+    pendingVerification: !ready,
     ready,
     modelName: resolved.model.displayName || resolved.model.providerModelName || resolved.model.modelName,
     providerModelName: resolved.model.providerModelName ?? resolved.model.modelName,
     providerName: resolved.provider.name,
     probe: matrix.probe,
     gaps,
+    capabilitySummary: matrix.summary,
     activeStrategy: matrix.satisfiedStrategy ?? binding.executionStrategy ?? null,
-    strategyEffort: binding.params?.effort ?? resolved.model.custom?.doubao?.defaultEffort ?? null,
+    strategyEffort: binding.params?.effort ?? binding.params?.reasoningEffort ?? resolved.model.custom?.doubao?.defaultEffort ?? null,
+    effectiveEffort: binding.params?.effort ?? binding.params?.reasoningEffort ?? resolved.model.custom?.doubao?.defaultEffort ?? null,
+    efforts,
     strategies: matrix.strategies ?? [],
     reasons: ready ? [] : [
       ...(matrix.probe.state !== 'fresh' ? [`能力探测${matrix.probe.state === 'stale' ? '已失效' : '缺失'}：${matrix.probe.reasons.join('；')}`] : []),
@@ -1199,8 +1230,158 @@ function bindingStatus(db, sealer, agentKey) {
   };
 }
 
+/** 模型池视图：模型本身不带业务角色，只带「被哪些角色引用」与可核实的能力状态。 */
+function poolModel(db, record) {
+  const provider = getRecord(db, 'providers', record.providerId);
+  const view = publicModel(db, record);
+  const boundRoles = AGENT_KEYS
+    .filter(key => getBinding(db, key).modelId === record.id)
+    .map(key => ({ agentKey: key, label: roleProfile(key).label, wired: roleProfile(key).wired }));
+  return {
+    ...view,
+    // 池视角：不按某个角色判缺口，只看能力是否被真实验证过。
+    pool: capabilityMatrix(record, provider, { role: null }),
+    efforts: effortLevelsOf(record),
+    boundRoles,
+    providerEnabled: Boolean(provider?.enabled && !provider?.archived),
+    providerName: provider?.name ?? null,
+  };
+}
+
+/** 台账聚合：未知 token / 未知费用单独计数，绝不把「没记录」算成 0。 */
+function aggregateUsage(rows) {
+  const aggregate = rows.reduce((acc, r) => {
+    const known = (r.costUsd != null && Number.isFinite(Number(r.costUsd))) || r.costStatus === 'free';
+    const tokenKnown = r.tokensComplete === true || ['provider', 'provider_partial'].includes(r.usageSource);
+    const tokens = Number(r.totalTokens);
+    return {
+      calls: acc.calls + Number(r.calls ?? 1),
+      modelCalls: acc.modelCalls + Number(r.modelCalls ?? 0),
+      toolCalls: acc.toolCalls + Number(r.toolCalls ?? 0),
+      totalTokens: tokenKnown && Number.isFinite(tokens) ? (acc.totalTokens ?? 0) + tokens : acc.totalTokens,
+      unknownTokenRows: acc.unknownTokenRows + (tokenKnown ? 0 : Number(r.calls ?? 1)),
+      durationMs: acc.durationMs + Number(r.durationMs ?? 0),
+      knownCostUsd: acc.knownCostUsd + (known ? Number(r.costUsd ?? 0) : 0),
+      unknownCostRows: acc.unknownCostRows + (known ? 0 : 1),
+      freeRows: acc.freeRows + (r.costStatus === 'free' ? 1 : 0),
+      failedRows: acc.failedRows + (r.status && r.status !== 'ok' ? 1 : 0),
+      simulatedRows: acc.simulatedRows + (r.simulated ? 1 : 0),
+    };
+  }, { calls: 0, modelCalls: 0, toolCalls: 0, totalTokens: null, unknownTokenRows: 0, durationMs: 0, knownCostUsd: 0, unknownCostRows: 0, freeRows: 0, failedRows: 0, simulatedRows: 0 });
+  aggregate.costStatus = aggregate.unknownCostRows ? (aggregate.freeRows > 0 ? 'partial' : 'unknown') : 'known';
+  // 有未知费用时不给出总费用（costUsd=null），只给「已知部分」的 knownCostUsd。
+  aggregate.costUsd = aggregate.unknownCostRows ? null : Number(aggregate.knownCostUsd.toFixed(6));
+  aggregate.tokensStatus = aggregate.unknownTokenRows ? 'partial' : 'known';
+  aggregate.knownTokens = aggregate.totalTokens;
+  if (aggregate.unknownTokenRows && rows.length === aggregate.unknownTokenRows) aggregate.totalTokens = null;
+  return aggregate;
+}
+
+function usageSnapshot(db, limit = 30) {
+  const rows = listRecords(db, 'usage_log');
+  return {
+    total: rows.length,
+    rows: rows.slice(-limit).reverse().map(row => usageRow(db, row)),
+    aggregate: aggregateUsage(rows),
+  };
+}
+
 export async function modelApi(method, path, body, deps) {
-  const { db, sealer } = deps;
+  const { db, sealer, search } = deps;
+
+  // ── Sprint 4.3：全局模型池 ─────────────────────────────────────────────
+  // 模型池 = 所有供应商同步进来的模型；角色只是「引用」模型，不再拥有模型。
+  // 一次请求返回页面需要的全部只读数据，避免前端拼接多个接口、整页刷新。
+  if (method === 'GET' && path === '/api/model-pool') {
+    const providers = listProviders(db);
+    const models = listRecords(db, 'models')
+      .sort((a, b) => String(a.displayName ?? a.modelName).localeCompare(String(b.displayName ?? b.modelName), 'zh-Hans-CN'))
+      .map(record => poolModel(db, record));
+    const roles = {};
+    for (const key of AGENT_KEYS) roles[key] = bindingStatus(db, sealer, key);
+    const usage = usageSnapshot(db);
+    const doubaoProvider = findDoubaoProvider(db);
+    return {
+      status: 200,
+      body: {
+        generatedAt: now(),
+        providers,
+        models,
+        roles,
+        stats: {
+          providers: providers.filter(provider => !provider.archived).length,
+          models: models.length,
+          available: models.filter(model => model.available !== false && model.enabled).length,
+          verified: models.filter(model => model.pool?.probe?.state === 'fresh').length,
+          pending: models.filter(model => model.pool?.probe?.state !== 'fresh' && model.available !== false).length,
+          boundRoles: Object.values(roles).filter(role => role.modelId).length,
+          readyRoles: Object.values(roles).filter(role => role.ready).length,
+          calls: usage.total,
+        },
+        usage,
+        doubaoCli: {
+          providerId: doubaoProvider?.id ?? null,
+          connected: Boolean(doubaoProvider),
+          catalogSync: doubaoProvider?.catalogSync ?? null,
+          cli: doubaoProvider?.cli ?? null,
+          connection: doubaoProvider?.connection ?? null,
+          modelCount: doubaoProvider ? models.filter(model => model.providerId === doubaoProvider.id).length : 0,
+        },
+      },
+    };
+  }
+
+  // 目录刷新：只重拉豆包 CLI 的真实目录（不会静默删除模型、不会动绑定）。
+  if (method === 'POST' && path === '/api/model-pool/sync') {
+    const provider = findDoubaoProvider(db);
+    if (!provider) throw coded(409, 'DOUBAO_PROVIDER_MISSING', '还没有连接豆包 CLI，请先在“供应商管理”里连接');
+    const sync = await syncDoubaoCatalog(db, provider, { refresh: true, defaultRole: 'reviewer' });
+    return { status: 200, body: { providerId: provider.id, ...sync } };
+  }
+
+  // 任务级参数预览：业务页面在发任务前看到的「实际会用什么模型、什么参数」必须来自同一套解析。
+  if (method === 'GET' && path.split('?')[0] === '/api/model-config/preview') {
+    const url = new URL(path, 'http://localhost');
+    // 服务端路由只带 pathname：查询串优先取调用方传入的 searchParams，测试可直接写在 path 上。
+    const query = deps.search instanceof URLSearchParams ? deps.search : url.searchParams;
+    const agentKey = String(query.get('agentKey') ?? '');
+    const modelId = String(query.get('modelId') ?? '').trim() || null;
+    const effort = String(query.get('reasoningEffort') ?? '').trim() || null;
+    if (!AGENT_KEYS.includes(agentKey)) return { status: 200, body: { ok: false, code: 'AGENT_KEY_INVALID', message: `未知业务角色 ${agentKey}` } };
+    try {
+      const bound = resolveAgentConfig(db, sealer, agentKey, { modelId, reasoningEffort: effort }, { requireReady: false });
+      const ready = bound.gaps.length === 0 && bound.probe.state === 'fresh';
+      return {
+        status: 200,
+        body: {
+          ok: true,
+          agentKey,
+          source: modelId ? 'task-override' : 'role-default',
+          modelId: bound.modelId,
+          displayName: getRecord(db, 'models', bound.modelId)?.displayName ?? bound.providerModelName,
+          modelName: bound.providerModelName,
+          providerName: bound.providerName,
+          strategy: bound.executionStrategy,
+          strategyLabel: (bound.strategies ?? []).find(item => item.id === bound.executionStrategy)?.label ?? bound.executionStrategy,
+          effort: bound.effectiveEffort,
+          efforts: bound.efforts,
+          // MCP 会话不吃 HTTP 参数体：推理强度走 argv 的 effort，不能把 body 参数说成「已发送」。
+          transport: String(bound.executionStrategy ?? '').startsWith('mcp') ? 'mcp-cli' : 'http',
+          paramsApplied: String(bound.executionStrategy ?? '').startsWith('mcp') ? ['effort'] : bound.paramsApplied,
+          paramsSkipped: String(bound.executionStrategy ?? '').startsWith('mcp') ? [] : bound.paramsSkipped,
+          probeState: bound.probe.state,
+          ready,
+          pendingReasons: ready ? [] : [
+            ...(bound.probe.state !== 'fresh' ? ['能力尚未验证或探测已失效'] : []),
+            ...(bound.gaps.length ? [`缺少能力：${describeGaps(bound.gaps)}`] : []),
+          ],
+          configSnapshotId: freezeModelSnapshot(bound).hash,
+        },
+      };
+    } catch (error) {
+      return { status: 200, body: { ok: false, code: error.code ?? 'PREVIEW_FAILED', message: error.message ?? String(error) } };
+    }
+  }
 
   // GET /api/providers
   if (method === 'GET' && path === '/api/providers') return { status: 200, body: listProviders(db) };
@@ -1631,7 +1812,9 @@ export async function modelApi(method, path, body, deps) {
       let scope = String(body.scope ?? 'full');
       // 豆包 CLI 每次探测都会真实扣积分：未显式指定能力时只做 1 次最短文本请求。
       if (isDoubaoModel && !Array.isArray(body.capabilities)) scope = 'role';
-      const required = ROLE_REQUIREMENTS[resolved.model.role] ?? [];
+      // 按角色探测时以调用方给的业务角色为准：同一模型可能被多个角色复用。
+      const probeRole = AGENT_KEYS.includes(String(body.agentKey ?? '')) ? String(body.agentKey) : resolved.model.role;
+      const required = ROLE_REQUIREMENTS[probeRole] ?? [];
       const capabilities = Array.isArray(body.capabilities) && body.capabilities.length
         ? body.capabilities
         : (scope === 'role' ? [...new Set([...required, 'text'])] : PROBE_SET);
@@ -1802,9 +1985,7 @@ export async function modelApi(method, path, body, deps) {
     }
     const resolved = resolveModelDetailed(db, sealer, modelId);
     if (resolved.problem) throw coded(resolved.problem.status, resolved.problem.code, resolved.problem.message);
-    if (resolved.model.role !== agentKey) {
-      throw coded(409, 'MODEL_ROLE_MISMATCH', `模型角色为「${roleProfile(resolved.model.role).label}」，不能绑定到「${profile.label}」`);
-    }
+    // 模型不再专属于某个角色：同一模型可绑定到任意角色，能力按该角色的契约单独判定。
     const extraRequired = stringList(body.requiredCapabilities).filter(id => !profile.required.includes(id));
     const extraOptional = stringList(body.optionalCapabilities).filter(id => !profile.optional.includes(id));
     const params = body.params && typeof body.params === 'object' ? body.params : {};
@@ -1812,16 +1993,17 @@ export async function modelApi(method, path, body, deps) {
       maxCalls: numberOrNull(body.budget.maxCalls, { integer: true, min: 1 }),
       maxTokens: numberOrNull(body.budget.maxTokens, { integer: true, min: 1 }),
     } : null;
-    const matrix = capabilityMatrix(resolved.model, resolved.provider);
+    const matrix = capabilityMatrix(resolved.model, resolved.provider, { role: agentKey });
+    const efforts = effortLevelsOf(resolved.model);
     const gaps = capabilityGaps(matrix, extraRequired, extraOptional);
-    if (gaps.length || matrix.probe.state !== 'fresh') {
-      // 多策略角色（导演）报“每条策略各缺什么”，避免把「没有 tools」误读成模型不可用。
-      const strategyDetail = Array.isArray(matrix.strategies) && matrix.strategies.length
-        ? `可选执行策略：${matrix.strategies.map(s => `${s.label}${s.ok ? '（已满足）' : `（缺少 ${describeGaps(s.gaps)}）`}`).join('；')}。`
-        : '';
-      throw coded(409, 'MODEL_CAPABILITY_UNVERIFIED',
-        `不能绑定：模型缺少该角色需要的实测能力或探测已失效。${gaps.length ? `缺少：${describeGaps(gaps)}。` : ''}${strategyDetail}${matrix.probe.state !== 'fresh' ? `探测状态：${matrix.probe.reasons.join('；')}` : ''}请先在该模型上运行能力探测。`,
-        { agentKey, modelId, gaps, probeState: matrix.probe.state, strategies: matrix.strategies ?? [] });
+    const strategyAware = Array.isArray(matrix.strategies) && matrix.strategies.length > 0;
+    const verified = (strategyAware ? Boolean(matrix.satisfiedStrategy) : gaps.length === 0) && matrix.probe.state === 'fresh';
+    // Sprint 4.3：未验证/探测失效的模型允许保存为「待验证」配置，不再要求先跑探测才能保存；
+    // 真正的执行门禁仍在 resolveAgentConfig（requireReady）一侧，未验证不会被当成可执行。
+    const effortOverride = typeof params.effort === 'string' ? params.effort
+      : (typeof params.reasoningEffort === 'string' ? params.reasoningEffort : null);
+    if (effortOverride && (!efforts.supported || (efforts.levels.length && !efforts.levels.includes(effortOverride)))) {
+      throw coded(400, 'MODEL_EFFORT_INVALID', `模型「${resolved.model.displayName || resolved.model.modelName}」不支持推理强度 ${effortOverride}${efforts.levels.length ? `（可选：${efforts.levels.join('/')}）` : '（该模型不提供推理强度）'}`, { agentKey, modelId, levels: efforts.levels });
     }
     const current = getBinding(db, agentKey);
     const executionStrategy = matrix.satisfiedStrategy ?? null;
@@ -1832,14 +2014,15 @@ export async function modelApi(method, path, body, deps) {
       executionStrategy,
       configVersion: current.configVersion + 1,
       lastVerification: {
-        at: now(), ready: true, probeState: matrix.probe.state,
+        at: now(), ready: verified, probeState: matrix.probe.state,
         probeTestedAt: matrix.probe.testedAt, probeFingerprint: matrix.probe.recordedFingerprint,
-        gaps: [], executionStrategy, modelConfigVersion: Number(resolved.model.configVersion ?? 1),
+        gaps: verified ? [] : gaps, executionStrategy, modelConfigVersion: Number(resolved.model.configVersion ?? 1),
       },
       updatedAt: now(),
     };
     putRecord(db, 'agent_bindings', agentKey, next);
-    return { status: 200, body: bindingStatus(db, sealer, agentKey) };
+    const status = bindingStatus(db, sealer, agentKey);
+    return { status: 200, body: { ...status, saved: true, pending: !status.ready } };
   }
 
   // 角色配置“是否实际可用”
@@ -1866,37 +2049,13 @@ export async function modelApi(method, path, body, deps) {
   // 用量台账
   if (method === 'GET' && path === '/api/usage') {
     const url = new URL(path, 'http://localhost');
+    const hasFilter = ['projectId', 'jobId', 'agentKey'].some(key => url.searchParams.get(key));
+    if (!hasFilter) return { status: 200, body: usageSnapshot(db, 50) };
     let rows = listRecords(db, 'usage_log');
     if (url.searchParams.get('projectId')) rows = rows.filter(r => r.projectId === url.searchParams.get('projectId'));
     if (url.searchParams.get('jobId')) rows = rows.filter(r => r.jobId === url.searchParams.get('jobId'));
     if (url.searchParams.get('agentKey')) rows = rows.filter(r => r.agentKey === url.searchParams.get('agentKey'));
-    const aggregate = rows.reduce((acc, r) => {
-      const known = (r.costUsd != null && Number.isFinite(Number(r.costUsd))) || r.costStatus === 'free';
-      // 未知 token 不能加 0：单独计数，总量保持 null，避免把“没记录”说成“没消耗”。
-      const tokenKnown = r.tokensComplete === true || ['provider', 'provider_partial'].includes(r.usageSource);
-      const tokens = Number(r.totalTokens);
-      return {
-        calls: acc.calls + Number(r.calls ?? 1),
-        modelCalls: acc.modelCalls + Number(r.modelCalls ?? 0),
-        toolCalls: acc.toolCalls + Number(r.toolCalls ?? 0),
-        totalTokens: tokenKnown && Number.isFinite(tokens) ? (acc.totalTokens ?? 0) + tokens : acc.totalTokens,
-        unknownTokenRows: acc.unknownTokenRows + (tokenKnown ? 0 : Number(r.calls ?? 1)),
-        durationMs: acc.durationMs + Number(r.durationMs ?? 0),
-        knownCostUsd: acc.knownCostUsd + (known ? Number(r.costUsd ?? 0) : 0),
-        unknownCostRows: acc.unknownCostRows + (known ? 0 : 1),
-        freeRows: acc.freeRows + (r.costStatus === 'free' ? 1 : 0),
-        failedRows: acc.failedRows + (r.status && r.status !== 'ok' ? 1 : 0),
-        simulatedRows: acc.simulatedRows + (r.simulated ? 1 : 0),
-      };
-    }, { calls: 0, modelCalls: 0, toolCalls: 0, totalTokens: null, unknownTokenRows: 0, durationMs: 0, knownCostUsd: 0, unknownCostRows: 0, freeRows: 0, failedRows: 0, simulatedRows: 0 });
-    aggregate.costStatus = aggregate.unknownCostRows ? (aggregate.freeRows > 0 ? 'partial' : 'unknown') : 'known';
-    // 有未知费用时不给出总费用（costUsd=null），只给「已知部分」的 knownCostUsd，避免把未知当 0。
-    aggregate.costUsd = aggregate.unknownCostRows ? null : Number(aggregate.knownCostUsd.toFixed(6));
-    // totalTokens 在有未知行时保持 null，只给已知部分，避免前端把未知显示为 0。
-    aggregate.tokensStatus = aggregate.unknownTokenRows ? 'partial' : 'known';
-    aggregate.knownTokens = aggregate.totalTokens;
-    if (aggregate.unknownTokenRows && rows.length === aggregate.unknownTokenRows) aggregate.totalTokens = null;
-    return { status: 200, body: { rows: rows.reverse().map(row => usageRow(db, row)), aggregate } };
+    return { status: 200, body: { total: rows.length, rows: [...rows].reverse().map(row => usageRow(db, row)), aggregate: aggregateUsage(rows) } };
   }
 
   return null;
