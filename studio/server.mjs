@@ -1117,6 +1117,11 @@ async function handle(requestIn, response) {
     });
     return reply(started.body, started.status);
   }
+  // ---- 导演任务只读代理：状态/事件/结果/取消全部转发到导演服务，工作台不补造状态 ----
+  if (/^\/api\/director\/tasks\/[a-z0-9-]+(?:\/(events|result|cancel))?$/.test(path)) {
+    const proxied = await directorApi(method, path, payload);
+    if (proxied) return reply(proxied.body, proxied.status);
+  }
 
   // ---- 导演产物入库：展示方案与可编译 DSL 分开保存，并回填导演任务 / 方案版本关联 ----
   if (method === 'POST' && path === '/api/plans/from-director') {
