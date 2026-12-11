@@ -1262,7 +1262,7 @@ function redactDirectorTask(body) {
   // ---- T1-4 旧模型配置只读迁移（/api/models/migration*） ----
   const migrationResult = modelMigrationApi(method, path, payload, { db, sealer });
   if (migrationResult) return reply(migrationResult.body, migrationResult.status);
-  const modelResult = await modelApi(method, path, payload, { db, sealer, request, probeMcp: directorMcpProbe });
+  const modelResult = await modelApi(method, path, payload, { db, sealer, request, probeMcp: directorMcpProbe, search: new URL(requestIn.url, 'http://localhost').searchParams });
   if (modelResult) return reply(modelResult.body, modelResult.status);
   // ---- Sprint-3 director-plan/1 创作与校验入口：人工建方案 / 确定性规划 / AI 规划 / 局部编辑 ----
   if (method === 'POST' && path === '/api/plans/manual') {
