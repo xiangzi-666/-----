@@ -1,0 +1,23 @@
+{
+  "ok": true,
+  "data": {
+    "version": "douyin-open-cli version 1.0.12",
+    "update": {
+      "current_version": "1.0.12",
+      "latest_version": "1.0.12",
+      "update_available": false,
+      "updated": false
+    },
+    "identity": {
+      "cli_path": "E:\\抖音流水线\\02_模块交付\\抖音CLI接入\\runtime\\bin\\douyin-open-cli.exe",
+      "config_dir": "E:\\抖音流水线\\02_模块交付\\抖音CLI接入\\runtime\\config",
+      "runtime_dir": "E:\\抖音流水线\\02_模块交付\\抖音CLI接入\\runtime",
+      "skill_path": "E:\\抖音流水线\\02_模块交付\\抖音CLI接入\\runtime\\skills\\douyin-open-cli",
+      "platform": "win32",
+      "arch": "x64",
+      "shell": false,
+      "min_interval_ms": 2000,
+      "max_calls_per_hour": 120
+    }
+  }
+}

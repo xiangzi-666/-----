@@ -1,0 +1,13 @@
+Log in by scanning the QR code with Douyin. The CLI always requests all registered scopes.
+
+Usage:
+  douyin-open-cli auth login [flags]
+
+Flags:
+      --begin            Start non-blocking login
+      --complete         Check pending login once
+      --force            Request new authorization
+  -h, --help             help for login
+      --key-dir string   Optional device PEM directory
+      --no-wait          Alias for --begin
+      --output string    Output format (json) (default "json")

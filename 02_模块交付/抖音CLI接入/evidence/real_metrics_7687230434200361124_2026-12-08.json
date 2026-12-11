@@ -1,0 +1,17 @@
+{
+  "ok": true,
+  "data": {
+    "item_id": "7687230434200361124",
+    "metrics": {
+      "play_count": null,
+      "digg_count": 15,
+      "comment_count": 4,
+      "share_count": 6,
+      "collect_count": 0
+    },
+    "data_availability": "cli_response",
+    "source": "video list / ItemInfo.StatisticsInfo",
+    "log_id": "20261208132606B6FAA595A74764EB00EF",
+    "queried_at": "2026-12-08T05:26:06.269Z"
+  }
+}

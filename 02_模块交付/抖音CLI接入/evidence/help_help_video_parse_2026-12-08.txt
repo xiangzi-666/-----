@@ -1,0 +1,14 @@
+Get video text
+
+Usage:
+  douyin-open-cli video parse [flags]
+
+Flags:
+      --data string     Complete OpenAPI parameters (JSON, @FILE or -)
+      --debug           Print redacted curl request
+      --debug-unsafe    Print curl including credentials
+      --dry-run         Preview without sending
+  -h, --help            help for parse
+      --output string   Output format (json) (default "json")
+      --video-id int    Positive numeric video-id
+      --yes             Confirm write operation

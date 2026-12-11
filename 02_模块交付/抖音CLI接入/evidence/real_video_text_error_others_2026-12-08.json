@@ -1,0 +1,11 @@
+{
+  "ok": false,
+  "error": {
+    "code": "API_ERROR",
+    "message": "err_no=28001007 message=只能查自己的视频 logid=20261208132608B5989D45A92102714946",
+    "log_id": "20261208132608B5989D45A92102714946",
+    "err_no": 28001007,
+    "err_msg": "只能查自己的视频",
+    "details": "{\"method\":\"POST\",\"url\":\"https://open.douyin.com/dy_open_api/v1/search/video/high_quality_text/?agent_sandbox=0&aid=1090048&app_channel=cli&app_language=CN&app_version=1.0.12&channel=cli&device_id=%3Credacted%3E&device_model=JiguangPro+Series+GM5AR0O&device_platform=PC&device_type=JiguangPro+Series+GM5AR0O&iid=%3Credacted%3E&os=Windows&os_version=10.0.22621&package=com.douyin.open.cli&save_type=registry&sdk_version=1.5.9\",\"phase\":\"response_validation\",\"timeout\":false,\"canceled\":false,\"timeout_ms\":0,\"elapsed_ms\":0,\"request_headers_sent\":true,\"response_received\":true,\"response_complete\":true,\"response_headers\":{\"Content-Length\":[\"102\"],\"Content-Type\":[\"application/json; charset=utf-8\"],\"Date\":[\"Tue, 08 Dec 2026 05:26:08 GMT\"],\"Eagleid\":[\"79e4823017967075685112576e\"],\"Server\":[\"Tengine\"],\"Server-Timing\":[\"inner; dur=162\",\"cdn-cache;desc=MISS,edge;dur=0,origin;dur=193\"],\"Strict-Transport-Security\":[\"max-age=31536000\"],\"Timing-Allow-Origin\":[\"*\"],\"Via\":[\"dynamic6.cn3833[193,0]\"],\"X-Tt-Logid\":[\"20261208132608B5989D45A92102714946\"],\"X-Tt-Trace-Host\":[\"[REDACTED_BLOB]\"],\"X-Tt-Trace-Id\":[\"00-261208132608B5989D45A92102714946-6034CE81625EFAB6-00\"],\"X-Tt-Trace-Tag\":[\"id=03;cdn-cache=miss;type=dyn\"]},\"response_bytes\":102}"
+  }
+}

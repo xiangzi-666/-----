@@ -1,0 +1,82 @@
+{
+  "ok": true,
+  "at": "2026-12-08T05:26:15.183Z",
+  "passed": 11,
+  "total": 11,
+  "results": [
+    {
+      "name": "health",
+      "status": "passed",
+      "detail": {
+        "cli_status": "ok"
+      }
+    },
+    {
+      "name": "token_required",
+      "status": "passed",
+      "detail": {
+        "status": 401
+      }
+    },
+    {
+      "name": "capability_matrix_honest",
+      "status": "passed",
+      "detail": {
+        "item_count": 17
+      }
+    },
+    {
+      "name": "auth_status_sanitized",
+      "status": "passed",
+      "detail": {
+        "logged_in": true
+      }
+    },
+    {
+      "name": "fixed_command_whitelist",
+      "status": "passed",
+      "detail": {}
+    },
+    {
+      "name": "dry_run_no_network",
+      "status": "passed",
+      "detail": {
+        "url": "https://open.douyin.com/dy_open_api/v1/doubao/video/publish_list/",
+        "submitted": false
+      }
+    },
+    {
+      "name": "material_pack_contract",
+      "status": "passed",
+      "detail": {
+        "schema_version": "douyin-material-pack/v1",
+        "items": 2
+      }
+    },
+    {
+      "name": "unsupported_capabilities_return_501",
+      "status": "passed",
+      "detail": {}
+    },
+    {
+      "name": "publish_path_scope",
+      "status": "passed",
+      "detail": {}
+    },
+    {
+      "name": "provided_material_job",
+      "status": "passed",
+      "detail": {
+        "job_id": "2dd31503-4a65-4247-8c70-b2fcacd801c8",
+        "status": "succeeded"
+      }
+    },
+    {
+      "name": "duplicate_detection",
+      "status": "passed",
+      "detail": {
+        "job_id": "2dd31503-4a65-4247-8c70-b2fcacd801c8"
+      }
+    }
+  ]
+}

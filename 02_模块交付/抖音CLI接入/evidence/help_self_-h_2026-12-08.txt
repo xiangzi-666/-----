@@ -1,0 +1,13 @@
+检查版本更新与升级
+
+Usage:
+  douyin-open-cli self [flags]
+  douyin-open-cli self [command]
+
+Available Commands:
+  update      Check for updates or install the latest version
+
+Flags:
+  -h, --help   help for self
+
+Use "douyin-open-cli self [command] --help" for more information about a command.

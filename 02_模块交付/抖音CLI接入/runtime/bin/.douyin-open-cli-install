@@ -1,0 +1,7 @@
+{
+    "schema_version":  1,
+    "skills_dir":  "E:\\抖音流水线\\02_模块交付\\抖音CLI接入\\runtime\\skills",
+    "platform":  "windows",
+    "base_url":  "https://lf-aihub.douyinpic.com/obj/developer/douyin-open-cli",
+    "version":  "1.0.12"
+}
