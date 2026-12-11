@@ -1,5 +1,5 @@
 import { randomUUID, createHash } from 'node:crypto';
-import { appendEvent, getRecord, insertVersioned, listRecords, putRecord, saveVersioned, fail, transaction } from './db.mjs';
+import { appendEvent, deleteRecord, getRecord, insertVersioned, listRecords, putRecord, readRev, saveVersioned, fail, transaction } from './db.mjs';
 import { PLAN_STATUSES, assertPlanTransition } from './businessState.mjs';
 import {
   DIRECTOR_PLAN_FORMAT, LEGACY_DSL_FORMAT, isDirectorPlanRecord,
@@ -214,10 +214,99 @@ export async function projectApi(method, path, body, deps) {
     if (!section && method === 'GET') {
       return { status: 200, body: {
         ...project,
+        rev: readRev(db, 'projects', id),
         scripts: listRecords(db, 'script_versions').filter(s => s.projectId === id).reverse(),
         plans: listRecords(db, 'plan_versions').filter(p => p.projectId === id).reverse(),
         jobs: jobSummary(db, id),
       } };
+    }
+
+    if (!section && (method === 'PUT' || method === 'PATCH')) {
+      const nextName = body.name !== undefined ? String(body.name ?? '').trim().slice(0, 120) : project.name;
+      if (!nextName) throw fail(400, '请填写项目名称');
+      const nextBrief = body.brief !== undefined ? String(body.brief ?? '').trim().slice(0, 10000) : (project.brief ?? '');
+      const hasArchived = body.archived !== undefined;
+      const nextArchived = hasArchived ? Boolean(body.archived) : Boolean(project.archived);
+      const nextArchivedAt = hasArchived
+        ? (nextArchived ? (project.archivedAt ?? now()) : null)
+        : (project.archivedAt ?? null);
+      const next = {
+        ...project,
+        name: nextName,
+        brief: nextBrief,
+        archived: nextArchived,
+        archivedAt: nextArchivedAt,
+        updatedAt: now(),
+      };
+      const expectedRev = Number.isInteger(body.rev) ? body.rev : undefined;
+      const rev = transaction(db, () => {
+        const savedRev = saveVersioned(db, 'projects', id, next, expectedRev);
+        appendEvent(db, {
+          type: 'project.updated',
+          projectId: id,
+          actor: 'studio.projectApi',
+          detail: { name: next.name, archived: next.archived, rev: savedRev },
+        });
+        if (hasArchived && Boolean(project.archived) !== nextArchived) {
+          appendEvent(db, {
+            type: nextArchived ? 'project.archived' : 'project.unarchived',
+            projectId: id,
+            actor: 'studio.projectApi',
+            detail: { name: next.name, archivedAt: next.archivedAt, rev: savedRev },
+          });
+        }
+        return savedRev;
+      });
+      return { status: 200, body: { ...next, rev } };
+    }
+
+    if (!section && method === 'DELETE') {
+      const force = deps?.search instanceof URLSearchParams
+        ? ['1', 'true'].includes(String(deps.search.get('force') ?? '').toLowerCase())
+        : (typeof deps?.search === 'string'
+          ? ['1', 'true'].includes(String(new URLSearchParams(deps.search).get('force') ?? '').toLowerCase())
+          : Boolean(body?.force));
+      const projectJobs = db.prepare('SELECT id, record FROM jobs').all()
+        .map(row => ({ id: row.id, ...JSON.parse(row.record) }))
+        .filter(job => job.input?.projectId === id);
+      const activeJob = projectJobs.find(job => ['queued', 'running'].includes(job.status));
+      if (activeJob) {
+        throw linkError('PROJECT_HAS_ACTIVE_JOBS', '项目包含正在排队或运行中的任务，请先取消后再删除', { projectId: id, jobId: activeJob.id });
+      }
+      const scripts = listRecords(db, 'script_versions').filter(s => s.projectId === id);
+      const plans = listRecords(db, 'plan_versions').filter(p => p.projectId === id);
+      const hasProducedArtifact = projectJobs.some(job => job.stages?.compose?.status === 'succeeded' || Boolean(job.finalArtifact));
+      const hasApprovedPlan = plans.some(p => p.status === 'approved');
+      if ((hasProducedArtifact || hasApprovedPlan) && !project.archived && !force) {
+        throw linkError('PROJECT_ARCHIVE_REQUIRED', '项目包含已确认方案或成片产物，请先归档或传 ?force=1 确认删除', { projectId: id });
+      }
+      transaction(db, () => {
+        for (const p of plans) deleteRecord(db, 'plan_versions', p.id);
+        for (const s of scripts) deleteRecord(db, 'script_versions', s.id);
+        for (const j of projectJobs) deleteRecord(db, 'jobs', j.id);
+        deleteRecord(db, 'projects', id);
+        appendEvent(db, {
+          type: 'project.deleted',
+          projectId: id,
+          actor: 'studio.projectApi',
+          detail: {
+            name: project.name,
+            deletedScripts: scripts.length,
+            deletedPlans: plans.length,
+            deletedJobs: projectJobs.length,
+            force,
+          },
+        });
+      });
+      return {
+        status: 200,
+        body: {
+          ok: true,
+          deleted: true,
+          id,
+          counts: { scripts: scripts.length, plans: plans.length, jobs: projectJobs.length },
+        },
+      };
     }
 
     if (section === 'active-version') {

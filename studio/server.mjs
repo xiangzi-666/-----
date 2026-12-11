@@ -1,6 +1,6 @@
 import http from 'node:http';
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
-import { copyFile, mkdir, readFile, readdir, writeFile, stat } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, readdir, writeFile, stat, unlink } from 'node:fs/promises';
 import { createReadStream } from 'node:fs';
 import { execFile } from 'node:child_process';
 import { extname, join, resolve } from 'node:path';
@@ -22,6 +22,7 @@ import { listLocalAudioLibrary } from './audio-sfx.mjs';
 import { workbenchAudioSummary } from './audio-workbench.mjs';
 import { directorApi, requestPlan, directorMcpProbe, directorResult as directorTaskResult, directorDsl } from './directorClient.mjs';
 import { assetCatalog, assetDetail, referenceView } from './resourceMeta.mjs';
+import { orchestrateStoryPlan } from './storyOrchestrator.mjs';
 import { createStateModel } from './state.mjs';
 import { createObservability } from './observability/index.mjs';
 import { createExecutionLayer } from './execution/index.mjs';
@@ -33,9 +34,29 @@ const project = resolve(process.env.STUDIO_PROJECT ?? '.');
 const urls = Object.fromEntries(['n8n', 'render', 'asset', 'video', 'portrait', 'tts'].map(name => [name, process.env[`STUDIO_${name.toUpperCase()}`] ?? '']));
 const nodes = ['director', 'reviewer', 'voice'];
 const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/;
-const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
-  '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif',
-  '.wav': 'audio/wav', '.mp3': 'audio/mpeg', '.mp4': 'video/mp4', '.json': 'application/json', '.srt': 'text/plain; charset=utf-8', '.log': 'text/plain; charset=utf-8' };
+const types = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.map': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.gif': 'image/gif',
+  '.ico': 'image/x-icon',
+  '.woff': 'font/woff',
+  '.woff2': 'font/woff2',
+  '.ttf': 'font/ttf',
+  '.wav': 'audio/wav',
+  '.mp3': 'audio/mpeg',
+  '.mp4': 'video/mp4',
+  '.srt': 'text/plain; charset=utf-8',
+  '.log': 'text/plain; charset=utf-8',
+};
 
 await Promise.all(['jobs', 'uploads', 'renders', 'video/videos', 'video/audio', 'video/subtitles', 'video/analysis', 'video/state', 'video/temp'].map(
   path => mkdir(join(runtime, path), { recursive: true })));
@@ -448,15 +469,23 @@ async function body(request, limit = 65536) {
   } catch { throw fail(400, '请求需要有效 JSON 对象'); }
 }
 
-/** 生产素材目录：来源/许可/动作/哈希/预览/审核字段统一由 resourceMeta 适配层生成。 */
+function resourceOverrides() {
+  const map = new Map();
+  for (const row of db.prepare('SELECT id, record FROM resources WHERE id LIKE ?').all('%@%')) {
+    try { map.set(row.id, JSON.parse(row.record)); } catch { /* 忽略损坏行 */ }
+  }
+  return map;
+}
+
+/** 生产素材目录：来源/许可/动作/哈希/预览/审核字段统一由 resourceMeta 适配层生成，并合并本地 SQLite 覆盖字段。 */
 async function catalog() {
-  return assetCatalog({ runtimeDir: runtime });
+  return assetCatalog({ runtimeDir: runtime, overrides: resourceOverrides() });
 }
 
 const references = () => db.prepare('SELECT record FROM resources WHERE id NOT LIKE ?').all('%@%').map(row => referenceView(JSON.parse(row.record)));
 
 const resources = async (include = 'production') => [
-  ...await assetCatalog({ runtimeDir: runtime, include }),
+  ...await assetCatalog({ runtimeDir: runtime, include, overrides: resourceOverrides() }),
   ...references(),
 ];
 
@@ -992,7 +1021,7 @@ async function stream(request, response, filename) {
     response.writeHead(416, { 'Content-Range': `bytes */${details.size}` });
     return response.end();
   }
-  response.writeHead(startText ? 206 : 200, { 'Content-Type': types[extname(filename)] ?? 'application/octet-stream',
+  response.writeHead(startText ? 206 : 200, { 'Content-Type': types[extname(filename).toLowerCase()] ?? 'application/octet-stream',
     'Content-Length': details.size ? end - start + 1 : 0, 'Accept-Ranges': 'bytes', 'X-Content-Type-Options': 'nosniff',
     ...(startText ? { 'Content-Range': `bytes ${start}-${end}/${details.size}` } : {}) });
   if (request.method === 'HEAD' || !details.size) return response.end();
@@ -1075,7 +1104,11 @@ async function handle(requestIn, response) {
 
   if (method === 'GET' && path === '/api/settings') return reply(Object.fromEntries(nodes.map(name => {
     const { key, ...configuration } = getSetting(name);
-    return [name, { ...configuration, configured: Boolean(key) }];
+    const entry = { ...configuration, configured: Boolean(key) };
+    if (name === 'director' || name === 'reviewer') {
+      return [name, { ...entry, deprecated: true, managedBy: '/api/agent-bindings' }];
+    }
+    return [name, entry];
   })));
   const setting = /^\/api\/settings\/(director|reviewer|voice)(\/test)?$/.exec(path);
   if (setting && method === 'POST') {
@@ -1398,6 +1431,23 @@ function redactDirectorTask(body) {
     return reply(created.body, 201);
   }
 
+  if (method === 'POST' && path === '/api/plans/story') {
+    const result = await orchestrateStoryPlan(payload, {
+      db,
+      runtime,
+      projectApi,
+      assetCatalogFn: assetCatalog,
+      resourceOverrides,
+      readAssetIndexSafe,
+      readCapabilitiesSafe,
+      readSceneGeometry,
+      requestPlanFn: requestPlan,
+      directorModelConfigFn: directorModelConfig,
+      ingestPlanModelCallsFn: ingestPlanModelCalls,
+    });
+    return reply(result, 201);
+  }
+
   const planActionMatch = /^\/api\/plans\/([a-f0-9-]{36})\/(validate|edit)$/.exec(path);
   if (planActionMatch && method === 'POST') {
     const [, planId, action] = planActionMatch;
@@ -1445,7 +1495,7 @@ function redactDirectorTask(body) {
     return reply({ ...child.body, editSummary: edited.summary }, 201);
   }
 
-  const projectResult = await projectApi(method, path, payload, { db });
+  const projectResult = await projectApi(method, path, payload, { db, search: new URL(requestIn.url, 'http://localhost').searchParams });
   if (projectResult) return reply(projectResult.body, projectResult.status);
   const directorResult = await directorApi(method, path, payload);
   if (directorResult) return reply(directorResult.body, directorResult.status);
@@ -1654,10 +1704,63 @@ function redactDirectorTask(body) {
     const bytes = Buffer.from(input.base64 ?? '', 'base64');
     if (!bytes.length) throw fail(400, '文件为空');
     await writeFile(join(runtime, 'uploads', id + suffix), bytes, { flag: 'wx' });
-    const record = { id, name: String(input.filename).slice(0, 150), suffix, production: false, kind: '参考文件', notes: '', archived: false,
-      sha256: createHash('sha256').update(bytes).digest('hex') };
+    const nowIso = new Date().toISOString();
+    const cleanName = String(input.name ?? input.filename ?? '').trim().slice(0, 150) || String(input.filename).slice(0, 150);
+    const kind = typeof input.kind === 'string' && input.kind.trim() ? input.kind.trim().slice(0, 40) : '参考文件';
+    const category = typeof input.category === 'string' && input.category.trim() ? input.category.trim().slice(0, 40) : 'reference';
+    const notes = typeof input.notes === 'string' ? input.notes.slice(0, 1000) : '';
+    const voiceAllowed = suffix === '.wav' && Boolean(input.voiceAllowed);
+    const reviewStatus = input.registerForReview ? 'pending_review' : 'unreviewed';
+    const record = {
+      id,
+      name: cleanName,
+      suffix,
+      production: false,
+      kind,
+      category,
+      notes,
+      archived: false,
+      voiceAllowed,
+      uploaded: true,
+      reviewStatus,
+      sha256: createHash('sha256').update(bytes).digest('hex'),
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    };
     saveResource(record);
-    return reply(record, 201);
+    return reply({ ...referenceView(record), id: record.id, name: record.name, suffix: record.suffix, sha256: record.sha256 }, 201);
+  }
+  if (path.startsWith('/api/resources/') && path.endsWith('/register')) {
+    if (method !== 'POST') throw fail(405, '仅支持 POST');
+    const rawId = path.slice('/api/resources/'.length, -'/register'.length);
+    const id = decodeURIComponent(rawId);
+    const entry = (await resources('all')).find(item => item.id === id);
+    if (!entry) throw fail(404, '素材不存在');
+    if (entry.ref) {
+      const err = fail(409, '生产索引资产由描述符审核管理，不支持参考资产登记');
+      err.code = 'ASSET_INDEX_PROTECTED';
+      throw err;
+    }
+    const input = payload;
+    const reviewStatus = typeof input.reviewStatus === 'string' && input.reviewStatus.trim()
+      ? input.reviewStatus.trim()
+      : 'pending_review';
+    if (!['unreviewed', 'pending_review', 'approved_reference'].includes(reviewStatus)) {
+      throw fail(400, 'reviewStatus 必须为 unreviewed、pending_review 或 approved_reference');
+    }
+    const stored = JSON.parse(db.prepare('SELECT record FROM resources WHERE id=?').get(entry.id)?.record ?? '{}');
+    const record = {
+      ...stored,
+      id: entry.id,
+      name: input.name !== undefined ? (String(input.name).trim().slice(0, 150) || stored.name || entry.name) : (stored.name ?? entry.name),
+      kind: input.kind !== undefined ? String(input.kind).trim().slice(0, 40) : (stored.kind ?? entry.kind),
+      category: input.category !== undefined ? String(input.category).trim().slice(0, 40) : (stored.category ?? entry.category ?? 'reference'),
+      notes: input.notes !== undefined ? String(input.notes).slice(0, 1000) : (stored.notes ?? entry.notes ?? ''),
+      reviewStatus,
+      updatedAt: new Date().toISOString(),
+    };
+    saveResource(record);
+    return reply(referenceView(record));
   }
   if (path.startsWith('/api/resources/')) {
     const id = decodeURIComponent(path.slice('/api/resources/'.length));
@@ -1667,17 +1770,59 @@ function redactDirectorTask(body) {
     // 上传文件默认按原始字节返回（现有前端预览依赖此行为）；?meta=1 或资产引用返回元数据。
     if (method === 'GET' && entry.suffix && !wantMeta) return stream(requestIn, response, join(runtime, 'uploads', entry.id + entry.suffix));
     if (method === 'GET') {
-      if (entry.ref) return reply(await assetDetail({ runtimeDir: runtime, id: entry.ref }));
+      if (entry.ref) return reply(await assetDetail({ runtimeDir: runtime, id: entry.ref, overrides: resourceOverrides() }));
       return reply(entry);
     }
-    if (method === 'POST') {
+    if (['POST', 'PUT', 'PATCH'].includes(method)) {
       const input = payload;
       const stored = JSON.parse(db.prepare('SELECT record FROM resources WHERE id=?').get(entry.id)?.record ?? '{}');
-      const record = { ...stored, id: entry.id, name: String(input.name ?? entry.name).trim().slice(0, 150),
-        notes: String(input.notes ?? entry.notes ?? '').slice(0, 1000), archived: Boolean(input.archived),
-        voiceAllowed: entry.suffix === '.wav' && Boolean(input.voiceAllowed) };
+      const nextName = input.name !== undefined
+        ? (String(input.name).trim().slice(0, 150) || stored.name || entry.name)
+        : (stored.name ?? entry.name);
+      const nextNotes = input.notes !== undefined
+        ? String(input.notes).slice(0, 1000)
+        : (stored.notes ?? entry.notes ?? '');
+      const nextArchived = input.archived !== undefined
+        ? Boolean(input.archived)
+        : Boolean(stored.archived ?? entry.archived);
+      const nextVoiceAllowed = entry.suffix === '.wav'
+        ? (input.voiceAllowed !== undefined ? Boolean(input.voiceAllowed) : Boolean(stored.voiceAllowed))
+        : false;
+      const nextReviewStatus = !entry.ref && typeof input.reviewStatus === 'string' && ['unreviewed', 'pending_review', 'approved_reference'].includes(input.reviewStatus)
+        ? input.reviewStatus
+        : stored.reviewStatus;
+      const record = {
+        ...stored,
+        id: entry.id,
+        name: nextName,
+        notes: nextNotes,
+        archived: nextArchived,
+        voiceAllowed: nextVoiceAllowed,
+        kind: input.kind !== undefined ? String(input.kind).trim().slice(0, 40) : (stored.kind ?? entry.kind),
+        category: input.category !== undefined ? String(input.category).trim().slice(0, 40) : (stored.category ?? entry.category),
+        tags: Array.isArray(input.tags) ? input.tags.map(t => String(t).trim()).filter(Boolean).slice(0, 40) : stored.tags,
+        ...(nextReviewStatus ? { reviewStatus: nextReviewStatus } : {}),
+        updatedAt: new Date().toISOString(),
+      };
       saveResource(record);
-      return reply(entry.ref ? entry : referenceView(record));
+      if (entry.ref) {
+        return reply(await assetDetail({ runtimeDir: runtime, id: entry.ref, overrides: resourceOverrides() }));
+      }
+      return reply(referenceView(record));
+    }
+    if (method === 'DELETE') {
+      if (entry.ref) {
+        const err = fail(409, '资产索引条目不支持物理删除，请使用归档（archived: true）');
+        err.code = 'ASSET_INDEX_PROTECTED';
+        throw err;
+      }
+      if (entry.suffix) {
+        await unlink(join(runtime, 'uploads', entry.id + entry.suffix)).catch(error => {
+          if (error.code !== 'ENOENT') throw error;
+        });
+      }
+      db.prepare('DELETE FROM resources WHERE id=?').run(entry.id);
+      return reply({ ok: true, deleted: true, id: entry.id });
     }
   }
   if (path === '/api/git' && method === 'GET') return reply({ status: await git('status', '--short', '--untracked-files=all', '--', ...gitPaths),
@@ -1725,20 +1870,25 @@ function redactDirectorTask(body) {
     }
     return reply({ files });
   }
-  // Sprint 2/3 工作台：/review 审片独立页 + studio/public 模块化前端（多 JS/CSS 文件）。
-  // 仅允许 GET/HEAD、无路径穿越、扩展名在 MIME 白名单内的静态文件；其余路径仍走下方 404。
-  if (['GET', 'HEAD'].includes(method)) {
+  // SPA 静态资源与 HTML5 History Fallback：不拦截 /api/*、/internal/*、/uploads/*、/exports/*、/video/*、/renders/*；
+  // 显式静态资源扩展名若不存在则返回 404，其余前端路由回退到 studio/public/index.html。
+  const nonSpaPrefixes = ['/api/', '/internal/', '/uploads/', '/exports/', '/video/', '/renders/'];
+  const staticAssetExts = new Set([
+    '.js', '.mjs', '.css', '.png', '.jpg', '.jpeg', '.webp', '.gif', '.svg',
+    '.woff', '.woff2', '.ttf', '.ico', '.map', '.json',
+  ]);
+  if (['GET', 'HEAD'].includes(method) && !nonSpaPrefixes.some(prefix => path.startsWith(prefix)) && !['/api', '/internal', '/uploads', '/exports', '/video', '/renders'].includes(path)) {
     const publicRoot = join(import.meta.dirname, 'public');
-    if (path === '/review' || path === '/review/') return stream(requestIn, response, join(publicRoot, 'review', 'index.html'));
-    if (path.startsWith('/review/')) {
-      const name = path.slice('/review/'.length);
-      if (!/^[a-zA-Z0-9._-]+$/.test(name)) throw fail(404, '审片页面不存在');
-      return stream(requestIn, response, join(publicRoot, 'review', name));
-    }
+    if (path.includes('..') || path.includes('\\')) throw fail(404, '页面或操作不存在');
     if (path === '/') return stream(requestIn, response, join(publicRoot, 'index.html'));
-    if (path.startsWith('/') && !path.includes('..') && !path.includes('\\') && types[extname(path)]) {
-      return stream(requestIn, response, join(publicRoot, path.slice(1)));
+    const ext = extname(path).toLowerCase();
+    if (ext && staticAssetExts.has(ext)) {
+      if (!types[ext]) throw fail(404, '页面或操作不存在');
+      const candidate = resolve(publicRoot, path.slice(1));
+      if (!candidate.startsWith(publicRoot)) throw fail(404, '页面或操作不存在');
+      return stream(requestIn, response, candidate);
     }
+    return stream(requestIn, response, join(publicRoot, 'index.html'));
   }
   throw fail(404, '页面或操作不存在');
 }

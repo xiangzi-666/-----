@@ -28,24 +28,24 @@
 > 目标：解决用户吐槽最痛的 5 个日常使用问题，跑通「输入故事/剧本 → AI 自动拆镜规划 → 分镜检查/调整 → 出片 → 原生暗色审片」顺滑闭环。
 
 ### 1.1 后端刚需接口补齐与 Bug 修复
-- [ ] **P1-1 补全项目管理 CRUD（`studio/projects.mjs`）**：
+- [x] **P1-1 补全项目管理 CRUD（`studio/projects.mjs`）**：
   - 实现 `PUT / PATCH /api/projects/:id`（修改名称、创作简介、`archived` 归档/取消归档）。
   - 实现 `DELETE /api/projects/:id`（支持删除项目及关联草稿/或归档保护校验，清理对应记录）。
-- [ ] **P1-2 补全资产统一管理与修复假保存 Bug（`studio/server.mjs` & `studio/resourceMeta.mjs`）**：
+- [x] **P1-2 补全资产统一管理与修复假保存 Bug（`studio/server.mjs` & `studio/resourceMeta.mjs`）**：
   - 实现 `DELETE /api/resources/:id`（删除参考文件，并同步清理 `uploads/` 文件与索引记录）。
   - 修复生产资产编辑/归档“假保存”Bug：`server.mjs` 编辑资产写入 SQLite `resources`，但 `resourceMeta.mjs` 的 `assetCatalog()` 不读 SQLite 覆盖字段（名称、备注、归档状态），刷新即还原。
   - 打通网页上传素材 → 补充元数据/审核注册为可用资产的流程，减少工程化阻断噪声。
-- [ ] **P1-3 提供「剧本 / 故事一键进流水线」编排入口**：
-  - 新增后端一键入口接口（或接通 `script_writer` 角色 + 自动匹配可用可执行资产 + 调用导演规划），允许用户直接粘贴一段故事或完整剧本，自动完成建项目、存剧本、匹配默认场景/角色资产并生成可审分镜方案，不再强迫填写 `cast`、`groundY`、`JSON` 数组。
-- [ ] **P1-4 收敛冲突配置与角色真实状态**：
-  - 废弃或收口 `settings.js` 中与 `/api/model-pool` + `/api/agent-bindings` 冲突的旧版 `director / reviewer / voice` URL+密钥表单。
-  - 接口与界面明确区分已接通角色（`director`、`reviewer`）与尚未接通扩展角色（`script_writer`、`asset_generator`、`video_reviewer`、`optimizer`、`voice_tts`）。
+- [x] **P1-3 提供「剧本 / 故事一键进流水线」编排入口**：
+  - 新增后端一键入口接口 `POST /api/plans/story`（`studio/storyOrchestrator.mjs`，自动匹配可用可执行资产 + 提取台词限幅 `<= 24x250` + 调用导演规划），允许用户直接粘贴一段故事或完整剧本，自动完成建项目、存剧本、匹配默认场景/角色资产并生成可审分镜方案，不再强迫填写 `cast`、`groundY`、`JSON` 数组。
+- [x] **P1-4 收敛冲突配置与角色真实状态**：
+  - 废弃或收口 `settings.js` 中与 `/api/model-pool` + `/api/agent-bindings` 冲突的旧版 `director / reviewer / voice` URL+密钥表单（后端 `/api/settings` 已标 `deprecated` 并保留 `voice` 兼容）。
+  - 接口与界面明确区分已接通角色（`director`、`reviewer`，`roleCategory: 'live'`）与尚未接通扩展角色（`script_writer`、`asset_generator`、`video_reviewer`、`optimizer`、`voice_tts`，`roleCategory: 'extended'`）。
 
 ### 1.2 Vite + Vue 3 + TypeScript 新前端工程（`studio/web/` → `studio/public/`）
-- [ ] **P1-5 搭建 `studio/web/` 前端工程并接入后端静态路由**：
-  - 初始化 Vite + Vue 3 + TypeScript + Vue Router + Pinia + 桌面暗色 UI 组件库（Modal / Drawer / Popconfirm / Tabs / DataTable / Toast）。
-  - 配置 `vite.config.ts` 本地 `/api` 代理至 `http://127.0.0.1:8787`，构建产物输出到 `studio/public/`；在 `studio/server.mjs` 添加 SPA History 路由回退。
-- [ ] **P1-6 重构信息架构为 4 大主区（解决“不知道管什么”）**：
+- [x] **P1-5 搭建 `studio/web/` 前端工程并接入后端静态路由**：
+  - 初始化 Vite + Vue 3 + TypeScript + Vue Router + Pinia + Naive UI 桌面暗色 UI 组件库（Modal / Drawer / Popconfirm / Tabs / DataTable / Toast）。
+  - 配置 `vite.config.ts` 本地 `/api` 代理至 `http://127.0.0.1:8787`，构建产物输出到 `studio/public/`；在 `studio/server.mjs` 添加 SPA History 路由回退，同步更新 `studio/test/public-syntax.test.mjs`。
+- [x] **P1-6 重构信息架构为 4 大主区（解决“不知道管什么”）**：
   1. **项目中心**：卡片网格 + 搜索/状态筛选/归档切换 + **「新建作品 / 贴故事自动创建」弹窗** + 重命名/归档/删除确认框。
   2. **单项目三步制作台**：顶部清晰步骤条串联主线：
      - `① 故事与剧本`（剧本编辑器 + 版本列表 + 一键 AI 规划启动）
@@ -53,7 +53,7 @@
      - `③ 成片与审片`（后台任务进度静默轮询 + 成片播放 + 批注与返工）
   3. **统一资产库**：筛选栏 + 卡片网格 + **侧滑抽屉（Drawer）查看详情/编辑/归档/删除**（解决详情放页面最底部），支持一键上传与分类管理，“不可执行/工程哈希”收敛进高级信息折叠区。
   4. **系统设置**：整合模型供应商/目录/角色绑定/调用统计与服务健康，隐藏工程诊断细节（读模型、适配器、Git 导出）到「高级诊断」Tab。
-- [ ] **P1-7 彻底消灭整页刷新、路由重绘与割裂样式**：
+- [x] **P1-7 彻底消灭整页刷新、路由重绘与割裂样式**：
   - 清除原有 8 处 `location.reload()`、修复路由更新触发全屏销毁重建的问题、取消任务页每 4 秒重刷清输入框行为。
   - 用 Vue 3 原生暗色组件重写审片台，移除 `#f5f6f4` 刺眼白色 `iframe`（`studio/public/review/`）及重复的项目/任务选择器。
 

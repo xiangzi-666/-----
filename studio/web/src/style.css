@@ -1,0 +1,148 @@
+:root {
+  --bg: #0e1013;
+  --panel: #14171b;
+  --raised: #191c21;
+  --line: #272c33;
+  --line-soft: #1f242a;
+
+  --text: #e9e6df;
+  --text-2: #b6b2aa;
+  --text-3: #8a867f;
+
+  --accent: #e2a94e;
+  --accent-strong: #f0bc66;
+  --accent-dim: rgba(226, 169, 78, 0.14);
+  --ok: #46b884;
+  --ok-dim: rgba(70, 184, 132, 0.14);
+  --warn: #e5a93b;
+  --warn-dim: rgba(229, 169, 59, 0.14);
+  --danger: #e05c5c;
+  --danger-dim: rgba(224, 92, 92, 0.14);
+  --info: #79a7c9;
+  --info-dim: rgba(121, 167, 201, 0.14);
+  --note: #a293c8;
+  --note-dim: rgba(162, 147, 200, 0.14);
+
+  --font: "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", "PingFang SC", sans-serif;
+  --mono: "Cascadia Mono", Consolas, "Courier New", monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+body {
+  overflow: hidden;
+}
+
+code,
+pre,
+.mono {
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+pre {
+  background: var(--raised);
+  border: 1px solid var(--line-soft);
+  border-radius: 6px;
+  padding: 10px 12px;
+  overflow: auto;
+  max-height: 280px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  margin: 0;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2c323a;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.pixel-thumb {
+  image-rendering: pixelated;
+}
+
+.muted {
+  color: var(--text-3);
+}
+
+.text-2 {
+  color: var(--text-2);
+}
+
+.page-shell {
+  max-width: 1280px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.page-shell-wide {
+  max-width: none;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 14px;
+}
+
+.asset-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+}
+
+.stat-box {
+  background: var(--raised);
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.stat-box .stat-value {
+  font-size: 18px;
+  font-weight: 650;
+  color: var(--text);
+}
+
+.stat-box .stat-label {
+  font-size: 11.5px;
+  color: var(--text-3);
+}

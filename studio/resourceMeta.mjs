@@ -233,12 +233,24 @@ function previewOf(item, descriptor) {
   };
 }
 
+function resolveOverride(overrides, ref, item) {
+  if (!overrides) return null;
+  if (overrides instanceof Map) {
+    return overrides.get(ref) ?? (item?.asset_id ? overrides.get(item.asset_id) : null) ?? null;
+  }
+  if (typeof overrides === 'object') {
+    return overrides[ref] ?? (item?.asset_id ? overrides[item.asset_id] : null) ?? null;
+  }
+  return null;
+}
+
 /** 索引条目 → 列表/详情视图。 */
-export async function assetView(item, { descriptor } = {}) {
+export async function assetView(item, { descriptor, override = null } = {}) {
   const ref = indexEntryRef(item);
   const loaded = descriptor ?? await loadDescriptor(item.descriptor_path);
   const kind = item.kind ?? String(ref).split('/')[0];
-  const availability = availabilityOf(item);
+  const archived = override?.archived !== undefined ? Boolean(override.archived) : Boolean(item.archived);
+  const availability = availabilityOf({ ...item, archived });
   const hash = {
     content: item.content_hash ?? null,
     descriptor: item.descriptor_sha256 ?? null,
@@ -258,11 +270,17 @@ export async function assetView(item, { descriptor } = {}) {
   if (!loaded.json?.reviewer) missing.push('review.reviewer');
   if (loaded.state === 'loaded' && !item.descriptor_sha256) missing.push('hash.descriptor');
 
+  const baseName = item.display_name || loaded.json?.display_name || String(ref).split('@')[0].split('/').pop() || ref;
+  const baseDisplayName = item.display_name ?? loaded.json?.display_name ?? null;
+  const overrideName = typeof override?.name === 'string' && override.name.trim() ? override.name.trim() : null;
+  const notes = typeof override?.notes === 'string' ? override.notes : (item.notes ?? '');
+  const tags = Array.isArray(override?.tags) ? override.tags : (loaded.json?.tags ?? []);
+
   return {
     id: ref,
     ref,
-    name: item.display_name || loaded.json?.display_name || String(ref).split('@')[0].split('/').pop() || ref,
-    displayName: item.display_name ?? loaded.json?.display_name ?? null,
+    name: overrideName || baseName,
+    displayName: overrideName ?? baseDisplayName,
     kind,
     kindLabel: KIND_LABELS[kind] ?? kind,
     category: kind,
@@ -270,7 +288,8 @@ export async function assetView(item, { descriptor } = {}) {
     versionLabel: item.version === undefined || item.version === null ? null : String(item.version),
     production: availability.canUseInProduction,
     executable: availability.executable ?? availability.canUseInProduction,
-    archived: Boolean(item.archived),
+    archived,
+    notes,
     sha256: hash.content,
     thumbnail: preview.thumbnail,
     availability,
@@ -283,7 +302,8 @@ export async function assetView(item, { descriptor } = {}) {
     interaction: interactionOf(item, loaded),
     review: reviewOf(item, loaded),
     compatibility: compatibilityOf(loaded),
-    tags: loaded.json?.tags ?? [],
+    tags,
+    updatedAt: override?.updatedAt ?? null,
     descriptor: {
       state: loaded.state,
       path: loaded.path,
@@ -313,7 +333,9 @@ export async function assetView(item, { descriptor } = {}) {
 /** 上传/参考文件记录 → 同一套字段，缺什么写什么。 */
 export function referenceView(record) {
   const kind = record.kind ?? 'reference';
-  const missing = ['source', 'license', 'review.state'];
+  const reviewStatus = record.reviewStatus ?? 'unreviewed';
+  const missing = ['source', 'license'];
+  if (reviewStatus === 'unreviewed') missing.push('review.state');
   if (!record.sha256) missing.push('hash.content');
   return {
     id: record.id,
@@ -322,16 +344,19 @@ export function referenceView(record) {
     displayName: record.name,
     kind,
     kindLabel: KIND_LABELS[kind] ?? kind,
-    category: 'reference',
+    category: record.category ?? 'reference',
     version: null,
     versionLabel: null,
     production: false,
+    executable: false,
     archived: Boolean(record.archived),
+    uploaded: Boolean(record.uploaded),
+    reviewStatus,
     sha256: record.sha256 ?? null,
     thumbnail: null,
     availability: {
       state: record.archived ? 'archived' : 'reference',
-      productionEligible: false, canUseInProduction: false,
+      productionEligible: false, canUseInProduction: false, executable: false,
       reasons: record.archived ? ['已归档'] : ['参考文件不进入生产素材链'],
     },
     source: { state: 'missing', declaredBy: null, text: null, verified: false, note: '上传文件没有登记来源' },
@@ -346,14 +371,23 @@ export function referenceView(record) {
     actions: [],
     states: [],
     interaction: { capable: null, known: false, basis: null, issues: ['参考文件没有交互定义'], evidence: {} },
-    review: { state: 'unreviewed', approved: false, reviewedAt: null, reviewer: null, basis: '工作台未记录审核', note: null },
+    review: {
+      state: reviewStatus,
+      approved: reviewStatus === 'approved_reference',
+      reviewedAt: record.reviewedAt ?? null,
+      reviewer: record.reviewer ?? null,
+      basis: reviewStatus === 'unreviewed' ? '工作台未记录审核' : '工作台参考资产登记',
+      note: null,
+    },
     compatibility: { state: 'unknown', canvas: null, anchor: null, bounds: null, facing: null, issues: ['没有 asset-descriptor/1'] },
-    tags: [],
+    tags: Array.isArray(record.tags) ? record.tags : [],
     descriptor: { state: 'none', path: null, error: null, schema: null },
     notes: record.notes ?? '',
     voiceAllowed: Boolean(record.voiceAllowed),
     suffix: record.suffix ?? null,
-    legacy: { missing, note: `缺少 ${missing.join('、')}：按现有证据不填充` },
+    createdAt: record.createdAt ?? null,
+    updatedAt: record.updatedAt ?? null,
+    legacy: { missing, note: missing.length ? `缺少 ${missing.join('、')}：按现有证据不填充` : null },
   };
 }
 
@@ -361,26 +395,35 @@ export function referenceView(record) {
  * 生产素材目录：默认只给可进生产的条目（与原 catalog() 行为一致），
  * include='all' 时连被排除的存量一起列出，并带排除原因。
  */
-export async function assetCatalog({ runtimeDir, include = 'production' } = {}) {
+export async function assetCatalog({ runtimeDir, include = 'production', overrides = null } = {}) {
   const index = await loadAssetIndex(runtimeDir);
   const entries = Object.values(index.assets ?? {});
-  const usable = entries.filter(item => indexEntryRef(item) && item.production_eligible && item.descriptor_path && item.descriptor_status === 'approved' && !item.quarantined);
+  const usable = entries.filter(item => {
+    const ref = indexEntryRef(item);
+    if (!ref) return false;
+    const ov = resolveOverride(overrides, ref, item);
+    const isArchived = ov?.archived !== undefined ? Boolean(ov.archived) : Boolean(item.archived);
+    if (isArchived) return false;
+    return item.production_eligible && item.descriptor_path && item.descriptor_status === 'approved' && !item.quarantined;
+  });
   const chosen = include === 'all' ? entries.filter(item => indexEntryRef(item)) : usable;
   const views = [];
   for (const item of chosen) {
-    views.push(await assetView(item));
+    const ref = indexEntryRef(item);
+    views.push(await assetView(item, { override: resolveOverride(overrides, ref, item) }));
   }
   return views;
 }
 
 /** 详情：按 ref 或 id 找一条，附带描述符原文摘录。 */
-export async function assetDetail({ runtimeDir, id }) {
+export async function assetDetail({ runtimeDir, id, overrides = null }) {
   const index = await loadAssetIndex(runtimeDir);
   const entries = Object.values(index.assets ?? {});
   const item = entries.find(entry => indexEntryRef(entry) === id || entry.asset_id === id);
   if (!item) return null;
   const descriptor = await loadDescriptor(item.descriptor_path);
-  const view = await assetView(item, { descriptor });
+  const ref = indexEntryRef(item);
+  const view = await assetView(item, { descriptor, override: resolveOverride(overrides, ref, item) });
   return {
     ...view,
     descriptorExcerpt: descriptor.state === 'loaded' ? {

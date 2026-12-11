@@ -1174,6 +1174,7 @@ function bindingStatus(db, sealer, agentKey) {
   const profile = roleProfile(agentKey);
   const base = {
     agentKey, label: profile.label, wired: profile.wired, wiring: profile.wiring,
+    roleCategory: profile.wired ? 'live' : 'extended',
     modelId: binding.modelId, enabled: binding.enabled, configVersion: binding.configVersion,
     params: binding.params, budget: binding.budget,
     requiredCapabilities: [...profile.required, ...(binding.requiredCapabilities ?? [])],
@@ -1236,7 +1237,16 @@ function poolModel(db, record) {
   const view = publicModel(db, record);
   const boundRoles = AGENT_KEYS
     .filter(key => getBinding(db, key).modelId === record.id)
-    .map(key => ({ agentKey: key, label: roleProfile(key).label, wired: roleProfile(key).wired }));
+    .map(key => {
+      const profile = roleProfile(key);
+      return {
+        agentKey: key,
+        label: profile.label,
+        wired: profile.wired,
+        wiring: profile.wiring,
+        roleCategory: profile.wired ? 'live' : 'extended',
+      };
+    });
   return {
     ...view,
     // 池视角：不按某个角色判缺口，只看能力是否被真实验证过。
