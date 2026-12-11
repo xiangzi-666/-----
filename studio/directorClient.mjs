@@ -34,6 +34,27 @@ async function agentRequest(agentPath, options = {}) {
 }
 
 /**
+ * 工作台 → 导演服务：真实 MCP 能力检测。
+ * 直接在导演服务里跑一次 ACP 会话（Python MCP 适配层 → 既有 ToolGateway），
+ * 返回服务侧观测到的能力结论；失败时把服务给出的原因原样抛出，不做猜测。
+ */
+export async function directorMcpProbe({ modelId, effort, withToolCall = true }) {
+  const payload = await agentRequest('/v1/mcp/probe', {
+    method: 'POST',
+    body: { modelId, effort, withToolCall },
+    // 一次真实会话 + 一次模型调用：给足 5 分钟，超时由工作台显示原因。
+    signal: AbortSignal.timeout(300000),
+  });
+  return payload;
+}
+
+/** 取导演任务已产出的可编译 DSL（未产出时服务会 404，这里原样上抛）。 */
+export async function directorDsl(taskId) {
+  const payload = await agentRequest(`/v1/tasks/${encodeURIComponent(taskId)}/dsl`);
+  return payload?.dsl ?? null;
+}
+
+/**
  * 工作台后端 → director-agent(17861) 代理。
  * 服务未启动时返回 503 可用标志，由前端展示「导演服务暂不可用」，禁止以 mock 顶替。
  * 任务返回体保留 director 的 task 原样（state / failure / usage / planVersion），不做补造。

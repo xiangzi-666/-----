@@ -7,6 +7,7 @@ import { projectsView } from './views/projects.js';
 import { workbenchView } from './views/workbench.js';
 import { assetsView } from './views/assets.js';
 import { tasksView } from './views/tasks.js';
+import { directorView } from './views/director.js';
 import { reviewView } from './views/review.js';
 import { modelsView } from './views/models.js';
 import { settingsView } from './views/settings.js';
@@ -16,6 +17,7 @@ const pages = {
   workbench: { render: workbenchView, title: '创作工作区', wide: true },
   assets: { render: assetsView, title: '资产库' },
   tasks: { render: tasksView, title: '任务中心', wide: true },
+  director: { render: directorView, title: '导演任务', wide: true },
   review: { render: reviewView, title: '审片中心', wide: true },
   models: { render: modelsView, title: '模型与系统设置' },
   settings: { render: settingsView, title: '系统设置' },

@@ -6,7 +6,7 @@ import {
 } from './db.mjs';
 import {
   PROBE_SCHEMA, PROBE_SET, ROLE_REQUIREMENTS, ROLE_PROFILES, roleProfile,
-  probeFingerprint, capabilityMatrix, requestBodyFor,
+  probeFingerprint, capabilityMatrix, requestBodyFor, probeItemsOf,
 } from './modelCapability.mjs';
 import { PROBE_PNG_RED_DATA_URL, PROBE_PNG_BLUE_DATA_URL, PROBE_MP4_DATA_URL } from './probeMedia.mjs';
 import { adapterForProtocol, createExecutionLayer } from './execution/index.mjs';
@@ -23,6 +23,31 @@ const DEFAULT_PARAMS = { temperature: 0.7, topP: 1.0, maxTokens: 2048, timeoutMs
 const execution = createExecutionLayer();
 
 function now() { return new Date().toISOString(); }
+
+/** MCP 检测涉及的条目：只用这次真实探测覆盖，其余既有条目原样保留。 */
+const MCP_PROBE_ITEMS = [
+  ['mcpClient', 'MCP 客户端（ACP stdio）'],
+  ['mcpTools', 'MCP 工具目录'],
+  ['mcpToolCall', 'MCP 工具调用'],
+  ['text', '文本生成'],
+];
+
+function mergeMcpProbeItems(model, probe, testedAt) {
+  const ids = new Set(MCP_PROBE_ITEMS.map(([id]) => id));
+  const kept = probeItemsOf(model.probe).filter((item) => !ids.has(item.id));
+  const fresh = MCP_PROBE_ITEMS.map(([id, label]) => {
+    const ok = probe.capabilities?.[id] === true;
+    return {
+      id,
+      label,
+      status: ok ? 'supported' : 'unsupported',
+      detail: probe.details?.[id] ?? (ok ? null : '本次真实探测未取得证据'),
+      testedAt,
+      source: 'mcp-probe',
+    };
+  });
+  return [...kept, ...fresh];
+}
 
 function coded(status, code, message, detail = null) {
   return Object.assign(new Error(message), { status, code, detail });
@@ -500,10 +525,17 @@ export function resolveAgentConfig(db, sealer, agentKey, overrideModelId, { requ
   const extraRequired = binding.requiredCapabilities ?? [];
   const extraOptional = binding.optionalCapabilities ?? [];
   const gaps = capabilityGaps(matrix, extraRequired, extraOptional);
-  if (requireReady && gaps.length) {
+  // 双执行策略：有策略矩阵时按「是否有一条策略被真实探测满足」判定，
+  // 不再要求模型同时具备原生 tools 能力（豆包 CLI 的能力在 MCP 一侧）。
+  const strategyAware = Array.isArray(matrix.strategies) && matrix.strategies.length > 0;
+  const strategyMissing = strategyAware && !matrix.satisfiedStrategy;
+  const effectiveGaps = strategyAware
+    ? (strategyMissing ? [...matrix.strategies].sort((a, b) => a.gaps.length - b.gaps.length)[0].gaps : [])
+    : gaps;
+  if (requireReady && (strategyAware ? strategyMissing : gaps.length)) {
     throw coded(409, 'MODEL_CAPABILITY_UNVERIFIED',
-      `角色「${profile.label}」绑定的模型「${model.displayName || providerModelName}」缺少实测能力：${describeGaps(gaps)}。请在该模型上重新运行能力探测，或改绑其他模型。`,
-      { agentKey, modelId, gaps, probeState: matrix.probe.state, probeReasons: matrix.probe.reasons });
+      `角色「${profile.label}」绑定的模型「${model.displayName || providerModelName}」缺少实测能力：${describeGaps(effectiveGaps)}。请在该模型上重新运行能力探测，或改绑其他模型。`,
+      { agentKey, modelId, gaps: effectiveGaps, probeState: matrix.probe.state, probeReasons: matrix.probe.reasons, strategies: matrix.strategies });
   }
   const params = { ...DEFAULT_PARAMS, ...(model.params ?? {}), ...(binding.params ?? {}) };
   const mapped = requestBodyFor(model, params);
@@ -537,7 +569,11 @@ export function resolveAgentConfig(db, sealer, agentKey, overrideModelId, { requ
     budget: binding.budget ?? null,
     requiredCapabilities: [...profile.required, ...extraRequired],
     optionalCapabilities: [...profile.optional, ...extraOptional],
-    gaps,
+    gaps: effectiveGaps,
+    // 执行策略由真实探测结果决定，绑定上的人工选择只在探测未覆盖时兜底。
+    executionStrategy: matrix.satisfiedStrategy ?? binding.executionStrategy ?? null,
+    strategies: matrix.strategies ?? [],
+    doubao: model.custom?.doubao ?? null,
   };
 }
 
@@ -1133,8 +1169,16 @@ function bindingStatus(db, sealer, agentKey) {
     return { ...base, status: 'disabled', ready: false, modelName: resolved.model?.displayName ?? resolved.model?.modelName ?? null, providerName: resolved.provider?.name ?? null, reasons: [resolved.problem.message], nextAction: '重新启用模型/供应商，或改绑其他模型', code: resolved.problem.code };
   }
   const matrix = capabilityMatrix(resolved.model, resolved.provider);
-  const gaps = capabilityGaps(matrix, binding.requiredCapabilities ?? [], binding.optionalCapabilities ?? []);
-  const ready = gaps.length === 0 && matrix.probe.state === 'fresh';
+  // 双执行策略下不能再按「原生 tools 能力」一刀切：MCP 模型走 mcp-agent，
+  // 只要有一条策略被真实探测满足就算可用，缺什么按最接近的那条策略报。
+  const strategyAware = Array.isArray(matrix.strategies) && matrix.strategies.length > 0;
+  const closest = strategyAware
+    ? [...matrix.strategies].sort((a, b) => a.gaps.length - b.gaps.length)[0]
+    : null;
+  const gaps = strategyAware
+    ? (matrix.satisfiedStrategy ? [] : closest.gaps)
+    : capabilityGaps(matrix, binding.requiredCapabilities ?? [], binding.optionalCapabilities ?? []);
+  const ready = (strategyAware ? Boolean(matrix.satisfiedStrategy) : gaps.length === 0) && matrix.probe.state === 'fresh';
   return {
     ...base,
     status: ready ? (profile.wired ? 'ready' : 'configured_not_wired') : 'capability_gap',
@@ -1145,9 +1189,10 @@ function bindingStatus(db, sealer, agentKey) {
     probe: matrix.probe,
     gaps,
     activeStrategy: matrix.satisfiedStrategy ?? binding.executionStrategy ?? null,
+    strategies: matrix.strategies ?? [],
     reasons: ready ? [] : [
       ...(matrix.probe.state !== 'fresh' ? [`能力探测${matrix.probe.state === 'stale' ? '已失效' : '缺失'}：${matrix.probe.reasons.join('；')}`] : []),
-      ...(gaps.length ? [`缺少实测能力：${describeGaps(gaps)}`] : []),
+      ...(gaps.length ? [`${closest && !matrix.satisfiedStrategy ? `策略「${closest.label}」缺少` : '缺少'}实测能力：${describeGaps(gaps)}`] : []),
     ],
     nextAction: ready ? (profile.wired ? '可直接用于新任务' : '配置已保存，但执行链路尚未接入') : '在该模型上重新运行能力探测，或改绑其他模型',
   };
@@ -1505,12 +1550,79 @@ export async function modelApi(method, path, body, deps) {
     return { status: 201, body: publicModel(db, record) };
   }
 
-  const modelMatch = /^\/api\/models\/([a-f0-9-]{36})(?:\/(test))?$/.exec(path);
+  const modelMatch = /^\/api\/models\/([a-f0-9-]{36})(?:\/(test|mcp-test))?$/.exec(path);
   if (modelMatch) {
     const [, id, action] = modelMatch;
     const model = getRecord(db, 'models', id);
     if (!model) throw fail(404, '模型不存在');
     if (method === 'GET' && !action) return { status: 200, body: publicModel(db, model) };
+    if (action === 'mcp-test' && method === 'POST') {
+      // MCP 能力不是自报项：这里驱动 Director Agent 发起一次真实 ACP 会话，
+      // 结论来自服务侧观测（session/new、tools/list、tools/call 是否真的发生）。
+      const resolved = resolveModelDetailed(db, sealer, id);
+      if (resolved.problem) throw coded(resolved.problem.status, resolved.problem.code, resolved.problem.message);
+      if (resolved.provider?.protocol !== DOUBAO_PROVIDER_PROTOCOL) {
+        throw fail(400, '只有豆包 CLI 模型具备 MCP 导演策略：原生 API 模型请使用常规能力探测');
+      }
+      if (typeof deps.probeMcp !== 'function') {
+        throw fail(503, '导演服务未接线，无法执行 MCP 能力检测');
+      }
+      const doubao = model.custom?.doubao ?? {};
+      const cliModelId = doubao.cliModelId ?? model.modelName;
+      const efforts = Array.isArray(doubao.efforts) && doubao.efforts.length ? doubao.efforts : ['low', 'medium', 'high'];
+      const effort = String(body.effort ?? doubao.defaultEffort ?? efforts[0] ?? 'low');
+      if (!efforts.includes(effort)) throw fail(400, `该模型不支持推理强度 ${effort}（支持：${efforts.join('/')}）`);
+      const probe = await deps.probeMcp({ modelId: cliModelId, effort, withToolCall: body.withToolCall !== false });
+      const testedAt = now();
+      const items = mergeMcpProbeItems(model, probe, testedAt);
+      const capabilities = {
+        ...(model.probe?.capabilities ?? {}),
+        mcpClient: probe.capabilities?.mcpClient === true,
+        mcpTools: probe.capabilities?.mcpTools === true,
+        mcpToolCall: probe.capabilities?.mcpToolCall === true,
+        text: probe.capabilities?.text === true ? true : (model.probe?.capabilities?.text ?? false),
+      };
+      const next = {
+        ...model,
+        probe: {
+          ...(model.probe ?? {}),
+          ok: probe.ok === true,
+          okDetail: probe.ok === true ? 'MCP 能力检测通过' : (probe.error?.message ?? 'MCP 能力检测未通过'),
+          latencyMs: probe.durationMs ?? null,
+          detail: probe.details?.mcpToolCall ?? probe.error?.message ?? null,
+          capabilities, items,
+          testedAt,
+          probeSchema: PROBE_SCHEMA,
+          fingerprint: probeFingerprint({
+            baseUrl: resolved.provider.baseUrl, protocol: resolved.provider.protocol,
+            modelName: model.modelName, modelVersion: model.modelVersion,
+          }),
+          // 只有真实 MCP 结果，不复制给其它模型、也不写推测值。
+          mcpProbe: {
+            schema: probe.schema, modelId: probe.modelId, effort: probe.effort,
+            cliVersion: probe.cliVersion, stopReason: probe.stopReason ?? null,
+            sessionId: probe.sessionId ?? null, tools: probe.tools ?? [],
+            durationMs: probe.durationMs ?? null, testedAt,
+            creditNote: probe.creditNote ?? null,
+            error: probe.error ?? null,
+            capabilities: probe.capabilities ?? null,
+          },
+        },
+        updatedAt: now(),
+      };
+      putRecord(db, 'models', id, next);
+      const view = publicModel(db, next);
+      return {
+        status: 200,
+        body: {
+          model: view,
+          probe: next.probe,
+          capabilityMatrix: view.capabilityMatrix,
+          directorProbe: probe,
+          creditNote: probe.creditNote ?? null,
+        },
+      };
+    }
     if (action === 'test' && method === 'POST') {
       const resolved = resolveModelDetailed(db, sealer, id);
       if (resolved.problem) throw coded(resolved.problem.status, resolved.problem.code, resolved.problem.message);

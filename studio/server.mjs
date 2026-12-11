@@ -20,7 +20,7 @@ import { createReviewDesk } from './reviewDesk/index.mjs';
 import { getSupportedVoiceCapabilities } from './audio-tts.mjs';
 import { listLocalAudioLibrary } from './audio-sfx.mjs';
 import { workbenchAudioSummary } from './audio-workbench.mjs';
-import { directorApi, requestPlan } from './directorClient.mjs';
+import { directorApi, requestPlan, directorMcpProbe, directorResult as directorTaskResult, directorDsl } from './directorClient.mjs';
 import { assetCatalog, assetDetail, referenceView } from './resourceMeta.mjs';
 import { createStateModel } from './state.mjs';
 import { createObservability } from './observability/index.mjs';
@@ -293,6 +293,17 @@ const reviewDesk = createReviewDesk({
 function directorModelConfig(override) {
   const bound = resolveAgentConfig(db, sealer, 'director', override);
   if (!bound) return null;
+  // 执行策略由真实探测决定：mcp-agent 走 ACP + Python MCP 适配层；native-tools 保持原样。
+  const strategy = bound.executionStrategy ?? null;
+  const mcpMode = strategy === 'mcp-agent';
+  const doubao = bound.doubao ?? null;
+  const efforts = Array.isArray(doubao?.efforts) && doubao.efforts.length ? doubao.efforts : [];
+  const requestedEffort = bound.params?.effort ?? bound.params?.reasoningEffort ?? null;
+  const effort = mcpMode
+    ? (requestedEffort && (!efforts.length || efforts.includes(requestedEffort))
+      ? requestedEffort
+      : (doubao?.defaultEffort ?? 'low'))
+    : undefined;
   return {
     providerId: bound.providerId ?? undefined,
     providerName: bound.providerName ?? undefined,
@@ -301,12 +312,15 @@ function directorModelConfig(override) {
     configSnapshotId: freezeModelSnapshot(bound).hash,
     // 导演服务在宿主机运行：容器内登记的 host.docker.internal 需要换回回环地址。
     baseUrl: String(bound.url ?? '').replace('host.docker.internal', '127.0.0.1').replace('://localhost', '://127.0.0.1'),
-    modelName: bound.providerModelName ?? bound.model,
+    modelName: mcpMode ? (doubao?.cliModelId ?? bound.providerModelName ?? bound.model) : (bound.providerModelName ?? bound.model),
     contextWindowTokens: bound.contextWindowTokens ?? undefined,
-    params: bound.params ?? undefined,
+    params: { ...(bound.params ?? {}), ...(effort ? { effort } : {}) },
     capabilities: bound.capabilities ?? undefined,
     budget: bound.budget ?? undefined,
     apiKey: bound.key || undefined,
+    // mode 只对 mcp 生效：不传时导演服务沿用自身 defaultMode，避免改变既有行为。
+    ...(mcpMode ? { mode: 'mcp' } : {}),
+    executionStrategy: strategy,
   };
 }
 
@@ -1092,7 +1106,15 @@ async function handle(requestIn, response) {
   if (method === 'POST' && path === '/api/director/tasks') {
     const modelConfig = directorModelConfig(payload?.modelOverrides?.director ?? null);
     if (!modelConfig) throw fail(409, '工作台未绑定 director 模型：请先在模型与 Agent 管理中完成绑定与能力测试');
-    const started = await directorApi('POST', path, { ...payload, modelConfig, reviewRequired: false });
+    // mode 是任务级字段，不能塞进 modelConfig：导演服务按 body.mode 选执行器。
+    const { mode, executionStrategy, ...modelConfigBody } = modelConfig;
+    const started = await directorApi('POST', path, {
+      ...payload,
+      modelConfig: modelConfigBody,
+      reviewRequired: false,
+      ...(mode ? { mode } : {}),
+      executionStrategy: executionStrategy ?? null,
+    });
     return reply(started.body, started.status);
   }
 
@@ -1102,7 +1124,16 @@ async function handle(requestIn, response) {
     if (!/^task-[a-z0-9-]+$/.test(directorTaskId)) throw fail(400, '导演任务编号无效');
     const projectId = String(payload.projectId ?? '');
     if (!projectId || !getRecord(db, 'projects', projectId)) throw fail(400, '请选择有效项目：导演产物不能落到未归属的项目');
-    const bridge = await opsRequest('GET', `/internal/ops/director/tasks/${directorTaskId}`);
+    // 直接向导演服务取结果与 DSL（单一事实来源）；ops 桥只用于历史任务兼容。
+    let bridge = null;
+    try {
+      const result = await directorTaskResult(directorTaskId);
+      if (result?.result) bridge = { task: result.task, result: result.result, dsl: null };
+    } catch {
+      bridge = await opsRequest('GET', `/internal/ops/director/tasks/${directorTaskId}`).catch(() => null);
+    }
+    if (!bridge) throw fail(409, `导演任务 ${directorTaskId} 不存在或尚未产出结果`);
+    if (!bridge.dsl) bridge.dsl = await directorDsl(directorTaskId).catch(() => null);
     if (!bridge.dsl) throw fail(409, `导演任务 ${directorTaskId} 尚未产出可编译 DSL（状态 ${bridge.task?.state ?? 'unknown'}）`);
     const result = bridge.result ?? {};
     const saved = await projectApi('POST', '/api/plans', {
@@ -1211,7 +1242,7 @@ async function handle(requestIn, response) {
   // ---- T1-4 旧模型配置只读迁移（/api/models/migration*） ----
   const migrationResult = modelMigrationApi(method, path, payload, { db, sealer });
   if (migrationResult) return reply(migrationResult.body, migrationResult.status);
-  const modelResult = await modelApi(method, path, payload, { db, sealer, request });
+  const modelResult = await modelApi(method, path, payload, { db, sealer, request, probeMcp: directorMcpProbe });
   if (modelResult) return reply(modelResult.body, modelResult.status);
   // ---- Sprint-3 director-plan/1 创作与校验入口：人工建方案 / 确定性规划 / AI 规划 / 局部编辑 ----
   if (method === 'POST' && path === '/api/plans/manual') {

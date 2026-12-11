@@ -238,6 +238,15 @@ export async function modelsView(ctx) {
             toast('已按该角色必需能力探测');
             location.reload();
           }),
+          model.doubao ? button('MCP 能力检测', async () => {
+            // 一次真实 ACP 会话：模型自主调一个只读工具，结论取服务侧观测，不靠模型自报。
+            const effort = model.doubao.defaultEffort
+              ?? (model.doubao.efforts ?? [])[0] ?? 'low';
+            const result = await api(`/api/models/${model.id}/mcp-test`, { effort });
+            const caps = result?.directorProbe?.capabilities ?? {};
+            toast(`MCP 检测：会话 ${caps.mcpClient ? '✓' : '✗'} · 工具目录 ${caps.mcpTools ? '✓' : '✗'} · 工具调用 ${caps.mcpToolCall ? '✓' : '✗'}（1 次真实调用）`);
+            location.reload();
+          }) : null,
           button(model.enabled ? '停用模型' : '启用模型', async () => {
             await apiRequest('PUT', `/api/models/${model.id}`, { enabled: !model.enabled });
             location.reload();
@@ -259,12 +268,15 @@ export async function modelsView(ctx) {
       ...roleModels.map(model => element('option', { value: model.id, selected: model.id === binding.modelId }, modelOptionLabel(model, providers))));
     const params = binding.params ?? {};
     const budget = binding.budget ?? {};
+    const boundModel = models.find(model => model.id === binding.modelId) ?? null;
+    const cliEfforts = boundModel?.doubao?.efforts ?? [];
     bindingCards.append(card(
       element('div', { class: 'row' }, element('h3', {}, AGENT_LABELS[agentKey]),
         pill(ROLE_STATUS_TEXT[binding.status] ?? binding.status, toneForStatus(binding.status)),
         binding.wired ? pill('已接入执行层', 'ok') : pill('仅配置，未接入', 'warn')),
       muted(binding.modelId ? `当前：${binding.modelName ?? binding.modelId} · ${binding.providerName ?? '—'} · v${binding.configVersion}` : '未绑定；该角色执行时会明确报错，不会静默换模型。'),
       muted(`必需能力：${(binding.requiredCapabilities ?? []).map(id => CAP_LABELS[id] ?? id).join('、') || '无'}；可选：${(binding.optionalCapabilities ?? []).map(id => CAP_LABELS[id] ?? id).join('、') || '无'}`),
+      binding.strategies?.length ? muted(`执行策略：${binding.activeStrategy ?? '未满足'} · ${binding.strategies.map(strategy => `${strategy.label}${strategy.ok ? '✓' : '✗'}`).join(' / ')}`) : null,
       binding.reasons?.length ? element('div', { class: 'notice' }, binding.reasons.join('；')) : null,
       form(submit('保存绑定'), async data => {
         const paramsNext = {};
@@ -273,6 +285,7 @@ export async function modelsView(ctx) {
           if (value !== null) paramsNext[key] = value;
         }
         if (data.get('reasoningEffort')) paramsNext.reasoningEffort = data.get('reasoningEffort');
+        if (data.get('cliEffort')) paramsNext.effort = data.get('cliEffort');
         const maxCalls = numericOrNull(data.get('maxCalls'));
         const maxTokensBudget = numericOrNull(data.get('maxTokensBudget'));
         await apiRequest('PUT', `/api/agent-bindings/${agentKey}`, {
@@ -291,6 +304,10 @@ export async function modelsView(ctx) {
           field('reasoningEffort', element('select', { name: 'reasoningEffort' },
             element('option', { value: '' }, '不发送'),
             ...['low', 'medium', 'high'].map(level => element('option', { value: level, selected: params.reasoningEffort === level }, level)))),
+          boundModel?.doubao ? field('推理强度（豆包 CLI）', element('select', { name: 'cliEffort' },
+            ...(cliEfforts.length ? cliEfforts : ['low', 'medium', 'high']).map(level => element('option', {
+              value: level, selected: (params.effort ?? boundModel.doubao.defaultEffort) === level,
+            }, level)))) : null,
           field('调用次数预算', input('maxCalls', { type: 'number', min: '1', value: budget.maxCalls ?? '' })),
           field('Token 预算', input('maxTokensBudget', { type: 'number', min: '1', value: budget.maxTokens ?? '' }))),
         group(
