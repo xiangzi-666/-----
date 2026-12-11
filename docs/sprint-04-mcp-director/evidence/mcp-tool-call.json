@@ -1,0 +1,235 @@
+{
+  "schema": "mcp-tool-call-verify/1",
+  "startedAt": "2026-12-11T07:19:18.290Z",
+  "server": "E:\\AnimationLab\\director-agent\\dist\\tools\\mcpServer.js",
+  "initialize": {
+    "protocolVersion": "2024-11-05",
+    "capabilities": {
+      "tools": {
+        "listChanged": false
+      }
+    },
+    "serverInfo": {
+      "name": "animationlab-director-tools",
+      "version": "0.1.0"
+    }
+  },
+  "tools": [
+    {
+      "name": "get_engine_capabilities",
+      "mutating": false,
+      "required": [],
+      "descriptionHead": "Read the REAL engine capability manifest (engine-capabilities/2, produced by the Godot IR runtime) instead of guessing. Returns canvas/fps/g"
+    },
+    {
+      "name": "asset_query",
+      "mutating": false,
+      "required": [],
+      "descriptionHead": "Query the REAL production asset index (asset-service output, read-only). Returns production_eligible actors, props and scenes with actions, "
+    }
+  ],
+  "toolCount": 2,
+  "callSummary": {
+    "source": {
+      "path": "E:\\AnimationLab\\engine\\engine-capabilities.json",
+      "schema": "engine-capabilities/2",
+      "contractVersion": "2.0.0",
+      "confirmedAt": "2026-12-10"
+    },
+    "canvas": {
+      "width": 320,
+      "height": 180,
+      "fps": 30,
+      "groundY": 139
+    },
+    "walkSpeedPxPerFrame": 1,
+    "eventTypes": [
+      "move",
+      "interact",
+      "set_state"
+    ],
+    "cameraActions": [
+      "fixed",
+      "pan",
+      "follow",
+      "close_up"
+    ],
+    "interactionKinds": [
+      "press",
+      "pull"
+    ],
+    "actorStateFields": [
+      "action",
+      "facing"
+    ],
+    "propStateFields": [
+      "signal",
+      "state"
+    ],
+    "actorFacingSetState": false,
+    "unsupported": [
+      "headless-render",
+      "prop-handheld-attachment",
+      "actor-actor-contact",
+      "facial-expression",
+      "transition-not-cut",
+      "camera-rotation",
+      "non-30-fps",
+      "canvas-other-resolution",
+      "set-state-facing",
+      "audio-render-in-godot",
+      "subtitle-render-in-godot",
+      "dynamic-obstacle",
+      "pathfinding",
+      "physics",
+      "3d"
+    ],
+    "statusCounts": {
+      "verified": 17,
+      "limited": 3,
+      "unverified": 0,
+      "unsupported": 0
+    },
+    "notes": [
+      "状态口径：verified=有真实 Godot 渲染 + 逐像素重建/双跑 SHA256 证据；limited=可表达但有明确限制；unverified=引擎可能支持但本轮没有证据，不得当已授权能力使用；unsupported=当前不可用，禁止写进剧本。",
+      "本文件同时是导演框架 engine-capabilities/0 的输入：顶层 canvas/walkSpeedPxPerFrame/characterActions/cameraActions/propStateFields/actorFacingSetState/unsupported/draftFields 字段保持 v0 兼容。",
+      "证据优先级：render-manifest + verify.json + 双跑 identical > 单次渲染 > 代码阅读。没有证据的 zoom=3/4 已从 verified 降级为 unverified。"
+    ],
+    "verifiedIds": [
+      "canvas.landscape-16x9",
+      "scene.multi-scene-switch",
+      "scene.spatial-position",
+      "actor.multi-actor",
+      "actor.independent-motion",
+      "actor.action-switching",
+      "actor.facing",
+      "occlusion.z-index-track",
+      "camera.fixed",
+      "camera.follow",
+      "camera.pan",
+      "camera.cut",
+      "prop.place-and-state",
+      "prop.interact-event",
+      "event.timeline-anchors",
+      "timeline.determinism",
+      "asset.catalog"
+    ]
+  },
+  "callVerified": {
+    "statusCounts": {
+      "verified": 17,
+      "limited": 3,
+      "unverified": 0,
+      "unsupported": 0
+    },
+    "matched": 17,
+    "ids": [
+      "canvas.landscape-16x9",
+      "scene.multi-scene-switch",
+      "scene.spatial-position",
+      "actor.multi-actor",
+      "actor.independent-motion",
+      "actor.action-switching",
+      "actor.facing",
+      "occlusion.z-index-track",
+      "camera.fixed",
+      "camera.follow",
+      "camera.pan",
+      "camera.cut",
+      "prop.place-and-state",
+      "prop.interact-event",
+      "event.timeline-anchors",
+      "timeline.determinism",
+      "asset.catalog"
+    ],
+    "sample": [
+      {
+        "id": "canvas.landscape-16x9",
+        "status": "verified",
+        "params": {
+          "width": 320,
+          "height": 180,
+          "fps": 30
+        },
+        "ranges": {
+          "verified_upscale": [
+            6
+          ],
+          "unverified_upscale": [
+            2,
+            3,
+            4
+          ]
+        },
+        "limits": [
+          "逻辑画布锁死 320x180（ir_model.gd 硬校验）",
+          "交付 1920x1080 只验证了 ×6 最近邻；其他整数倍未做像素验收"
+        ],
+        "ir": "project.canvas {width:320,height:180}, project.fps=30",
+        "evidence": [
+          "evidence/sprint-01/last-letter-film-1080p.mp4",
+          "evidence/sprint-02/last-letter-v1/render-manifest.json"
+        ]
+      },
+      {
+        "id": "scene.multi-scene-switch",
+        "status": "verified",
+        "params": {
+          "switch": "镜头边界硬切"
+        },
+        "limits": [
+          "场景切换只能发生在镜头边界，无转场特效"
+        ],
+        "ir": "scenes[] + shots[].scene_id",
+        "evidence": [
+          "evidence/sprint-01/probe-shots-scenes/run-a/verify.json"
+        ]
+      }
+    ]
+  },
+  "deniedTool": {
+    "isError": true,
+    "text": "{\"error\":{\"code\":\"tool_denied\",\"message\":\"Tool \\\"build_dsl\\\" is not allowed for this task.\",\"details\":null}}"
+  },
+  "manifest": {
+    "path": "E:\\AnimationLab\\engine\\engine-capabilities.json",
+    "schema": "engine-capabilities/2",
+    "counts": {
+      "verified": 17,
+      "limited": 3,
+      "unverified": 0,
+      "unsupported": 0
+    }
+  },
+  "crossCheck": {
+    "canvasMatches": true,
+    "statusCountsMatch": true,
+    "statusCounts": {
+      "manifest": {
+        "verified": 17,
+        "limited": 3,
+        "unverified": 0,
+        "unsupported": 0
+      },
+      "tool": {
+        "verified": 17,
+        "limited": 3,
+        "unverified": 0,
+        "unsupported": 0
+      }
+    },
+    "verifiedIdCount": 17,
+    "returnedVerifiedIdCount": 17
+  },
+  "verdict": {
+    "serviceStarted": true,
+    "toolsDiscovered": true,
+    "realEngineData": true,
+    "unauthorizedToolDenied": true
+  },
+  "stderrSample": [
+    "[director-tools] ready task=mcp-tool-verify runDir=2026-12-11T07-19-18-252Z",
+    "[director-tools] build_dsl failed: tool_denied Tool \"build_dsl\" is not allowed for this task."
+  ],
+  "finishedAt": "2026-12-11T07:19:18.373Z"
+}

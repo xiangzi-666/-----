@@ -448,7 +448,11 @@ export function resolveModel(db, sealer, modelId) {
 
 function capabilityGaps(matrix, extraRequired, extraOptional) {
   const rows = new Map(matrix.items.map(item => [item.id, item]));
-  const gaps = matrix.gaps.map(gap => ({ ...gap, source: gap.source ?? 'role' }));
+  // 多策略角色（导演）：取缺口最少的那条策略作为展示口径，任一策略满足即无角色侧缺口。
+  const roleGaps = Array.isArray(matrix.strategies) && matrix.strategies.length
+    ? [...matrix.strategies].sort((a, b) => a.gaps.length - b.gaps.length)[0].gaps
+    : matrix.gaps;
+  const gaps = roleGaps.map(gap => ({ ...gap, source: gap.source ?? 'role' }));
   for (const id of [...extraRequired, ...extraOptional]) {
     const row = rows.get(id);
     const required = extraRequired.includes(id);
@@ -1114,6 +1118,11 @@ function bindingStatus(db, sealer, agentKey) {
     params: binding.params, budget: binding.budget,
     requiredCapabilities: [...profile.required, ...(binding.requiredCapabilities ?? [])],
     optionalCapabilities: [...profile.optional, ...(binding.optionalCapabilities ?? [])],
+    executionStrategy: binding.executionStrategy ?? null,
+    strategies: (profile.strategies ?? []).map(strategy => ({
+      id: strategy.id, label: strategy.label, required: strategy.required,
+      executor: strategy.executor ?? null, note: strategy.note ?? null,
+    })),
     updatedAt: binding.updatedAt, lastVerification: binding.lastVerification ?? null,
   };
   if (!binding.modelId) {
@@ -1135,6 +1144,7 @@ function bindingStatus(db, sealer, agentKey) {
     providerName: resolved.provider.name,
     probe: matrix.probe,
     gaps,
+    activeStrategy: matrix.satisfiedStrategy ?? binding.executionStrategy ?? null,
     reasons: ready ? [] : [
       ...(matrix.probe.state !== 'fresh' ? [`能力探测${matrix.probe.state === 'stale' ? '已失效' : '缺失'}：${matrix.probe.reasons.join('；')}`] : []),
       ...(gaps.length ? [`缺少实测能力：${describeGaps(gaps)}`] : []),
@@ -1672,7 +1682,7 @@ export async function modelApi(method, path, body, deps) {
       return { status: 200, body: bindingStatus(db, sealer, agentKey) };
     }
     if (!modelId) {
-      const next = { id: agentKey, agentKey, modelId: null, enabled: true, params: {}, budget: null,
+      const next = { id: agentKey, agentKey, modelId: null, enabled: true, params: {}, budget: null, executionStrategy: null,
         requiredCapabilities: [], optionalCapabilities: [], configVersion: getBinding(db, agentKey).configVersion + 1, updatedAt: now(), lastVerification: null };
       putRecord(db, 'agent_bindings', agentKey, next);
       return { status: 200, body: bindingStatus(db, sealer, agentKey) };
@@ -1692,19 +1702,26 @@ export async function modelApi(method, path, body, deps) {
     const matrix = capabilityMatrix(resolved.model, resolved.provider);
     const gaps = capabilityGaps(matrix, extraRequired, extraOptional);
     if (gaps.length || matrix.probe.state !== 'fresh') {
+      // 多策略角色（导演）报“每条策略各缺什么”，避免把「没有 tools」误读成模型不可用。
+      const strategyDetail = Array.isArray(matrix.strategies) && matrix.strategies.length
+        ? `可选执行策略：${matrix.strategies.map(s => `${s.label}${s.ok ? '（已满足）' : `（缺少 ${describeGaps(s.gaps)}）`}`).join('；')}。`
+        : '';
       throw coded(409, 'MODEL_CAPABILITY_UNVERIFIED',
-        `不能绑定：模型缺少该角色需要的实测能力或探测已失效。${gaps.length ? `缺少：${describeGaps(gaps)}。` : ''}${matrix.probe.state !== 'fresh' ? `探测状态：${matrix.probe.reasons.join('；')}` : ''}请先在该模型上运行能力探测。`,
-        { agentKey, modelId, gaps, probeState: matrix.probe.state });
+        `不能绑定：模型缺少该角色需要的实测能力或探测已失效。${gaps.length ? `缺少：${describeGaps(gaps)}。` : ''}${strategyDetail}${matrix.probe.state !== 'fresh' ? `探测状态：${matrix.probe.reasons.join('；')}` : ''}请先在该模型上运行能力探测。`,
+        { agentKey, modelId, gaps, probeState: matrix.probe.state, strategies: matrix.strategies ?? [] });
     }
     const current = getBinding(db, agentKey);
+    const executionStrategy = matrix.satisfiedStrategy ?? null;
     const next = {
       id: agentKey, agentKey, modelId, enabled: true,
       params, budget, requiredCapabilities: extraRequired, optionalCapabilities: extraOptional,
+      // 绑定即冻结执行策略：同一模型的不同协议路径决定实际执行器，后续任务按此路由。
+      executionStrategy,
       configVersion: current.configVersion + 1,
       lastVerification: {
         at: now(), ready: true, probeState: matrix.probe.state,
         probeTestedAt: matrix.probe.testedAt, probeFingerprint: matrix.probe.recordedFingerprint,
-        gaps: [], modelConfigVersion: Number(resolved.model.configVersion ?? 1),
+        gaps: [], executionStrategy, modelConfigVersion: Number(resolved.model.configVersion ?? 1),
       },
       updatedAt: now(),
     };

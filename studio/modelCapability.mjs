@@ -32,6 +32,12 @@ export const CAPABILITY_ITEMS = [
   { id: 'imageInput', label: '图片输入理解', probe: true, legacyKey: null },
   { id: 'videoInput', label: '视频输入理解', probe: true, legacyKey: null },
   { id: 'streaming', label: '流式输出', probe: true, legacyKey: 'streaming' },
+  // MCP 是「执行策略」能力，不是 chat 接口能力：没有通用探测载荷，只能由一次真实
+  // MCP 握手取证（ACP session/new + tools/list + tools/call）写入 probe.items。
+  // 因此它们不在 PROBE_SET 里，不会被 /test 自动跑到，也不会因为声明就变成已验证。
+  { id: 'mcpClient', label: 'MCP 客户端连接', probe: true, manualProbe: true, legacyKey: null },
+  { id: 'mcpTools', label: 'MCP 工具发现', probe: true, manualProbe: true, legacyKey: null },
+  { id: 'mcpToolCall', label: 'MCP 工具调用', probe: true, manualProbe: true, legacyKey: null },
   { id: 'image', label: '图片/视觉（旧字段，未区分输入与生成）', probe: false, legacyKey: 'image' },
   { id: 'multimodal', label: '多模态（旧字段，含义未定义）', probe: false, legacyKey: 'multimodal' },
 ];
@@ -39,9 +45,15 @@ export const CAPABILITY_ITEMS = [
 /** 默认探测集合：文本、工具、结构化、图片、视频、流式；均为极小测试载荷。 */
 export const PROBE_SET = ['text', 'tools', 'toolResult', 'structuredOutput', 'imageInput', 'videoInput', 'streaming'];
 
+/** 只能由 MCP 握手取证写入的能力项（不在通用探测集合里）。 */
+export const MCP_CAPABILITY_IDS = ['mcpClient', 'mcpTools', 'mcpToolCall'];
+
 /**
- * 角色能力契约（来自当前真实实现，不提前冻结 P2 导演重构）：
- * - director：当前导演 Agent 走 OpenAI tools 协议，必须有 tool_calls 与工具结果回填；结构化输出可选；
+ * 角色能力契约（来自当前真实实现）：
+ * - director：有两条执行策略，满足任一即可绑定，不再强制 OpenAI tools：
+ *   A「原生模型工具调用」= text + tools + toolResult（现有行为，保持不变）；
+ *   B「MCP Agent 执行」= text + mcpClient + mcpTools + mcpToolCall（CLI 智能体经 MCP 调用业务工具）。
+ *   两条策略产出同一套权威产物（director-plan / binding / timeline / validation）。
  * - reviewer：当前复核只要求模型按提示词返回 JSON，因此 text 必需，structuredOutput 可选；
  * - script_writer：执行链路尚未接入，只要求 text；状态标 configured-but-not-wired；
  * - video_reviewer：需要真实图片理解；视频输入可选（当前评审链路未使用视频）。
@@ -49,7 +61,25 @@ export const PROBE_SET = ['text', 'tools', 'toolResult', 'structuredOutput', 'im
 export const ROLE_PROFILES = {
   director: {
     label: '导演', required: ['text', 'tools', 'toolResult'], optional: ['structuredOutput', 'streaming'],
-    wired: true, wiring: 'studio.pipeline.direct + director-agent /v1/tasks modelConfig',
+    strategies: [
+      {
+        id: 'native-tools',
+        label: '原生模型工具调用',
+        required: ['text', 'tools', 'toolResult'],
+        optional: ['structuredOutput', 'streaming'],
+        executor: 'director-agent /v1/tasks mode=api',
+        note: '模型直接返回 OpenAI tools/tool_calls，由 apiExecutor 执行工具并回填结果。',
+      },
+      {
+        id: 'mcp-agent',
+        label: 'MCP Agent 执行',
+        required: ['text', 'mcpClient', 'mcpTools', 'mcpToolCall'],
+        optional: ['streaming'],
+        executor: 'director-agent /v1/tasks mode=mcp',
+        note: 'CLI 智能体通过 MCP tools/list + tools/call 调用同一套业务工具；能力必须由一次真实 MCP 握手取证确认。',
+      },
+    ],
+    wired: true, wiring: 'studio.pipeline.direct + director-agent /v1/tasks（api 或 mcp 策略）',
   },
   reviewer: {
     label: '复核', required: ['text'], optional: ['structuredOutput', 'streaming'],
@@ -234,6 +264,23 @@ export function capabilityMatrix(model, provider, options = {}) {
   const conflicts = stale ? [] : rows.filter(row => row.status === 'conflict' || (row.declared === false && row.probed === true));
   // 未知、异常、仅声明都不算满足角色要求；实测支持即使未声明（probe-only）也算通过。
   const gaps = rows.filter(row => row.requiredForRole && !['verified', 'probe-only'].includes(row.status));
+  // 多策略角色（当前只有导演）：逐条策略算缺口，任一策略满足即可绑定。
+  const strategies = (profile.strategies ?? []).map(strategy => {
+    const strategyGaps = rows
+      .filter(row => strategy.required.includes(row.id) && !['verified', 'probe-only'].includes(row.status))
+      .map(row => ({ id: row.id, label: row.label, status: row.status, statusLabel: row.statusLabel }));
+    return {
+      id: strategy.id,
+      label: strategy.label,
+      required: strategy.required,
+      executor: strategy.executor ?? null,
+      note: strategy.note ?? null,
+      gaps: strategyGaps,
+      ok: strategyGaps.length === 0,
+    };
+  });
+  const satisfiedStrategy = strategies.find(strategy => strategy.ok) ?? null;
+  const readyByStrategy = strategies.length ? Boolean(satisfiedStrategy) : gaps.length === 0;
   return {
     model: {
       id: model?.id ?? null, modelName: model?.modelName ?? null, role,
@@ -251,7 +298,9 @@ export function capabilityMatrix(model, provider, options = {}) {
       note: row.declared === false ? '记录声明不支持，但实测可用' : '记录声明支持，但实测未通过',
     })),
     gaps: gaps.map(row => ({ id: row.id, label: row.label, status: row.status, statusLabel: row.statusLabel })),
-    readyForRole: gaps.length === 0 && state.state === 'fresh',
+    strategies,
+    satisfiedStrategy: satisfiedStrategy ? satisfiedStrategy.id : null,
+    readyForRole: readyByStrategy && state.state === 'fresh',
     summary: {
       declared: rows.filter(row => row.declared === true).length,
       verified: rows.filter(row => row.status === 'verified' || row.status === 'probe-only').length,

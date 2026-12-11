@@ -1,0 +1,101 @@
+{
+  "schema": "mcp-handshake-probe/1",
+  "startedAt": "2026-12-11T07:15:25.644Z",
+  "cli": {
+    "path": "C:\\Users\\10839\\AppData\\Local\\doubao_cli\\app\\current\\doubao.exe",
+    "version": "doubao 2.39.2"
+  },
+  "help": {
+    "topLevelMentionsMcp": false,
+    "topLevelMcpLines": [
+      "doubao acp serve [--model <模型>] [--effort <强度>]",
+      "ACP 客户端接入：",
+      "acp serve / --acp          通过标准输入输出提供 ACP v1 JSON-RPC 服务",
+      "acp --help                查看 ACP 参数说明",
+      "先执行 doubao login；登录或退出账号后重新启动 ACP 连接",
+      "ACP 使用支持 ACP Native 接口的 CLI 包，默认逐次审批有副作用的工具"
+    ],
+    "acpMentionsMcp": false,
+    "acpHelp": [
+      "用法：doubao acp serve [选项]",
+      "doubao --acp [选项]",
+      "通过标准输入输出与 ACP v1 客户端通信。请在单独的终端运行 doubao login。",
+      "--model <ID或名称>       选择模型",
+      "--effort <推理强度>     指定所选模型支持的推理强度",
+      "-C <目录>              指定默认工作目录；相对路径基于启动目录",
+      "--permission-mode <模式> default、auto、plan、bypass_permissions",
+      "-y, --yolo              等价于 --dangerously-bypass-approvals-and-sandbox",
+      "-h, --help              查看 ACP 帮助"
+    ],
+    "unknownSubcommandMcp": ""
+  },
+  "initialize": {
+    "protocolVersion": 1,
+    "agentInfo": {
+      "name": "doubao",
+      "version": "2.39.2"
+    },
+    "agentCapabilities": {
+      "loadSession": true,
+      "sessionCapabilities": {
+        "list": {}
+      },
+      "promptCapabilities": {},
+      "mcpCapabilities": {},
+      "_meta": {
+        "_ext/session/executing_session": {
+          "v": 1
+        }
+      }
+    },
+    "authMethods": [],
+    "_meta": {
+      "workspace": "E:\\抖音流水线\\.worktrees\\sprint-04-mcp-director\\docs\\sprint-04-mcp-director\\verify\\.probe-run"
+    }
+  },
+  "transports": {
+    "http": {
+      "code": -32602,
+      "message": "Invalid params: Only stdio MCP servers are supported."
+    },
+    "stdio": {
+      "code": -32603,
+      "message": "Internal error: MCP server startup failed.",
+      "data": {
+        "reason": "mcp_server_start_failed",
+        "servers": [
+          {
+            "name": "probe-stdio",
+            "state": "FAILED",
+            "errorCode": "HELPER_UNAVAILABLE"
+          }
+        ]
+      }
+    }
+  },
+  "spy": {
+    "logCreated": false,
+    "content": []
+  },
+  "nativeDiagnostics": {
+    "file": "C:\\Users\\10839\\AppData\\Local\\doubao_cli\\logs\\native\\doubao-20261211.log",
+    "lines": [
+      "[17492:14852:1211/151512.995:INFO:aha\\components\\mcp\\runtime\\mcp_helper_observation.cc:152] [MCP_DIAGNOSTIC] {\"component\":\"MCP_HELPER\",\"connector_id\":\"__mcp_scope__:abc24f74-bf96-4652-9d30-e0264dae4c29:f2552014-3760-448d-ab2b-367f56cbbc76\",\"diagnostic_status\":\"complete\",\"event\":\"connector.state_changed\",\"helper_code\":\"CONNECT_FAILED\",\"lifecycle_id\":\"40028455-1245-4fe9-b3a3-4e2e26775795\",\"message\":\"STDIO MCP initialize failed: discover and legacy initialize both failed\",\"process_generation\":\"1\",\"schema_version\":1,\"steps\":[{\"category\":\"MCP_PROTOCOL\",\"durationMs\":269,\"program\":\"node.exe\",\"retryable\":false,\"sequence\":1,\"stage\":\"MCP_INITIALIZE\",\"transport\":\"STDIO\"}],\"terminal_stage\":\"MCP_INITIALIZE\",\"trace_id\":\"t_TQn9Cz6WZF6Qu0mn\"}",
+      "[17492:9328:1211/151512.995:WARNING:aha\\components\\mcp\\runtime\\mcp_helper_observation.cc:150] [MCP_DIAGNOSTIC] {\"component\":\"MCP_RUNTIME\",\"connector_id\":\"__mcp_scope__:abc24f74-bf96-4652-9d30-e0264dae4c29:f2552014-3760-448d-ab2b-367f56cbbc76\",\"diagnostic_status\":\"complete\",\"generation\":\"7\",\"helper_code\":\"CONNECT_FAILED\",\"lifecycle_id\":\"40028455-1245-4fe9-b3a3-4e2e26775795\",\"native_code\":\"HELPER_UNAVAILABLE\",\"operation_id\":\"f2f2e27c-b514-42bb-b916-70468b796d52\",\"retryable\":true,\"trace_id\":\"t_TQn9Cz6WZF6Qu0mn\"}",
+      "[17492:9328:1211/151512.996:INFO:aha\\components\\mcp\\runtime\\mcp_runtime.cc:4245] [MCP_STATE] snapshot connector_id=__mcp_scope__:abc24f74-bf96-4652-9d30-e0264dae4c29:f2552014-3760-448d-ab2b-367f56cbbc76 generation=7 state=FAILED transport=STDIO tool_count=0 error_code=HELPER_UNAVAILABLE",
+      "[17492:9328:1211/151527.305:INFO:aha\\components\\mcp\\runtime\\mcp_runtime.cc:4245] [MCP_STATE] snapshot connector_id=__mcp_scope__:72c0dea3-ec06-4a41-899a-b07d816b6f73:62ed06d6-fe61-4316-b922-bc0c2b1d0a26 generation=8 state=CONNECTING transport=STDIO tool_count=0 error_code=NONE",
+      "[17492:9328:1211/151527.306:INFO:aha\\components\\mcp\\runtime\\mcp_runtime.cc:4245] [MCP_STATE] snapshot connector_id=__mcp_scope__:72c0dea3-ec06-4a41-899a-b07d816b6f73:62ed06d6-fe61-4316-b922-bc0c2b1d0a26 generation=8 state=CONNECTING transport=STDIO tool_count=0 error_code=NONE",
+      "[17492:14852:1211/151527.643:INFO:aha\\components\\mcp\\runtime\\mcp_helper_observation.cc:152] [MCP_DIAGNOSTIC] {\"component\":\"MCP_HELPER\",\"connector_id\":\"__mcp_scope__:72c0dea3-ec06-4a41-899a-b07d816b6f73:62ed06d6-fe61-4316-b922-bc0c2b1d0a26\",\"diagnostic_status\":\"complete\",\"event\":\"connector.state_changed\",\"helper_code\":\"CONNECT_FAILED\",\"lifecycle_id\":\"dc336ef2-d7b1-483e-96b0-85ab689afef4\",\"message\":\"STDIO MCP initialize failed: discover and legacy initialize both failed\",\"process_generation\":\"1\",\"schema_version\":1,\"steps\":[{\"category\":\"MCP_PROTOCOL\",\"durationMs\":277,\"program\":\"node.exe\",\"retryable\":false,\"sequence\":1,\"stage\":\"MCP_INITIALIZE\",\"transport\":\"STDIO\"}],\"terminal_stage\":\"MCP_INITIALIZE\",\"trace_id\":\"t_TBqhFS97lJR-3JMV\"}",
+      "[17492:9328:1211/151527.644:WARNING:aha\\components\\mcp\\runtime\\mcp_helper_observation.cc:150] [MCP_DIAGNOSTIC] {\"component\":\"MCP_RUNTIME\",\"connector_id\":\"__mcp_scope__:72c0dea3-ec06-4a41-899a-b07d816b6f73:62ed06d6-fe61-4316-b922-bc0c2b1d0a26\",\"diagnostic_status\":\"complete\",\"generation\":\"8\",\"helper_code\":\"CONNECT_FAILED\",\"lifecycle_id\":\"dc336ef2-d7b1-483e-96b0-85ab689afef4\",\"native_code\":\"HELPER_UNAVAILABLE\",\"operation_id\":\"62c54f1c-8c7e-4abf-ac5e-6ecb157fe72f\",\"retryable\":true,\"trace_id\":\"t_TBqhFS97lJR-3JMV\"}",
+      "[17492:9328:1211/151527.644:INFO:aha\\components\\mcp\\runtime\\mcp_runtime.cc:4245] [MCP_STATE] snapshot connector_id=__mcp_scope__:72c0dea3-ec06-4a41-899a-b07d816b6f73:62ed06d6-fe61-4316-b922-bc0c2b1d0a26 generation=8 state=FAILED transport=STDIO tool_count=0 error_code=HELPER_UNAVAILABLE"
+    ]
+  },
+  "stderrSample": [],
+  "verdict": {
+    "mcpUsable": false,
+    "sessionNewAccepted": false,
+    "childSpawned": false,
+    "reason": "session/new 在 MCP 启动阶段失败（见 transports.stdio 与 nativeDiagnostics）"
+  },
+  "finishedAt": "2026-12-11T07:15:28.086Z"
+}

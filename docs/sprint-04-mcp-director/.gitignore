@@ -1,0 +1,4 @@
+# 验收脚本的临时运行目录与抓包日志，不进版本库
+.probe-run/
+.tool-run/
+*.mcp-spy.log
