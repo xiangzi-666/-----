@@ -4,7 +4,7 @@ import { execFile } from 'node:child_process';
 import { mkdir, readFile, readdir, writeFile, copyFile, stat } from 'node:fs/promises';
 import { resolve, join, relative } from 'node:path';
 import { promisify } from 'node:util';
-import { timingSafeEqual } from 'node:crypto';
+import { createHash, timingSafeEqual } from 'node:crypto';
 
 const run = promisify(execFile);
 const runtime = resolve(process.env.STUDIO_RUNTIME ?? '.studio-runtime');
@@ -35,12 +35,106 @@ async function command(commandPath, args, cwd, timeout, log) {
   }
 }
 
+function relocateRuntimePath(value, runtimeDir) {
+  if (typeof value !== 'string' || !value) return value;
+  const norm = value.replaceAll('\\', '/');
+  if (norm === '/runtime' || norm.startsWith('/runtime/')) {
+    const rel = norm.slice('/runtime/'.length);
+    return rel ? join(runtimeDir, rel) : runtimeDir;
+  }
+  const marker = '/.studio-runtime/';
+  const idx = norm.indexOf(marker);
+  if (idx >= 0) {
+    return join(runtimeDir, norm.slice(idx + marker.length));
+  }
+  return value;
+}
+
+export async function prepareHostAssetIndex(jobDir, inputIndex, runtimeDir) {
+  const rawDoc = JSON.parse(await readFile(inputIndex, 'utf8'));
+  const assets = rawDoc?.assets && typeof rawDoc.assets === 'object' ? rawDoc.assets : {};
+  const nextAssets = {};
+  const customDescDir = join(jobDir, 'custom-descriptors');
+  let customDirReady = false;
+
+  for (const [ref, rawRow] of Object.entries(assets)) {
+    if (!rawRow || typeof rawRow !== 'object') {
+      nextAssets[ref] = rawRow;
+      continue;
+    }
+    const row = { ...rawRow };
+    if (typeof row.descriptor_path === 'string') {
+      row.descriptor_path = relocateRuntimePath(row.descriptor_path, runtimeDir);
+    }
+    if (typeof row.sheet_png === 'string') {
+      row.sheet_png = relocateRuntimePath(row.sheet_png, runtimeDir);
+    }
+    if (typeof row.sheet_json === 'string') {
+      row.sheet_json = relocateRuntimePath(row.sheet_json, runtimeDir);
+    }
+
+    if (typeof row.descriptor_path === 'string' && row.descriptor_path) {
+      try {
+        const rawDescText = await readFile(row.descriptor_path, 'utf8');
+        const desc = JSON.parse(rawDescText);
+        let descChanged = false;
+        if (Array.isArray(desc?.actions)) {
+          desc.actions = desc.actions.map((act) => {
+            if (!act || typeof act !== 'object' || !act.clip || typeof act.clip !== 'object') return act;
+            const clip = { ...act.clip };
+            let clipChanged = false;
+            if (typeof clip.sheet_png === 'string') {
+              const relocated = relocateRuntimePath(clip.sheet_png, runtimeDir);
+              if (relocated !== clip.sheet_png) {
+                clip.sheet_png = relocated;
+                clipChanged = true;
+              }
+            }
+            if (typeof clip.sheet_json === 'string') {
+              const relocated = relocateRuntimePath(clip.sheet_json, runtimeDir);
+              if (relocated !== clip.sheet_json) {
+                clip.sheet_json = relocated;
+                clipChanged = true;
+              }
+            }
+            if (clipChanged) {
+              descChanged = true;
+              return { ...act, clip };
+            }
+            return act;
+          });
+        }
+        if (descChanged) {
+          if (!customDirReady) {
+            await mkdir(customDescDir, { recursive: true });
+            customDirReady = true;
+          }
+          const safeName = String(ref).replace(/[^a-zA-Z0-9_.-]/g, '_');
+          const resolvedDescPath = join(customDescDir, `${safeName}.json`);
+          const resolvedBytes = Buffer.from(JSON.stringify(desc, null, 2) + '\n', 'utf8');
+          await writeFile(resolvedDescPath, resolvedBytes);
+          row.descriptor_path = resolvedDescPath;
+          row.descriptor_sha256 = createHash('sha256').update(resolvedBytes).digest('hex');
+        }
+      } catch {
+        // 描述符缺失或不可读时保留重定位后的原路径，交由 dslcompiler 报错
+      }
+    }
+    nextAssets[ref] = row;
+  }
+
+  const resolvedIndexPath = join(jobDir, 'asset-index.resolved.json');
+  await writeFile(resolvedIndexPath, JSON.stringify({ ...rawDoc, assets: nextAssets }, null, 2) + '\n', 'utf8');
+  return resolvedIndexPath;
+}
+
 async function compile(id) {
   const directory = join(runtime, 'jobs', id);
   const dsl = join(directory, 'dsl.json');
   const ir = join(directory, 'ir.json');
   const pinned = join(directory, 'asset-index.json');
-  const inputIndex = await stat(pinned).then(() => pinned, () => index);
+  const rawIndex = await stat(pinned).then(() => pinned, () => index);
+  const inputIndex = await prepareHostAssetIndex(directory, rawIndex, runtime);
   await command(python, ['-m', 'dslcompiler', 'compile', '--dsl', dsl, '--index', inputIndex,
     '--out', ir, '--report', join(directory, 'compile-report.json')], compiler, 90000, join(directory, 'compile.log'));
   await command(python, ['-m', 'dslcompiler', 'validate', '--ir', ir, '--dsl', dsl], compiler, 90000, join(directory, 'validate.log'));
@@ -58,7 +152,8 @@ async function compilePlan(id) {
   const binding = join(directory, 'binding.json');
   const ir = join(directory, 'ir.json');
   const pinned = join(directory, 'asset-index.json');
-  const inputIndex = await stat(pinned).then(() => pinned, () => index);
+  const rawIndex = await stat(pinned).then(() => pinned, () => index);
+  const inputIndex = await prepareHostAssetIndex(directory, rawIndex, runtime);
   await command(python, ['-m', 'dslcompiler', 'compile-plan', '--plan', plan, '--binding', binding,
     '--out', ir, '--project-id', id, '--report', join(directory, 'compile-report.json'), '--index', inputIndex],
   compiler, 180000, join(directory, 'compile.log'));

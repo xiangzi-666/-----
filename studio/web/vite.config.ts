@@ -19,5 +19,20 @@ export default defineConfig({
     outDir: '../public',
     emptyOutDir: true,
     sourcemap: false,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          const normalized = id.replace(/\\/g, '/');
+          if (!normalized.includes('/node_modules/')) return undefined;
+          if (/\/node_modules\/(vue|@vue\/[^/]+|vue-router|pinia)\//.test(normalized)) {
+            return 'vue-vendor';
+          }
+          if (/\/node_modules\/(naive-ui|vueuc|vooks|seemly|evtd|css-render)\//.test(normalized)) {
+            return 'naive-ui';
+          }
+          return undefined;
+        },
+      },
+    },
   },
 });

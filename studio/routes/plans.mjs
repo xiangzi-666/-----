@@ -19,6 +19,7 @@ import { directorApi, requestPlan, directorResult as directorTaskResult, directo
 import { assetCatalog, loadAssetIndex } from '../resourceMeta.mjs';
 import { orchestrateStoryPlan } from '../storyOrchestrator.mjs';
 import { retrieveKnowledgeForTask } from '../knowledge.mjs';
+import { injectKnowledgeIntoBrief } from '../shared/utils.mjs';
 
 export function createPlanHelpers({
   db, runtime, project, sealer, previewQueue, observability,
@@ -393,9 +394,24 @@ export async function handleDirectorRoutes(ctx, { method, path, payload, request
   if (method === 'POST' && path === '/api/director/tasks') {
     const modelConfig = directorModelConfig(payload?.modelOverrides?.director ?? null);
     if (!modelConfig) throw fail(409, '工作台未绑定 director 模型：请先在模型与 Agent 管理中完成绑定与能力测试');
+    const rawBrief = payload?.brief;
+    let brief = typeof rawBrief === 'string' ? rawBrief : (rawBrief == null ? '' : String(rawBrief));
+    if (payload?.useKnowledge !== false) {
+      const retrievedKnowledge = retrieveKnowledgeForTask(db, {
+        genre: payload?.knowledgeGenre ?? '',
+        stage: 'director',
+        script: payload?.script ?? '',
+        query: `${payload?.title ?? ''} ${brief}`,
+      });
+      const appliedRuleIds = retrievedKnowledge?.rules?.map(r => r.id) ?? [];
+      if (retrievedKnowledge?.promptInjection && (appliedRuleIds.length > 0 || (retrievedKnowledge.cases?.length ?? 0) > 0)) {
+        brief = injectKnowledgeIntoBrief(brief, retrievedKnowledge.promptInjection);
+      }
+    }
     const { mode, executionStrategy, ...modelConfigBody } = modelConfig;
     const started = await directorApi('POST', path, {
       ...payload,
+      ...(brief ? { brief } : {}),
       modelConfig: modelConfigBody,
       reviewRequired: false,
       ...(mode ? { mode } : {}),
@@ -552,6 +568,7 @@ export async function handlePlansRoutes(ctx, { method, path, payload, requestIn,
     const appliedRuleIds = retrievedKnowledge?.rules?.map(r => r.id) ?? [];
     if (retrievedKnowledge?.promptInjection && (appliedRuleIds.length > 0 || (retrievedKnowledge.cases?.length ?? 0) > 0)) {
       directorInput.knowledgeHints = retrievedKnowledge.promptInjection;
+      directorInput.brief = injectKnowledgeIntoBrief(directorInput.brief, retrievedKnowledge.promptInjection);
     }
     const planningMode = ['deterministic', 'ai', 'controlled', 'mock', 'none', 'local'].includes(payload.planningMode)
       ? payload.planningMode

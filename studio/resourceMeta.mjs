@@ -656,7 +656,17 @@ export function validateAssetDescriptor(descriptor) {
       default: facing.default,
       supported: [...new Set(facing.supported)],
     },
+    ...(input.rig !== undefined ? { rig: input.rig } : {}),
     ...(kind === 'character' ? {
+      ...(Array.isArray(input.foot_anchor) && input.foot_anchor.length === 2 && input.foot_anchor.every(isFiniteNumber)
+        ? { foot_anchor: [Number(input.foot_anchor[0]), Number(input.foot_anchor[1])] }
+        : {}),
+      ...(typeof input.default_action === 'string' && input.default_action.trim()
+        ? { default_action: input.default_action.trim() }
+        : {}),
+      ...(input.contact_points && typeof input.contact_points === 'object' && !Array.isArray(input.contact_points)
+        ? { contact_points: input.contact_points }
+        : {}),
       actions: input.actions.map(act => ({
         fps: 30,
         loop: true,
@@ -670,11 +680,31 @@ export function validateAssetDescriptor(descriptor) {
       scene: {
         obstacles: [],
         ...input.scene,
+        ...(input.scene.stage && typeof input.scene.stage === 'object'
+          ? {
+            stage: {
+              ...input.scene.stage,
+              ...(isFiniteNumber(input.scene.stage.width) ? { width: Number(input.scene.stage.width) } : {}),
+              ...(isFiniteNumber(input.scene.stage.height) ? { height: Number(input.scene.stage.height) } : {}),
+            },
+          }
+          : {}),
+        ...(input.scene.backdrop && typeof input.scene.backdrop === 'object'
+          ? { backdrop: { ...input.scene.backdrop } }
+          : {}),
         ground_y: Number(input.scene.ground_y),
         walk_bounds: {
           left: Number(input.scene.walk_bounds.left),
           right: Number(input.scene.walk_bounds.right),
         },
+      },
+    } : {}),
+    ...(kind === 'prop' && input.prop && typeof input.prop === 'object' && !Array.isArray(input.prop) ? {
+      prop: {
+        ...input.prop,
+        ...(Array.isArray(input.prop.interaction_points) ? { interaction_points: input.prop.interaction_points } : {}),
+        ...(Array.isArray(input.prop.interaction_types) ? { interaction_types: input.prop.interaction_types } : {}),
+        ...(Array.isArray(input.prop.states) ? { states: input.prop.states } : {}),
       },
     } : {}),
   } : null;
@@ -702,6 +732,48 @@ async function withCustomCatalogLock(runtimeDir, task) {
   }
 }
 
+function parsePngSize(buffer) {
+  if (!Buffer.isBuffer(buffer) || buffer.length < 24) return null;
+  if (buffer.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a') return null;
+  if (buffer.subarray(12, 16).toString('ascii') !== 'IHDR') return null;
+  const width = buffer.readUInt32BE(16);
+  const height = buffer.readUInt32BE(20);
+  return width > 0 && height > 0 ? [width, height] : null;
+}
+
+function parseSheetJsonInput(sheetJson) {
+  if (sheetJson === null || sheetJson === undefined) return null;
+  if (typeof sheetJson === 'object' && !Buffer.isBuffer(sheetJson) && !Array.isArray(sheetJson)) {
+    return sheetJson;
+  }
+  const rawText = Buffer.isBuffer(sheetJson)
+    ? sheetJson.toString('utf8')
+    : String(sheetJson).trim();
+  if (!rawText) return null;
+  try {
+    const parsed = JSON.parse(rawText);
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) return parsed;
+  } catch {
+    try {
+      const cleaned = rawText.replace(/^data:application\/json;base64,/i, '').replace(/^data:[^;]+;base64,/i, '');
+      const decoded = Buffer.from(cleaned, 'base64').toString('utf8');
+      const parsed = JSON.parse(decoded);
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) return parsed;
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
+
+function buildFrameDurations(totalFrames, frameCount) {
+  const count = Math.max(1, Number(frameCount) || 1);
+  const total = Math.max(count, Number.isInteger(totalFrames) ? totalFrames : count);
+  const base = Math.floor(total / count);
+  const rem = total % count;
+  return Array.from({ length: count }, (_, i) => base + (i < rem ? 1 : 0));
+}
+
 /**
  * 将校验后的自定义 asset-descriptor/1 与可选精灵图注册到 runtimeDir/custom-assets/。
  * 不改动内置 asset-index.json，只在 custom-assets/catalog.json 维护自定义条目。
@@ -711,6 +783,7 @@ export async function registerCustomAsset({
   descriptor,
   spriteBase64 = null,
   spriteFilename = 'sprite.png',
+  sheetJson = null,
   approved = false,
   allowNoSprite = false,
 } = {}) {
@@ -763,10 +836,35 @@ export async function registerCustomAsset({
     await mkdir(spritesDir, { recursive: true });
 
     let spritePath = null;
+    let sheetJsonPath = null;
+    let parsedSheetJson = parseSheetJsonInput(sheetJson);
     if (spriteBuffer) {
       spritePath = join(spritesDir, `${safeSlug}${spriteExt}`);
       await writeFile(spritePath, spriteBuffer);
+      if (!parsedSheetJson || !Array.isArray(parsedSheetJson.frames) || !parsedSheetJson.frames.length) {
+        const ihdr = parsePngSize(spriteBuffer);
+        const fw = ihdr?.[0] ?? Math.max(1, Math.round(Number(normalized.canvas?.width ?? 32)));
+        const fh = ihdr?.[1] ?? Math.max(1, Math.round(Number(normalized.canvas?.height ?? 32)));
+        parsedSheetJson = {
+          frames: [{
+            filename: `${safeSlug}#0`,
+            frame: { x: 0, y: 0, w: fw, h: fh },
+            rotated: false,
+            trimmed: false,
+            spriteSourceSize: { x: 0, y: 0, w: fw, h: fh },
+            sourceSize: { w: fw, h: fh },
+            duration: 100,
+          }],
+          meta: { app: 'studio-custom-asset', format: 'RGBA8888', size: { w: fw, h: fh } },
+        };
+      }
+      sheetJsonPath = join(spritesDir, `${safeSlug}_sheet.json`);
+      await writeFile(sheetJsonPath, JSON.stringify(parsedSheetJson, null, 2) + '\n', 'utf8');
     }
+
+    const sheetFrameCount = Array.isArray(parsedSheetJson?.frames) && parsedSheetJson.frames.length > 0
+      ? parsedSheetJson.frames.length
+      : 1;
 
     const descriptorPayload = {
       ...normalized,
@@ -776,9 +874,27 @@ export async function registerCustomAsset({
         : { source: 'studio-custom-asset', created_at: nowIso },
       ...(spritePath && normalized.kind === 'character' && Array.isArray(normalized.actions) && normalized.actions.length
         ? {
-          actions: normalized.actions.map((act, idx) => (idx === 0 && !act.clip
-            ? { ...act, clip: { sheet_png: spritePath, frame_count: act.frames ?? 16 } }
-            : act)),
+          actions: normalized.actions.map((act) => {
+            const existingDurs = Array.isArray(act.clip?.frame_durations_frames) ? act.clip.frame_durations_frames : null;
+            const totalFrames = Number.isInteger(act.frames) && act.frames >= sheetFrameCount
+              ? act.frames
+              : sheetFrameCount;
+            const durs = existingDurs && existingDurs.length === sheetFrameCount && existingDurs.reduce((s, d) => s + Number(d || 0), 0) === totalFrames
+              ? existingDurs
+              : buildFrameDurations(totalFrames, sheetFrameCount);
+            return {
+              ...act,
+              frames: totalFrames,
+              clip: {
+                ...(act.clip && typeof act.clip === 'object' ? act.clip : {}),
+                mode: 'sheet',
+                sheet_png: spritePath,
+                sheet_json: sheetJsonPath,
+                frame_count: sheetFrameCount,
+                frame_durations_frames: durs,
+              },
+            };
+          }),
         }
         : {}),
     };
@@ -806,6 +922,7 @@ export async function registerCustomAsset({
       frames: normalized.kind === 'character' ? (descriptorPayload.actions?.[0]?.frames ?? null) : null,
       durations_ms: null,
       sheet_png: spritePath,
+      sheet_json: sheetJsonPath,
       descriptor_path: descriptorPath,
       descriptor_status: isApproved ? 'approved' : 'pending_review',
       descriptor_sha256: descriptorSha,
@@ -881,7 +998,7 @@ export async function deleteCustomAsset({ runtimeDir, id } = {}) {
       await unlink(tmpCatalogPath).catch(() => {});
       throw error;
     }
-    for (const filePath of [entry?.descriptor_path, entry?.sheet_png]) {
+    for (const filePath of [entry?.descriptor_path, entry?.sheet_png, entry?.sheet_json]) {
       if (typeof filePath === 'string' && filePath.includes('custom-assets')) {
         await unlink(filePath).catch(() => {});
       }

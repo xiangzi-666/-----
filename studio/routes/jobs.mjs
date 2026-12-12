@@ -792,11 +792,130 @@ export async function handleReviewAndJobRoutes(ctx, { method, path, payload, req
   }
 
   if (method === 'GET' && path === '/api/jobs') {
-    const scopeProject = new URL(requestIn.url, 'http://localhost').searchParams.get('projectId');
+    const search = new URL(requestIn.url, 'http://localhost').searchParams;
+    const scopeProject = search.get('projectId');
+    const unlinkedOnly = ['1', 'true', 'yes'].includes(String(search.get('unlinked') ?? '').toLowerCase());
+    if (unlinkedOnly) {
+      const rows = db.prepare(
+        "SELECT id FROM jobs WHERE json_extract(record, '$.input.projectId') IS NULL OR json_extract(record, '$.input.projectId') = '' ORDER BY rowid DESC",
+      ).all().map(row => clean(loadJob(row.id)));
+      return reply(rows);
+    }
+    if (scopeProject) {
+      const rows = db.prepare(
+        "SELECT id FROM jobs WHERE json_extract(record, '$.input.projectId') = ? ORDER BY rowid DESC LIMIT 100",
+      ).all(scopeProject).map(row => clean(loadJob(row.id)));
+      return reply(rows);
+    }
     const rows = db.prepare('SELECT id FROM jobs ORDER BY rowid DESC LIMIT 100').all().map(row => clean(loadJob(row.id)));
-    return reply(scopeProject ? rows.filter(job => job.input?.projectId === scopeProject) : rows);
+    return reply(rows);
   }
   if (method === 'POST' && path === '/api/jobs') return reply(await start(payload), 202);
+  if (method === 'POST' && path === '/api/jobs/batch-delete') {
+    const rawIds = Array.isArray(payload?.ids) ? [...new Set(payload.ids.map(x => String(x ?? '').trim()).filter(Boolean))] : [];
+    if (!rawIds.length) throw fail(400, '请至少选择一个要删除的任务');
+    const deletedIds = [];
+    const skipped = [];
+    const notFound = [];
+    const toDelete = [];
+    for (const id of rawIds) {
+      if (!/^[a-f0-9-]{36}$/i.test(id)) {
+        notFound.push(id);
+        continue;
+      }
+      const row = db.prepare('SELECT id FROM jobs WHERE id=?').get(id);
+      if (!row) {
+        notFound.push(id);
+        continue;
+      }
+      const job = loadJob(id);
+      if (['queued', 'running'].includes(job.status) || active.has(id)) {
+        skipped.push({ id, reason: 'ACTIVE_JOB', status: job.status });
+        continue;
+      }
+      toDelete.push(job);
+    }
+    if (toDelete.length) {
+      transaction(db, () => {
+        for (const job of toDelete) {
+          deleteRecord(db, 'jobs', job.id);
+          appendEvent(db, {
+            type: 'job.deleted',
+            projectId: job.input?.projectId ?? null,
+            planId: job.input?.planVersionId ?? null,
+            versionId: job.input?.planVersionId ?? null,
+            jobId: job.id,
+            actor: 'studio.workbench',
+            detail: { previousStatus: job.status, batch: true },
+          });
+          deletedIds.push(job.id);
+        }
+      });
+    }
+    return reply({ ok: true, deletedIds, skipped, notFound });
+  }
+  if (method === 'POST' && path === '/api/jobs/cleanup-unlinked') {
+    const includeSucceeded = payload?.includeSucceeded !== false;
+    const dryRun = payload?.dryRun === true;
+    const unlinkedRows = db.prepare(
+      "SELECT id FROM jobs WHERE json_extract(record, '$.input.projectId') IS NULL OR json_extract(record, '$.input.projectId') = '' ORDER BY rowid DESC",
+    ).all();
+    const candidates = [];
+    const skippedIds = [];
+    const counts = { total: 0, succeeded: 0, failed: 0, other: 0 };
+    for (const row of unlinkedRows) {
+      const job = loadJob(row.id);
+      if (['queued', 'running'].includes(job.status) || active.has(job.id)) {
+        skippedIds.push(job.id);
+        continue;
+      }
+      if (!includeSucceeded && job.status === 'succeeded') {
+        skippedIds.push(job.id);
+        continue;
+      }
+      candidates.push(job);
+      counts.total += 1;
+      if (job.status === 'succeeded') counts.succeeded += 1;
+      else if (job.status === 'failed') counts.failed += 1;
+      else counts.other += 1;
+    }
+    if (dryRun) {
+      return reply({
+        ok: true,
+        dryRun: true,
+        candidateIds: candidates.map(j => j.id),
+        counts,
+        skippedIds,
+      });
+    }
+    const deletedIds = [];
+    if (candidates.length) {
+      transaction(db, () => {
+        for (const job of candidates) {
+          deleteRecord(db, 'jobs', job.id);
+          appendEvent(db, {
+            type: 'job.deleted',
+            projectId: null,
+            planId: job.input?.planVersionId ?? null,
+            versionId: job.input?.planVersionId ?? null,
+            jobId: job.id,
+            actor: 'studio.workbench',
+            detail: { previousStatus: job.status, reason: 'cleanup_unlinked' },
+          });
+          deletedIds.push(job.id);
+        }
+      });
+    }
+    const remainingUnlinked = db.prepare(
+      "SELECT COUNT(*) AS n FROM jobs WHERE json_extract(record, '$.input.projectId') IS NULL OR json_extract(record, '$.input.projectId') = ''",
+    ).get().n;
+    return reply({
+      ok: true,
+      deletedIds,
+      skippedIds,
+      remainingUnlinked,
+    });
+  }
   const jobMatch = /^\/api\/jobs\/([a-f0-9-]{36})(?:\/([a-z]+)(?:\/([a-z0-9.-]+))?)?$/.exec(path);
   if (jobMatch) {
     const [, id, action, file] = jobMatch;

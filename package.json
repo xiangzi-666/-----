@@ -1,0 +1,15 @@
+{
+  "name": "douyin-studio-pipeline",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "typecheck": "npm --prefix studio/web exec -- vue-tsc -p studio/web/tsconfig.json --noEmit",
+    "build:web": "npm --prefix studio/web run build",
+    "check:syntax": "node studio/scripts/gate.mjs --only-syntax",
+    "test": "node --experimental-vm-modules --test studio/*.test.mjs studio/test/public-syntax.test.mjs",
+    "health": "node 06_n8n调度/verify/stack-health.mjs --project . --require-tts",
+    "gate": "node studio/scripts/gate.mjs",
+    "gate:offline": "node studio/scripts/gate.mjs --skip-health"
+  }
+}

@@ -6,19 +6,27 @@ import {
   NButton,
   NCard,
   NEmpty,
+  NPopconfirm,
   NSelect,
   NSpace,
   NSpin,
   NTag,
   NText,
+  useMessage,
 } from 'naive-ui';
-import { fetchReviewQueue, type ReviewQueueItem } from '../api/client';
+import {
+  cleanupUnlinkedJobs,
+  fetchReviewQueue,
+  type CleanupUnlinkedResult,
+  type ReviewQueueItem,
+} from '../api/client';
 import { useAppStore } from '../stores/app';
 import ReviewDesk from '../components/review/ReviewDesk.vue';
 
 const route = useRoute();
 const router = useRouter();
 const appStore = useAppStore();
+const message = useMessage();
 
 const loading = ref(false);
 const error = ref<string | null>(null);
@@ -27,13 +35,22 @@ const projectFilter = ref<string>('');
 const selectedJobId = ref<string | null>(
   typeof route.query.job === 'string' ? route.query.job : null,
 );
+const unlinkedCount = ref(0);
+const unlinkedCounts = ref<CleanupUnlinkedResult['counts'] | null>(null);
+const cleaningUnlinked = ref(false);
 
 async function loadQueue() {
   loading.value = true;
   error.value = null;
   try {
-    const res = await fetchReviewQueue(projectFilter.value || undefined);
+    const [res, dryRun] = await Promise.all([
+      fetchReviewQueue(projectFilter.value || undefined),
+      cleanupUnlinkedJobs({ dryRun: true, includeSucceeded: true }).catch(() => null),
+    ]);
     queue.value = Array.isArray(res.items) ? res.items : [];
+    unlinkedCount.value =
+      dryRun?.counts?.total ?? (Array.isArray(dryRun?.candidateIds) ? dryRun.candidateIds.length : 0);
+    unlinkedCounts.value = dryRun?.counts ?? null;
     if (
       (!selectedJobId.value || !queue.value.some((i) => i.jobId === selectedJobId.value)) &&
       queue.value.length > 0
@@ -44,6 +61,26 @@ async function loadQueue() {
     error.value = err instanceof Error ? err.message : String(err);
   } finally {
     loading.value = false;
+  }
+}
+
+async function handleCleanupUnlinked() {
+  cleaningUnlinked.value = true;
+  try {
+    const res = await cleanupUnlinkedJobs({ includeSucceeded: true, dryRun: false });
+    const deletedIds = Array.isArray(res?.deletedIds) ? res.deletedIds : [];
+    if (selectedJobId.value && deletedIds.includes(selectedJobId.value)) {
+      selectedJobId.value = null;
+      const nextQuery = { ...route.query };
+      delete nextQuery.job;
+      void router.replace({ query: nextQuery });
+    }
+    message.success(`已清理 ${deletedIds.length} 条无项目归属历史任务`);
+    await loadQueue();
+  } catch (err: unknown) {
+    message.error(err instanceof Error ? err.message : String(err));
+  } finally {
+    cleaningUnlinked.value = false;
   }
 }
 
@@ -128,6 +165,28 @@ function humanType(status: string): 'success' | 'error' | 'warning' {
           :options="projectOptions"
           placeholder="按项目筛选"
         />
+
+        <NAlert v-if="unlinkedCount > 0" type="warning" :bordered="false" style="padding: 8px 10px">
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <span style="font-size: 12px">
+              发现 {{ unlinkedCount }} 条无项目归属历史任务（未关联项目 ID
+              <template v-if="unlinkedCounts">
+                ：成功 {{ unlinkedCounts.succeeded }} / 失败 {{ unlinkedCounts.failed }}
+              </template>
+              ）
+            </span>
+            <div>
+              <NPopconfirm @positive-click="handleCleanupUnlinked">
+                <template #trigger>
+                  <NButton size="tiny" type="warning" :loading="cleaningUnlinked">
+                    清理无项目归属任务 ({{ unlinkedCount }})
+                  </NButton>
+                </template>
+                确定永久清理这 {{ unlinkedCount }} 条无项目归属历史任务？（不会影响已关联项目的正式成片）
+              </NPopconfirm>
+            </div>
+          </div>
+        </NAlert>
 
         <NAlert v-if="error" type="error" :bordered="false">
           {{ error }}

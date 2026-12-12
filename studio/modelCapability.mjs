@@ -95,10 +95,14 @@ export const ROLE_PROFILES = {
   },
   video_reviewer: {
     label: '视频内容评审', required: ['text', 'imageInput'], optional: ['videoInput'],
+    recommendedCapabilities: ['text', 'imageInput'],
+    bindingHint: '必须绑定支持图片输入（imageInput）的多模态模型，否则 L2 语义/艺术评审将被阻断（blocked），无法用纯文本模型替代。',
     wired: true, wiring: 'wired:quality-semantic-review',
   },
   optimizer: {
-    label: '导演优化', required: ['text'], optional: ['structuredOutput'],
+    label: '导演优化', required: ['text'], optional: ['structuredOutput', 'imageInput'],
+    recommendedCapabilities: ['text', 'structuredOutput', 'imageInput'],
+    bindingHint: '需绑定支持 text 的模型（推荐同时支持 structuredOutput 与 imageInput 用于关键帧多模态拆解）；未绑定时参考拆解回退 video_reviewer，优化建议退化为确定性启发模式。',
     wired: true, wiring: 'studio.knowledge.optimize（参考拆解、规则检索与 A/B 优化）',
   },
   voice_tts: {
@@ -121,7 +125,12 @@ export const STATUS_LABELS = {
 };
 
 export function roleProfile(role) {
-  return ROLE_PROFILES[role] ?? { label: String(role ?? ''), required: ['text'], optional: [], wired: false, wiring: '未知角色' };
+  const profile = ROLE_PROFILES[role] ?? { label: String(role ?? ''), required: ['text'], optional: [], wired: false, wiring: '未知角色' };
+  return {
+    ...profile,
+    recommendedCapabilities: Array.isArray(profile.recommendedCapabilities) ? profile.recommendedCapabilities : [...(profile.required ?? [])],
+    bindingHint: profile.bindingHint ?? null,
+  };
 }
 
 /** 同一台机器上的 loopback 别名归一，容器与宿主机探测指纹才会一致。 */

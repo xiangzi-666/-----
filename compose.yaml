@@ -26,6 +26,8 @@ services:
       STUDIO_N8N_W5: http://n8n:5678/webhook/ai3/w5
       REVIEW_RUNNER_URL: http://host.docker.internal:8791
       STUDIO_ASSET_ROOT: /assets
+      STUDIO_ASSET_SERVICE_ROOT: /asset-service-assets
+      STUDIO_EXCHANGE_ROOT: /exchange
     env_file:
       - ./studio/.env
     volumes:
@@ -33,6 +35,8 @@ services:
       - ./studio:/app:ro
       - ./:/project
       - "E:/AnimationLab/assets:/assets:ro"
+      - "${ASSET_SERVICE_ASSETS_DIR:-C:/Users/10839/Doubao/chats/2026-12-07/new-chat-2/asset-service/assets}:/asset-service-assets:ro"
+      - "${EXCHANGE_DIR:-E:/AnimationLab/exchange}:/exchange:ro"
     depends_on:
       studio-video:
         condition: service_healthy

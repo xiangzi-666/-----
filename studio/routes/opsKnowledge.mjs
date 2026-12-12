@@ -25,6 +25,8 @@ import {
   cleanupPackFiles,
   promotePackCandidates,
   batchPromoteCandidates,
+  reparseKnowledgeReference,
+  batchReparseKnowledgeReferences,
 } from '../knowledgePack.mjs';
 
 export function createOpsHelpers({ runtime, project }) {
@@ -213,6 +215,9 @@ export async function handleKnowledgeRoutes(ctx, { method, path, payload, reques
   if (method === 'POST' && path === '/api/knowledge/references/batch-promote') {
     return reply(batchPromoteCandidates(db, payload));
   }
+  if (method === 'POST' && path === '/api/knowledge/references/batch-reparse') {
+    return reply(await batchReparseKnowledgeReferences({ db, runtime, payload }));
+  }
   const refFileMatch = /^\/api\/knowledge\/references\/([^/]+)\/files\/([^/]+)$/.exec(path);
   if (refFileMatch && method === 'GET') {
     return reply(await readPackFile({
@@ -225,6 +230,15 @@ export async function handleKnowledgeRoutes(ctx, { method, path, payload, reques
   const refPromoteMatch = /^\/api\/knowledge\/references\/([^/]+)\/promote-candidates$/.exec(path);
   if (refPromoteMatch && method === 'POST') {
     return reply(promotePackCandidates(db, decodeURIComponent(refPromoteMatch[1]), payload));
+  }
+  const refReparseMatch = /^\/api\/knowledge\/references\/([^/]+)\/reparse$/.exec(path);
+  if (refReparseMatch && method === 'POST') {
+    return reply(await reparseKnowledgeReference({
+      db,
+      runtime,
+      id: decodeURIComponent(refReparseMatch[1]),
+      payload,
+    }));
   }
   const refMatch = /^\/api\/knowledge\/references\/([^/]+)$/.exec(path);
   if (refMatch) {

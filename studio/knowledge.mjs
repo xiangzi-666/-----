@@ -1,9 +1,18 @@
 import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { appendEvent, deleteRecord, fail, getRecord, listRecords, putRecord, transaction } from './db.mjs';
+import { appendEvent, deleteRecord, getRecord, listRecords, putRecord, transaction } from './db.mjs';
 import { getBinding, modelApi, resolveAgentConfig } from './models.mjs';
 import { chat } from './pipeline.mjs';
+import {
+  cleanText,
+  coded,
+  normalizeStringList,
+  normalizeTags as normalizeTagsBase,
+  now,
+  parseJsonObjectFromText,
+  sortDescByTime,
+} from './shared/utils.mjs';
 
 export const KNOWLEDGE_STAGES = ['script', 'director', 'visual', 'audio', 'review'];
 export const CASE_STATUSES = ['draft', 'verified', 'archived'];
@@ -18,42 +27,8 @@ const IMAGE_MIME_BY_SUFFIX = {
   '.gif': 'image/gif',
 };
 
-function now() {
-  return new Date().toISOString();
-}
-
-function coded(status, code, message, extra = {}) {
-  return Object.assign(fail(status, message), { code, ...extra });
-}
-
-function cleanText(value, maxLen = 2000) {
-  if (value === undefined || value === null) return '';
-  return String(value).trim().slice(0, maxLen);
-}
-
-function normalizeStringList(value, { maxItems = 40, maxLen = 500 } = {}) {
-  if (!value) return [];
-  const raw = Array.isArray(value)
-    ? value
-    : String(value)
-      .split(/\r?\n/)
-      .map(line => line.replace(/^\s*(?:[-*•]+|\d+[.)、])\s*/, '').trim());
-  const out = [];
-  for (const item of raw) {
-    const text = typeof item === 'object' && item !== null
-      ? cleanText(item.detail ?? item.text ?? item.summary ?? JSON.stringify(item), maxLen)
-      : cleanText(item, maxLen);
-    if (text) out.push(text);
-    if (out.length >= maxItems) break;
-  }
-  return out;
-}
-
 function normalizeTags(value) {
-  const list = Array.isArray(value)
-    ? value
-    : String(value ?? '').split(/[,，、\s]+/);
-  return [...new Set(list.map(t => cleanText(t, 40)).filter(Boolean))].slice(0, 20);
+  return normalizeTagsBase(value, 20);
 }
 
 function normalizeStage(value, fallback = 'director') {
@@ -65,27 +40,11 @@ function normalizeStage(value, fallback = 'director') {
 }
 
 function parseModelJson(text) {
-  const raw = String(text ?? '').trim();
-  if (!raw) throw coded(502, 'KNOWLEDGE_MODEL_OUTPUT_INVALID', '模型返回空内容');
-  const fenced = raw.replace(/^```(?:json)?\s*|\s*```$/gi, '').trim();
-  try {
-    return JSON.parse(fenced);
-  } catch {
-    const firstBrace = fenced.indexOf('{');
-    const lastBrace = fenced.lastIndexOf('}');
-    if (firstBrace >= 0 && lastBrace > firstBrace) {
-      try {
-        return JSON.parse(fenced.slice(firstBrace, lastBrace + 1));
-      } catch {
-        // fall through
-      }
-    }
-    throw coded(502, 'KNOWLEDGE_MODEL_OUTPUT_INVALID', '模型未返回可解析的 JSON 结构化拆解结果');
-  }
-}
-
-function sortDescByTime(items) {
-  return items.slice().sort((a, b) => String(b.updatedAt ?? b.createdAt ?? '').localeCompare(String(a.updatedAt ?? a.createdAt ?? '')));
+  return parseJsonObjectFromText(text, {
+    errorCode: 'KNOWLEDGE_MODEL_OUTPUT_INVALID',
+    emptyMessage: '模型返回空内容',
+    invalidMessage: '模型未返回可解析的 JSON 结构化拆解结果',
+  });
 }
 
 // ─── 1. Reference Video Dissection ──────────────────────────────────────────

@@ -114,3 +114,25 @@
   - 后端扩展 `importGeminiPackBatch`、`importLocalPacksDir`、`batchUpdateReferences`、`batchDeleteReferences`、`batchPromoteCandidates`（兼容 9 个实机 ZIP 包的多变体 manifest/fingerprint/candidate Schema，修复跨包 `[KN_001]` 前缀冲突导致漏晋升的问题），并接入 `POST /api/knowledge/references/import-pack-batch | import-local | batch-update | batch-delete | batch-promote`。
   - 前端 `KnowledgeView.vue` 支持一次多选多个 `.zip` 分片批量上传（自动 SHA256/文件名去重）、一键「扫描导入 拆解素材/ 目录」、拆解归档库/案例库/规则库多选批量分类/状态/激活/跨包晋升导演规则/删除；`AssetsView.vue` 与 `stores/assets.ts` 支持参考资产多文件批量上传、批量删除/软归档移出及批量恢复。
   - 验证备注：`npm --prefix studio/web run build`（`vue-tsc --noEmit && vite build`）0 错误通过；全量回归 `node --experimental-vm-modules --test studio/*.test.mjs studio/test/public-syntax.test.mjs` **161/161 通过**；`douyin-studio-studio-1` 已重启并验证 `stack-health.mjs --require-tts` 全绿，实机 `http://127.0.0.1:8787` 已通过 `import-local` 批量导入 `拆解素材/` 全部 9 个拆解研究包（8 个新增入库 + 1 个去重跳过，0 失败）。
+
+---
+
+## Phase 5：导演规则真注入、拆解包重洗、缺啥补啥资产闭环与全栈工程化解耦
+
+> 目标：打通规则真正进入导演 Prompt、清洗拆解包脏数据、落地 `studio` ↔ `asset_generator` ↔ `asset-service:8101`「缺啥补啥」像素生成与交付闭环，并完成前后端模块化拆解与工程规范门禁体系。
+
+- [x] **P5-1 导演知识注入真实链路修复与实机 AI 验证**：
+  - `studio/storyOrchestrator.mjs` 与 `studio/routes/plans.mjs` 在保留 `directorInput.knowledgeHints` 的同时，同步将按预算裁剪的激活规则段落防重复拼入 `directorInput.brief`（`【导演知识注入】`），并更新 `studio/directorClient.mjs` 适配 `17861` 的 `/v1/tasks` 契约回退。
+  - 实机验证：向 `17861`（绑定 `person-deepseek-v4-1-flash-261017` `mode=mcp`）发起真实 AI 故事规划（`task-mxk6koia-470cc9` / `task-mxk6grvk-0aa6eb`），`task.brief` 完整承载 `【导演知识注入】` 与检索规则；`task-mxk6grvk-0aa6eb` 完成 18 次 MCP 工具调用与 Godot 双跑预演，达到 `state: succeeded` / `planState: previewed`（产出 5 镜头 DSL，耗时 `350,810 ms`）。备注：真实 MCP + Godot 预演全程耗时近 6 分钟，直接调同步 `POST /api/plans/story` 在宿主/Docker 代理下约 71s 会触发长连接断开，生产建议使用异步导演任务 + `/api/plans/from-director` 导入，或搭配 `planningMode: deterministic` 做快速草稿预演。
+- [x] **P5-2 Gemini 拆解包解析修复（`studio/knowledge/packParser.mjs`）与实机 9 包重洗**：
+  - 拆解 `knowledgePack.mjs`（829 → 225 行）为 `studio/knowledge/packParser.mjs` 与 `studio/knowledge/packBatch.mjs`；彻底修复 `video_identifier` 对象导致 `[object Object]` 标题、通用标题误抓、`inferArchiveCategory` 命中反例字段误判 `comedy_sketch`、`genre` 硬编码 `'像素喜剧短片'` 与 `safeReuse` 提取为 0 等问题，并新增「重新解析 / 重洗已归档拆解包」接口与前端按钮。
+  - 实机 9 个归档包重洗验证：`0` 个 `[object Object]`、`0` 个误抓通用标题、`comedy_sketch` 1 / `knowledge_explainer` 2 / `story_drama` 6、全部 9 包 `safeReuse` 为 4–6 条，61 条激活规则题材按分类自动修正（`抒情音乐动画` 42、`科普知识动画` 10、`喜剧吐槽短剧` 6、`情感剧情短片` 3）。
+- [x] **P5-3「缺啥补啥」像素资产生成闭环（`studio/assetGenerator.mjs` + `asset-service:8101`）**：
+  - 新增 `studio/assetGenerator.mjs` 与 `POST /api/resources/gap-analysis`、生成/校验/预览/入库/交付导出路由（`compose.yaml` 挂载 `/asset-service-assets` 与 `/exchange`）；打通 `template` / AI 生成 `build_script`（`import pixelstudio`） / `source_image` 三模式真实像素出图、`/assets/validate` 报错回传重试、预览确认后写入 Studio 自定义资产库及导出 Godot 交付包（`/delivery/export`）。
+  - 前端新增 `AssetGapPanel.vue`（集成于 `StepScript.vue`）与 `AssetGenerateModal.vue`（集成于 `AssetsView.vue`），支持剧本缺口分析（复用 vs 缺失清单）与单个/批量 AI 补齐。
+- [x] **P5-4 历史无归属旧任务批量清理与角色绑定引导优化**：
+  - `routes/jobs.mjs`、`ReviewView.vue` 补齐 `JOB_PROJECT_UNLINKED` 历史无归属旧任务批量清理入口（实机已清理早期 21 条遗留噪音任务）；`SettingsRolesTab.vue` / `KnowledgeView.vue` 明确展示 `optimizer` 与 `video_reviewer` 模型能力绑定要求与就绪引导。
+- [x] **P5-5 工程规范文档体系、模块解耦、前端拆包与统一门禁**：
+  - 新增 `docs/engineering/` 6 份核心工程规范文档：`01_backend_architecture.md`、`02_frontend_architecture.md`、`03_api_contracts_and_errors.md`、`04_asset_production_and_godot_delivery.md`、`05_knowledge_and_pack_schema.md`、`06_testing_and_release_gate.md`。
+  - 前端拆包与组件解耦：`router/index.ts` 全面启用路由懒加载 + `vite.config.ts` 配置 `manualChunks`，原 **1.19 MB** 单 JS 包拆分为 `21.7 KB` 入口 + `naive-ui` / `vue-vendor` / 按需页面 chunk；`api/client.ts`（1,785 → 6 行 barrel 重导出 `http.ts` / `projects.ts` / `assets.ts` / `knowledge.ts` / `ops.ts` / `settings.ts`），`KnowledgeView.vue`（2,562 → 872 行）、`AssetsView.vue`（1,293 → 507 行）、`SettingsView.vue`（1,587 → 274 行）、`OperationsView.vue`（1,117 → 245 行）；后端提取公共工具 `studio/shared/utils.mjs`。
+  - 统一工程门禁：[package.json](package.json) 与 [studio/scripts/gate.mjs](studio/scripts/gate.mjs) 串联 `node --check`（120 个 `.mjs`）、`vue-tsc + vite build`、`node --experimental-vm-modules --test`（**178/178 通过**，含新增 `phase5-asset-gap-loop.test.mjs`、`phase5-director-knowledge-pack.test.mjs`、`phase5-unlinked-cleanup-and-contracts.test.mjs`）及 `stack-health.mjs --require-tts` 全绿通过。

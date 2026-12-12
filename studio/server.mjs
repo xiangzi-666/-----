@@ -228,5 +228,8 @@ const server = http.createServer((requestIn, response) => handle(requestIn, resp
   } else response.destroy();
 }));
 server.requestTimeout = 0;
+server.headersTimeout = 0;
+server.keepAliveTimeout = 620_000;
+server.on('connection', socket => socket.setKeepAlive(true, 15_000));
 server.on('close', () => previewQueue.close());
 server.listen(Number(process.env.PORT ?? 8787), process.env.STUDIO_BIND ?? (process.env.STUDIO_PROJECT ? '0.0.0.0' : '127.0.0.1'));

@@ -11,6 +11,17 @@ import {
   deleteCustomAsset,
   generateCustomDescriptorDraft,
 } from '../resourceMeta.mjs';
+import {
+  analyzeStoryAssetGaps,
+  approveAndRegisterGeneratedAsset,
+  exportGeneratedAssetBundle,
+  generateAssetWithService,
+  generateAssetsBatch,
+  getGeneratedAsset,
+  listGeneratedAssets,
+  readGeneratedAssetPreview,
+  validateGenId,
+} from '../assetGenerator.mjs';
 
 export function createResourceHelpers({ db, runtime, uuid }) {
   function resource(id) {
@@ -174,6 +185,132 @@ export async function handleResourceRoutes(ctx, { method, path, payload, request
     };
     saveResource(record);
     return reply({ ...referenceView(record), id: record.id, name: record.name, suffix: record.suffix, sha256: record.sha256 }, 201);
+  }
+
+  if (path === '/api/resources/gap-analysis') {
+    if (method !== 'POST') throw fail(405, '仅支持 POST');
+    return reply(await analyzeStoryAssetGaps({
+      runtimeDir: runtime,
+      overrides: resourceOverrides(),
+      script: payload?.script,
+      title: payload?.title,
+      brief: payload?.brief,
+      include: payload?.include,
+    }));
+  }
+
+  if (path === '/api/resources/generate') {
+    if (method !== 'POST') throw fail(405, '仅支持 POST');
+    let record = await generateAssetWithService({
+      db,
+      sealer,
+      runtimeDir: runtime,
+      payload,
+      assetServiceUrl: ctx.urls?.asset,
+    });
+    if (record.status === 'succeeded' && payload?.autoApprove === true) {
+      const approved = await approveAndRegisterGeneratedAsset({
+        runtimeDir: runtime,
+        genId: record.genId,
+        descriptor: payload?.descriptor ?? null,
+        approved: true,
+      });
+      record = approved.record;
+    }
+    if (record.status === 'succeeded' && payload?.exportBundle === true) {
+      const exported = await exportGeneratedAssetBundle({
+        runtimeDir: runtime,
+        genId: record.genId,
+        assetServiceUrl: ctx.urls?.asset,
+        reviewer: payload?.reviewer ?? 'studio',
+        note: payload?.note ?? '',
+        targetProject: payload?.targetProject ?? 'godot-asset-lab',
+      });
+      record = exported.record;
+    }
+    return reply(record, record.status === 'succeeded' ? 201 : 200);
+  }
+
+  if (path === '/api/resources/generate-batch') {
+    if (method !== 'POST') throw fail(405, '仅支持 POST');
+    return reply(await generateAssetsBatch({
+      db,
+      sealer,
+      runtimeDir: runtime,
+      payload,
+      assetServiceUrl: ctx.urls?.asset,
+    }));
+  }
+
+  if (path === '/api/resources/generated') {
+    if (!['GET', 'HEAD'].includes(method)) throw fail(405, '仅支持 GET');
+    const items = await listGeneratedAssets({ runtimeDir: runtime });
+    return reply({ items, count: items.length });
+  }
+
+  const generatedActionMatch = /^\/api\/resources\/generated\/([^/]+)\/(preview|approve|export)$/.exec(path);
+  if (generatedActionMatch) {
+    const genId = validateGenId(decodeURIComponent(generatedActionMatch[1]));
+    const action = generatedActionMatch[2];
+    if (action === 'preview') {
+      if (!['GET', 'HEAD'].includes(method)) throw fail(405, '仅支持 GET');
+      const variant = new URL(requestIn.url, 'http://localhost').searchParams.get('variant') || 'scaled';
+      const { filePath } = await readGeneratedAssetPreview({ runtimeDir: runtime, genId, variant });
+      return stream(requestIn, response, filePath);
+    }
+    if (action === 'approve') {
+      if (method !== 'POST') throw fail(405, '仅支持 POST');
+      const approvedRes = await approveAndRegisterGeneratedAsset({
+        runtimeDir: runtime,
+        genId,
+        descriptor: payload?.descriptor ?? null,
+        approved: payload?.approved !== false,
+      });
+      let deliveryRes = null;
+      if (payload?.exportBundle === true) {
+        deliveryRes = await exportGeneratedAssetBundle({
+          runtimeDir: runtime,
+          genId,
+          assetServiceUrl: ctx.urls?.asset,
+          reviewer: payload?.reviewer ?? 'studio',
+          note: payload?.note ?? '',
+          targetProject: payload?.targetProject ?? 'godot-asset-lab',
+        });
+      }
+      return reply({
+        ok: true,
+        genId,
+        ref: approvedRes.ref,
+        record: deliveryRes?.record ?? approvedRes.record,
+        registered: approvedRes.registered,
+        ...(deliveryRes ? { delivery: deliveryRes.delivery, export: deliveryRes.export } : {}),
+      });
+    }
+    if (action === 'export') {
+      if (method !== 'POST') throw fail(405, '仅支持 POST');
+      const exportedRes = await exportGeneratedAssetBundle({
+        runtimeDir: runtime,
+        genId,
+        assetServiceUrl: ctx.urls?.asset,
+        reviewer: payload?.reviewer ?? 'studio',
+        note: payload?.note ?? '',
+        targetProject: payload?.targetProject ?? 'godot-asset-lab',
+      });
+      return reply({ ok: true, genId, ...exportedRes });
+    }
+  }
+
+  const generatedDetailMatch = /^\/api\/resources\/generated\/([^/]+)$/.exec(path);
+  if (generatedDetailMatch) {
+    const genId = validateGenId(decodeURIComponent(generatedDetailMatch[1]));
+    if (!['GET', 'HEAD'].includes(method)) throw fail(405, '仅支持 GET');
+    return reply(await getGeneratedAsset({ runtimeDir: runtime, genId }));
+  }
+
+  if (path.startsWith('/api/resources/generated/')) {
+    const seg = path.slice('/api/resources/generated/'.length).split('/')[0];
+    validateGenId(decodeURIComponent(seg));
+    throw fail(404, '生成资产路由不存在');
   }
 
   if (path.startsWith('/api/resources/') && path.endsWith('/register')) {

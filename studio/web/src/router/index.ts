@@ -1,13 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router';
 
-import ProjectsView from '../views/ProjectsView.vue';
-import WorkbenchView from '../views/WorkbenchView.vue';
-import ReviewView from '../views/ReviewView.vue';
-import AssetsView from '../views/AssetsView.vue';
-import KnowledgeView from '../views/KnowledgeView.vue';
-import OperationsView from '../views/OperationsView.vue';
-import SettingsView from '../views/SettingsView.vue';
-
 const router = createRouter({
   history: createWebHistory('/'),
   routes: [
@@ -18,43 +10,43 @@ const router = createRouter({
     {
       path: '/projects',
       name: 'projects',
-      component: ProjectsView,
+      component: () => import('../views/ProjectsView.vue'),
       meta: { title: '项目中心' },
     },
     {
       path: '/projects/:id/workbench',
       name: 'workbench',
-      component: WorkbenchView,
+      component: () => import('../views/WorkbenchView.vue'),
       meta: { title: '三步制作台', wide: true },
     },
     {
       path: '/review',
       name: 'review',
-      component: ReviewView,
+      component: () => import('../views/ReviewView.vue'),
       meta: { title: '审片队列', wide: true },
     },
     {
       path: '/assets',
       name: 'assets',
-      component: AssetsView,
+      component: () => import('../views/AssetsView.vue'),
       meta: { title: '统一资产库' },
     },
     {
       path: '/knowledge',
       name: 'knowledge',
-      component: KnowledgeView,
+      component: () => import('../views/KnowledgeView.vue'),
       meta: { title: '知识进化' },
     },
     {
       path: '/operations',
       name: 'operations',
-      component: OperationsView,
+      component: () => import('../views/OperationsView.vue'),
       meta: { title: '选题与运营' },
     },
     {
       path: '/settings',
       name: 'settings',
-      component: SettingsView,
+      component: () => import('../views/SettingsView.vue'),
       meta: { title: '系统设置' },
     },
     {

@@ -40,6 +40,7 @@ import {
 } from '../../api/client';
 import { useWorkbenchStore } from '../../stores/workbench';
 import ModelPicker, { type ModelPickerValue } from '../ModelPicker.vue';
+import AssetGapPanel from './AssetGapPanel.vue';
 
 const emit = defineEmits<{
   (e: 'plan-created', plan: PlanVersion, autoAdvance?: boolean): void;
@@ -238,6 +239,9 @@ async function handleOneClickStoryPlan() {
     const res = await createStoryPlan(payload);
     if (res.script) workbenchStore.prependScript(res.script);
     workbenchStore.applyPlanInPlace(res.plan);
+    if (res.assetWarnings?.length) {
+      message.warning(`资产提示：${res.assetWarnings.join('；')}`);
+    }
     message.success(
       `已生成分镜方案 v${res.plan.versionNo}（${res.planningModeUsed === 'ai' ? 'AI 导演规划' : '确定性规划'}），正在进入分镜与预演`,
     );
@@ -408,8 +412,9 @@ async function handleImportDirector(taskId: string) {
 
 <template>
   <div class="ss-layout">
-    <!-- Left / Main: Story & Script Editor + One-Click AI Planning -->
-    <NCard title="① 故事与剧本编排" size="small">
+    <!-- Left / Main: Story & Script Editor + One-Click AI Planning + Asset Gap Panel -->
+    <div class="ss-main">
+      <NCard title="① 故事与剧本编排" size="small">
       <template #header-extra>
         <NTag v-if="selectedScriptId" size="small" type="info" :bordered="false">
           当前基于剧本版本
@@ -490,6 +495,15 @@ async function handleImportDirector(taskId: string) {
         </NSpace>
       </NSpace>
     </NCard>
+
+      <AssetGapPanel
+        :script="scriptBody"
+        :title="scriptTitle"
+        :brief="workbenchStore.project?.brief ?? ''"
+        :project-id="workbenchStore.project?.id"
+        @assets-updated="loadMeta"
+      />
+    </div>
 
     <!-- Right / Sidebar: Script Version History & Advanced Director/Manual Mode -->
     <div class="ss-side">
@@ -632,6 +646,13 @@ async function handleImportDirector(taskId: string) {
 }
 
 .ss-side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.ss-main {
   display: flex;
   flex-direction: column;
   gap: 12px;

@@ -216,6 +216,8 @@ export function bindingStatus(db, sealer, agentKey) {
     params: binding.params, budget: binding.budget,
     requiredCapabilities: [...profile.required, ...(binding.requiredCapabilities ?? [])],
     optionalCapabilities: [...profile.optional, ...(binding.optionalCapabilities ?? [])],
+    recommendedCapabilities: Array.isArray(profile.recommendedCapabilities) ? [...profile.recommendedCapabilities] : [...profile.required],
+    bindingHint: profile.bindingHint ?? null,
     executionStrategy: binding.executionStrategy ?? null,
     strategies: (profile.strategies ?? []).map(strategy => ({
       id: strategy.id, label: strategy.label, required: strategy.required,

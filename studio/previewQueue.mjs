@@ -1,10 +1,11 @@
 import { randomUUID } from 'node:crypto';
-import { copyFile, mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fail, saveVersioned, transaction } from './db.mjs';
 import { request } from './execution/http.mjs';
 import { isDirectorPlanRecord } from './planSupport.mjs';
+import { loadAssetIndex } from './resourceMeta.mjs';
 
 function nowIso() {
   return new Date().toISOString();
@@ -174,9 +175,16 @@ export function createPreviewQueue({
 
       const jobDir = join(runtime, 'jobs', item.previewJobId);
       await mkdir(jobDir, { recursive: true });
-      await copyFile(join(runtime, 'asset-index.json'), join(jobDir, 'asset-index.json')).catch(error => {
-        if (error.code !== 'ENOENT') throw error;
-      });
+      const mergedIndex = await loadAssetIndex(runtime);
+      if (mergedIndex?.assets && Object.keys(mergedIndex.assets).length > 0) {
+        const outIndex = {
+          schema: mergedIndex.schema ?? 'asset-index/1',
+          ...mergedIndex,
+        };
+        await writeFile(join(jobDir, 'asset-index.json'), JSON.stringify(outIndex, null, 2), 'utf8');
+      } else if (mergedIndex?.schema) {
+        await writeFile(join(jobDir, 'asset-index.json'), JSON.stringify(mergedIndex, null, 2), 'utf8');
+      }
 
       if (target.mode === 'director-plan') {
         await writeFile(join(jobDir, 'plan.json'), JSON.stringify(target.planDoc, null, 2));
