@@ -16,6 +16,13 @@ const NEW_TABLES = [
   'script_versions',
   'plan_versions',
   'usage_log',
+  'reference_analyses',
+  'knowledge_cases',
+  'knowledge_rules',
+  'knowledge_experiments',
+  'ops_topic_leads',
+  'ops_publish_ledger',
+  'ops_metrics_feedback',
 ];
 
 /** 需要条件更新（rev CAS）的表；rev 为增量列，老记录默认 0。 */
@@ -34,6 +41,13 @@ export function openDatabase(runtimeDir) {
     CREATE TABLE IF NOT EXISTS script_versions (id TEXT PRIMARY KEY, record TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS plan_versions (id TEXT PRIMARY KEY, record TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS usage_log (id TEXT PRIMARY KEY, record TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS reference_analyses (id TEXT PRIMARY KEY, record TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS knowledge_cases (id TEXT PRIMARY KEY, record TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS knowledge_rules (id TEXT PRIMARY KEY, record TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS knowledge_experiments (id TEXT PRIMARY KEY, record TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS ops_topic_leads (id TEXT PRIMARY KEY, record TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS ops_publish_ledger (id TEXT PRIMARY KEY, record TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS ops_metrics_feedback (id TEXT PRIMARY KEY, record TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS state_events (
       id TEXT PRIMARY KEY,
       at TEXT NOT NULL,

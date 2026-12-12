@@ -525,14 +525,15 @@ async function handleSaveModel(model: ModelPoolEntry) {
 
 /* ==================== Tab 3: 角色配置 (Split Live vs Extended + CosyVoice) ==================== */
 const roleEntries = computed(() => Object.entries(pool.value?.roles ?? {}));
+const LIVE_ROLE_FALLBACK = ['director', 'reviewer', 'video_reviewer', 'optimizer', 'asset_generator'];
 const liveRoleEntries = computed(() =>
   roleEntries.value.filter(
-    ([key, b]) => b.wired === true || b.roleCategory === 'live' || ['director', 'reviewer'].includes(key),
+    ([key, b]) => b.wired === true || b.roleCategory === 'live' || LIVE_ROLE_FALLBACK.includes(key),
   ),
 );
 const extendedRoleEntries = computed(() =>
   roleEntries.value.filter(
-    ([key, b]) => !(b.wired === true || b.roleCategory === 'live' || ['director', 'reviewer'].includes(key)),
+    ([key, b]) => !(b.wired === true || b.roleCategory === 'live' || LIVE_ROLE_FALLBACK.includes(key)),
   ),
 );
 
@@ -1192,7 +1193,13 @@ onMounted(async () => {
             <!-- 分区 1: 已接通可执行角色 -->
             <NSpace vertical :size="10">
               <div class="section-heading">
-                <strong>已接通可执行角色（director / reviewer）</strong>
+                <strong>
+                  已接通可执行角色（{{
+                    liveRoleEntries.length
+                      ? liveRoleEntries.map(([k]) => k).join(' / ')
+                      : 'director / reviewer / video_reviewer / optimizer / asset_generator'
+                  }}）
+                </strong>
                 <NTag size="tiny" type="success" :bordered="false">真实执行链路</NTag>
               </div>
 
@@ -1307,7 +1314,11 @@ onMounted(async () => {
               <div class="section-heading">
                 <strong>扩展角色（配置暂存，执行链路未接通）</strong>
                 <NTag size="tiny" type="warning" :bordered="false">
-                  script_writer · asset_generator · video_reviewer · optimizer · voice_tts
+                  {{
+                    extendedRoleEntries.length
+                      ? extendedRoleEntries.map(([k]) => k).join(' · ')
+                      : 'script_writer · voice_tts'
+                  }}
                 </NTag>
               </div>
 

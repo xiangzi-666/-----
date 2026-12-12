@@ -4,6 +4,8 @@ import ProjectsView from '../views/ProjectsView.vue';
 import WorkbenchView from '../views/WorkbenchView.vue';
 import ReviewView from '../views/ReviewView.vue';
 import AssetsView from '../views/AssetsView.vue';
+import KnowledgeView from '../views/KnowledgeView.vue';
+import OperationsView from '../views/OperationsView.vue';
 import SettingsView from '../views/SettingsView.vue';
 
 const router = createRouter({
@@ -36,6 +38,18 @@ const router = createRouter({
       name: 'assets',
       component: AssetsView,
       meta: { title: '统一资产库' },
+    },
+    {
+      path: '/knowledge',
+      name: 'knowledge',
+      component: KnowledgeView,
+      meta: { title: '知识进化' },
+    },
+    {
+      path: '/operations',
+      name: 'operations',
+      component: OperationsView,
+      meta: { title: '选题与运营' },
     },
     {
       path: '/settings',

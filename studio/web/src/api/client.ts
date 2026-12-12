@@ -145,12 +145,18 @@ export interface JobRecord {
 
 export interface ProjectSummary {
   id: string;
+  projectId?: string;
   name: string;
   brief?: string;
   status?: string;
+  businessStatus?: string;
+  reviewStatus?: string;
   archived?: boolean;
   archivedAt?: string | null;
   activeVersionId?: string | null;
+  latestVersionId?: string | null;
+  activeVersionSource?: string | null;
+  activeJobId?: string | null;
   rev?: number;
   createdAt?: string;
   updatedAt?: string;
@@ -162,6 +168,27 @@ export interface ProjectSummary {
   scripts?: ScriptVersion[];
   plans?: PlanVersion[];
   jobs?: JobRecord[];
+  [key: string]: unknown;
+}
+
+export interface StateProject {
+  id?: string;
+  projectId: string;
+  name: string;
+  archived?: boolean;
+  status?: string;
+  businessStatus?: string;
+  reviewStatus?: string;
+  activeVersionId?: string | null;
+  latestVersionId?: string | null;
+  activeVersionSource?: string | null;
+  activeJobId?: string | null;
+  releasableCount?: number;
+  scriptCount?: number;
+  versionCount?: number;
+  jobCount?: number;
+  latestVersion?: string | null;
+  updatedAt?: string | null;
   [key: string]: unknown;
 }
 
@@ -527,7 +554,7 @@ export interface VoiceSettingInfo {
 /* ==================== Projects API ==================== */
 
 export const fetchProjectsState = (signal?: AbortSignal) =>
-  apiGet<{ projects: ProjectSummary[]; schemaVersion?: string }>('/api/state/projects', signal);
+  apiGet<{ projects: StateProject[]; schemaVersion?: string }>('/api/state/projects', signal);
 
 export const fetchProjects = (signal?: AbortSignal) =>
   apiGet<ProjectSummary[]>('/api/projects', signal);
@@ -1116,6 +1143,92 @@ export const registerResource = (
 export const deleteResource = (id: string) =>
   apiDelete<{ ok: boolean; deleted: boolean; id: string }>(`/api/resources/${encodeURIComponent(id)}`);
 
+export interface EngineCapabilityEntry {
+  id: string;
+  status: string;
+  params?: Record<string, unknown>;
+  ranges?: Record<string, unknown>;
+  limits?: string[];
+  ir?: string;
+  evidence?: string[];
+}
+
+export interface EngineCapabilitiesPayload {
+  available: boolean;
+  schema: string | null;
+  contractVersion: string | null;
+  status?: string | null;
+  verified: EngineCapabilityEntry[];
+  limited: EngineCapabilityEntry[];
+  unsupported: string[];
+  canvas?: { width: number; height: number; fps: number; groundY?: number } | null;
+  defaults?: Record<string, unknown> | null;
+  notes?: string[];
+  raw?: Record<string, unknown> | null;
+}
+
+export interface AssetDescriptorValidation {
+  ok: boolean;
+  errors: string[];
+  warnings: string[];
+  normalized: Record<string, unknown> | null;
+}
+
+export interface CustomDescriptorDraftResponse {
+  descriptor: Record<string, unknown>;
+  validation: AssetDescriptorValidation;
+  source: 'asset_generator_model' | 'deterministic_template' | string;
+  modelEvaluated: boolean;
+  modelInfo?: {
+    agentRole?: string;
+    modelId?: string | null;
+    modelName?: string | null;
+    providerName?: string | null;
+  } | null;
+  modelStatus?: {
+    ready?: boolean;
+    code?: string;
+    message?: string;
+    fallback?: boolean;
+  } | null;
+}
+
+export interface RegisterCustomAssetPayload {
+  descriptor: Record<string, unknown>;
+  spriteBase64?: string | null;
+  spriteFilename?: string;
+  approved?: boolean;
+  allowNoSprite?: boolean;
+}
+
+export interface RegisterCustomAssetResponse {
+  ref: string;
+  entry: Record<string, unknown>;
+  descriptor: Record<string, unknown>;
+  validation: AssetDescriptorValidation;
+  view: ResourceItem;
+  catalogPath: string;
+  descriptorPath: string;
+  spritePath: string | null;
+}
+
+export const fetchEngineCapabilities = (signal?: AbortSignal) =>
+  apiGet<EngineCapabilitiesPayload>('/api/engine/capabilities', signal);
+
+export const validateCustomAssetDescriptor = (descriptor: unknown) =>
+  apiPost<AssetDescriptorValidation>('/api/resources/custom/validate', { descriptor });
+
+export const draftCustomAssetDescriptor = (payload: {
+  name: string;
+  kind: 'character' | 'scene' | 'prop';
+  slug?: string;
+  prompt?: string;
+  requireModel?: boolean;
+}) => apiPost<CustomDescriptorDraftResponse>('/api/resources/custom/draft', payload);
+
+export const registerCustomAsset = (payload: RegisterCustomAssetPayload) =>
+  apiPost<RegisterCustomAssetResponse>('/api/resources/custom', payload);
+
 /* ==================== Settings, Model Pool & Diagnostics API ==================== */
 
 export const fetchModelPool = (signal?: AbortSignal) =>
@@ -1229,3 +1342,469 @@ export const saveVoiceSettings = (payload: { url?: string; model?: string; key?:
 
 export const testVoiceSettings = () =>
   apiPost('/api/settings/voice/test', {});
+
+/* ==================== Knowledge & Evolution API (P3-2) ==================== */
+
+export type KnowledgeStage = 'script' | 'director' | 'visual' | 'audio' | 'review';
+export type KnowledgeCaseStatus = 'draft' | 'verified' | 'archived';
+export type KnowledgeRuleStatus = 'draft' | 'active' | 'rolled_back';
+
+export interface ReferenceAnalysisItem {
+  id: string;
+  title: string;
+  sourceUrl?: string | null;
+  sourceLabel?: string;
+  genre?: string;
+  timeRange?: string | null;
+  tags?: string[];
+  resourceIds?: string[];
+  observations: string[];
+  inferences: string[];
+  transferableMethods: string[];
+  sourceSpecifics: string[];
+  suggestedCases?: Array<Record<string, unknown>>;
+  rawNotes?: string | null;
+  modality?: string;
+  analysisSource: 'manual_import' | 'model_dissection' | string;
+  modelEvaluated: boolean;
+  modelInfo?: {
+    agentRole?: string;
+    modelId?: string | null;
+    modelName?: string | null;
+    providerName?: string | null;
+  } | null;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface KnowledgeCaseItem {
+  id: string;
+  referenceId?: string | null;
+  title: string;
+  genre: string;
+  stage: KnowledgeStage;
+  goal: string;
+  technique: string;
+  effect: string;
+  applicableWhen: string;
+  failureModes: string;
+  engineConstraints: string;
+  tags: string[];
+  status: KnowledgeCaseStatus;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface KnowledgeRuleItem {
+  id: string;
+  title: string;
+  content: string;
+  stage: KnowledgeStage | 'all';
+  genre: string;
+  tags: string[];
+  caseIds?: string[];
+  applicableWhen?: string;
+  failureModes?: string;
+  status: KnowledgeRuleStatus;
+  version: number;
+  previousStatus?: string | null;
+  rollbackReason?: string | null;
+  activatedAt?: string | null;
+  rolledBackAt?: string | null;
+  experimentId?: string | null;
+  activationNotes?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface KnowledgeRetrievalResult {
+  rules: KnowledgeRuleItem[];
+  cases: KnowledgeCaseItem[];
+  promptInjection: string;
+  totalChars: number;
+  truncated: boolean;
+}
+
+export interface KnowledgeExperimentItem {
+  id: string;
+  title: string;
+  hypothesis?: string;
+  ruleId?: string | null;
+  caseId?: string | null;
+  baselinePlanId?: string | null;
+  candidatePlanId?: string | null;
+  baselineJobId?: string | null;
+  candidateJobId?: string | null;
+  metricsBefore?: Record<string, unknown>;
+  metricsAfter?: Record<string, unknown>;
+  delta?: {
+    findingCountDelta?: number | null;
+    errorCountDelta?: number | null;
+    aestheticWeightedDelta?: number | null;
+    technicalPassDelta?: number | null;
+  };
+  verdict: 'improved' | 'neutral' | 'regressed' | 'pending' | string;
+  status: 'open' | 'decided' | string;
+  decision?: 'approve_rule' | 'rollback_rule' | null;
+  decisionReason?: string | null;
+  decidedAt?: string | null;
+  notes?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface KnowledgeSummaryPayload {
+  counts: {
+    references: number;
+    cases: number;
+    verifiedCases: number;
+    rules: number;
+    activeRules: number;
+    draftRules: number;
+    rolledBackRules: number;
+    experiments: number;
+    openExperiments: number;
+  };
+  optimizer: AgentBindingEntry & { imageInput?: boolean };
+  fallbackReviewer?: AgentBindingEntry;
+  preview?: KnowledgeRetrievalResult | null;
+}
+
+export interface OptimizationSuggestionPayload {
+  source: 'optimizer_model' | 'rule_heuristic' | string;
+  modelEvaluated: boolean;
+  modelStatus?: { ready: boolean; code?: string; message?: string; modelName?: string; providerName?: string } | null;
+  summary: string;
+  hypotheses: Array<{
+    title: string;
+    targetStage: KnowledgeStage;
+    hypothesis: string;
+    proposedRule: string;
+    expectedImpact: string;
+    evidenceRefs: string[];
+  }>;
+  retrievedKnowledge?: { ruleIds: string[]; caseIds: string[]; totalChars: number };
+}
+
+export const fetchKnowledgeSummary = (signal?: AbortSignal) =>
+  apiGet<KnowledgeSummaryPayload>('/api/knowledge/summary', signal);
+
+export const fetchKnowledgeReferences = (signal?: AbortSignal) =>
+  apiGet<ReferenceAnalysisItem[]>('/api/knowledge/references', signal);
+
+export const createManualKnowledgeReference = (payload: Record<string, unknown>) =>
+  apiPost<ReferenceAnalysisItem>('/api/knowledge/references', payload);
+
+export const analyzeKnowledgeReference = (payload: Record<string, unknown>) =>
+  apiPost<ReferenceAnalysisItem>('/api/knowledge/analyze', payload);
+
+export const deleteKnowledgeReference = (id: string) =>
+  apiDelete<{ ok: boolean; deleted: boolean; id: string }>(`/api/knowledge/references/${encodeURIComponent(id)}`);
+
+export const fetchKnowledgeCases = (filters: Record<string, string> = {}, signal?: AbortSignal) => {
+  const qs = new URLSearchParams(Object.entries(filters).filter(([, v]) => v)).toString();
+  return apiGet<KnowledgeCaseItem[]>(`/api/knowledge/cases${qs ? `?${qs}` : ''}`, signal);
+};
+
+export const createKnowledgeCase = (payload: Record<string, unknown>) =>
+  apiPost<KnowledgeCaseItem>('/api/knowledge/cases', payload);
+
+export const updateKnowledgeCase = (id: string, payload: Record<string, unknown>) =>
+  apiPut<KnowledgeCaseItem>(`/api/knowledge/cases/${encodeURIComponent(id)}`, payload);
+
+export const deleteKnowledgeCase = (id: string) =>
+  apiDelete<{ ok: boolean; deleted: boolean; id: string }>(`/api/knowledge/cases/${encodeURIComponent(id)}`);
+
+export const fetchKnowledgeRules = (filters: Record<string, string> = {}, signal?: AbortSignal) => {
+  const qs = new URLSearchParams(Object.entries(filters).filter(([, v]) => v)).toString();
+  return apiGet<KnowledgeRuleItem[]>(`/api/knowledge/rules${qs ? `?${qs}` : ''}`, signal);
+};
+
+export const createKnowledgeRule = (payload: Record<string, unknown>) =>
+  apiPost<KnowledgeRuleItem>('/api/knowledge/rules', payload);
+
+export const updateKnowledgeRule = (id: string, payload: Record<string, unknown>) =>
+  apiPut<KnowledgeRuleItem>(`/api/knowledge/rules/${encodeURIComponent(id)}`, payload);
+
+export const activateKnowledgeRule = (id: string, payload: { experimentId?: string; notes?: string } = {}) =>
+  apiPost<KnowledgeRuleItem>(`/api/knowledge/rules/${encodeURIComponent(id)}/activate`, payload);
+
+export const rollbackKnowledgeRule = (id: string, payload: { reason: string }) =>
+  apiPost<KnowledgeRuleItem>(`/api/knowledge/rules/${encodeURIComponent(id)}/rollback`, payload);
+
+export const deleteKnowledgeRule = (id: string) =>
+  apiDelete<{ ok: boolean; deleted: boolean; id: string }>(`/api/knowledge/rules/${encodeURIComponent(id)}`);
+
+export const retrieveKnowledge = (payload: {
+  genre?: string;
+  stage?: string;
+  query?: string;
+  script?: string;
+  maxRules?: number;
+  maxCases?: number;
+  maxChars?: number;
+}) => apiPost<KnowledgeRetrievalResult>('/api/knowledge/retrieve', payload);
+
+export const fetchKnowledgeExperiments = (signal?: AbortSignal) =>
+  apiGet<KnowledgeExperimentItem[]>('/api/knowledge/experiments', signal);
+
+export const createKnowledgeExperiment = (payload: Record<string, unknown>) =>
+  apiPost<KnowledgeExperimentItem>('/api/knowledge/experiments', payload);
+
+export const decideKnowledgeExperiment = (
+  id: string,
+  payload: { decision: 'approve_rule' | 'rollback_rule'; reason?: string },
+) => apiPost<{ experiment: KnowledgeExperimentItem; rule: KnowledgeRuleItem | null }>(
+  `/api/knowledge/experiments/${encodeURIComponent(id)}/decide`,
+  payload,
+);
+
+export const optimizeKnowledge = (payload: Record<string, unknown>) =>
+  apiPost<OptimizationSuggestionPayload>('/api/knowledge/optimize', payload);
+
+/* ==================== Douyin CLI & Ops Bridge API (P3-3) ==================== */
+
+export interface DouyinStatusPayload {
+  online: boolean;
+  ready: boolean;
+  url: string;
+  cliVersion: string;
+  capabilities: {
+    auth: 'available' | 'offline' | string;
+    videosList: 'available' | 'offline' | string;
+    favorites: 'available' | 'offline' | string;
+    publishConfirm: 'unsupported_501' | string;
+    search: 'unsupported_501' | string;
+  };
+  limitationNote: string;
+  error?: string;
+}
+
+export interface OpsOverviewPayload {
+  ops: {
+    online: boolean;
+    ready: boolean;
+    url: string;
+    tokenConfigured: boolean;
+    tokenValid: boolean;
+    reason?: string | null;
+    counts?: Record<string, Record<string, number>>;
+    schedulesCount?: number;
+    activeTasks?: unknown[];
+  };
+  douyin: DouyinStatusPayload;
+  counts: {
+    leads: number;
+    publishLedger: number;
+    metricsFeedback: number;
+  };
+  checkedAt: string;
+}
+
+export interface OpsTopicLead {
+  id: string;
+  topic: string;
+  angle?: string;
+  source: string;
+  score: number | null;
+  notes?: string;
+  itemId?: string | null;
+  adoptedProjectId?: string | null;
+  adoptedAt?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface OpsW0Candidate {
+  id: string;
+  taskId: string;
+  taskStatus: string;
+  topic: string;
+  angle: string;
+  score: number | null;
+  provenance: string;
+  basedOn: string[];
+  createdProjectId: string | null;
+  createdAt: string | null;
+}
+
+export interface OpsW0Payload {
+  leads: OpsTopicLead[];
+  w0Candidates: OpsW0Candidate[];
+  w0Tasks: Array<Record<string, unknown>>;
+  opsAvailable: boolean;
+  opsSource: string;
+  opsReason?: string | null;
+}
+
+export interface OpsScheduleItem {
+  id: string;
+  name: string;
+  workflow_id: string;
+  cron: string;
+  timezone?: string;
+  enabled: boolean;
+  input?: Record<string, unknown>;
+  last_run_at?: string | null;
+  next_run_at?: string | null;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface OpsSchedulesPayload {
+  available: boolean;
+  code?: string;
+  reason?: string | null;
+  schedules: OpsScheduleItem[];
+}
+
+export interface OpsPublishEntry {
+  id: string;
+  jobId: string;
+  projectId?: string | null;
+  title: string;
+  platformItemId?: string | null;
+  publishUrl?: string | null;
+  publishedAt?: string | null;
+  status: string;
+  method: string;
+  cliAutoPublish: boolean;
+  aiLabel: boolean;
+  notes?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface OpsW7Payload {
+  entries: OpsPublishEntry[];
+  jsonlRecords: Array<Record<string, unknown>>;
+  w7Tasks: Array<Record<string, unknown>>;
+  opsAvailable: boolean;
+  opsSource: string;
+  opsReason?: string | null;
+  limitationNote: string;
+}
+
+export interface OpsMetricsEntry {
+  id: string;
+  ledgerId?: string | null;
+  jobId?: string | null;
+  projectId?: string | null;
+  platformItemId?: string | null;
+  playCount: number | null;
+  completionRate: number | null;
+  diggCount: number | null;
+  commentCount: number | null;
+  shareCount: number | null;
+  note?: string;
+  source: string;
+  recordedAt?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface OpsW8Payload {
+  entries: OpsMetricsEntry[];
+  latestSnapshot: Record<string, unknown> | null;
+  w8Tasks: Array<Record<string, unknown>>;
+  opsAvailable: boolean;
+  opsSource: string;
+  opsReason?: string | null;
+}
+
+export const fetchDouyinStatus = (signal?: AbortSignal) =>
+  apiGet<DouyinStatusPayload>('/api/douyin/status', signal);
+
+export const fetchOpsOverview = (signal?: AbortSignal) =>
+  apiGet<OpsOverviewPayload>('/api/ops/overview', signal);
+
+export const fetchOpsW0 = (signal?: AbortSignal) =>
+  apiGet<OpsW0Payload>('/api/ops/w0', signal);
+
+export const addOpsTopicLead = (payload: {
+  topic: string;
+  angle?: string;
+  source?: string;
+  score?: number | null;
+  notes?: string;
+  itemId?: string;
+}) => apiPost<OpsTopicLead>('/api/ops/w0', { action: 'lead', ...payload });
+
+export const triggerOpsW0Collect = (payload: Record<string, unknown> = {}) =>
+  apiPost<{ reused: boolean; task: Record<string, unknown>; results: unknown[] }>(
+    '/api/ops/w0',
+    { action: 'collect', ...payload },
+  );
+
+export const adoptOpsTopicLead = (payload: {
+  leadId?: string;
+  topic?: string;
+  angle?: string;
+  title?: string;
+  brief?: string;
+  script?: string;
+  autoPlan?: boolean;
+  planningMode?: 'ai' | 'deterministic';
+}) =>
+  apiPost<{
+    project: ProjectSummary;
+    script: ScriptVersion | null;
+    plan: PlanVersion | null;
+    lead: OpsTopicLead | null;
+  }>('/api/ops/w0/adopt', payload);
+
+export const fetchOpsSchedules = (workflowId?: string, signal?: AbortSignal) =>
+  apiGet<OpsSchedulesPayload>(
+    workflowId ? `/api/ops/schedules?workflow_id=${encodeURIComponent(workflowId)}` : '/api/ops/schedules',
+    signal,
+  );
+
+export const createOpsSchedule = (payload: {
+  workflow_id: string;
+  name?: string;
+  cron: string;
+  enabled?: boolean;
+  input?: Record<string, unknown>;
+}) => apiPost<{ schedule: OpsScheduleItem }>('/api/ops/schedules', payload);
+
+export const controlOpsSchedule = (id: string, action: 'pause' | 'resume' | 'run') =>
+  apiPost<{ schedule?: OpsScheduleItem; task?: Record<string, unknown>; reused?: boolean }>(
+    `/api/ops/schedules/${encodeURIComponent(id)}/${action}`,
+    {},
+  );
+
+export const fetchOpsW7 = (signal?: AbortSignal) =>
+  apiGet<OpsW7Payload>('/api/ops/w7', signal);
+
+export const recordManualPublish = (payload: {
+  jobId: string;
+  projectId?: string;
+  title?: string;
+  platformItemId?: string;
+  publishUrl?: string;
+  publishedAt?: string;
+  status?: string;
+  notes?: string;
+}) => apiPost<OpsPublishEntry>('/api/ops/w7', payload);
+
+export const triggerOpsW7Preflight = (payload: {
+  jobId: string;
+  title?: string;
+  description?: string;
+  tags?: string[];
+}) => apiPost<{ reused: boolean; task: Record<string, unknown>; results: unknown[] }>('/api/ops/w7/preflight', payload);
+
+export const fetchOpsW8 = (signal?: AbortSignal) =>
+  apiGet<OpsW8Payload>('/api/ops/w8', signal);
+
+export const recordOpsMetrics = (payload: {
+  ledgerId?: string;
+  jobId?: string;
+  platformItemId?: string;
+  playCount?: number | null;
+  completionRate?: number | null;
+  diggCount?: number | null;
+  commentCount?: number | null;
+  shareCount?: number | null;
+  note?: string;
+}) => apiPost<OpsMetricsEntry>('/api/ops/w8', payload);

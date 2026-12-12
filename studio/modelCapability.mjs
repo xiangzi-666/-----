@@ -91,7 +91,7 @@ export const ROLE_PROFILES = {
   },
   asset_generator: {
     label: '资产生成', required: ['text'], optional: ['imageInput'],
-    wired: false, wiring: 'configured-but-not-wired：资产生成执行链路未接入',
+    wired: true, wiring: 'studio.resourceMeta.generateCustomDescriptorDraft（POST /api/resources/custom/draft + /api/resources/custom）',
   },
   video_reviewer: {
     label: '视频内容评审', required: ['text', 'imageInput'], optional: ['videoInput'],
@@ -99,7 +99,7 @@ export const ROLE_PROFILES = {
   },
   optimizer: {
     label: '导演优化', required: ['text'], optional: ['structuredOutput'],
-    wired: false, wiring: 'configured-but-not-wired：优化工作区未接入',
+    wired: true, wiring: 'studio.knowledge.optimize（参考拆解、规则检索与 A/B 优化）',
   },
   voice_tts: {
     label: '配音 TTS', required: [], optional: [],

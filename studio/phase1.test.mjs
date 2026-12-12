@@ -373,7 +373,7 @@ test('Phase 1 HTTP 集成测试：P1-1 项目CRUD + P1-2 资产持久化/删除 
   const readiness = await api(base, 'GET', '/api/model-readiness');
   assert.equal(readiness.status, 200);
   assert.equal(readiness.body.roles.director.roleCategory, 'live');
-  assert.equal(readiness.body.roles.optimizer.roleCategory, 'extended');
+  assert.equal(readiness.body.roles.optimizer.roleCategory, 'live');
 
   const settings = await api(base, 'GET', '/api/settings');
   assert.equal(settings.status, 200);

@@ -1,6 +1,8 @@
-import { createHash } from 'node:crypto';
-import { readFile, stat } from 'node:fs/promises';
-import { join } from 'node:path';
+import { createHash, randomUUID } from 'node:crypto';
+import { mkdir, readFile, rename, stat, unlink, writeFile } from 'node:fs/promises';
+import { extname, join, resolve } from 'node:path';
+import { resolveAgentConfig } from './models.mjs';
+import { chat } from './pipeline.mjs';
 
 /**
  * 素材适配层（AST-01 / UI-05 / D-08）。
@@ -25,12 +27,37 @@ export function sha256(buffer) {
   return createHash('sha256').update(buffer).digest('hex');
 }
 
+export async function loadCustomAssetCatalog(runtimeDir) {
+  if (!runtimeDir) return { schema: 'custom-asset-catalog/1', assets: {} };
+  const bytes = await readFile(join(runtimeDir, 'custom-assets', 'catalog.json')).catch(error => {
+    if (error.code === 'ENOENT') return null;
+    throw error;
+  });
+  if (!bytes) return { schema: 'custom-asset-catalog/1', assets: {} };
+  const parsed = JSON.parse(bytes.toString('utf8'));
+  return {
+    schema: parsed?.schema ?? 'custom-asset-catalog/1',
+    updated_at: parsed?.updated_at ?? null,
+    assets: parsed?.assets && typeof parsed.assets === 'object' ? parsed.assets : {},
+  };
+}
+
 export async function loadAssetIndex(runtimeDir) {
   const bytes = await readFile(join(runtimeDir, 'asset-index.json')).catch(error => {
     if (error.code === 'ENOENT') return Buffer.from('{}');
     throw error;
   });
-  return JSON.parse(bytes.toString('utf8'));
+  const base = JSON.parse(bytes.toString('utf8'));
+  const custom = await loadCustomAssetCatalog(runtimeDir);
+  const customEntries = Object.entries(custom.assets ?? {});
+  if (!customEntries.length) return base;
+  return {
+    ...base,
+    assets: {
+      ...(custom.assets ?? {}),
+      ...(base.assets && typeof base.assets === 'object' ? base.assets : {}),
+    },
+  };
 }
 
 function indexEntryRef(item) {
@@ -450,5 +477,587 @@ export async function assetDetail({ runtimeDir, id, overrides = null }) {
       descriptorStatus: item.descriptor_status ?? null,
       exclusionReasons: item.exclusion_reasons ?? [],
     },
+  };
+}
+
+const CUSTOM_KINDS = ['character', 'scene', 'prop'];
+const ASSET_ID_RE = /^(character|scene|prop)\/[a-z0-9][a-z0-9_-]{0,63}$/;
+const VALID_FACING = new Set(['left', 'right']);
+
+function isFiniteNumber(value) {
+  return typeof value === 'number' && Number.isFinite(value);
+}
+
+/**
+ * 校验 asset-descriptor/1 描述符结构与引擎硬约束。
+ * 返回 { ok, errors, warnings, normalized }。
+ */
+export function validateAssetDescriptor(descriptor) {
+  const errors = [];
+  const warnings = [];
+  let input = descriptor;
+  if (typeof input === 'string') {
+    try {
+      input = JSON.parse(input);
+    } catch {
+      return { ok: false, errors: ['描述符不是合法 JSON'], warnings: [], normalized: null };
+    }
+  }
+  if (!input || typeof input !== 'object' || Array.isArray(input)) {
+    return { ok: false, errors: ['描述符必须是 JSON 对象'], warnings: [], normalized: null };
+  }
+
+  if (input.schema !== 'asset-descriptor/1') {
+    errors.push(`schema 必须为 "asset-descriptor/1"，当前为 ${JSON.stringify(input.schema ?? null)}`);
+  }
+
+  const kind = typeof input.kind === 'string' ? input.kind.trim() : '';
+  if (!CUSTOM_KINDS.includes(kind)) {
+    errors.push(`kind 必须为 character、scene 或 prop，当前为 ${JSON.stringify(input.kind ?? null)}`);
+  }
+
+  const assetId = typeof input.asset_id === 'string' ? input.asset_id.trim() : '';
+  if (!ASSET_ID_RE.test(assetId)) {
+    errors.push('asset_id 必须形如 character/<slug>、scene/<slug> 或 prop/<slug>（仅小写字母、数字、_、-）');
+  } else if (CUSTOM_KINDS.includes(kind) && assetId.split('/')[0] !== kind) {
+    errors.push(`asset_id 前缀（${assetId.split('/')[0]}）必须与 kind（${kind}）一致`);
+  }
+
+  const version = input.version;
+  if (!Number.isInteger(version) || version < 1) {
+    errors.push('version 必须为正整数（>= 1）');
+  }
+
+  const displayName = typeof input.display_name === 'string' ? input.display_name.trim() : '';
+  if (!displayName) {
+    errors.push('display_name 不能为空');
+  }
+
+  const canvas = input.canvas;
+  if (!canvas || typeof canvas !== 'object' || Array.isArray(canvas)) {
+    errors.push('缺少 canvas 对象（需包含 width、height）');
+  } else {
+    if (!isFiniteNumber(canvas.width) || canvas.width <= 0) errors.push('canvas.width 必须为正数');
+    if (!isFiniteNumber(canvas.height) || canvas.height <= 0) errors.push('canvas.height 必须为正数');
+    if (canvas.pixels_per_unit !== undefined && canvas.pixels_per_unit !== 1) {
+      warnings.push('canvas.pixels_per_unit 建议保持冻结值 1');
+    }
+    if (kind === 'scene' && (canvas.width !== 320 || canvas.height !== 180)) {
+      warnings.push('Godot 逻辑场景画布默认锁定 320×180');
+    }
+  }
+
+  const origin = input.origin;
+  if (!origin || typeof origin !== 'object' || Array.isArray(origin)) {
+    errors.push('缺少 origin 对象（需包含 anchor 与 local）');
+  } else {
+    if (typeof origin.anchor !== 'string' || !origin.anchor.trim()) {
+      errors.push('origin.anchor 不能为空');
+    }
+    if (!Array.isArray(origin.local) || origin.local.length !== 2 || !origin.local.every(isFiniteNumber)) {
+      errors.push('origin.local 必须为长度为 2 的数值数组 [x, y]');
+    }
+  }
+
+  const bounds = input.bounds;
+  if (!bounds || typeof bounds !== 'object' || Array.isArray(bounds)) {
+    errors.push('缺少 bounds 对象（需包含 left、top、right、bottom）');
+  } else {
+    const keys = ['left', 'top', 'right', 'bottom'];
+    const allNumbers = keys.every(k => isFiniteNumber(bounds[k]));
+    if (!allNumbers) {
+      errors.push('bounds.left / top / right / bottom 必须均为有限数值');
+    } else {
+      if (!(bounds.left < bounds.right)) errors.push('bounds.left 必须小于 bounds.right');
+      if (!(bounds.top < bounds.bottom)) errors.push('bounds.top 必须小于 bounds.bottom');
+    }
+  }
+
+  const facing = input.facing;
+  if (!facing || typeof facing !== 'object' || Array.isArray(facing)) {
+    errors.push('缺少 facing 对象（需包含 default 与 supported）');
+  } else {
+    if (!VALID_FACING.has(facing.default)) {
+      errors.push('facing.default 必须为 "left" 或 "right"');
+    }
+    if (!Array.isArray(facing.supported) || !facing.supported.length || !facing.supported.every(v => VALID_FACING.has(v))) {
+      errors.push('facing.supported 必须为非空数组，元素仅限 "left" 或 "right"');
+    }
+  }
+
+  if (kind === 'character') {
+    if (!Array.isArray(input.actions) || !input.actions.length) {
+      errors.push('character 资产必须包含非空 actions[] 动作定义');
+    } else {
+      input.actions.forEach((act, idx) => {
+        if (!act || typeof act !== 'object') {
+          errors.push(`actions[${idx}] 必须是对象`);
+          return;
+        }
+        if (typeof act.id !== 'string' || !act.id.trim()) {
+          errors.push(`actions[${idx}].id 不能为空`);
+        }
+        if (act.frames !== undefined && (!Number.isInteger(act.frames) || act.frames < 1)) {
+          errors.push(`actions[${idx}].frames 必须为正整数`);
+        }
+        if (act.fps !== undefined && act.fps !== 30) {
+          warnings.push(`actions[${idx}].fps 建议为引擎冻结帧率 30`);
+        }
+      });
+    }
+  }
+
+  if (kind === 'scene') {
+    const sc = input.scene;
+    if (!sc || typeof sc !== 'object' || Array.isArray(sc)) {
+      errors.push('scene 资产必须包含 scene 对象（ground_y、walk_bounds）');
+    } else {
+      if (!isFiniteNumber(sc.ground_y)) {
+        errors.push('scene.ground_y 必须为有限数值');
+      }
+      if (!sc.walk_bounds || typeof sc.walk_bounds !== 'object'
+        || !isFiniteNumber(sc.walk_bounds.left) || !isFiniteNumber(sc.walk_bounds.right)
+        || !(sc.walk_bounds.left < sc.walk_bounds.right)) {
+        errors.push('scene.walk_bounds 必须包含 left < right 的有限数值');
+      }
+    }
+  }
+
+  const normalized = errors.length === 0 ? {
+    ...input,
+    schema: 'asset-descriptor/1',
+    asset_id: assetId,
+    version,
+    kind,
+    display_name: displayName.slice(0, 150),
+    status: typeof input.status === 'string' && input.status.trim() ? input.status.trim() : 'pending_review',
+    tags: Array.isArray(input.tags) ? input.tags.map(t => String(t).trim()).filter(Boolean).slice(0, 40) : [],
+    canvas: {
+      pixels_per_unit: 1,
+      scale: 1,
+      ...canvas,
+      width: Number(canvas.width),
+      height: Number(canvas.height),
+    },
+    origin: {
+      anchor: origin.anchor.trim(),
+      local: [Number(origin.local[0]), Number(origin.local[1])],
+    },
+    bounds: {
+      left: Number(bounds.left),
+      top: Number(bounds.top),
+      right: Number(bounds.right),
+      bottom: Number(bounds.bottom),
+    },
+    facing: {
+      mirror: facing.mirror !== undefined ? Boolean(facing.mirror) : true,
+      ...facing,
+      default: facing.default,
+      supported: [...new Set(facing.supported)],
+    },
+    ...(kind === 'character' ? {
+      actions: input.actions.map(act => ({
+        fps: 30,
+        loop: true,
+        ...act,
+        id: act.id.trim(),
+        display_name: (typeof act.display_name === 'string' && act.display_name.trim()) ? act.display_name.trim() : act.id.trim(),
+        frames: Number.isInteger(act.frames) ? act.frames : 16,
+      })),
+    } : {}),
+    ...(kind === 'scene' ? {
+      scene: {
+        obstacles: [],
+        ...input.scene,
+        ground_y: Number(input.scene.ground_y),
+        walk_bounds: {
+          left: Number(input.scene.walk_bounds.left),
+          right: Number(input.scene.walk_bounds.right),
+        },
+      },
+    } : {}),
+  } : null;
+
+  return { ok: errors.length === 0, errors, warnings, normalized };
+}
+
+function descriptorError(status, code, message, extra = {}) {
+  return Object.assign(new Error(message), { status, code, ...extra });
+}
+
+const customCatalogLocks = new Map();
+
+async function withCustomCatalogLock(runtimeDir, task) {
+  const lockKey = resolve(runtimeDir);
+  const previous = customCatalogLocks.get(lockKey) ?? Promise.resolve();
+  const current = previous.catch(() => {}).then(() => task());
+  customCatalogLocks.set(lockKey, current);
+  try {
+    return await current;
+  } finally {
+    if (customCatalogLocks.get(lockKey) === current) {
+      customCatalogLocks.delete(lockKey);
+    }
+  }
+}
+
+/**
+ * 将校验后的自定义 asset-descriptor/1 与可选精灵图注册到 runtimeDir/custom-assets/。
+ * 不改动内置 asset-index.json，只在 custom-assets/catalog.json 维护自定义条目。
+ */
+export async function registerCustomAsset({
+  runtimeDir,
+  descriptor,
+  spriteBase64 = null,
+  spriteFilename = 'sprite.png',
+  approved = false,
+  allowNoSprite = false,
+} = {}) {
+  if (!runtimeDir) throw descriptorError(500, 'RUNTIME_DIR_REQUIRED', '缺少 runtimeDir');
+  const validation = validateAssetDescriptor(descriptor);
+  if (!validation.ok) {
+    throw descriptorError(
+      400,
+      'INVALID_ASSET_DESCRIPTOR',
+      `自定义资产描述符校验失败：${validation.errors.join('；')}`,
+      { errors: validation.errors, warnings: validation.warnings },
+    );
+  }
+  const normalized = validation.normalized;
+  let spriteBuffer = null;
+  let spriteExt = '.png';
+  if (typeof spriteBase64 === 'string' && spriteBase64.trim()) {
+    const cleaned = spriteBase64.trim().replace(/^data:image\/[a-z0-9.+-]+;base64,/i, '');
+    spriteBuffer = Buffer.from(cleaned, 'base64');
+    if (!spriteBuffer.length) {
+      throw descriptorError(400, 'INVALID_SPRITE', '精灵图内容为空');
+    }
+    if (spriteBuffer.length > 8 * 1024 * 1024) {
+      throw descriptorError(413, 'SPRITE_TOO_LARGE', '精灵图大小不能超过 8 MiB');
+    }
+    const ext = extname(String(spriteFilename || 'sprite.png')).toLowerCase();
+    if (ext && !['.png', '.webp'].includes(ext)) {
+      throw descriptorError(400, 'INVALID_SPRITE_FORMAT', '精灵图仅支持 PNG 或 WebP 格式');
+    }
+    spriteExt = ext || '.png';
+  }
+
+  const isApproved = approved === true;
+  if (isApproved && !spriteBuffer && allowNoSprite !== true) {
+    throw descriptorError(
+      400,
+      'SPRITE_REQUIRED',
+      '批准自定义资产进入生产需要上传 PNG/WebP 精灵图，或显式设置 allowNoSprite=true',
+    );
+  }
+
+  return withCustomCatalogLock(runtimeDir, async () => {
+    const nowIso = new Date().toISOString();
+    const ref = `${normalized.asset_id}@${normalized.version}`;
+    const safeSlug = ref.replace(/[@/]/g, '_');
+    const customDir = join(runtimeDir, 'custom-assets');
+    const descriptorsDir = join(customDir, 'descriptors');
+    const spritesDir = join(customDir, 'sprites');
+    await mkdir(descriptorsDir, { recursive: true });
+    await mkdir(spritesDir, { recursive: true });
+
+    let spritePath = null;
+    if (spriteBuffer) {
+      spritePath = join(spritesDir, `${safeSlug}${spriteExt}`);
+      await writeFile(spritePath, spriteBuffer);
+    }
+
+    const descriptorPayload = {
+      ...normalized,
+      status: isApproved ? 'approved' : 'pending_review',
+      provenance: normalized.provenance?.source
+        ? normalized.provenance
+        : { source: 'studio-custom-asset', created_at: nowIso },
+      ...(spritePath && normalized.kind === 'character' && Array.isArray(normalized.actions) && normalized.actions.length
+        ? {
+          actions: normalized.actions.map((act, idx) => (idx === 0 && !act.clip
+            ? { ...act, clip: { sheet_png: spritePath, frame_count: act.frames ?? 16 } }
+            : act)),
+        }
+        : {}),
+    };
+
+    const descriptorBytes = Buffer.from(JSON.stringify(descriptorPayload, null, 2) + '\n', 'utf8');
+    const descriptorPath = join(descriptorsDir, `${safeSlug}.json`);
+    await writeFile(descriptorPath, descriptorBytes);
+
+    const descriptorSha = sha256(descriptorBytes);
+    const contentHash = spriteBuffer ? sha256(spriteBuffer) : descriptorSha;
+    if (spriteBuffer && spriteExt === '.png') {
+      const thumbDir = join(runtimeDir, 'thumbnails');
+      await mkdir(thumbDir, { recursive: true });
+      await writeFile(join(thumbDir, `${contentHash}.png`), spriteBuffer);
+    }
+
+    const existingCatalog = await loadCustomAssetCatalog(runtimeDir);
+    const entry = {
+      ref,
+      asset_id: normalized.asset_id,
+      version: normalized.version,
+      kind: normalized.kind,
+      display_name: normalized.display_name,
+      content_hash: contentHash,
+      frames: normalized.kind === 'character' ? (descriptorPayload.actions?.[0]?.frames ?? null) : null,
+      durations_ms: null,
+      sheet_png: spritePath,
+      descriptor_path: descriptorPath,
+      descriptor_status: isApproved ? 'approved' : 'pending_review',
+      descriptor_sha256: descriptorSha,
+      descriptor_missing: false,
+      quarantined: false,
+      production_eligible: isApproved,
+      production_block_reason: isApproved ? null : 'pending_review',
+      exclusion_reasons: isApproved ? [] : ['自定义资产尚未批准进生产（pending_review）'],
+      interaction: null,
+      custom_asset: true,
+      registered_at: existingCatalog.assets?.[ref]?.registered_at ?? nowIso,
+      updated_at: nowIso,
+    };
+
+    const nextCatalog = {
+      schema: 'custom-asset-catalog/1',
+      updated_at: nowIso,
+      assets: {
+        ...(existingCatalog.assets ?? {}),
+        [ref]: entry,
+      },
+    };
+    const catalogPath = join(customDir, 'catalog.json');
+    const tmpCatalogPath = join(customDir, `.catalog.${process.pid}.${randomUUID()}.tmp`);
+    await writeFile(tmpCatalogPath, JSON.stringify(nextCatalog, null, 2) + '\n', 'utf8');
+    try {
+      await rename(tmpCatalogPath, catalogPath);
+    } catch (error) {
+      await unlink(tmpCatalogPath).catch(() => {});
+      throw error;
+    }
+
+    const view = await assetView(entry);
+    return {
+      ref,
+      entry,
+      descriptor: descriptorPayload,
+      validation,
+      view,
+      catalogPath,
+      descriptorPath,
+      spritePath,
+    };
+  });
+}
+
+function slugifyName(name, kind) {
+  const ascii = String(name ?? '')
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]+/g, '_')
+    .replace(/^_+|_+$/g, '')
+    .slice(0, 40);
+  if (ascii && /^[a-z0-9]/.test(ascii)) return ascii;
+  const shortHash = createHash('sha256').update(`${kind}:${name}`).digest('hex').slice(0, 8);
+  return `custom_${shortHash}`;
+}
+
+export function buildDeterministicDescriptorTemplate({ name, kind = 'character', slug = null, prompt = '' } = {}) {
+  const cleanKind = CUSTOM_KINDS.includes(kind) ? kind : 'character';
+  const cleanName = String(name ?? '').trim() || `自定义${KIND_LABELS[cleanKind] ?? cleanKind}`;
+  const cleanSlug = slug && /^[a-z0-9][a-z0-9_-]{0,63}$/.test(slug) ? slug : slugifyName(cleanName, cleanKind);
+  const nowIso = new Date().toISOString();
+  const base = {
+    schema: 'asset-descriptor/1',
+    asset_id: `${cleanKind}/${cleanSlug}`,
+    version: 1,
+    kind: cleanKind,
+    status: 'pending_review',
+    display_name: cleanName.slice(0, 150),
+    tags: ['custom', cleanKind, ...(prompt ? ['draft'] : [])],
+    provenance: {
+      source: 'studio-deterministic-template',
+      created_at: nowIso,
+      ...(prompt ? { notes: String(prompt).slice(0, 400) } : {}),
+    },
+  };
+  if (cleanKind === 'scene') {
+    return {
+      ...base,
+      canvas: { width: 320, height: 180, pixels_per_unit: 1, scale: 1 },
+      origin: { anchor: 'top_left', local: [0, 0] },
+      bounds: { left: 0, top: 0, right: 320, bottom: 180 },
+      facing: { default: 'right', supported: ['right'], mirror: false },
+      scene: {
+        ground_y: 139,
+        walk_bounds: { left: 16, right: 304 },
+        obstacles: [],
+      },
+    };
+  }
+  if (cleanKind === 'prop') {
+    return {
+      ...base,
+      canvas: { width: 24, height: 24, pixels_per_unit: 1, scale: 1 },
+      origin: { anchor: 'base_center', local: [12, 23] },
+      bounds: { left: -10, top: -20, right: 10, bottom: 0 },
+      facing: { default: 'right', supported: ['left', 'right'], mirror: true },
+      prop: {
+        states: [{ id: 'idle' }, { id: 'active' }],
+        interaction_points: [{ id: 'use', kind: 'press', world_offset: [0, -12], facing: 'left', state: 'active' }],
+      },
+    };
+  }
+  return {
+    ...base,
+    canvas: { width: 32, height: 32, pixels_per_unit: 1, scale: 1 },
+    origin: { anchor: 'foot_anchor', local: [16, 31] },
+    bounds: { left: -8, top: -30, right: 8, bottom: 0 },
+    facing: { default: 'right', supported: ['left', 'right'], mirror: true },
+    contact_points: { 'hand:press': [10, -15] },
+    actions: [
+      { id: 'idle', display_name: '待机', frames: 16, fps: 30, loop: true },
+      { id: 'walk', display_name: '行走', frames: 24, fps: 30, loop: true },
+    ],
+  };
+}
+
+function parseJsonObjectFromText(text) {
+  const raw = String(text ?? '').trim();
+  const fenced = /```(?:json)?\s*([\s\S]*?)```/i.exec(raw);
+  const candidate = fenced ? fenced[1].trim() : raw;
+  const match = /\{[\s\S]*\}/.exec(candidate);
+  if (!match) return null;
+  try {
+    const parsed = JSON.parse(match[0]);
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * 生成自定义 asset-descriptor/1 草稿：
+ * 若绑定了可用的 `asset_generator` 模型，则调用模型补全描述；否则生成确定性模板。
+ */
+export async function generateCustomDescriptorDraft({
+  name,
+  kind = 'character',
+  slug = null,
+  prompt = '',
+  db = null,
+  sealer = null,
+  chatFn = null,
+  requireModel = false,
+  modelOverride = null,
+} = {}) {
+  const cleanName = String(name ?? '').trim();
+  if (!cleanName) throw descriptorError(400, 'NAME_REQUIRED', '请填写自定义资产名称');
+  const cleanKind = String(kind ?? 'character').trim();
+  if (!CUSTOM_KINDS.includes(cleanKind)) {
+    throw descriptorError(400, 'INVALID_KIND', '资产类型必须为 character、scene 或 prop');
+  }
+
+  const template = buildDeterministicDescriptorTemplate({ name: cleanName, kind: cleanKind, slug, prompt });
+  const templateValidation = validateAssetDescriptor(template);
+
+  let boundConfig = null;
+  let modelStatus = null;
+  if (db && sealer) {
+    try {
+      boundConfig = resolveAgentConfig(db, sealer, 'asset_generator', modelOverride, { requireReady: true });
+    } catch (error) {
+      if (requireModel) throw error;
+      modelStatus = {
+        ready: false,
+        code: error.code ?? 'MODEL_NOT_CONFIGURED',
+        message: error.message ?? String(error),
+      };
+    }
+  } else if (requireModel) {
+    throw descriptorError(409, 'MODEL_BINDING_MISSING', '未配置数据库连接，无法调用 asset_generator 模型');
+  }
+
+  if (!boundConfig) {
+    return {
+      descriptor: templateValidation.normalized ?? template,
+      validation: templateValidation,
+      source: 'deterministic_template',
+      modelEvaluated: false,
+      modelInfo: null,
+      modelStatus,
+    };
+  }
+
+  const caller = typeof chatFn === 'function' ? chatFn : chat;
+  const messages = [
+    {
+      role: 'system',
+      content: '你是 Godot 2D 像素动画资产描述符助手。请严格输出一个合法 JSON 对象，符合 asset-descriptor/1 规范，不要输出多余解释。',
+    },
+    {
+      role: 'user',
+      content: JSON.stringify({
+        task: '基于名称和说明补全或优化以下 asset-descriptor/1 模板（保持 schema、kind、asset_id、canvas/origin/bounds/facing 合法）',
+        name: cleanName,
+        kind: cleanKind,
+        prompt: String(prompt ?? '').slice(0, 1000),
+        template,
+      }),
+    },
+  ];
+
+  try {
+    const res = await caller(boundConfig, messages);
+    const parsed = parseJsonObjectFromText(res?.text ?? '');
+    if (parsed) {
+      const merged = {
+        ...template,
+        ...parsed,
+        schema: 'asset-descriptor/1',
+        kind: cleanKind,
+        asset_id: parsed.asset_id && ASSET_ID_RE.test(String(parsed.asset_id)) && String(parsed.asset_id).startsWith(`${cleanKind}/`)
+          ? String(parsed.asset_id)
+          : template.asset_id,
+        version: Number.isInteger(parsed.version) && parsed.version >= 1 ? parsed.version : 1,
+        display_name: typeof parsed.display_name === 'string' && parsed.display_name.trim() ? parsed.display_name.trim() : template.display_name,
+      };
+      const modelValidation = validateAssetDescriptor(merged);
+      if (modelValidation.ok) {
+        return {
+          descriptor: modelValidation.normalized,
+          validation: modelValidation,
+          source: 'asset_generator_model',
+          modelEvaluated: true,
+          modelInfo: {
+            agentRole: 'asset_generator',
+            modelId: boundConfig.modelId ?? null,
+            modelName: boundConfig.providerModelName ?? boundConfig.model ?? null,
+            providerName: boundConfig.providerName ?? null,
+          },
+          modelStatus: { ready: true },
+        };
+      }
+    }
+    if (requireModel) {
+      throw descriptorError(502, 'ASSET_DRAFT_INVALID_OUTPUT', 'asset_generator 模型未能输出合法的 asset-descriptor/1 JSON');
+    }
+  } catch (error) {
+    if (requireModel) throw error;
+    modelStatus = {
+      ready: true,
+      fallback: true,
+      code: error.code ?? 'ASSET_GENERATOR_FAILED',
+      message: error.message ?? String(error),
+    };
+  }
+
+  return {
+    descriptor: templateValidation.normalized ?? template,
+    validation: templateValidation,
+    source: 'deterministic_template',
+    modelEvaluated: false,
+    modelInfo: null,
+    modelStatus,
   };
 }

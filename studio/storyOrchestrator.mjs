@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { fail, getRecord } from './db.mjs';
+import { fail, getRecord, readRev, saveVersioned, transaction } from './db.mjs';
+import { retrieveKnowledgeForTask } from './knowledge.mjs';
 import { validateDirectorPlan } from './planSupport.mjs';
 
 const STRUCTURAL_PREFIX_RE = /^(?:镜头[一二三四五六七八九十百\d]*|场景[一二三四五六七八九十百\d]*|画面|动作|分镜[一二三四五六七八九十百\d]*|机位|转场|音效|配乐|时间|地点|备注|提示|说明|shot\s*\d*|scene\s*\d*|note)\s*[:：]/i;
@@ -297,6 +298,18 @@ export async function orchestrateStoryPlan(payload, deps) {
     matchedAssets,
     durationTargetSeconds: payload?.durationTargetSeconds,
   });
+  const retrievedKnowledge = payload?.useKnowledge !== false
+    ? retrieveKnowledgeForTask(db, {
+      genre: payload?.knowledgeGenre ?? '',
+      stage: 'director',
+      script: directorInput.script,
+      query: `${directorInput.title ?? ''} ${directorInput.brief ?? ''}`,
+    })
+    : null;
+  const appliedRuleIds = retrievedKnowledge?.rules?.map(r => r.id) ?? [];
+  if (retrievedKnowledge?.promptInjection && (appliedRuleIds.length > 0 || (retrievedKnowledge.cases?.length ?? 0) > 0)) {
+    directorInput.knowledgeHints = retrievedKnowledge.promptInjection;
+  }
   const dialogue = extractDialogueFromScript(script);
 
   const requestedMode = payload?.planningMode;
@@ -398,6 +411,14 @@ export async function orchestrateStoryPlan(payload, deps) {
   }
 
   let finalPlan = createdPlan.body;
+  if (appliedRuleIds.length > 0) {
+    const nextPlan = { ...finalPlan, appliedRuleIds, updatedAt: new Date().toISOString() };
+    const savedRev = transaction(db, () => {
+      const currentRev = readRev(db, 'plan_versions', finalPlan.id);
+      return saveVersioned(db, 'plan_versions', finalPlan.id, nextPlan, currentRev);
+    });
+    finalPlan = { ...nextPlan, rev: savedRev };
+  }
   if (payload?.autoApprove === true && !blocked) {
     const approved = await projectApi('PUT', `/api/plans/${finalPlan.id}`, { status: 'approved' }, { db });
     finalPlan = approved.body;
@@ -416,6 +437,14 @@ export async function orchestrateStoryPlan(payload, deps) {
       characters: matchedAssets.characters,
       props: matchedAssets.props,
     },
+    knowledge: retrievedKnowledge
+      ? {
+        appliedRuleIds,
+        caseIds: retrievedKnowledge.cases.map(c => c.id),
+        totalChars: retrievedKnowledge.totalChars,
+        truncated: retrievedKnowledge.truncated,
+      }
+      : null,
     planningModeUsed: isAi ? 'ai' : 'deterministic',
   };
 }

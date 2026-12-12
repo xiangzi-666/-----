@@ -8,9 +8,58 @@ import {
   updateProject,
   deleteProject,
   createStoryPlan,
+  type JobRecord,
   type ProjectSummary,
+  type StateProject,
   type StoryPlanRequest,
 } from '../api/client';
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function resolveProjectId(entry: { id?: unknown; projectId?: unknown } | null | undefined): string {
+  const candidates = [entry?.id, entry?.projectId];
+  for (const raw of candidates) {
+    if (typeof raw === 'string') {
+      const trimmed = raw.trim();
+      if (trimmed && UUID_RE.test(trimmed)) return trimmed;
+    }
+  }
+  for (const raw of candidates) {
+    if (typeof raw === 'string') {
+      const trimmed = raw.trim();
+      if (trimmed) return trimmed;
+    }
+  }
+  return '';
+}
+
+function mergeProjectRecords(
+  id: string,
+  base?: ProjectSummary,
+  state?: StateProject,
+): ProjectSummary {
+  return {
+    ...base,
+    ...state,
+    id,
+    projectId: (typeof state?.projectId === 'string' && state.projectId.trim()) || base?.projectId || id,
+    name: state?.name ?? base?.name ?? '',
+    brief: base?.brief ?? (typeof state?.brief === 'string' ? state.brief : undefined),
+    archived: state?.archived ?? base?.archived ?? false,
+    status: state?.status ?? base?.status,
+    businessStatus: state?.businessStatus ?? base?.businessStatus,
+    reviewStatus: state?.reviewStatus ?? base?.reviewStatus,
+    activeVersionId: state?.activeVersionId ?? base?.activeVersionId ?? null,
+    scriptCount: base?.scriptCount ?? state?.scriptCount,
+    planCount: base?.planCount ?? state?.versionCount,
+    versionCount: state?.versionCount ?? base?.versionCount ?? base?.planCount,
+    jobCount: state?.jobCount ?? base?.jobCount ?? base?.jobs?.length,
+    releasableCount: state?.releasableCount ?? base?.releasableCount,
+    jobs: base?.jobs ?? (Array.isArray(state?.jobs) ? (state.jobs as JobRecord[]) : undefined),
+    createdAt: base?.createdAt ?? (typeof state?.createdAt === 'string' ? state.createdAt : undefined),
+    updatedAt: base?.updatedAt ?? (typeof state?.updatedAt === 'string' ? state.updatedAt : undefined),
+  };
+}
 
 export const useProjectsStore = defineStore('projects', () => {
   const projects = ref<ProjectSummary[]>([]);
@@ -22,25 +71,73 @@ export const useProjectsStore = defineStore('projects', () => {
     if (!silent) loading.value = true;
     error.value = null;
     try {
-      let loadedFromState = false;
-      try {
-        const stateRes = await fetchProjectsState();
-        projects.value = stateRes?.projects ?? [];
-        usingState.value = true;
-        loadedFromState = true;
-      } catch (err: unknown) {
-        if (err instanceof ApiError && (err.code === 'BACKEND_UNAVAILABLE' || err.code === 'NETWORK')) {
+      const [baseResult, stateResult] = await Promise.allSettled([
+        fetchProjects(),
+        fetchProjectsState(),
+      ]);
+
+      const baseOk = baseResult.status === 'fulfilled';
+      const stateOk = stateResult.status === 'fulfilled';
+
+      if (!baseOk && !stateOk) {
+        const stateErr = stateResult.reason;
+        const baseErr = baseResult.reason;
+        if (
+          stateErr instanceof ApiError &&
+          (stateErr.code === 'BACKEND_UNAVAILABLE' || stateErr.code === 'NETWORK')
+        ) {
+          throw stateErr;
+        }
+        throw baseErr ?? stateErr;
+      }
+
+      if (!baseOk && stateResult.status === 'rejected') {
+        throw stateResult.reason;
+      }
+
+      const rawBase = baseOk && Array.isArray(baseResult.value) ? baseResult.value : [];
+      const rawState =
+        stateOk && Array.isArray(stateResult.value?.projects) ? stateResult.value.projects : [];
+
+      if (stateResult.status === 'rejected') {
+        const err = stateResult.reason;
+        if (
+          err instanceof ApiError &&
+          (err.code === 'BACKEND_UNAVAILABLE' || err.code === 'NETWORK') &&
+          !baseOk
+        ) {
           throw err;
         }
-        if (err instanceof ApiError && (err.status === 503 || err.code === 'STATE_DISABLED')) {
-          usingState.value = false;
+        usingState.value = false;
+      } else if (rawState.length === 0 && rawBase.length > 0) {
+        usingState.value = false;
+      } else {
+        usingState.value = stateOk;
+      }
+
+      const baseMap = new Map<string, ProjectSummary>();
+      const orderedIds: string[] = [];
+      for (const entry of rawBase) {
+        const id = resolveProjectId(entry);
+        if (!id) continue;
+        if (!baseMap.has(id)) orderedIds.push(id);
+        baseMap.set(id, { ...entry, id });
+      }
+
+      const stateMap = new Map<string, StateProject>();
+      for (const entry of rawState) {
+        const id = resolveProjectId(entry);
+        if (!id) continue;
+        const normalizedState: StateProject = { ...entry, id, projectId: entry.projectId || id };
+        stateMap.set(id, normalizedState);
+        if (!baseMap.has(id) && !orderedIds.includes(id)) {
+          orderedIds.push(id);
         }
       }
 
-      if (!loadedFromState) {
-        const fallback = await fetchProjects();
-        projects.value = Array.isArray(fallback) ? fallback : [];
-      }
+      projects.value = orderedIds
+        .map((id) => mergeProjectRecords(id, baseMap.get(id), stateMap.get(id)))
+        .filter((p) => Boolean(p.id));
     } catch (err: unknown) {
       error.value = err instanceof Error ? err.message : String(err);
     } finally {

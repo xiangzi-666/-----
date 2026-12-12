@@ -16,8 +16,8 @@
 - [x] **P0-5 迁移代码中仍在引用的旧证据/文档夹具**：已完成，将 `dsl.json` 与 `last-letter.director-input.json` 迁入 `studio/samples/`，同步更新 `studio/pipeline.mjs`、`studio/samples/platform-confirmation.mjs` 与 `studio/sprint3.plan.integration.test.mjs`。
 - [x] **P0-6 归档根目录过程文档与旧验收目录**：已完成，将 `00_总控`、`01_基线`、`03_证据`、`04_数据位置`、`05_导演工作台V1`、`07_独立验收_2026-12-08`、`prototypes`、`修复验证记录_阶段2.md`、`evidence/` 以及 `docs/` 下的历史 `sprint-*` / `memory-governance` 报告统一移入 `_archive/legacy-docs/`；`docs/` 仅保留当前有效的 `architecture-recovery/`、`design/`、`runbook/`。
 - [x] **P0-7 深度清理 `.studio-runtime/` 临时产物与孤儿渲染帧**：已完成，共清除 41 项临时目录/截图/旧备份/源码包/旧验证日志，清空 `video/temp`（195 MB）与 `video/analysis`（122 MB），删除 `backups/`（55 MB）及 29 个未关联数据库任务的孤儿 `renders/` 目录；完整保留 `models/`（17.1 GB）、`studio.sqlite*`、`cosyvoice/`、`uploads/`、`jobs/`、有效 `video/`、`exports/`、`asset-index.json`、`*.key`、`*.pid*` 等核心运行数据。
-- [ ] **暂保留目录说明（待 Phase 3 统一收敛路径）**：
-  - `06_n8n调度/`：被 `studio/server.mjs`、`studio/state.mjs`、`studio/reviewDesk/ops.mjs`、`stack.ps1` 直接引用（含 `ops.sqlite` 与 `ops.token`）。
+- [ ] **暂保留目录说明（Phase 3 受安全边界约束暂不迁移）**：
+  - `06_n8n调度/`：被 `studio/opsBridge.mjs`、`studio/routes/*.mjs`、`studio/state.mjs`、`studio/reviewDesk/ops.mjs`、`compose.yaml`、`stack.ps1` 直接引用（含 `ops.sqlite` 与 `ops.token`）。
   - `02_模块交付/`：被 `06_n8n调度/orchestrator/config.mjs` 与 `workflows.mjs` 直接引用。
   - `拆解素材/`：含用户研究素材包 `video_1_pixel_animation_research_pack.zip` 与拆解笔记。
 
@@ -85,13 +85,12 @@
 > 目标：拉高作品表现上限，落地愿景第三条工作流，消除本地碎片化与硬编码。
 
 - [ ] **P3-1 提升 Godot 舞台演绎能力与资产供给（Vision §3 / §7）**：
-  - 逐步补齐当前 `engine-capabilities.json` 中 `unsupported` 的关键能力：面部表情、粒子/特效、手持道具跟随人物移动、角色间接触交互、非硬切转场（淡入淡出/叠化）、原地转身、以及无头（headless）后台渲染。
-  - 突破现有 12 个可用生产资产限制，接通 `asset_generator` 与前端资产审核注册流程。
-- [ ] **P3-2 落地「参考视频拆解 → 知识沉淀 → 进化」第三条工作流（Vision §5.3 / §9）**：
-  - 在工作台增加参考视频多模态拆解入口、结构化案例库、经验证的导演/美术规则库。
-  - 实现按题材/阶段按需检索注入知识（避免全量塞入上下文），接通 `optimizer` 并支持控制变量的前后对照验证与回滚。
-- [ ] **P3-3 工作台集成抖音选题、定时与运营反馈（Vision §10）**：
-  - 接入 `W0` 选题线索池、定时任务授权/启停控制、`W7` 人工/受控发布回填、`W8` 播放/完播反馈记录（缺失指标保留真实缺失）。
+  - [ ] 引擎底层能力扩展（面部表情、粒子/特效、手持道具跟手、角色接触、非硬切转场、原地转身、headless 渲染）：**外部受阻** — 需改动仓库外 `E:/AnimationLab`（Godot GDScript / `dsl-compiler`）并做双跑逐帧像素验收；工作台已接入 `GET /api/engine/capabilities` 诚实展示 `unsupported`/`limited` 边界。
+  - [x] 本地资产供给与 `asset_generator` 审核注册：`studio/resourceMeta.mjs` 新增 `asset-descriptor/1` 校验、`.studio-runtime/custom-assets/catalog.json` 并发安全登记与 `loadAssetIndex` 合并、`asset_generator` 草案生成接入，以及 `AssetsView.vue` 自建描述符弹窗与能力边界面板（已通过单测与 HTTP 集成验证）。
+- [x] **P3-2 落地「参考视频拆解 → 知识沉淀 → 进化」第三条工作流（Vision §5.3 / §9）**：
+  - 已完成 `studio/knowledge.mjs` + SQLite 增量四表 + `/api/knowledge/*` + 按需检索注入 `storyOrchestrator.mjs`/`plans` + `optimizer` 接线 + A/B 对照与规则回滚 + `KnowledgeView.vue`（已通过验证；真实多模态视频拆解依赖已绑定的视觉模型）。
+- [x] **P3-3 工作台集成抖音选题、定时与运营反馈（Vision §10）**：
+  - 已完成 `studio/opsBridge.mjs` + SQLite 增量三表 + `/api/ops/w0|schedules|w7|w8` + `/api/douyin/status` + `OperationsView.vue`（已通过离线降级与 mock Ops `8788` 集成验证，缺失指标严格保留 `null`；平台硬限制：`douyin-open-cli 1.0.12` 无 `upload/publish/search` 命令返回 `501 UNSUPPORTED_CAPABILITY`，且本轮会话中 Ops `8788` / Douyin `8120` 离线）。
 - [ ] **P3-4 本地服务收敛与仓库目录最终规范化（Vision §11）**：
-  - 精简整合 10+ 零散服务进程与 4 套分散数据库/目录，消除 `compose.yaml` / `stack.ps1` / `studio/renderer.mjs` 对仓库外 `E:/AnimationLab` 的硬编码依赖。
-  - 拆分巨型单文件 `studio/server.mjs`（1757 行）与 `studio/models.mjs`（2000+ 行），将 `studio/` 根目录 20+ 测试与 `.ps1` 脚本收拢归位，完成 `06_n8n调度` 与 `02_模块交付` 向规范英文目录的迁移，并轮换历史上明文入库的 n8n JWT（`P0-1`）。
+  - [x] 模块化拆分与路径参数化：`studio/server.mjs` 拆分为 `studio/routes/*.mjs`（6 模块），`studio/models.mjs` 拆分为 `studio/models/*.mjs`（5 模块）并保持门面向后兼容；`studio/renderer.mjs` 完成 `ANIMATION_LAB` / `STUDIO_DSL_COMPILER` / `STUDIO_PYTHON` / `STUDIO_RENDER_HARNESS` / `STUDIO_ASSET_INDEX` 环境变量参数化。
+  - [ ] 进程/库合并、`06_n8n调度` & `02_模块交付` 目录迁移与历史 `n8n` JWT 轮换：**未执行（受安全边界约束）** — 上述目录被 `compose.yaml`、`stack.ps1`、`ops`（8788）与 `n8n`（5678）直接引用，且本轮 `n8n` 容器离线，不能擅自迁移或轮换密钥。

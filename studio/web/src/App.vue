@@ -79,6 +79,8 @@ const activeNav = computed(() => {
   if (route.name === 'workbench') return 'workbench';
   if (route.name === 'review') return 'review';
   if (route.name === 'assets') return 'assets';
+  if (route.name === 'knowledge') return 'knowledge';
+  if (route.name === 'operations') return 'operations';
   if (route.name === 'settings') return 'settings';
   return 'projects';
 });
@@ -91,7 +93,7 @@ const targetWorkbenchProjectId = computed(() => {
   return projectsStore.projects[0]?.id ?? null;
 });
 
-function goNav(key: 'projects' | 'workbench' | 'review' | 'assets' | 'settings') {
+function goNav(key: 'projects' | 'workbench' | 'review' | 'assets' | 'knowledge' | 'operations' | 'settings') {
   if (key === 'projects') {
     void router.push('/projects');
     return;
@@ -110,6 +112,14 @@ function goNav(key: 'projects' | 'workbench' | 'review' | 'assets' | 'settings')
   }
   if (key === 'assets') {
     void router.push('/assets');
+    return;
+  }
+  if (key === 'knowledge') {
+    void router.push('/knowledge');
+    return;
+  }
+  if (key === 'operations') {
+    void router.push('/operations');
     return;
   }
   void router.push('/settings');
@@ -247,6 +257,26 @@ onUnmounted(() => {
               >
                 <b>统一资产库</b>
                 <span>角色 · 场景 · 参考</span>
+              </button>
+
+              <button
+                type="button"
+                class="rail-item"
+                :class="{ active: activeNav === 'knowledge' }"
+                @click="goNav('knowledge')"
+              >
+                <b>知识进化</b>
+                <span>拆解 · 规则 · 对照</span>
+              </button>
+
+              <button
+                type="button"
+                class="rail-item"
+                :class="{ active: activeNav === 'operations' }"
+                @click="goNav('operations')"
+              >
+                <b>选题与运营</b>
+                <span>选题 · 定时 · 发布</span>
               </button>
 
               <div style="flex: 1" />
