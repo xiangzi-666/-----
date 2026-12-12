@@ -132,6 +132,37 @@ export const useAssetsStore = defineStore('assets', () => {
     return await saveMeta(id, { archived: false });
   }
 
+  async function batchRemove(targets: Array<{ id: string; soft: boolean }>) {
+    let hardDeleted = 0;
+    let softArchived = 0;
+    const failed: Array<{ id: string; error: string }> = [];
+    for (const target of targets) {
+      try {
+        const res = await remove(target.id, { soft: target.soft });
+        if (res.softDeleted || res.archived) softArchived += 1;
+        else hardDeleted += 1;
+      } catch (err: unknown) {
+        failed.push({ id: target.id, error: err instanceof Error ? err.message : String(err) });
+      }
+    }
+    return { hardDeleted, softArchived, failed };
+  }
+
+  async function batchRestore(ids: string[]) {
+    let restored = 0;
+    const failed: Array<{ id: string; error: string }> = [];
+    for (const id of ids) {
+      try {
+        await updateResource(id, { archived: false });
+        restored += 1;
+      } catch (err: unknown) {
+        failed.push({ id, error: err instanceof Error ? err.message : String(err) });
+      }
+    }
+    await load(true);
+    return { restored, failed };
+  }
+
   return {
     items,
     loading,
@@ -145,5 +176,7 @@ export const useAssetsStore = defineStore('assets', () => {
     markForReview,
     remove,
     restore,
+    batchRemove,
+    batchRestore,
   };
 });

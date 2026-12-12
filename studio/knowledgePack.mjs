@@ -1,9 +1,9 @@
-import { randomUUID } from 'node:crypto';
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { createHash, randomUUID } from 'node:crypto';
+import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { basename, extname, join } from 'node:path';
 import { inflateRawSync } from 'node:zlib';
 import { appendEvent, fail, getRecord, listRecords, putRecord, transaction } from './db.mjs';
-import { saveCase, saveRule, activateRule } from './knowledge.mjs';
+import { saveCase, saveRule, activateRule, deleteReference } from './knowledge.mjs';
 
 export const ARCHIVE_CATEGORIES = [
   { id: 'comedy_sketch', label: '喜剧/吐槽短剧' },
@@ -179,11 +179,18 @@ function normalizeCandidate(raw, index) {
   const reviewCriteria = Array.isArray(raw.review_criteria)
     ? raw.review_criteria.map(x => cleanText(x, 300)).filter(Boolean)
     : (Array.isArray(raw.reviewCriteria) ? raw.reviewCriteria.map(x => cleanText(x, 300)).filter(Boolean) : []);
-  const antiPatterns = Array.isArray(raw.failure_modes)
-    ? raw.failure_modes.map(x => cleanText(x, 300)).filter(Boolean)
-    : (Array.isArray(raw.pitfalls) ? raw.pitfalls.map(x => cleanText(x, 300)).filter(Boolean) : []);
+  const rawAnti = Array.isArray(raw.failure_modes)
+    ? raw.failure_modes
+    : (Array.isArray(raw.pitfalls) ? raw.pitfalls : []);
+  const rawContras = Array.isArray(raw.contraindications)
+    ? raw.contraindications
+    : (typeof raw.contraindications === 'string' && raw.contraindications.trim() ? [raw.contraindications] : []);
+  const antiPatterns = [...rawAnti, ...rawContras].map(x => cleanText(x, 300)).filter(Boolean);
+  const applicableRaw = raw.applicable_conditions ?? raw.applicability ?? raw.applicable_when ?? raw.applicableWhen ?? '';
   const applicableWhen = cleanText(
-    Array.isArray(raw.applicable_conditions) ? raw.applicable_conditions.join('；') : (raw.applicable_when ?? raw.applicableWhen ?? ''),
+    Array.isArray(applicableRaw)
+      ? applicableRaw.join('；')
+      : (typeof applicableRaw === 'object' && applicableRaw !== null ? JSON.stringify(applicableRaw) : applicableRaw),
     600,
   );
   const validationExperiment = cleanText(raw.validation_experiment ?? raw.validationExperiment ?? '', 600);
@@ -236,14 +243,17 @@ export async function importGeminiPack({ db, runtime, payload = {} }) {
   let extractedFiles = [];
   let sourceFilename = cleanText(payload.filename, 160);
   let analysisSource = 'gemini_pack_import';
+  let packSha256 = '';
 
   if (typeof payload.zipBase64 === 'string' && payload.zipBase64.trim()) {
     const cleaned = payload.zipBase64.trim().replace(/^data:[^;]+;base64,/i, '');
     const buf = Buffer.from(cleaned, 'base64');
     if (!buf.length) throw coded(400, 'EMPTY_ZIP', '上传的拆解包为空');
+    packSha256 = createHash('sha256').update(buf).digest('hex');
     extractedFiles = extractZipEntries(buf);
     if (!extractedFiles.length) throw coded(400, 'EMPTY_ZIP', 'ZIP 压缩包内没有可读取的拆解文件');
   } else if (Array.isArray(payload.files) && payload.files.length) {
+    const h = createHash('sha256');
     for (const item of payload.files.slice(0, 60)) {
       const fname = basename(String(item?.filename ?? 'note.md').replace(/\\/g, '/'));
       if (!fname || fname === '.' || fname === '..') continue;
@@ -251,13 +261,16 @@ export async function importGeminiPack({ db, runtime, payload = {} }) {
         ? item.content
         : (typeof item.base64 === 'string' ? Buffer.from(item.base64, 'base64').toString('utf8') : '');
       const bytes = Buffer.from(text, 'utf8');
+      h.update(fname).update('\0').update(bytes);
       extractedFiles.push({ filename: fname, originalPath: fname, bytes, text, sizeBytes: bytes.length });
     }
+    packSha256 = h.digest('hex');
     analysisSource = 'gemini_files_import';
   } else if (typeof payload.rawText === 'string' && payload.rawText.trim()) {
     const text = payload.rawText.trim();
     const fname = sourceFilename && /\.(md|json|txt)$/i.test(sourceFilename) ? sourceFilename : 'gemini_breakdown.md';
     const bytes = Buffer.from(text, 'utf8');
+    packSha256 = createHash('sha256').update(bytes).digest('hex');
     extractedFiles.push({ filename: fname, originalPath: fname, bytes, text, sizeBytes: bytes.length });
     analysisSource = 'gemini_text_import';
   } else {
@@ -291,17 +304,58 @@ export async function importGeminiPack({ db, runtime, payload = {} }) {
     .filter(Boolean);
 
   const manifestFileDesc = new Map();
-  if (Array.isArray(manifest?.files)) {
-    for (const entry of manifest.files) {
-      if (entry?.filename) manifestFileDesc.set(String(entry.filename).toLowerCase(), cleanText(entry.description, 200));
+  const manifestList = manifest?.files
+    ?? manifest?.output_files
+    ?? manifest?.deliverables
+    ?? manifest?.deliverable_files
+    ?? manifest?.deliverables_inventory
+    ?? manifest?.file_inventory;
+  if (Array.isArray(manifestList)) {
+    for (const entry of manifestList) {
+      if (typeof entry === 'string') continue;
+      const entryName = entry?.filename ?? entry?.file ?? entry?.name;
+      if (entryName) manifestFileDesc.set(String(entryName).toLowerCase(), cleanText(entry.description ?? entry.purpose ?? '', 200));
     }
   }
 
-  const measuredSpecs = manifest?.analysis_source?.measured_specs ?? null;
-  const videoAlias = cleanText(manifest?.analysis_source?.video_alias, 120);
-  const fpDims = fingerprint?.creative_fingerprint_14_dimensions ?? null;
-  const safeReuse = Array.isArray(fingerprint?.brand_consistency_vs_homogenization?.safe_for_long_term_brand_reuse)
-    ? fingerprint.brand_consistency_vs_homogenization.safe_for_long_term_brand_reuse.map(x => cleanText(x, 400)).filter(Boolean)
+  const measuredSpecs = manifest?.analysis_source?.measured_specs
+    ?? manifest?.measured_technical_specs
+    ?? manifest?.video_technical_facts
+    ?? null;
+  const videoAlias = cleanText(
+    manifest?.analysis_source?.video_alias
+      ?? manifest?.source_video?.alias
+      ?? manifest?.source_video?.title
+      ?? manifest?.video_identifier
+      ?? manifest?.task_name
+      ?? (typeof manifest?.source_video === 'string' ? manifest.source_video : ''),
+    120,
+  );
+  const rawFpDims = fingerprint?.creative_fingerprint_14_dimensions
+    ?? fingerprint?.creative_fingerprint
+    ?? null;
+  const fpDims = rawFpDims && typeof rawFpDims === 'object'
+    ? Object.fromEntries(
+        Object.entries(rawFpDims).map(([k, v]) => [
+          k,
+          typeof v === 'string' ? v : (Array.isArray(v) ? v.join('；') : JSON.stringify(v)),
+        ]),
+      )
+    : null;
+  const homogBlock = fingerprint?.brand_consistency_vs_homogenization
+    ?? fingerprint?.brand_consistency_vs_homogenization_boundary
+    ?? fingerprint?.brand_consistency_vs_content_homogenization
+    ?? fingerprint?.brand_consistency_vs_homogenization_matrix
+    ?? fingerprint?.anti_homogenization_framework
+    ?? fingerprint?.anti_homogenization_governance
+    ?? null;
+  const safeReuseRaw = homogBlock?.safe_for_long_term_brand_reuse
+    ?? homogBlock?.safe_to_reuse
+    ?? homogBlock?.brand_consistency_anchors
+    ?? homogBlock?.reusable_rules
+    ?? [];
+  const safeReuse = Array.isArray(safeReuseRaw)
+    ? safeReuseRaw.map(x => cleanText(typeof x === 'string' ? x : JSON.stringify(x), 400)).filter(Boolean)
     : [];
   const negativeItems = parseNegativeLines(negativeFile?.text ?? '');
 
@@ -340,8 +394,9 @@ export async function importGeminiPack({ db, runtime, payload = {} }) {
     || (sourceFilename ? sourceFilename.replace(/\.(zip|md|json)$/i, '') : '')
     || 'Gemini 视频拆解归档';
 
-  const archiveCategory = ARCHIVE_CATEGORIES.some(c => c.id === payload.archiveCategory)
-    ? payload.archiveCategory
+  const requestedCat = cleanText(payload.archiveCategory, 60);
+  const archiveCategory = requestedCat && requestedCat !== 'auto' && ARCHIVE_CATEGORIES.some(c => c.id === requestedCat)
+    ? requestedCat
     : inferArchiveCategory(fingerprint, profileFile?.text, candidates);
 
   const archiveStatus = ARCHIVE_STATUSES.includes(payload.archiveStatus) ? payload.archiveStatus : 'inbox';
@@ -396,10 +451,11 @@ export async function importGeminiPack({ db, runtime, payload = {} }) {
     modelInfo: null,
     packSummary: {
       filename: sourceFilename || null,
+      sha256: packSha256 || null,
       fileCount: packFiles.length,
       videoAlias: videoAlias || null,
       measuredSpecs,
-      confidence: manifest?.confidence_assessment?.overall_confidence ?? null,
+      confidence: manifest?.confidence_assessment?.overall_confidence ?? manifest?.overall_confidence ?? manifest?.confidence_summary?.overall ?? null,
       fingerprint: fpDims,
       safeReuse,
       negativeCases: negativeItems,
@@ -511,9 +567,16 @@ export function promotePackCandidates(db, refId, payload = {}) {
     throw coded(400, 'NO_CANDIDATES', '该拆解记录没有可批量提炼的结构化候选知识（18_knowledge_candidates.json）');
   }
 
+  const allowedStages = Array.isArray(payload.stages) && payload.stages.length
+    ? new Set(payload.stages.map(s => String(s).trim()))
+    : null;
   const wantedIds = Array.isArray(payload.candidateIds) && payload.candidateIds.length
     ? new Set(payload.candidateIds.map(x => String(x).trim()))
-    : new Set(candidates.map(c => c.knowledgeId));
+    : new Set(
+        candidates
+          .filter(c => !allowedStages || allowedStages.has(c.stage))
+          .map(c => c.knowledgeId),
+      );
   const createCases = payload.saveAsCases !== false;
   const createRules = payload.createRules !== false;
   const activate = payload.activateRules !== false;
@@ -549,12 +612,14 @@ export function promotePackCandidates(db, refId, payload = {}) {
           status: activate ? 'verified' : 'draft',
         });
         caseId = savedCase.id;
+        existingCases.push(savedCase);
         createdCases.push(savedCase);
       }
     }
 
     if (createRules) {
-      const dupRule = existingRules.find(r => r.id === ruleId || r.title.startsWith(`[${cand.knowledgeId}]`));
+      const exactTitle = `[${cand.knowledgeId}] ${cand.name}`;
+      const dupRule = existingRules.find(r => r.id === ruleId || r.title === exactTitle);
       if (dupRule) {
         ruleId = dupRule.id;
         if (activate && dupRule.status !== 'active') {
@@ -568,7 +633,7 @@ export function promotePackCandidates(db, refId, payload = {}) {
           cand.antiPatterns.length ? `避免踩坑：${cand.antiPatterns.join('；')}` : '',
         ].filter(Boolean);
         const savedRule = saveRule(db, {
-          title: `[${cand.knowledgeId}] ${cand.name}`,
+          title: exactTitle,
           stage: cand.stage || 'director',
           genre: rec.genre || '通用',
           content: instructionParts.join('\n') || cand.name,
@@ -585,6 +650,7 @@ export function promotePackCandidates(db, refId, payload = {}) {
           });
         }
         ruleId = finalRule.id;
+        existingRules.push(finalRule);
         createdRules.push(finalRule);
       }
     }
@@ -623,6 +689,218 @@ export function promotePackCandidates(db, refId, payload = {}) {
 
   return {
     reference: updatedRec,
+    createdCases,
+    createdRules,
+    skipped,
+  };
+}
+
+function hashPayloadSha256(item = {}) {
+  if (typeof item.zipBase64 === 'string' && item.zipBase64.trim()) {
+    const cleaned = item.zipBase64.trim().replace(/^data:[^;]+;base64,/i, '');
+    return createHash('sha256').update(Buffer.from(cleaned, 'base64')).digest('hex');
+  }
+  return '';
+}
+
+export async function importGeminiPackBatch({ db, runtime, payload = {} }) {
+  const items = Array.isArray(payload.items) ? payload.items : [];
+  if (!items.length) {
+    throw coded(400, 'BATCH_ITEMS_REQUIRED', '请提供至少一个拆解包项目（items）');
+  }
+  if (items.length > 50) {
+    throw coded(400, 'BATCH_LIMIT_EXCEEDED', '单次批量导入最多支持 50 个拆解包');
+  }
+  const skipDuplicates = payload.skipDuplicates !== false;
+  const existing = listRecords(db, 'reference_analyses');
+  const seenHashes = new Set(existing.map(r => r.packSummary?.sha256).filter(Boolean));
+  const seenNames = new Set(existing.map(r => r.packSummary?.filename).filter(Boolean));
+
+  const imported = [];
+  const skipped = [];
+  const failed = [];
+
+  for (const item of items) {
+    const filename = cleanText(item?.filename, 160);
+    const sha = hashPayloadSha256(item);
+    if (skipDuplicates && ((sha && seenHashes.has(sha)) || (filename && seenNames.has(filename)))) {
+      skipped.push({ filename: filename || '(未命名)', reason: '已存在同名或同内容拆解包' });
+      continue;
+    }
+    try {
+      const merged = {
+        ...item,
+        archiveCategory: item?.archiveCategory ?? payload.defaultCategory ?? 'auto',
+        archiveStatus: item?.archiveStatus ?? payload.defaultStatus ?? 'inbox',
+        genre: item?.genre ?? payload.defaultGenre ?? '',
+        rating: item?.rating ?? payload.defaultRating ?? null,
+        tags: item?.tags ?? payload.defaultTags ?? [],
+      };
+      const rec = await importGeminiPack({ db, runtime, payload: merged });
+      if (rec.packSummary?.sha256) seenHashes.add(rec.packSummary.sha256);
+      if (rec.packSummary?.filename) seenNames.add(rec.packSummary.filename);
+      imported.push(rec);
+    } catch (err) {
+      failed.push({
+        filename: filename || '(未命名)',
+        error: err?.message ?? String(err),
+        code: err?.code ?? 'IMPORT_FAILED',
+      });
+    }
+  }
+
+  return {
+    imported,
+    skipped,
+    failed,
+    summary: {
+      total: items.length,
+      importedCount: imported.length,
+      skippedCount: skipped.length,
+      failedCount: failed.length,
+    },
+  };
+}
+
+export async function importLocalPacksDir({ db, runtime, project, payload = {} }) {
+  const dir = join(String(project || ''), '拆解素材');
+  let names = [];
+  try {
+    names = await readdir(dir);
+  } catch (err) {
+    if (err.code === 'ENOENT') {
+      throw coded(404, 'LOCAL_PACK_DIR_MISSING', `未找到本地拆解素材目录：${dir}`);
+    }
+    throw err;
+  }
+  const zipNames = names.filter(n => /\.zip$/i.test(n)).sort();
+  if (!zipNames.length) {
+    return {
+      directory: dir,
+      imported: [],
+      skipped: [],
+      failed: [],
+      summary: { total: 0, importedCount: 0, skippedCount: 0, failedCount: 0 },
+    };
+  }
+
+  const items = [];
+  for (const fname of zipNames) {
+    const full = join(dir, fname);
+    const st = await stat(full).catch(() => null);
+    if (!st?.isFile()) continue;
+    const buf = await readFile(full);
+    items.push({
+      filename: fname,
+      zipBase64: buf.toString('base64'),
+    });
+  }
+
+  const res = await importGeminiPackBatch({
+    db,
+    runtime,
+    payload: {
+      items,
+      defaultCategory: payload.archiveCategory ?? 'auto',
+      defaultStatus: payload.archiveStatus ?? 'inbox',
+      defaultGenre: payload.genre ?? '',
+      defaultRating: payload.rating ?? null,
+      defaultTags: payload.tags ?? [],
+      skipDuplicates: payload.skipDuplicates !== false,
+    },
+  });
+
+  return { directory: dir, ...res };
+}
+
+export function batchUpdateReferences(db, payload = {}) {
+  const ids = Array.isArray(payload.ids) ? [...new Set(payload.ids.map(x => String(x).trim()).filter(Boolean))] : [];
+  if (!ids.length) throw coded(400, 'IDS_REQUIRED', '请至少选择一条拆解归档记录');
+
+  const updated = [];
+  const notFound = [];
+  for (const id of ids) {
+    const existing = getRecord(db, 'reference_analyses', id);
+    if (!existing) {
+      notFound.push(id);
+      continue;
+    }
+    const patch = {};
+    if (payload.archiveCategory && payload.archiveCategory !== 'keep') patch.archiveCategory = payload.archiveCategory;
+    if (payload.archiveStatus && payload.archiveStatus !== 'keep') patch.archiveStatus = payload.archiveStatus;
+    if (payload.genre !== undefined && payload.genre !== '') patch.genre = payload.genre;
+    if (payload.rating !== undefined && payload.rating !== null) patch.rating = payload.rating;
+    if (payload.tags !== undefined) {
+      patch.tags = payload.mergeTags
+        ? [...new Set([...(existing.tags ?? []), ...normalizeTags(payload.tags)])].slice(0, 24)
+        : normalizeTags(payload.tags);
+    }
+    updated.push(updateReferenceArchive(db, id, patch));
+  }
+  return { updated, notFound };
+}
+
+export async function batchDeleteReferences(db, runtime, payload = {}) {
+  const ids = Array.isArray(payload.ids) ? [...new Set(payload.ids.map(x => String(x).trim()).filter(Boolean))] : [];
+  if (!ids.length) throw coded(400, 'IDS_REQUIRED', '请至少选择一条拆解归档记录');
+
+  const deletedIds = [];
+  const notFound = [];
+  for (const id of ids) {
+    try {
+      deleteReference(db, id);
+      await cleanupPackFiles(runtime, id);
+      deletedIds.push(id);
+    } catch (err) {
+      if (err?.code === 'REFERENCE_NOT_FOUND' || err?.status === 404) {
+        notFound.push(id);
+      } else {
+        throw err;
+      }
+    }
+  }
+  return { ok: true, deletedIds, notFound };
+}
+
+export function batchPromoteCandidates(db, payload = {}) {
+  const refIds = Array.isArray(payload.referenceIds)
+    ? [...new Set(payload.referenceIds.map(x => String(x).trim()).filter(Boolean))]
+    : [];
+  if (!refIds.length) throw coded(400, 'IDS_REQUIRED', '请至少选择一条拆解归档记录');
+
+  const stages = Array.isArray(payload.stages) && payload.stages.length ? payload.stages : ['director'];
+  const processedReferences = [];
+  const createdCases = [];
+  const createdRules = [];
+  const skipped = [];
+
+  for (const refId of refIds) {
+    const rec = getRecord(db, 'reference_analyses', refId);
+    if (!rec || !Array.isArray(rec.candidates) || !rec.candidates.length) {
+      skipped.push({ referenceId: refId, reason: '无候选知识可晋升' });
+      continue;
+    }
+    const matchingIds = rec.candidates
+      .filter(c => stages.includes('all') || stages.includes(c.stage))
+      .map(c => c.knowledgeId);
+    if (!matchingIds.length) {
+      skipped.push({ referenceId: refId, reason: '没有匹配目标阶段的候选知识' });
+      continue;
+    }
+    const res = promotePackCandidates(db, refId, {
+      candidateIds: matchingIds,
+      saveAsCases: payload.saveAsCases !== false,
+      createRules: payload.createRules !== false,
+      activateRules: payload.activateRules !== false,
+    });
+    processedReferences.push(res.reference);
+    createdCases.push(...res.createdCases);
+    createdRules.push(...res.createdRules);
+    for (const kid of res.skipped) skipped.push({ referenceId: refId, knowledgeId: kid, reason: '规则已存在' });
+  }
+
+  return {
+    processedReferences,
     createdCases,
     createdRules,
     skipped,

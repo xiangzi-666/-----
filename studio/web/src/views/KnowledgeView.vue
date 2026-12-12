@@ -31,6 +31,9 @@ import {
 import {
   activateKnowledgeRule,
   analyzeKnowledgeReference,
+  batchDeleteKnowledgeReferences,
+  batchPromoteKnowledgeCandidates,
+  batchUpdateKnowledgeReferences,
   createKnowledgeCase,
   createKnowledgeExperiment,
   createKnowledgeRule,
@@ -50,6 +53,8 @@ import {
   fetchProjects,
   fetchResources,
   importKnowledgePack,
+  importKnowledgePackBatch,
+  importLocalKnowledgePacks,
   optimizeKnowledge,
   promoteKnowledgeCandidates,
   retrieveKnowledge,
@@ -191,6 +196,9 @@ async function loadAll() {
     );
     recentJobs.value = jobList;
     projects.value = projList;
+    selectedRefIds.value = selectedRefIds.value.filter((id) => refs.some((r) => r.id === id));
+    selectedCaseIds.value = selectedCaseIds.value.filter((id) => cs.some((c) => c.id === id));
+    selectedRuleIds.value = selectedRuleIds.value.filter((id) => rls.some((r) => r.id === id));
   } catch (err: unknown) {
     message.error(err instanceof Error ? err.message : String(err));
   } finally {
@@ -279,10 +287,14 @@ function archiveStatusTagType(status?: string | null): 'default' | 'success' | '
   return 'warning';
 }
 
-/* ---------- Gemini 拆解包导入 ---------- */
+/* ---------- Gemini 拆解包导入（支持单包/多 ZIP 批量/扫描本地 拆解素材/） ---------- */
 const packModal = ref(false);
 const importingPack = ref(false);
+const scanningLocalPacks = ref(false);
 const packFileInput = ref<HTMLInputElement | null>(null);
+const packZipQueue = ref<Array<{ filename: string; sizeBytes: number; zipBase64: string }>>([]);
+const packSkipDuplicates = ref(true);
+const packBatchProgress = ref('');
 const packForm = reactive({
   filename: '',
   zipBase64: '',
@@ -290,7 +302,7 @@ const packForm = reactive({
   rawText: '',
   title: '',
   genre: '',
-  archiveCategory: 'pixel_craft',
+  archiveCategory: 'auto',
   archiveStatus: 'inbox',
   rating: 4 as number,
   sourceUrl: '',
@@ -298,20 +310,38 @@ const packForm = reactive({
   notes: '',
 });
 
+const packCategoryOptions = computed(() => [
+  { label: '自动按内容分类', value: 'auto' },
+  ...refCategoryValueOptions.value,
+]);
+
 function resetPackForm() {
+  packZipQueue.value = [];
+  packBatchProgress.value = '';
   packForm.filename = '';
   packForm.zipBase64 = '';
   packForm.files = [];
   packForm.rawText = '';
   packForm.title = '';
   packForm.genre = '';
-  packForm.archiveCategory = 'pixel_craft';
+  packForm.archiveCategory = 'auto';
   packForm.archiveStatus = 'inbox';
   packForm.rating = 4;
   packForm.sourceUrl = '';
   packForm.tagsText = '';
   packForm.notes = '';
   if (packFileInput.value) packFileInput.value.value = '';
+}
+
+function removePackFromQueue(filename: string) {
+  packZipQueue.value = packZipQueue.value.filter((p) => p.filename !== filename);
+  if (packZipQueue.value.length === 1) {
+    packForm.filename = packZipQueue.value[0].filename;
+    packForm.zipBase64 = packZipQueue.value[0].zipBase64;
+  } else if (!packZipQueue.value.length) {
+    packForm.filename = '';
+    packForm.zipBase64 = '';
+  }
 }
 
 function readAsBase64(file: File): Promise<string> {
@@ -332,13 +362,22 @@ async function onPackFileChange(e: Event) {
   const list = Array.from(input.files || []);
   if (!list.length) return;
   try {
-    const zipFile = list.find((f) => f.name.toLowerCase().endsWith('.zip'));
-    if (zipFile) {
-      packForm.filename = zipFile.name;
-      packForm.zipBase64 = await readAsBase64(zipFile);
+    const zipFiles = list.filter((f) => f.name.toLowerCase().endsWith('.zip'));
+    if (zipFiles.length) {
+      const loaded: Array<{ filename: string; sizeBytes: number; zipBase64: string }> = [];
+      for (const zf of zipFiles) {
+        loaded.push({
+          filename: zf.name,
+          sizeBytes: zf.size,
+          zipBase64: await readAsBase64(zf),
+        });
+      }
+      packZipQueue.value = loaded;
       packForm.files = [];
-      if (!packForm.title) {
-        packForm.title = zipFile.name.replace(/\.zip$/i, '');
+      packForm.filename = loaded.length === 1 ? loaded[0].filename : `${loaded.length} 个拆解 ZIP 包`;
+      packForm.zipBase64 = loaded.length === 1 ? loaded[0].zipBase64 : '';
+      if (loaded.length === 1 && !packForm.title) {
+        packForm.title = loaded[0].filename.replace(/\.zip$/i, '');
       }
       return;
     }
@@ -349,6 +388,7 @@ async function onPackFileChange(e: Event) {
         content: await f.text(),
       });
     }
+    packZipQueue.value = [];
     packForm.zipBase64 = '';
     packForm.files = textFiles;
     packForm.filename = textFiles.length === 1 ? textFiles[0].filename : `${textFiles.length} 个拆解文件`;
@@ -361,15 +401,76 @@ async function onPackFileChange(e: Event) {
 }
 
 async function submitImportPack() {
-  if (!packForm.zipBase64 && !packForm.files.length && !packForm.rawText.trim()) {
-    message.warning('请选择 .zip / .md / .json 拆解包文件，或粘贴 Gemini 拆解文本');
+  if (!packZipQueue.value.length && !packForm.zipBase64 && !packForm.files.length && !packForm.rawText.trim()) {
+    message.warning('请选择一个或多个 .zip / .md / .json 拆解包，或粘贴 Gemini 拆解文本');
     return;
   }
   importingPack.value = true;
+  packBatchProgress.value = '';
   try {
+    if (packZipQueue.value.length >= 1) {
+      // 分片批量发送，单批控制 <= 6MB base64 且 <= 8 个包
+      const chunks: Array<Array<{ filename: string; sizeBytes: number; zipBase64: string }>> = [];
+      let current: Array<{ filename: string; sizeBytes: number; zipBase64: string }> = [];
+      let currentBytes = 0;
+      for (const item of packZipQueue.value) {
+        if (current.length && (current.length >= 8 || currentBytes + item.zipBase64.length > 6 * 1024 * 1024)) {
+          chunks.push(current);
+          current = [];
+          currentBytes = 0;
+        }
+        current.push(item);
+        currentBytes += item.zipBase64.length;
+      }
+      if (current.length) chunks.push(current);
+
+      let importedCount = 0;
+      let skippedCount = 0;
+      let failedCount = 0;
+      let firstCreated: ReferenceAnalysisItem | null = null;
+      let processed = 0;
+
+      for (const chunk of chunks) {
+        packBatchProgress.value = `正在批量导入拆解包 (${processed + 1}~${processed + chunk.length} / ${packZipQueue.value.length})…`;
+        const res = await importKnowledgePackBatch({
+          items: chunk.map((z) => ({
+            filename: z.filename,
+            zipBase64: z.zipBase64,
+            ...(packZipQueue.value.length === 1 && packForm.title.trim() ? { title: packForm.title.trim() } : {}),
+            ...(packForm.sourceUrl.trim() ? { sourceUrl: packForm.sourceUrl.trim() } : {}),
+            ...(packForm.notes.trim() ? { notes: packForm.notes.trim() } : {}),
+          })),
+          defaultCategory: packForm.archiveCategory,
+          defaultStatus: packForm.archiveStatus,
+          defaultGenre: packForm.genre.trim() || undefined,
+          defaultRating: packForm.rating,
+          defaultTags: packForm.tagsText,
+          skipDuplicates: packSkipDuplicates.value,
+        });
+        importedCount += res.summary.importedCount;
+        skippedCount += res.summary.skippedCount;
+        failedCount += res.summary.failedCount;
+        if (!firstCreated && res.imported.length) firstCreated = res.imported[0];
+        processed += chunk.length;
+      }
+
+      packModal.value = false;
+      const totalQueue = packZipQueue.value.length;
+      resetPackForm();
+      if (failedCount > 0) {
+        message.warning(`批量导入完成：成功 ${importedCount}，跳过重复 ${skippedCount}，失败 ${failedCount}`);
+      } else {
+        message.success(`批量导入完成：新入库 ${importedCount} 个拆解包` + (skippedCount ? `（跳过重复 ${skippedCount} 个）` : ''));
+      }
+      await loadAll();
+      if (totalQueue === 1 && firstCreated) {
+        openRefDrawer(firstCreated);
+      }
+      return;
+    }
+
     const created = await importKnowledgePack({
       filename: packForm.filename || undefined,
-      zipBase64: packForm.zipBase64 || undefined,
       files: packForm.files.length ? packForm.files : undefined,
       rawText: packForm.rawText.trim() || undefined,
       title: packForm.title.trim() || undefined,
@@ -392,6 +493,285 @@ async function submitImportPack() {
     message.error(err instanceof Error ? err.message : String(err));
   } finally {
     importingPack.value = false;
+    packBatchProgress.value = '';
+  }
+}
+
+async function handleImportLocalDir() {
+  scanningLocalPacks.value = true;
+  try {
+    const res = await importLocalKnowledgePacks({
+      archiveCategory: 'auto',
+      archiveStatus: 'inbox',
+      skipDuplicates: true,
+    });
+    if (!res.summary.total) {
+      message.info('拆解素材/ 目录下未发现 .zip 拆解包');
+      return;
+    }
+    if (res.summary.failedCount > 0) {
+      message.warning(
+        `扫描 拆解素材/：新导入 ${res.summary.importedCount} 个，跳过重复 ${res.summary.skippedCount} 个，失败 ${res.summary.failedCount} 个`,
+      );
+    } else {
+      message.success(
+        `扫描 拆解素材/ 完成：新导入 ${res.summary.importedCount} 个，跳过已存在 ${res.summary.skippedCount} 个`,
+      );
+    }
+    await loadAll();
+  } catch (err: unknown) {
+    message.error(err instanceof Error ? err.message : String(err));
+  } finally {
+    scanningLocalPacks.value = false;
+  }
+}
+
+/* ---------- 拆解归档库多选批量操作 ---------- */
+const selectedRefIds = ref<string[]>([]);
+const batchRefWorking = ref(false);
+const batchRefForm = reactive({
+  archiveCategory: 'keep',
+  archiveStatus: 'keep',
+  rating: 0 as number,
+});
+
+const batchCategoryOptions = computed(() => [
+  { label: '分类保持不变', value: 'keep' },
+  ...refCategoryValueOptions.value,
+]);
+const batchStatusOptions = computed(() => [
+  { label: '状态保持不变', value: 'keep' },
+  ...refStatusValueOptions.value,
+]);
+const batchRatingOptions = [
+  { label: '评分保持不变', value: 0 },
+  { label: '★ 5 分', value: 5 },
+  { label: '★ 4 分', value: 4 },
+  { label: '★ 3 分', value: 3 },
+  { label: '★ 2 分', value: 2 },
+  { label: '★ 1 分', value: 1 },
+];
+
+const allFilteredRefsSelected = computed(
+  () =>
+    filteredReferences.value.length > 0 &&
+    filteredReferences.value.every((r) => selectedRefIds.value.includes(r.id)),
+);
+
+function toggleRefSelected(id: string, checked: boolean) {
+  if (checked) {
+    if (!selectedRefIds.value.includes(id)) {
+      selectedRefIds.value = [...selectedRefIds.value, id];
+    }
+  } else {
+    selectedRefIds.value = selectedRefIds.value.filter((x) => x !== id);
+  }
+}
+
+function toggleSelectAllRefs() {
+  if (allFilteredRefsSelected.value) {
+    const visible = new Set(filteredReferences.value.map((r) => r.id));
+    selectedRefIds.value = selectedRefIds.value.filter((id) => !visible.has(id));
+  } else {
+    const merged = new Set([...selectedRefIds.value, ...filteredReferences.value.map((r) => r.id)]);
+    selectedRefIds.value = Array.from(merged);
+  }
+}
+
+async function handleBatchUpdateRefs() {
+  if (!selectedRefIds.value.length) return;
+  if (
+    batchRefForm.archiveCategory === 'keep' &&
+    batchRefForm.archiveStatus === 'keep' &&
+    batchRefForm.rating <= 0
+  ) {
+    message.warning('请至少选择一项要批量修改的分类、状态或评分');
+    return;
+  }
+  batchRefWorking.value = true;
+  try {
+    const res = await batchUpdateKnowledgeReferences({
+      ids: selectedRefIds.value,
+      archiveCategory: batchRefForm.archiveCategory,
+      archiveStatus: batchRefForm.archiveStatus,
+      rating: batchRefForm.rating > 0 ? batchRefForm.rating : null,
+    });
+    message.success(`已批量更新 ${res.updated.length} 条拆解归档`);
+    batchRefForm.archiveCategory = 'keep';
+    batchRefForm.archiveStatus = 'keep';
+    batchRefForm.rating = 0;
+    await loadAll();
+  } catch (err: unknown) {
+    message.error(err instanceof Error ? err.message : String(err));
+  } finally {
+    batchRefWorking.value = false;
+  }
+}
+
+async function handleBatchPromoteRefs() {
+  if (!selectedRefIds.value.length) return;
+  batchRefWorking.value = true;
+  try {
+    const res = await batchPromoteKnowledgeCandidates({
+      referenceIds: selectedRefIds.value,
+      stages: ['director'],
+      saveAsCases: true,
+      createRules: true,
+      activateRules: true,
+    });
+    message.success(
+      `跨包批量优化导演完成：处理 ${res.processedReferences.length} 个拆解包，新增 ${res.createdCases.length} 个案例、激活 ${res.createdRules.length} 条导演规则`,
+    );
+    await loadAll();
+  } catch (err: unknown) {
+    message.error(err instanceof Error ? err.message : String(err));
+  } finally {
+    batchRefWorking.value = false;
+  }
+}
+
+async function handleBatchDeleteRefs() {
+  if (!selectedRefIds.value.length) return;
+  batchRefWorking.value = true;
+  try {
+    const res = await batchDeleteKnowledgeReferences(selectedRefIds.value);
+    if (activeRefId.value && res.deletedIds.includes(activeRefId.value)) {
+      refDrawerOpen.value = false;
+    }
+    selectedRefIds.value = [];
+    message.success(`已批量删除 ${res.deletedIds.length} 条拆解归档及磁盘文件`);
+    await loadAll();
+  } catch (err: unknown) {
+    message.error(err instanceof Error ? err.message : String(err));
+  } finally {
+    batchRefWorking.value = false;
+  }
+}
+
+/* ---------- 案例库 / 规则库多选批量操作 ---------- */
+const selectedCaseIds = ref<string[]>([]);
+const batchCaseWorking = ref(false);
+const allFilteredCasesSelected = computed(
+  () =>
+    filteredCases.value.length > 0 &&
+    filteredCases.value.every((c) => selectedCaseIds.value.includes(c.id)),
+);
+
+function toggleCaseSelected(id: string, checked: boolean) {
+  if (checked) {
+    if (!selectedCaseIds.value.includes(id)) selectedCaseIds.value = [...selectedCaseIds.value, id];
+  } else {
+    selectedCaseIds.value = selectedCaseIds.value.filter((x) => x !== id);
+  }
+}
+
+function toggleSelectAllCases() {
+  if (allFilteredCasesSelected.value) {
+    const visible = new Set(filteredCases.value.map((c) => c.id));
+    selectedCaseIds.value = selectedCaseIds.value.filter((id) => !visible.has(id));
+  } else {
+    selectedCaseIds.value = Array.from(new Set([...selectedCaseIds.value, ...filteredCases.value.map((c) => c.id)]));
+  }
+}
+
+async function handleBatchCaseStatus(status: 'verified' | 'archived') {
+  if (!selectedCaseIds.value.length) return;
+  batchCaseWorking.value = true;
+  let ok = 0;
+  try {
+    for (const id of selectedCaseIds.value) {
+      await updateKnowledgeCase(id, { status });
+      ok += 1;
+    }
+    selectedCaseIds.value = [];
+    message.success(`已批量将 ${ok} 个案例更新为 ${status}`);
+    await loadAll();
+  } catch (err: unknown) {
+    message.error(err instanceof Error ? err.message : String(err));
+  } finally {
+    batchCaseWorking.value = false;
+  }
+}
+
+async function handleBatchDeleteCases() {
+  if (!selectedCaseIds.value.length) return;
+  batchCaseWorking.value = true;
+  let ok = 0;
+  try {
+    for (const id of selectedCaseIds.value) {
+      await deleteKnowledgeCase(id);
+      ok += 1;
+    }
+    selectedCaseIds.value = [];
+    message.success(`已批量删除 ${ok} 个案例`);
+    await loadAll();
+  } catch (err: unknown) {
+    message.error(err instanceof Error ? err.message : String(err));
+  } finally {
+    batchCaseWorking.value = false;
+  }
+}
+
+const selectedRuleIds = ref<string[]>([]);
+const batchRuleWorking = ref(false);
+const allFilteredRulesSelected = computed(
+  () =>
+    filteredRules.value.length > 0 &&
+    filteredRules.value.every((r) => selectedRuleIds.value.includes(r.id)),
+);
+
+function toggleRuleSelected(id: string, checked: boolean) {
+  if (checked) {
+    if (!selectedRuleIds.value.includes(id)) selectedRuleIds.value = [...selectedRuleIds.value, id];
+  } else {
+    selectedRuleIds.value = selectedRuleIds.value.filter((x) => x !== id);
+  }
+}
+
+function toggleSelectAllRules() {
+  if (allFilteredRulesSelected.value) {
+    const visible = new Set(filteredRules.value.map((r) => r.id));
+    selectedRuleIds.value = selectedRuleIds.value.filter((id) => !visible.has(id));
+  } else {
+    selectedRuleIds.value = Array.from(new Set([...selectedRuleIds.value, ...filteredRules.value.map((r) => r.id)]));
+  }
+}
+
+async function handleBatchActivateRules() {
+  if (!selectedRuleIds.value.length) return;
+  batchRuleWorking.value = true;
+  let ok = 0;
+  try {
+    for (const id of selectedRuleIds.value) {
+      await activateKnowledgeRule(id, { notes: '工作台批量激活' });
+      ok += 1;
+    }
+    selectedRuleIds.value = [];
+    message.success(`已批量激活 ${ok} 条创作规则`);
+    await loadAll();
+  } catch (err: unknown) {
+    message.error(err instanceof Error ? err.message : String(err));
+  } finally {
+    batchRuleWorking.value = false;
+  }
+}
+
+async function handleBatchDeleteRules() {
+  if (!selectedRuleIds.value.length) return;
+  batchRuleWorking.value = true;
+  let ok = 0;
+  try {
+    for (const id of selectedRuleIds.value) {
+      await deleteKnowledgeRule(id);
+      ok += 1;
+    }
+    selectedRuleIds.value = [];
+    message.success(`已批量删除 ${ok} 条创作规则`);
+    await loadAll();
+  } catch (err: unknown) {
+    message.error(err instanceof Error ? err.message : String(err));
+  } finally {
+    batchRuleWorking.value = false;
   }
 }
 
@@ -1140,13 +1520,16 @@ function formatTime(iso?: string | null) {
           <div class="toolbar-row">
             <NSpace align="center" :wrap="true">
               <NButton type="primary" size="small" @click="packModal = true">
-                + 导入 Gemini 拆解包 (.zip / .md / .json)
+                + 批量导入 Gemini 拆解包 (.zip / .md / .json)
+              </NButton>
+              <NButton size="small" type="info" secondary :loading="scanningLocalPacks" @click="handleImportLocalDir">
+                扫描导入 拆解素材/ 目录
               </NButton>
               <NButton size="small" secondary @click="manualRefModal = true">
-                + 导入文本笔记
+                + 文本笔记
               </NButton>
               <NButton size="small" secondary @click="analyzeModal = true">
-                调用模型拆解关键帧
+                模型拆解关键帧
               </NButton>
             </NSpace>
             <NSpace align="center" :wrap="true" :size="8">
@@ -1155,22 +1538,60 @@ function formatTime(iso?: string | null) {
                 size="small"
                 placeholder="搜索作品/别名/标签/手法…"
                 clearable
-                style="width: 190px"
+                style="width: 180px"
               />
-              <NSelect v-model:value="refFilterCategory" size="small" :options="refCategoryFilterOptions" style="width: 148px" />
-              <NSelect v-model:value="refFilterStatus" size="small" :options="refStatusFilterOptions" style="width: 132px" />
-              <NSelect v-model:value="refFilterGenre" size="small" :options="refGenreFilterOptions" style="width: 126px" />
+              <NSelect v-model:value="refFilterCategory" size="small" :options="refCategoryFilterOptions" style="width: 142px" />
+              <NSelect v-model:value="refFilterStatus" size="small" :options="refStatusFilterOptions" style="width: 128px" />
+              <NSelect v-model:value="refFilterGenre" size="small" :options="refGenreFilterOptions" style="width: 120px" />
+              <NButton v-if="filteredReferences.length" size="small" secondary @click="toggleSelectAllRefs">
+                {{ allFilteredRefsSelected ? '取消全选' : `全选当前 (${filteredReferences.length})` }}
+              </NButton>
+            </NSpace>
+          </div>
+
+          <div v-if="selectedRefIds.length" class="batch-bar">
+            <NSpace align="center" :wrap="true" :size="8">
+              <NText strong style="font-size: 12.5px">已选 {{ selectedRefIds.length }} 个拆解归档</NText>
+              <NSelect v-model:value="batchRefForm.archiveCategory" size="tiny" :options="batchCategoryOptions" style="width: 145px" />
+              <NSelect v-model:value="batchRefForm.archiveStatus" size="tiny" :options="batchStatusOptions" style="width: 130px" />
+              <NSelect v-model:value="batchRefForm.rating" size="tiny" :options="batchRatingOptions" style="width: 118px" />
+              <NButton size="tiny" type="primary" secondary :loading="batchRefWorking" @click="handleBatchUpdateRefs">
+                批量更新分类/状态
+              </NButton>
+            </NSpace>
+            <NSpace align="center" :size="6">
+              <NButton size="tiny" type="success" :loading="batchRefWorking" @click="handleBatchPromoteRefs">
+                批量晋升导演规则并激活
+              </NButton>
+              <NPopconfirm @positive-click="handleBatchDeleteRefs">
+                <template #trigger>
+                  <NButton size="tiny" type="error" secondary :loading="batchRefWorking">
+                    批量删除 ({{ selectedRefIds.length }})
+                  </NButton>
+                </template>
+                确定永久删除选中的 {{ selectedRefIds.length }} 个参考拆解及其磁盘归档包？
+              </NPopconfirm>
+              <NButton size="tiny" quaternary @click="selectedRefIds = []">清空</NButton>
             </NSpace>
           </div>
 
           <NEmpty
             v-if="!filteredReferences.length"
-            description="暂无匹配的拆解归档记录 — 可上传 Gemini 拆解包 (.zip / .md / .json) 并一键沉淀导演规则"
+            description="暂无匹配的拆解归档记录 — 可批量上传多个 Gemini .zip 拆解包或一键扫描「拆解素材/」"
             style="margin: 36px 0"
           />
 
           <div v-else class="card-stack">
-            <NCard v-for="item in filteredReferences" :key="item.id" size="small" :title="item.title">
+            <NCard v-for="item in filteredReferences" :key="item.id" size="small">
+              <template #header>
+                <div class="card-check-title">
+                  <NCheckbox
+                    :checked="selectedRefIds.includes(item.id)"
+                    @update:checked="(val) => toggleRefSelected(item.id, val)"
+                  />
+                  <span>{{ item.title }}</span>
+                </div>
+              </template>
               <template #header-extra>
                 <NSpace :size="6" align="center" :wrap="true">
                   <NTag size="tiny" type="info" :bordered="false">
@@ -1267,13 +1688,46 @@ function formatTime(iso?: string | null) {
               <NInput v-model:value="caseKeyword" size="small" placeholder="搜索案例标题/手法/标签…" clearable style="width: 200px" />
               <NSelect v-model:value="caseFilterStage" size="small" :options="stageOptions" style="width: 150px" />
               <NSelect v-model:value="caseFilterStatus" size="small" :options="caseStatusOptions" style="width: 145px" />
+              <NButton v-if="filteredCases.length" size="small" secondary @click="toggleSelectAllCases">
+                {{ allFilteredCasesSelected ? '取消全选' : `全选当前 (${filteredCases.length})` }}
+              </NButton>
+            </NSpace>
+          </div>
+
+          <div v-if="selectedCaseIds.length" class="batch-bar">
+            <NText strong style="font-size: 12.5px">已选 {{ selectedCaseIds.length }} 个案例</NText>
+            <NSpace :size="6">
+              <NButton size="tiny" type="success" secondary :loading="batchCaseWorking" @click="handleBatchCaseStatus('verified')">
+                批量标记已验证
+              </NButton>
+              <NButton size="tiny" secondary :loading="batchCaseWorking" @click="handleBatchCaseStatus('archived')">
+                批量归档
+              </NButton>
+              <NPopconfirm @positive-click="handleBatchDeleteCases">
+                <template #trigger>
+                  <NButton size="tiny" type="error" secondary :loading="batchCaseWorking">
+                    批量删除 ({{ selectedCaseIds.length }})
+                  </NButton>
+                </template>
+                确定删除选中的 {{ selectedCaseIds.length }} 个结构化案例？
+              </NPopconfirm>
+              <NButton size="tiny" quaternary @click="selectedCaseIds = []">清空</NButton>
             </NSpace>
           </div>
 
           <NEmpty v-if="!filteredCases.length" description="暂无匹配的结构化案例" style="margin: 36px 0" />
 
           <div v-else class="card-stack">
-            <NCard v-for="c in filteredCases" :key="c.id" size="small" :title="c.title">
+            <NCard v-for="c in filteredCases" :key="c.id" size="small">
+              <template #header>
+                <div class="card-check-title">
+                  <NCheckbox
+                    :checked="selectedCaseIds.includes(c.id)"
+                    @update:checked="(val) => toggleCaseSelected(c.id, val)"
+                  />
+                  <span>{{ c.title }}</span>
+                </div>
+              </template>
               <template #header-extra>
                 <NSpace :size="6">
                   <NTag size="tiny" :bordered="false" type="info">{{ c.stage }}</NTag>
@@ -1328,13 +1782,43 @@ function formatTime(iso?: string | null) {
                   <NInput v-model:value="ruleKeyword" size="small" placeholder="筛选规则…" clearable style="width: 170px" />
                   <NSelect v-model:value="ruleFilterStage" size="small" :options="stageOptions" style="width: 145px" />
                   <NSelect v-model:value="ruleFilterStatus" size="small" :options="ruleStatusOptions" style="width: 150px" />
+                  <NButton v-if="filteredRules.length" size="small" secondary @click="toggleSelectAllRules">
+                    {{ allFilteredRulesSelected ? '取消全选' : `全选当前 (${filteredRules.length})` }}
+                  </NButton>
+                </NSpace>
+              </div>
+
+              <div v-if="selectedRuleIds.length" class="batch-bar">
+                <NText strong style="font-size: 12.5px">已选 {{ selectedRuleIds.length }} 条规则</NText>
+                <NSpace :size="6">
+                  <NButton size="tiny" type="success" secondary :loading="batchRuleWorking" @click="handleBatchActivateRules">
+                    批量激活生效
+                  </NButton>
+                  <NPopconfirm @positive-click="handleBatchDeleteRules">
+                    <template #trigger>
+                      <NButton size="tiny" type="error" secondary :loading="batchRuleWorking">
+                        批量删除 ({{ selectedRuleIds.length }})
+                      </NButton>
+                    </template>
+                    确定删除选中的 {{ selectedRuleIds.length }} 条创作规则？
+                  </NPopconfirm>
+                  <NButton size="tiny" quaternary @click="selectedRuleIds = []">清空</NButton>
                 </NSpace>
               </div>
 
               <NEmpty v-if="!filteredRules.length" description="暂无符合条件的创作规则" style="margin: 36px 0" />
 
               <div v-else class="card-stack">
-                <NCard v-for="rule in filteredRules" :key="rule.id" size="small" :title="rule.title">
+                <NCard v-for="rule in filteredRules" :key="rule.id" size="small">
+                  <template #header>
+                    <div class="card-check-title">
+                      <NCheckbox
+                        :checked="selectedRuleIds.includes(rule.id)"
+                        @update:checked="(val) => toggleRuleSelected(rule.id, val)"
+                      />
+                      <span>{{ rule.title }}</span>
+                    </div>
+                  </template>
                   <template #header-extra>
                     <NSpace :size="6">
                       <NTag size="tiny" :bordered="false" type="info">{{ rule.stage }}</NTag>
@@ -1744,10 +2228,10 @@ function formatTime(iso?: string | null) {
       </template>
     </NModal>
 
-    <!-- Gemini 拆解包导入弹窗 -->
-    <NModal v-model:show="packModal" preset="card" title="导入 Gemini 视频拆解研究包 (.zip / .md / .json)" style="width: 680px; max-width: 95vw">
+    <!-- Gemini 拆解包批量导入弹窗 -->
+    <NModal v-model:show="packModal" preset="card" title="导入 Gemini 视频拆解研究包（支持多 .zip 批量 / .md / .json）" style="width: 700px; max-width: 95vw">
       <NForm label-placement="top" size="small">
-        <NFormItem label="选择拆解文件（支持 Gemini 导出的 20 文件 research_pack.zip 或多个 .md/.json 文件）">
+        <NFormItem label="选择拆解文件（可同时多选多个 20 文件 research_pack.zip 批量导入）">
           <div class="pack-dropzone">
             <input
               ref="packFileInput"
@@ -1756,28 +2240,53 @@ function formatTime(iso?: string | null) {
               multiple
               @change="onPackFileChange"
             />
-            <div class="muted" style="font-size: 12px; margin-top: 6px">
-              <span v-if="packForm.zipBase64">已加载 ZIP 包：<b>{{ packForm.filename }}</b>（将自动解压 01-20 模块文件并提取知识候选）</span>
-              <span v-else-if="packForm.files.length">已选择 {{ packForm.files.length }} 个文件：{{ packForm.files.map((f) => f.filename).join(', ') }}</span>
-              <span v-else>未选择文件时，也可在下方直接粘贴 Gemini 拆解正文（Markdown / JSON）</span>
+            <div v-if="packZipQueue.length" style="margin-top: 8px">
+              <div class="muted" style="font-size: 12px; margin-bottom: 6px">
+                待导入 {{ packZipQueue.length }} 个 ZIP 拆解包（将自动解压并提取全部 20 模块与候选知识）：
+              </div>
+              <NSpace :size="6" wrap>
+                <NTag
+                  v-for="z in packZipQueue"
+                  :key="z.filename"
+                  size="small"
+                  closable
+                  type="info"
+                  @close="removePackFromQueue(z.filename)"
+                >
+                  {{ z.filename }} ({{ Math.max(1, Math.round(z.sizeBytes / 1024)) }}KB)
+                </NTag>
+              </NSpace>
+            </div>
+            <div v-else-if="packForm.files.length" class="muted" style="font-size: 12px; margin-top: 6px">
+              已选择 {{ packForm.files.length }} 个文件：{{ packForm.files.map((f) => f.filename).join(', ') }}
+            </div>
+            <div v-else class="muted" style="font-size: 12px; margin-top: 6px">
+              未选择文件时，也可在下方直接粘贴 Gemini 拆解正文（Markdown / JSON）
+            </div>
+            <div v-if="packBatchProgress" style="font-size: 12px; color: var(--accent); margin-top: 6px">
+              {{ packBatchProgress }}
             </div>
           </div>
         </NFormItem>
 
         <div class="modal-two-col">
-          <NFormItem label="归档标题（留空则自动从拆解包识别）">
-            <NInput v-model:value="packForm.title" placeholder="例如：像素动作短片《火把走廊》拆解包" />
+          <NFormItem label="归档标题（单包可自定义；多包批量导入将自动识别各自标题）">
+            <NInput
+              v-model:value="packForm.title"
+              :disabled="packZipQueue.length > 1"
+              :placeholder="packZipQueue.length > 1 ? '批量模式自动识别各视频标题' : '留空自动从 15/01/20 号文件识别'"
+            />
           </NFormItem>
-          <NFormItem label="题材 / 类型">
+          <NFormItem label="默认题材 / 类型">
             <NInput v-model:value="packForm.genre" placeholder="像素动作 / 悬疑 / 科普" />
           </NFormItem>
         </div>
 
         <div class="modal-two-col">
-          <NFormItem label="归档分类">
-            <NSelect v-model:value="packForm.archiveCategory" :options="refCategoryValueOptions" />
+          <NFormItem label="默认归档分类">
+            <NSelect v-model:value="packForm.archiveCategory" :options="packCategoryOptions" />
           </NFormItem>
-          <NFormItem label="处理状态">
+          <NFormItem label="默认处理状态">
             <NSelect v-model:value="packForm.archiveStatus" :options="refStatusValueOptions" />
           </NFormItem>
         </div>
@@ -1786,16 +2295,20 @@ function formatTime(iso?: string | null) {
           <NFormItem label="参考价值评分">
             <NRate v-model:value="packForm.rating" />
           </NFormItem>
-          <NFormItem label="标签（逗号分隔）">
+          <NFormItem label="统一标签（逗号分隔）">
             <NInput v-model:value="packForm.tagsText" placeholder="pixel, torch, pacing, hook" />
           </NFormItem>
         </div>
 
-        <NFormItem label="来源链接 / 视频出处（可选）">
+        <NFormItem v-if="packZipQueue.length > 0" label="重复包过滤（同名或同 SHA256 内容自动跳过）">
+          <NSwitch v-model:value="packSkipDuplicates" />
+        </NFormItem>
+
+        <NFormItem v-if="packZipQueue.length <= 1" label="来源链接 / 视频出处（可选）">
           <NInput v-model:value="packForm.sourceUrl" placeholder="抖音链接或本地拆解目录说明" />
         </NFormItem>
 
-        <NFormItem label="直接粘贴 Gemini 拆解文本 / JSON（可选）">
+        <NFormItem v-if="!packZipQueue.length" label="直接粘贴 Gemini 拆解文本 / JSON（可选）">
           <NInput
             v-model:value="packForm.rawText"
             type="textarea"
@@ -1805,13 +2318,15 @@ function formatTime(iso?: string | null) {
         </NFormItem>
 
         <NFormItem label="个人拆解备注（可选）">
-          <NInput v-model:value="packForm.notes" placeholder="记录为什么拆这个视频、准备复用哪一点" />
+          <NInput v-model:value="packForm.notes" placeholder="记录为什么拆这批视频、准备复用哪一点" />
         </NFormItem>
       </NForm>
       <template #footer>
         <NSpace justify="end">
           <NButton @click="packModal = false">取消</NButton>
-          <NButton type="primary" :loading="importingPack" @click="submitImportPack">导入并归档拆解包</NButton>
+          <NButton type="primary" :loading="importingPack" @click="submitImportPack">
+            {{ packZipQueue.length > 1 ? `批量导入并归档 ${packZipQueue.length} 个拆解包` : '导入并归档拆解包' }}
+          </NButton>
         </NSpace>
       </template>
     </NModal>
@@ -2234,5 +2749,24 @@ function formatTime(iso?: string | null) {
   border: 1px solid var(--line-soft);
   background: var(--raised);
   font-size: 12px;
+}
+
+.batch-bar {
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--accent);
+  background: rgba(124, 92, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.card-check-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 </style>

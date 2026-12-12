@@ -552,3 +552,118 @@ test('Phase 4 回归：删除闭环（自定义资产/软归档、剧本、方�
   assert.equal(delRef.body.deleted, true);
   assert.equal(existsSync(packDiskDir), false, `删除参考拆解时应清理 ${packDiskDir}`);
 });
+
+test('Phase 4 批量能力回归：多 ZIP 批量导入、去重、跨包晋升导演规则、批量更新/删除与本地 拆解素材/ 一键扫描导入', { timeout: 90000 }, async (t) => {
+  const runtimeDir = mkdtempSync(join(tmpdir(), 'p4-batch-pack-'));
+  seedRuntime(runtimeDir);
+  const studioPort = await freePort();
+
+  const child = spawn(process.execPath, ['studio/server.mjs'], {
+    cwd: REPO_ROOT,
+    env: {
+      ...process.env,
+      PORT: String(studioPort),
+      STUDIO_BIND: '127.0.0.1',
+      STUDIO_RUNTIME: runtimeDir,
+      STUDIO_PROJECT: REPO_ROOT,
+      STUDIO_TEST_PIPELINE: 'fake',
+      STUDIO_STATE_MODEL: 'v1',
+    },
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+
+  t.after(async () => {
+    await stopChild(child);
+    rmSync(runtimeDir, { recursive: true, force: true });
+  });
+
+  const base = `http://127.0.0.1:${studioPort}`;
+  await waitFor(async () => (await fetch(`${base}/api/state/meta`).catch(() => null))?.ok === true, {
+    label: 'Studio server 启动 (batch)',
+  });
+
+  // 1. 多 ZIP 批量导入（覆盖不同 schema 的 3 个真实包）
+  const packNames = [
+    'miaoxiao_video_research_package.zip',
+    'pixel_economics_ep17_research_pack.zip',
+    'video_1_research_deliverables.zip',
+  ];
+  const items = packNames.map((name) => ({
+    filename: name,
+    zipBase64: readFileSync(join(REPO_ROOT, '拆解素材', name)).toString('base64'),
+  }));
+
+  const batch1 = await api(base, 'POST', '/api/knowledge/references/import-pack-batch', {
+    items,
+    defaultCategory: 'auto',
+    defaultStatus: 'inbox',
+    defaultRating: 5,
+    skipDuplicates: true,
+  });
+  assert.equal(batch1.status, 201, batch1.text);
+  assert.equal(batch1.body.summary.total, 3);
+  assert.equal(batch1.body.summary.importedCount, 3, JSON.stringify(batch1.body.failed));
+  assert.equal(batch1.body.summary.failedCount, 0);
+  const refIds = batch1.body.imported.map(r => r.id);
+
+  // 重复导入同一批应全部跳过
+  const batchDup = await api(base, 'POST', '/api/knowledge/references/import-pack-batch', {
+    items,
+    skipDuplicates: true,
+  });
+  assert.equal(batchDup.status, 201);
+  assert.equal(batchDup.body.summary.importedCount, 0);
+  assert.equal(batchDup.body.summary.skippedCount, 3);
+
+  // 2. 批量修改分类、状态与评分
+  const batchUpd = await api(base, 'POST', '/api/knowledge/references/batch-update', {
+    ids: refIds,
+    archiveCategory: 'cinematography',
+    archiveStatus: 'curated',
+    rating: 4,
+    tags: ['batch-checked'],
+    mergeTags: true,
+  });
+  assert.equal(batchUpd.status, 200, batchUpd.text);
+  assert.equal(batchUpd.body.updated.length, 3);
+  assert.equal(batchUpd.body.updated.every(r => r.archiveCategory === 'cinematography' && r.archiveStatus === 'curated' && r.rating === 4), true);
+
+  // 3. 跨包批量晋升导演规则（不得因 [KN_001] 前缀冲突互相覆盖/跳过）
+  const batchProm = await api(base, 'POST', '/api/knowledge/references/batch-promote', {
+    referenceIds: refIds,
+    stages: ['director'],
+    saveAsCases: true,
+    createRules: true,
+    activateRules: true,
+  });
+  assert.equal(batchProm.status, 200, batchProm.text);
+  assert.equal(batchProm.body.processedReferences.length, 3);
+  assert.ok(batchProm.body.createdRules.length >= 3, `跨包应创建至少 3 条独立规则，实际: ${batchProm.body.createdRules.length}`);
+  assert.equal(batchProm.body.createdRules.every(r => r.status === 'active'), true);
+
+  // 4. 批量删除并校验磁盘目录同步清除
+  const batchDel = await api(base, 'POST', '/api/knowledge/references/batch-delete', { ids: refIds });
+  assert.equal(batchDel.status, 200, batchDel.text);
+  assert.equal(batchDel.body.deletedIds.length, 3);
+  for (const id of refIds) {
+    assert.equal(existsSync(join(runtimeDir, 'knowledge-packs', id)), false);
+  }
+
+  // 5. 本地 拆解素材/ 一键扫描导入全部 9 个 ZIP + 二次幂等跳过
+  const local1 = await api(base, 'POST', '/api/knowledge/references/import-local', {
+    archiveCategory: 'auto',
+    skipDuplicates: true,
+  });
+  assert.equal(local1.status, 201, local1.text);
+  assert.equal(local1.body.summary.total, 9);
+  assert.equal(local1.body.summary.importedCount, 9, JSON.stringify(local1.body.failed));
+  assert.equal(local1.body.summary.failedCount, 0);
+
+  const local2 = await api(base, 'POST', '/api/knowledge/references/import-local', {
+    skipDuplicates: true,
+  });
+  assert.equal(local2.status, 201);
+  assert.equal(local2.body.summary.importedCount, 0);
+  assert.equal(local2.body.summary.skippedCount, 9);
+});
+

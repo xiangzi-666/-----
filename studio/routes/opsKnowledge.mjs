@@ -16,10 +16,15 @@ import {
   ARCHIVE_STATUSES,
   PACK_DIMENSIONS,
   importGeminiPack,
+  importGeminiPackBatch,
+  importLocalPacksDir,
   updateReferenceArchive,
+  batchUpdateReferences,
+  batchDeleteReferences,
   readPackFile,
   cleanupPackFiles,
   promotePackCandidates,
+  batchPromoteCandidates,
 } from '../knowledgePack.mjs';
 
 export function createOpsHelpers({ runtime, project }) {
@@ -160,7 +165,7 @@ export async function handleOpsRoutes(ctx, { method, path, payload, requestIn, r
 }
 
 export async function handleKnowledgeRoutes(ctx, { method, path, payload, requestIn, reply }) {
-  const { db, runtime, sealer } = ctx;
+  const { db, runtime, project, sealer } = ctx;
   if (!path.startsWith('/api/knowledge/')) return undefined;
 
   const kQuery = new URL(requestIn.url, 'http://localhost').searchParams;
@@ -192,6 +197,21 @@ export async function handleKnowledgeRoutes(ctx, { method, path, payload, reques
   }
   if (method === 'POST' && path === '/api/knowledge/references/import-pack') {
     return reply(await importGeminiPack({ db, runtime, payload }), 201);
+  }
+  if (method === 'POST' && path === '/api/knowledge/references/import-pack-batch') {
+    return reply(await importGeminiPackBatch({ db, runtime, payload }), 201);
+  }
+  if (method === 'POST' && path === '/api/knowledge/references/import-local') {
+    return reply(await importLocalPacksDir({ db, runtime, project, payload }), 201);
+  }
+  if (method === 'POST' && path === '/api/knowledge/references/batch-update') {
+    return reply(batchUpdateReferences(db, payload));
+  }
+  if (method === 'POST' && path === '/api/knowledge/references/batch-delete') {
+    return reply(await batchDeleteReferences(db, runtime, payload));
+  }
+  if (method === 'POST' && path === '/api/knowledge/references/batch-promote') {
+    return reply(batchPromoteCandidates(db, payload));
   }
   const refFileMatch = /^\/api\/knowledge\/references\/([^/]+)\/files\/([^/]+)$/.exec(path);
   if (refFileMatch && method === 'GET') {

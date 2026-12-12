@@ -110,4 +110,7 @@
 - [x] **P4-3 Gemini 视频拆解归档分类与导演优化工作流**：
   - 新增 `studio/knowledgePack.mjs`（零依赖 ZIP 解压、7 大归档分类 / 4 档状态 / 7 大模块维度、20 文件落盘与防路径穿越读取、18号文件候选知识批量晋升激活为导演规则并写入案例库）。
   - `KnowledgeView.vue` 升级「拆解归档库」筛选与评级、支持 `.zip/.md/.json`/文本导入弹窗及 840px 详情抽屉（分类/状态/评级编辑 + 导演候选批量激活 + 20 模块文件浏览器 + 14 维创作指纹与反例对比）。
-  - 验证备注：`npm --prefix studio/web run build`（`vue-tsc --noEmit && vite build`）0 错误通过；全量回归 `node --experimental-vm-modules --test studio/*.test.mjs studio/test/public-syntax.test.mjs` **160/160 通过**（含 `studio/phase4-delete-pack.test.mjs`）；`douyin-studio-studio-1` 已重启并验证 `stack-health.mjs --require-tts` 全绿，实机 `http://127.0.0.1:8787` 已导入样本包 `拆解素材/video_1_pixel_animation_research_pack.zip`（20 文件、16 条候选知识）。
+- [x] **P4-4 全栈批量操作闭环（多包导入 / 目录扫描 / 跨包优化导演 / 多选资产与规则管理）**：
+  - 后端扩展 `importGeminiPackBatch`、`importLocalPacksDir`、`batchUpdateReferences`、`batchDeleteReferences`、`batchPromoteCandidates`（兼容 9 个实机 ZIP 包的多变体 manifest/fingerprint/candidate Schema，修复跨包 `[KN_001]` 前缀冲突导致漏晋升的问题），并接入 `POST /api/knowledge/references/import-pack-batch | import-local | batch-update | batch-delete | batch-promote`。
+  - 前端 `KnowledgeView.vue` 支持一次多选多个 `.zip` 分片批量上传（自动 SHA256/文件名去重）、一键「扫描导入 拆解素材/ 目录」、拆解归档库/案例库/规则库多选批量分类/状态/激活/跨包晋升导演规则/删除；`AssetsView.vue` 与 `stores/assets.ts` 支持参考资产多文件批量上传、批量删除/软归档移出及批量恢复。
+  - 验证备注：`npm --prefix studio/web run build`（`vue-tsc --noEmit && vite build`）0 错误通过；全量回归 `node --experimental-vm-modules --test studio/*.test.mjs studio/test/public-syntax.test.mjs` **161/161 通过**；`douyin-studio-studio-1` 已重启并验证 `stack-health.mjs --require-tts` 全绿，实机 `http://127.0.0.1:8787` 已通过 `import-local` 批量导入 `拆解素材/` 全部 9 个拆解研究包（8 个新增入库 + 1 个去重跳过，0 失败）。

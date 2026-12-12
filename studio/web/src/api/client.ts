@@ -1575,6 +1575,80 @@ export const importKnowledgePack = (payload: {
   notes?: string;
 }) => apiPost<ReferenceAnalysisItem>('/api/knowledge/references/import-pack', payload);
 
+export interface PackBatchImportItem {
+  filename?: string;
+  zipBase64?: string;
+  files?: Array<{ filename: string; content?: string; base64?: string }>;
+  rawText?: string;
+  title?: string;
+  genre?: string;
+  archiveCategory?: string;
+  archiveStatus?: string;
+  rating?: number | null;
+  sourceUrl?: string;
+  tags?: string | string[];
+  notes?: string;
+}
+
+export interface PackBatchImportResult {
+  directory?: string;
+  imported: ReferenceAnalysisItem[];
+  skipped: Array<{ filename: string; reason: string }>;
+  failed: Array<{ filename: string; error: string; code?: string }>;
+  summary: {
+    total: number;
+    importedCount: number;
+    skippedCount: number;
+    failedCount: number;
+  };
+}
+
+export const importKnowledgePackBatch = (payload: {
+  items: PackBatchImportItem[];
+  defaultCategory?: string;
+  defaultStatus?: string;
+  defaultGenre?: string;
+  defaultRating?: number | null;
+  defaultTags?: string | string[];
+  skipDuplicates?: boolean;
+}) => apiPost<PackBatchImportResult>('/api/knowledge/references/import-pack-batch', payload);
+
+export const importLocalKnowledgePacks = (payload: {
+  archiveCategory?: string;
+  archiveStatus?: string;
+  genre?: string;
+  rating?: number | null;
+  tags?: string | string[];
+  skipDuplicates?: boolean;
+} = {}) => apiPost<PackBatchImportResult>('/api/knowledge/references/import-local', payload);
+
+export const batchUpdateKnowledgeReferences = (payload: {
+  ids: string[];
+  archiveCategory?: string;
+  archiveStatus?: string;
+  genre?: string;
+  rating?: number | null;
+  tags?: string | string[];
+  mergeTags?: boolean;
+}) => apiPost<{ updated: ReferenceAnalysisItem[]; notFound: string[] }>('/api/knowledge/references/batch-update', payload);
+
+export const batchDeleteKnowledgeReferences = (ids: string[]) =>
+  apiPost<{ ok: boolean; deletedIds: string[]; notFound: string[] }>('/api/knowledge/references/batch-delete', { ids });
+
+export const batchPromoteKnowledgeCandidates = (payload: {
+  referenceIds: string[];
+  stages?: string[];
+  saveAsCases?: boolean;
+  createRules?: boolean;
+  activateRules?: boolean;
+}) =>
+  apiPost<{
+    processedReferences: ReferenceAnalysisItem[];
+    createdCases: KnowledgeCaseItem[];
+    createdRules: KnowledgeRuleItem[];
+    skipped: Array<{ referenceId: string; knowledgeId?: string; reason: string }>;
+  }>('/api/knowledge/references/batch-promote', payload);
+
 export const updateKnowledgeReference = (
   id: string,
   payload: {

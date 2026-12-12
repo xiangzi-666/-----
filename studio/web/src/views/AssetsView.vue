@@ -245,10 +245,12 @@ async function handleCardRestore(item: ResourceItem) {
   }
 }
 
-/* ==================== 1-Click Upload Modal ==================== */
+/* ==================== Multi-File Upload Modal ==================== */
 const uploadModalOpen = ref(false);
 const uploading = ref(false);
-const selectedFile = ref<File | null>(null);
+const selectedFiles = ref<File[]>([]);
+const uploadFileInput = ref<HTMLInputElement | null>(null);
+const uploadProgress = ref('');
 
 const uploadForm = reactive({
   name: '',
@@ -268,10 +270,12 @@ const uploadKindOptions = [
 
 function onFileChange(event: Event) {
   const input = event.target as HTMLInputElement;
-  const file = input.files?.[0] ?? null;
-  selectedFile.value = file;
-  if (file && !uploadForm.name.trim()) {
-    uploadForm.name = file.name.replace(/\.[^.]+$/, '');
+  const files = Array.from(input.files ?? []);
+  selectedFiles.value = files;
+  if (files.length === 1 && !uploadForm.name.trim()) {
+    uploadForm.name = files[0].name.replace(/\.[^.]+$/, '');
+  } else if (files.length > 1) {
+    uploadForm.name = '';
   }
 }
 
@@ -289,39 +293,127 @@ function readAsBase64(file: File): Promise<string> {
 }
 
 async function submitUpload() {
-  const file = selectedFile.value;
-  if (!file) {
-    message.warning('请先选择文件');
+  const files = selectedFiles.value;
+  if (!files.length) {
+    message.warning('请先选择至少一个文件');
     return;
   }
-  if (file.size > 8 * 1024 * 1024) {
-    message.error('请选择 8 MiB 以内的文件');
+  const oversized = files.filter((f) => f.size > 8 * 1024 * 1024);
+  if (oversized.length) {
+    message.error(`以下文件超过 8 MiB 上限：${oversized.map((f) => f.name).join('、')}`);
     return;
   }
   uploading.value = true;
+  uploadProgress.value = '';
+  let succeeded = 0;
+  const failed: string[] = [];
   try {
-    const base64 = await readAsBase64(file);
-    await assetsStore.upload({
-      filename: file.name,
-      base64,
-      name: uploadForm.name.trim() || file.name,
-      kind: uploadForm.kind,
-      category: uploadForm.category.trim() || undefined,
-      notes: uploadForm.notes.trim(),
-      voiceAllowed: /\.wav$/i.test(file.name) ? uploadForm.voiceAllowed : false,
-      registerForReview: uploadForm.registerForReview,
-    });
-    uploadModalOpen.value = false;
-    selectedFile.value = null;
-    uploadForm.name = '';
-    uploadForm.notes = '';
-    uploadForm.voiceAllowed = false;
-    uploadForm.registerForReview = false;
-    message.success('资产已上传');
-  } catch (err: unknown) {
-    message.error(err instanceof Error ? err.message : String(err));
+    for (let i = 0; i < files.length; i += 1) {
+      const file = files[i];
+      uploadProgress.value = `正在上传 ${i + 1} / ${files.length}：${file.name}`;
+      try {
+        const base64 = await readAsBase64(file);
+        await assetsStore.upload({
+          filename: file.name,
+          base64,
+          name: files.length === 1 && uploadForm.name.trim() ? uploadForm.name.trim() : file.name,
+          kind: uploadForm.kind,
+          category: uploadForm.category.trim() || undefined,
+          notes: uploadForm.notes.trim(),
+          voiceAllowed: /\.wav$/i.test(file.name) ? uploadForm.voiceAllowed : false,
+          registerForReview: uploadForm.registerForReview,
+        });
+        succeeded += 1;
+      } catch (err: unknown) {
+        failed.push(`${file.name}(${err instanceof Error ? err.message : String(err)})`);
+      }
+    }
+    if (!failed.length) {
+      uploadModalOpen.value = false;
+      selectedFiles.value = [];
+      if (uploadFileInput.value) uploadFileInput.value.value = '';
+      uploadForm.name = '';
+      uploadForm.notes = '';
+      uploadForm.voiceAllowed = false;
+      uploadForm.registerForReview = false;
+      message.success(`成功上传 ${succeeded} 个参考资产`);
+    } else {
+      message.warning(`上传完成：成功 ${succeeded} 个，失败 ${failed.length} 个（${failed[0]}）`);
+    }
   } finally {
     uploading.value = false;
+    uploadProgress.value = '';
+  }
+}
+
+/* ==================== Batch Selection & Actions ==================== */
+const selectedAssetIds = ref<string[]>([]);
+const batchAssetWorking = ref(false);
+
+const selectedAssetItems = computed(() =>
+  assetsStore.items.filter((item) => selectedAssetIds.value.includes(item.id)),
+);
+const selectedArchivedCount = computed(
+  () => selectedAssetItems.value.filter((item) => isArchivedItem(item)).length,
+);
+const allFilteredAssetsSelected = computed(
+  () =>
+    filteredItems.value.length > 0 &&
+    filteredItems.value.every((item) => selectedAssetIds.value.includes(item.id)),
+);
+
+function toggleAssetSelected(id: string, checked: boolean) {
+  if (checked) {
+    if (!selectedAssetIds.value.includes(id)) {
+      selectedAssetIds.value = [...selectedAssetIds.value, id];
+    }
+  } else {
+    selectedAssetIds.value = selectedAssetIds.value.filter((x) => x !== id);
+  }
+}
+
+function toggleSelectAllAssets() {
+  if (allFilteredAssetsSelected.value) {
+    const visible = new Set(filteredItems.value.map((x) => x.id));
+    selectedAssetIds.value = selectedAssetIds.value.filter((id) => !visible.has(id));
+  } else {
+    const merged = new Set([...selectedAssetIds.value, ...filteredItems.value.map((x) => x.id)]);
+    selectedAssetIds.value = Array.from(merged);
+  }
+}
+
+async function handleBatchRemoveAssets() {
+  if (!selectedAssetItems.value.length) return;
+  batchAssetWorking.value = true;
+  try {
+    const targets = selectedAssetItems.value.map((item) => ({
+      id: item.id,
+      soft: !canHardDeleteItem(item),
+    }));
+    const res = await assetsStore.batchRemove(targets);
+    selectedAssetIds.value = [];
+    message.success(
+      `批量处理完成：物理删除 ${res.hardDeleted} 项，软移出 ${res.softArchived} 项` +
+        (res.failed.length ? `，失败 ${res.failed.length} 项` : ''),
+    );
+  } finally {
+    batchAssetWorking.value = false;
+  }
+}
+
+async function handleBatchRestoreAssets() {
+  const archivedIds = selectedAssetItems.value.filter((item) => isArchivedItem(item)).map((item) => item.id);
+  if (!archivedIds.length) return;
+  batchAssetWorking.value = true;
+  try {
+    const res = await assetsStore.batchRestore(archivedIds);
+    selectedAssetIds.value = [];
+    message.success(
+      `已恢复 ${res.restored} 项资产到活跃库` +
+        (res.failed.length ? `，失败 ${res.failed.length} 项` : ''),
+    );
+  } finally {
+    batchAssetWorking.value = false;
   }
 }
 
@@ -628,10 +720,38 @@ onMounted(() => {
             <NSwitch v-model:value="showArchived" size="small" />
             <NText depth="2" style="font-size: 12.5px">显示已归档</NText>
           </NSpace>
+          <NButton v-if="filteredItems.length" size="small" secondary @click="toggleSelectAllAssets">
+            {{ allFilteredAssetsSelected ? '取消全选' : `全选当前 (${filteredItems.length})` }}
+          </NButton>
           <div style="flex: 1" />
           <NText depth="3" style="font-size: 12px">
             共 {{ assetsStore.items.length }} 项，显示 {{ filteredItems.length }} 项
           </NText>
+        </div>
+
+        <div v-if="selectedAssetIds.length" class="batch-bar">
+          <NText strong style="font-size: 12.5px">已选 {{ selectedAssetIds.length }} 项资产</NText>
+          <NSpace :size="8">
+            <NPopconfirm @positive-click="handleBatchRemoveAssets">
+              <template #trigger>
+                <NButton size="tiny" type="error" secondary :loading="batchAssetWorking">
+                  批量删除 / 移出活跃库 ({{ selectedAssetIds.length }})
+                </NButton>
+              </template>
+              将对自定义/上传资产执行永久删除，对内置索引资产执行软归档移出。确定继续？
+            </NPopconfirm>
+            <NButton
+              v-if="selectedArchivedCount > 0"
+              size="tiny"
+              type="success"
+              secondary
+              :loading="batchAssetWorking"
+              @click="handleBatchRestoreAssets"
+            >
+              批量恢复 ({{ selectedArchivedCount }})
+            </NButton>
+            <NButton size="tiny" quaternary @click="selectedAssetIds = []">清空选择</NButton>
+          </NSpace>
         </div>
       </NCard>
 
@@ -716,7 +836,13 @@ onMounted(() => {
 
           <div class="asset-card-body">
             <div class="asset-title-row">
-              <strong class="asset-name">{{ item.name }}</strong>
+              <div style="display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1" @click.stop>
+                <NCheckbox
+                  :checked="selectedAssetIds.includes(item.id)"
+                  @update:checked="(val) => toggleAssetSelected(item.id, val)"
+                />
+                <strong class="asset-name">{{ item.name }}</strong>
+              </div>
             </div>
 
             <NSpace :size="6" style="margin-top: 6px">
@@ -962,14 +1088,24 @@ onMounted(() => {
       :mask-closable="!uploading"
     >
       <NForm label-placement="top" @submit.prevent="submitUpload">
-        <NFormItem label="选择文件（PNG/JPG/GIF/WebP/WAV/MP3/MP4，≤ 8 MiB）" required>
-          <input
-            type="file"
-            accept="image/png,image/jpeg,image/gif,image/webp,audio/wav,audio/mpeg,video/mp4"
-            @change="onFileChange"
-          />
+        <NFormItem label="选择文件（支持多选批量上传，单文件 ≤ 8 MiB：PNG/JPG/GIF/WebP/WAV/MP3/MP4）" required>
+          <div>
+            <input
+              ref="uploadFileInput"
+              type="file"
+              multiple
+              accept="image/png,image/jpeg,image/gif,image/webp,audio/wav,audio/mpeg,video/mp4"
+              @change="onFileChange"
+            />
+            <div v-if="selectedFiles.length" class="muted" style="font-size: 12px; margin-top: 6px">
+              已选 {{ selectedFiles.length }} 个文件：{{ selectedFiles.map((f) => f.name).join('、') }}
+            </div>
+            <div v-if="uploadProgress" style="font-size: 12px; color: var(--accent); margin-top: 4px">
+              {{ uploadProgress }}
+            </div>
+          </div>
         </NFormItem>
-        <NFormItem label="显示名称">
+        <NFormItem v-if="selectedFiles.length <= 1" label="显示名称">
           <NInput v-model:value="uploadForm.name" maxlength="150" placeholder="留空默认使用文件名" />
         </NFormItem>
         <NSpace :size="12" style="width: 100%">
@@ -988,10 +1124,10 @@ onMounted(() => {
             上传后登记为待审核参考（pending_review）
           </NCheckbox>
           <NCheckbox
-            v-if="selectedFile && /\.wav$/i.test(selectedFile.name)"
+            v-if="selectedFiles.some((f) => /\.wav$/i.test(f.name))"
             v-model:checked="uploadForm.voiceAllowed"
           >
-            授权该 .wav 文件用于音色生成
+            授权选中的 .wav 文件用于音色生成
           </NCheckbox>
         </NSpace>
         <NSpace justify="end">
@@ -1252,5 +1388,18 @@ onMounted(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
+}
+
+.batch-bar {
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--accent);
+  background: rgba(124, 92, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 </style>
