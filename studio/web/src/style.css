@@ -168,7 +168,10 @@ pre {
 
 .fixed-tabs > .n-tabs-pane-wrapper,
 .page-shell .fixed-tabs.n-tabs > .n-tabs-pane-wrapper,
-.page-shell-wide .fixed-tabs.n-tabs > .n-tabs-pane-wrapper {
+.page-shell-wide .fixed-tabs.n-tabs > .n-tabs-pane-wrapper,
+.fixed-tabs > .n-tab-pane,
+.page-shell .fixed-tabs.n-tabs > .n-tab-pane,
+.page-shell-wide .fixed-tabs.n-tabs > .n-tab-pane {
   flex: 1;
   min-height: 0;
   overflow-y: scroll !important;
