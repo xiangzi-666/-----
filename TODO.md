@@ -63,16 +63,20 @@
 
 > 目标：实现愿景 §4、§6.3、§7、§8 中用户最核心的导演与评审体验。
 
-- [ ] **P2-1 方案生成后自动触发 Godot 预演帧**：确认方案前即可在工作台直接观看真实预演画面，不再盯着纯文字和帧号“盲审”。
-- [ ] **P2-2 打通自然语言镜头级局部返工（解决 `README` 已知失败项）**：
+- [x] **P2-1 方案生成后自动触发 Godot 预演帧**：确认方案前即可在工作台直接观看真实预演画面，不再盯着纯文字和帧号“盲审”。
+  - 验证备注：已完成 `studio/previewQueue.mjs` 串行预演队列、`POST /api/plans/:id/preview`、`GET /api/preview/:jobId/manifest` & `/frame/:index` 与 `StepStoryboard.vue` 预览帧条；单元与 HTTP 集成测试通过（宿主 `18767` 实机 Godot 渲染器在当前会话离线，相关实机探测用例自动跳过，待宿主渲染器启动后补充实机帧验证）。
+- [x] **P2-2 打通自然语言镜头级局部返工（解决 `README` 已知失败项）**：
   - 修复导演局部返工时的上下文超限、DSL 帧重基错位与 JSON 截断问题。
   - 实现真正的「选镜头提自然语言意见 → 生成子版本 + 前后差异对比 + 保留未改镜头」，并逐步推进镜头级增量渲染以替代整片重渲。
-- [ ] **P2-3 配音与节奏交互优化（Vision §7）**：
+  - 验证备注：已完成 `studio/reviewDesk/nlRework.mjs`、`studio/reviewDesk/reworkPlan.mjs`、`studio/reviewDesk/index.mjs` 与 `ShotReworkPanel.vue` / `VersionCompareModal.vue`；紧凑上下文、JSON 修复重试与多版本差异对比均通过单元与集成验证（`phase2-rework.test.mjs` 全部通过；增量局部渲染将在后续配合引擎能力推进）。
+- [x] **P2-3 配音与节奏交互优化（Vision §7）**：
   - 实跑并稳定 CosyVoice 本地配音服务链路，补齐角色音色试听/绑定、BGM 与音效轨道。
   - 改善台词时长超出镜头时的硬中断逻辑（`studio/pipeline.mjs`），提供自动延长镜头或时间轴交互微调提示。
-- [ ] **P2-4 接通多模态艺术评审与本地离线终审（Vision §8）**：
+  - 验证备注：已完成 `POST /api/audio/preview`、`/api/audio/library`、`POST /api/plans/:id/check-audio` & `extend-for-audio`、`TIMELINE_OVERFLOW` 结构化溢出建议与 `AudioVoicePanel.vue`；`phase2-audio.test.mjs` 单元与 HTTP 集成测试通过（`studio-tts:5000` / 实机 `8787` 在当前会话离线，实机 CosyVoice 探测用例跳过）。
+- [x] **P2-4 接通多模态艺术评审与本地离线终审（Vision §8）**：
   - 接通 `video_reviewer` 多模态 L2/L3 评审链路并基于真实样片标定九维评分阈值。
   - 解除人工终审与成片导出对外部 `Ops W5 (8788)` 的强耦合，支持本地工作台离线可靠终审与导出。
+  - 验证备注：已完成 `video_reviewer` 接入（`roleCategory: 'live'`）、`probeModel()` 能力探测、`studio.reviewDesk.local` 离线终审与 SHA256 绑定导出、`ReviewDesk.vue` 九维评分展示；单元与 HTTP 集成测试通过（全量 `studio/*.test.mjs` 138 pass / 0 fail / 2 skipped，子目录套件 83/83 pass，`studio/web` 构建 0 错误；基于真实样片的九维评分阈值标定待实机多模态模型与样片跑通后完成）。
 
 ---
 

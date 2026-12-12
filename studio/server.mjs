@@ -8,21 +8,24 @@ import { promisify } from 'node:util';
 import { setTimeout as delay } from 'node:timers/promises';
 import { chat, createPipeline, request } from './pipeline.mjs';
 import { stages } from './workflow.mjs';
-import { openDatabase, tableCounts, createSealer, fail, getRecord, listRecords, appendEvent, insertVersioned, saveVersioned, listStateEvents, transaction, armEventWriteFailure } from './db.mjs';
+import { openDatabase, tableCounts, createSealer, fail, getRecord, listRecords, appendEvent, insertVersioned, saveVersioned, readRev, listStateEvents, transaction, armEventWriteFailure } from './db.mjs';
 import { modelApi, resolveAgentConfig, freezeModelSnapshot, getBinding } from './models.mjs';
 import { modelMigrationApi } from './modelMigration.mjs';
 import { projectApi, productionPlanInput, productionPlanBundle } from './projects.mjs';
 import {
   DIRECTOR_PLAN_FORMAT, isDirectorPlanRecord,
   buildManualDirectorPlan, applyManualPlanEdits, validateDirectorPlan,
+  normalizeVoiceMap, normalizeSoundDesign, normalizeDialogueConfig,
 } from './planSupport.mjs';
 import { createReviewDesk } from './reviewDesk/index.mjs';
-import { getSupportedVoiceCapabilities } from './audio-tts.mjs';
+import { timelineAnchors, timelineAnchorsFromPlan, normalizeLines, scheduleTimeline, computeRecommendedShotExtensions } from './audio.mjs';
+import { getSupportedVoiceCapabilities, VOICE_PRESETS, TTS_DEFAULTS, synthesizeLine, synthesizeAll, sha256 as ttsSha256 } from './audio-tts.mjs';
 import { listLocalAudioLibrary } from './audio-sfx.mjs';
 import { workbenchAudioSummary } from './audio-workbench.mjs';
 import { directorApi, requestPlan, directorMcpProbe, directorResult as directorTaskResult, directorDsl } from './directorClient.mjs';
 import { assetCatalog, assetDetail, referenceView } from './resourceMeta.mjs';
 import { orchestrateStoryPlan } from './storyOrchestrator.mjs';
+import { createPreviewQueue } from './previewQueue.mjs';
 import { createStateModel } from './state.mjs';
 import { createObservability } from './observability/index.mjs';
 import { createExecutionLayer } from './execution/index.mjs';
@@ -78,9 +81,202 @@ function getSetting(id) {
   return JSON.parse(db.prepare('SELECT value FROM settings WHERE id=?').get(id)?.value ?? '{}');
 }
 
+function resolveTtsEndpoint() {
+  const voice = getSetting('voice');
+  const url = String(voice?.url || urls.tts || '').trim().replace(/\/+$/, '');
+  return { url, model: voice?.model || null };
+}
+
+function resolveAuthorizedVoiceSample(sampleRef) {
+  const id = typeof sampleRef === 'string' ? sampleRef.trim() : String(sampleRef?.id ?? '').trim();
+  if (!id || !uuid.test(id)) throw fail(400, '请选择已标记授权且未归档的 WAV 音色');
+  const sample = resource(id);
+  if (!sample?.id || sample.suffix !== '.wav' || !sample.voiceAllowed || sample.archived) {
+    throw fail(400, '请选择已标记授权且未归档的 WAV 音色');
+  }
+  return { id: sample.id, name: sample.name, sha256: sample.sha256 };
+}
+
+function validateVoiceMapSamples(voiceMap) {
+  if (!voiceMap || typeof voiceMap !== 'object') return;
+  for (const cfg of Object.values(voiceMap)) {
+    if (cfg?.voiceSampleId) resolveAuthorizedVoiceSample(cfg.voiceSampleId);
+  }
+}
+
+function persistPlanAudioFields(planRecord, { dialogue, soundDesign } = {}, { expectedRev, eventType = null } = {}) {
+  if (!planRecord?.id) return planRecord;
+  const hasDialogue = dialogue !== undefined;
+  const hasSoundDesign = soundDesign !== undefined;
+  if (!hasDialogue && !hasSoundDesign) return planRecord;
+  const next = { ...planRecord };
+  if (hasDialogue) {
+    next.dialogue = dialogue ? normalizeDialogueConfig(dialogue, planRecord.dialogue ?? null) : null;
+  }
+  if (hasSoundDesign) {
+    next.soundDesign = soundDesign ? normalizeSoundDesign(soundDesign) : null;
+  }
+  next.updatedAt = new Date().toISOString();
+  const rev = transaction(db, () => {
+    const currentRev = expectedRev !== undefined ? expectedRev : readRev(db, 'plan_versions', planRecord.id);
+    const savedRev = saveVersioned(db, 'plan_versions', planRecord.id, next, currentRev);
+    if (eventType) {
+      appendEvent(db, {
+        type: eventType,
+        projectId: planRecord.projectId,
+        planId: planRecord.id,
+        versionId: planRecord.id,
+        status: next.status,
+        actor: 'studio.server',
+        detail: {
+          hasVoiceMap: Boolean(next.dialogue?.voiceMap),
+          hasVoiceSample: Boolean(next.dialogue?.voiceSample),
+          hasSoundDesign: Boolean(next.soundDesign),
+          rev: savedRev,
+        },
+      });
+    }
+    return savedRev;
+  });
+  return { ...next, rev };
+}
+
+async function measurePlanAudio(plan, overrides = {}) {
+  let timeline;
+  if (isDirectorPlanRecord(plan)) {
+    timeline = timelineAnchorsFromPlan(plan.plan, plan.timeline, {
+      fps: plan.timeline?.fps ?? 30,
+      binding: plan.binding,
+    });
+  } else if (plan?.dsl?.timeline?.length) {
+    timeline = timelineAnchors(plan.dsl, { fps: plan.dsl?.project?.fps ?? 30 });
+  } else {
+    throw fail(400, '方案缺少可用时间轴，无法预检配音时长');
+  }
+
+  const baseDialogue = plan.dialogue ?? {};
+  const overrideDialogue = overrides.dialogue && typeof overrides.dialogue === 'object' ? overrides.dialogue : {};
+  const rawLines = Array.isArray(overrides.lines)
+    ? overrides.lines
+    : (Array.isArray(overrideDialogue.lines) ? overrideDialogue.lines : (Array.isArray(baseDialogue.lines) ? baseDialogue.lines : []));
+  const lineAnchors = Array.isArray(overrides.lineAnchors)
+    ? overrides.lineAnchors
+    : (Array.isArray(overrideDialogue.lineAnchors) ? overrideDialogue.lineAnchors : (Array.isArray(baseDialogue.lineAnchors) ? baseDialogue.lineAnchors : null));
+  const voiceInstruction = String(overrides.voice ?? overrideDialogue.voice ?? baseDialogue.voice ?? '请以自然的普通话叙述。');
+  const voiceMap = overrides.voiceMap !== undefined
+    ? normalizeVoiceMap(overrides.voiceMap)
+    : (overrideDialogue.voiceMap !== undefined ? normalizeVoiceMap(overrideDialogue.voiceMap) : (baseDialogue.voiceMap ?? null));
+  const voiceSample = overrides.voiceSample !== undefined
+    ? overrides.voiceSample
+    : (overrideDialogue.voiceSample !== undefined ? overrideDialogue.voiceSample : (baseDialogue.voiceSample ?? null));
+
+  const entries = normalizeLines(rawLines);
+  if (Array.isArray(lineAnchors)) {
+    for (let index = 0; index < entries.length; index += 1) {
+      const keyName = lineAnchors[index];
+      if (!keyName || entries[index].shotId || entries[index].kind === 'designed_pause') continue;
+      const shot = timeline.shots.find(item => item.id === keyName);
+      if (shot) {
+        entries[index].shotId = keyName;
+        entries[index].startFrame = shot.startFrame;
+        continue;
+      }
+      const event = timeline.events.find(item => item.id === keyName);
+      if (event) {
+        entries[index].shotId = event.shotId;
+        entries[index].startFrame = event.startFrame;
+      }
+    }
+  }
+
+  if (!entries.length) {
+    return {
+      ok: true,
+      planId: plan.id,
+      totalDurationSec: timeline.duration,
+      fps: timeline.fps,
+      lineCount: 0,
+      cues: [],
+      takes: [],
+      overflows: [],
+      recommendedExtensions: [],
+      issues: [],
+      recommendations: [],
+    };
+  }
+
+  const spokenEntries = entries.filter(item => item.kind !== 'designed_pause');
+  let takes;
+  let takesReport = [];
+  if (spokenEntries.length) {
+    const { url: ttsUrl, model: ttsModel } = resolveTtsEndpoint();
+    if (!ttsUrl) throw fail(503, 'TTS 服务未配置，请先在环境变量 STUDIO_TTS 或系统设置中配置配音服务');
+    const cacheDir = join(runtime, 'video', 'audio', 'cache');
+    await mkdir(cacheDir, { recursive: true });
+    const sampleCache = new Map();
+    const globalSampleId = typeof voiceSample === 'string' ? voiceSample : (voiceSample?.id ?? null);
+    if (globalSampleId) resolveAuthorizedVoiceSample(globalSampleId);
+    validateVoiceMapSamples(voiceMap);
+    const referenceResolver = async (entry) => {
+      const targetId = (entry.speaker && voiceMap?.[entry.speaker]?.voiceSampleId) || globalSampleId;
+      if (!targetId) return null;
+      if (sampleCache.has(targetId)) return sampleCache.get(targetId);
+      const buf = await readFile(join(runtime, 'uploads', `${targetId}.wav`)).catch(err => {
+        if (err.code === 'ENOENT') throw fail(404, `授权音色样本文件 ${targetId}.wav 不存在`);
+        throw err;
+      });
+      sampleCache.set(targetId, buf);
+      return buf;
+    };
+    try {
+      const synth = await synthesizeAll({
+        entries,
+        url: ttsUrl,
+        voiceMap,
+        defaultVoice: { instruction: voiceInstruction },
+        model: ttsModel,
+        referenceResolver,
+        cacheDir,
+        retries: 0,
+      });
+      takes = synth.takes;
+      takesReport = synth.report.map(({ buffer, ...rest }) => rest);
+    } catch (error) {
+      const msg = String(error?.message ?? error);
+      const isConnErr = /ECONNREFUSED|ENOTFOUND|ETIMEDOUT|fetch failed|TimeoutError|abort/i.test(msg);
+      const err = fail(error.status ?? (isConnErr ? 503 : 502), `TTS 预检失败：${msg}`);
+      err.code = isConnErr ? 'TTS_UNAVAILABLE' : 'TTS_ERROR';
+      throw err;
+    }
+  } else {
+    takes = entries.map(() => null);
+    takesReport = entries.map(item => ({ line: item.index, kind: item.kind, origin: 'designed_pause', duration: null, file: null }));
+  }
+
+  const scheduled = scheduleTimeline({ lines: entries, takes, timeline, duration: timeline.duration });
+  const recommendedExtensions = computeRecommendedShotExtensions(scheduled.overflows, timeline);
+  const recommendations = [
+    ...scheduled.overflows.flatMap(ov => ov.recommendations ?? []),
+    ...recommendedExtensions.map(ext => `建议将镜头 ${ext.shotId} 从 ${ext.currentFrames} 帧延长至 ${ext.recommendedFrames} 帧`),
+  ];
+  return {
+    ok: scheduled.overflows.length === 0,
+    planId: plan.id,
+    totalDurationSec: timeline.duration,
+    fps: timeline.fps,
+    lineCount: entries.length,
+    cues: scheduled.cues,
+    takes: takesReport,
+    overflows: scheduled.overflows,
+    recommendedExtensions,
+    issues: scheduled.issues,
+    recommendations: [...new Set(recommendations)],
+  };
+}
+
 function modelSummary(config = {}) {
   const summary = {};
-  for (const role of ['director', 'reviewer']) {
+  for (const role of ['director', 'reviewer', 'video_reviewer']) {
     const item = config?.[role];
     if (!item) continue;
     summary[role] = {
@@ -92,6 +288,7 @@ function modelSummary(config = {}) {
       modelVersion: item.modelVersion ?? null,
       configVersion: item.configVersion ?? null,
       modelConfigVersion: item.modelConfigVersion ?? null,
+      capabilities: item.capabilities ?? null,
       params: item.params ?? null,
       paramsApplied: item.paramsApplied ?? null,
       paramsSkipped: item.paramsSkipped ?? null,
@@ -309,6 +506,28 @@ async function opsRequest(method, path, payload) {
 const reviewDesk = createReviewDesk({
   db, runtime, project, state: stateModel, readJob, commitJob, startJob: start, projectApi,
 });
+
+const previewQueue = createPreviewQueue({
+  db,
+  runtime,
+  getRenderUrl: () => urls.render,
+  key,
+});
+
+function previewPlan(planId) {
+  const entry = previewQueue.enqueue(planId);
+  // 后台异常已在 previewQueue 内部消化并写入 plan.preview.status='failed'，这里再挂兜底避免未捕获异常。
+  entry.promise.catch(() => null);
+  return entry;
+}
+
+function triggerAutoPreview(planId) {
+  try {
+    return previewPlan(planId);
+  } catch {
+    return null;
+  }
+}
 
 /** 把工作台的导演模型绑定转成导演服务 /v1/plans|/v1/tasks 的 modelConfig；未绑定或未就绪由 resolveAgentConfig 明确阻断。 */
 function directorModelConfig(override) {
@@ -593,16 +812,25 @@ async function createJob(id, input, parent) {
   const outputLayout = input.outputLayout === 'portrait' ? 'portrait' : 'native';
   const value = { mode, brief, assets, lines, starts, tones, outputLayout, voice: String(input.voice ?? '请以自然的普通话叙述。').slice(0, 140),
     assetVersions: available.filter(item => assets.includes(item.id)).map(({ id, sha256 }) => ({ id, sha256 })) };
-  if (input.voiceMap && typeof input.voiceMap === 'object') value.voiceMap = input.voiceMap;
+  if (input.voiceMap && typeof input.voiceMap === 'object') {
+    value.voiceMap = normalizeVoiceMap(input.voiceMap);
+    validateVoiceMapSamples(value.voiceMap);
+  }
   if (typeof input.subtitlePolicy === 'string' && input.subtitlePolicy) value.subtitlePolicy = input.subtitlePolicy;
-  if (input.soundDesign && typeof input.soundDesign === 'object') value.soundDesign = input.soundDesign;
+  if (input.soundDesign && typeof input.soundDesign === 'object') {
+    value.soundDesign = normalizeSoundDesign(input.soundDesign) ?? input.soundDesign;
+  }
   if (typeof input.audioPolicy === 'string' && input.audioPolicy) value.audioPolicy = input.audioPolicy;
+  if (input.audioOverflowPolicy !== undefined && input.audioOverflowPolicy !== null && input.audioOverflowPolicy !== '') {
+    if (!['fail', 'report', 'auto_extend'].includes(input.audioOverflowPolicy)) {
+      throw fail(400, 'audioOverflowPolicy 必须为 fail、report 或 auto_extend');
+    }
+    value.audioOverflowPolicy = input.audioOverflowPolicy;
+  }
   if (typeof input.compositionPolicy === 'string' && input.compositionPolicy) value.compositionPolicy = input.compositionPolicy;
   if (Array.isArray(input.designSilence)) value.designSilence = input.designSilence;
   if (input.voiceSample) {
-    const sample = resource(input.voiceSample);
-    if (!uuid.test(input.voiceSample) || sample.suffix !== '.wav' || !sample.voiceAllowed || sample.archived) throw fail(400, '请选择已标记授权且未归档的 WAV 音色');
-    value.voiceSample = { id: sample.id, name: sample.name, sha256: sample.sha256 };
+    value.voiceSample = resolveAuthorizedVoiceSample(input.voiceSample);
   }
   if (mode === 'import' && !parent) {
     if (!input.dsl || input.dsl.dsl !== 'director-dsl' || !Array.isArray(input.dsl.timeline) || !input.dsl.timeline.length) throw fail(400, '请选择合法的导演 DSL JSON');
@@ -654,8 +882,19 @@ async function createJob(id, input, parent) {
         if (!value.starts.length && Array.isArray(bundle.dialogue.starts)) value.starts = bundle.dialogue.starts;
         if (!value.lineAnchors && Array.isArray(bundle.dialogue.lineAnchors)) value.lineAnchors = bundle.dialogue.lineAnchors;
         if (!input.voice && bundle.dialogue.voice) value.voice = bundle.dialogue.voice;
-        if (!value.voiceMap && bundle.dialogue.voiceMap) value.voiceMap = bundle.dialogue.voiceMap;
-        if (!value.subtitlePolicy && bundle.dialogue.subtitlePolicy) value.subtitlePolicy = bundle.dialogue.subtitlePolicy;
+      }
+      if (!value.voiceMap && bundle.dialogue?.voiceMap) {
+        value.voiceMap = normalizeVoiceMap(bundle.dialogue.voiceMap);
+        validateVoiceMapSamples(value.voiceMap);
+      }
+      if (!value.subtitlePolicy && bundle.dialogue?.subtitlePolicy) value.subtitlePolicy = bundle.dialogue.subtitlePolicy;
+      if (!value.voiceSample && bundle.dialogue?.voiceSample) {
+        value.voiceSample = resolveAuthorizedVoiceSample(bundle.dialogue.voiceSample);
+      }
+      if (planRecord.soundDesign && typeof planRecord.soundDesign === 'object') {
+        value.soundDesign = value.soundDesign
+          ? { ...planRecord.soundDesign, ...value.soundDesign }
+          : planRecord.soundDesign;
       }
     } else {
       value.dsl = productionPlanInput(db, value.projectId, value.planVersionId, input.dsl);
@@ -680,15 +919,29 @@ async function createJob(id, input, parent) {
     const requiredRoles = fakePipeline ? []
       : needsProductionModels ? ['director', 'reviewer']
         : planNeedsDirector ? ['director'] : [];
-    for (const node of ['director', 'reviewer']) {
+    for (const node of ['director', 'reviewer', 'video_reviewer']) {
       let bound = null;
       try {
-        bound = resolveAgentConfig(db, sealer, node, modelOverrides[node], { requireReady: requiredRoles.includes(node) });
+        bound = resolveAgentConfig(db, sealer, node, modelOverrides[node], {
+          requireReady: node === 'video_reviewer' ? true : requiredRoles.includes(node),
+        });
       } catch (error) {
         if (requiredRoles.includes(node)) throw error;
-        if (error.code !== 'MODEL_BINDING_MISSING' && error.code !== 'MODEL_BINDING_DISABLED') throw error;
+        if (node !== 'video_reviewer' && error.code !== 'MODEL_BINDING_MISSING' && error.code !== 'MODEL_BINDING_DISABLED') throw error;
       }
-      if (bound) config[node] = liveModelConfig(bound);
+      if (bound) {
+        const live = liveModelConfig(bound);
+        if (node === 'video_reviewer') {
+          const modelRec = bound.modelId ? getRecord(db, 'models', bound.modelId) : null;
+          const probeItems = Array.isArray(modelRec?.probe?.items) ? modelRec.probe.items : null;
+          const probedImage = probeItems?.some(item => (item?.id === 'imageInput' || item?.id === 'image') && item?.status === 'supported');
+          if (probeItems) live.probe = { ...(live.probe ?? {}), items: probeItems };
+          if (probedImage && live.capabilities?.imageInput === undefined) {
+            live.capabilities = { ...(live.capabilities ?? {}), imageInput: true };
+          }
+        }
+        config[node] = live;
+      }
     }
   }
   const job = { id, input: value, config, status: 'queued', created: new Date().toISOString(), stages: {}, notes: [],
@@ -957,9 +1210,18 @@ async function stage(name, input) {
     const failedAt = new Date().toISOString();
     current.stages[name] = {
       status: 'failed', started, attempt, executionId: input.execution ?? null, error: current.error, errorCode: current.errorCode, ended: failedAt,
+      ...(Array.isArray(error.overflows) ? { overflows: error.overflows } : {}),
+      ...(Array.isArray(error.recommendedExtensions) ? { recommendedExtensions: error.recommendedExtensions } : {}),
       attempts: [...(Array.isArray(current.stages[name]?.attempts) ? current.stages[name].attempts : attempts),
         { attempt, status: 'failed', started, ended: failedAt, errorCode: current.errorCode }].slice(-20),
     };
+    if (error.overflows || error.recommendedExtensions) {
+      current.errorDetail = {
+        code: current.errorCode,
+        overflows: error.overflows ?? [],
+        recommendedExtensions: error.recommendedExtensions ?? [],
+      };
+    }
     // 终审失败也保留结构化结论（拦截项/报告路径），失败态页面据此显示原因，不必去翻文件。
     if (error.review) current.review = error.review;
     // T1-3：失败也要留下本次 attempt 的真实调用与 token；不能只在成功路径记 usage。
@@ -985,7 +1247,11 @@ async function stage(name, input) {
         appendEvent(db, {
           type: 'job.stage.failed', projectId: current.input?.projectId ?? null, planId: current.input?.planVersionId ?? null,
           jobId: current.id, executionId: input.execution ?? null, stage: name, attempt, status: 'failed',
-          errorCode: current.errorCode, detail: { message: current.error.slice(0, 800) },
+          errorCode: current.errorCode,
+          detail: {
+            message: current.error.slice(0, 800),
+            ...(Array.isArray(error.overflows) ? { overflows: error.overflows } : {}),
+          },
         });
       });
     } catch (conflictError) {
@@ -1300,6 +1566,8 @@ function redactDirectorTask(body) {
   // ---- Sprint-3 director-plan/1 创作与校验入口：人工建方案 / 确定性规划 / AI 规划 / 局部编辑 ----
   if (method === 'POST' && path === '/api/plans/manual') {
     if (!payload.projectId) throw fail(400, '缺少 projectId');
+    if (payload.dialogue?.voiceSample) resolveAuthorizedVoiceSample(payload.dialogue.voiceSample);
+    validateVoiceMapSamples(payload.dialogue?.voiceMap);
     const built = buildManualDirectorPlan({
       title: payload.title,
       brief: payload.brief,
@@ -1311,6 +1579,7 @@ function redactDirectorTask(body) {
       props: payload.props,
       shots: payload.shots,
       dialogue: payload.dialogue,
+      soundDesign: payload.soundDesign,
     });
     const [assetIndex, capabilities] = await Promise.all([readAssetIndexSafe(), readCapabilitiesSafe()]);
     const geometry = await readSceneGeometry(assetIndex);
@@ -1338,11 +1607,19 @@ function redactDirectorTask(body) {
       findings: check.findings,
       status: 'draft',
     }, { db });
+    let resultPlan = persistPlanAudioFields(created.body, {
+      dialogue: built.dialogue,
+      soundDesign: built.soundDesign,
+    });
     if (payload.autoApprove === true) {
       const approved = await projectApi('PUT', `/api/plans/${created.body.id}`, { status: 'approved' }, { db });
-      return reply(approved.body, 201);
+      resultPlan = approved.body;
     }
-    return reply(created.body, 201);
+    if (check.status !== 'blocked' && payload.autoPreview !== false) {
+      const queued = triggerAutoPreview(resultPlan.id);
+      if (queued?.plan) resultPlan = queued.plan;
+    }
+    return reply(resultPlan, 201);
   }
 
   if (method === 'POST' && path === '/api/plans/generate') {
@@ -1391,6 +1668,10 @@ function redactDirectorTask(body) {
       ...check.findings.filter(cf => !(planned.findings ?? []).some(pf => pf.code === cf.code && pf.message === cf.message)),
     ];
     const blocked = planned.status === 'blocked' || check.status === 'blocked';
+    if (payload.dialogue?.voiceSample) resolveAuthorizedVoiceSample(payload.dialogue.voiceSample);
+    validateVoiceMapSamples(payload.dialogue?.voiceMap);
+    const normalizedDialogue = payload.dialogue ? normalizeDialogueConfig(payload.dialogue) : null;
+    const normalizedSoundDesign = payload.soundDesign ? normalizeSoundDesign(payload.soundDesign) : null;
     const created = await projectApi('POST', '/api/plans', {
       projectId: payload.projectId,
       scriptVersionId: payload.scriptVersionId ?? null,
@@ -1401,7 +1682,7 @@ function redactDirectorTask(body) {
       binding: planned.binding,
       timeline: planned.timeline,
       directorInput,
-      dialogue: payload.dialogue ?? null,
+      dialogue: normalizedDialogue,
       directorRunId: planned.runId ?? null,
       modelSummary: safeModelSummary,
       validation: {
@@ -1424,11 +1705,19 @@ function redactDirectorTask(body) {
       projectId: payload.projectId,
       planId: created.body.id,
     });
+    let resultPlan = persistPlanAudioFields(created.body, {
+      dialogue: normalizedDialogue,
+      soundDesign: normalizedSoundDesign,
+    });
     if (payload.autoApprove === true && !blocked) {
       const approved = await projectApi('PUT', `/api/plans/${created.body.id}`, { status: 'approved' }, { db });
-      return reply(approved.body, 201);
+      resultPlan = approved.body;
     }
-    return reply(created.body, 201);
+    if (!blocked && payload.autoPreview !== false) {
+      const queued = triggerAutoPreview(resultPlan.id);
+      if (queued?.plan) resultPlan = queued.plan;
+    }
+    return reply(resultPlan, 201);
   }
 
   if (method === 'POST' && path === '/api/plans/story') {
@@ -1445,7 +1734,22 @@ function redactDirectorTask(body) {
       directorModelConfigFn: directorModelConfig,
       ingestPlanModelCallsFn: ingestPlanModelCalls,
     });
+    if (result?.plan?.id && result.plan.validation?.status !== 'blocked' && payload.autoPreview !== false) {
+      const queued = triggerAutoPreview(result.plan.id);
+      if (queued?.plan) result.plan = queued.plan;
+    }
     return reply(result, 201);
+  }
+
+  const planPreviewMatch = /^\/api\/plans\/([a-f0-9-]{36})\/preview$/.exec(path);
+  if (planPreviewMatch && method === 'POST') {
+    const [, planId] = planPreviewMatch;
+    const queued = previewPlan(planId);
+    return reply({
+      status: queued.status,
+      previewJobId: queued.previewJobId,
+      planId,
+    }, 202);
   }
 
   const planActionMatch = /^\/api\/plans\/([a-f0-9-]{36})\/(validate|edit)$/.exec(path);
@@ -1462,6 +1766,8 @@ function redactDirectorTask(body) {
       });
       return reply({ planId: plan.id, ...check });
     }
+    if (payload.dialogue?.voiceSample) resolveAuthorizedVoiceSample(payload.dialogue.voiceSample);
+    validateVoiceMapSamples(payload.dialogue?.voiceMap);
     const edited = applyManualPlanEdits(plan, payload);
     const check = validateDirectorPlan({
       plan: edited.plan, binding: edited.binding, timeline: edited.timeline, assetIndex, capabilities, geometry,
@@ -1488,21 +1794,219 @@ function redactDirectorTask(body) {
       reviewNotes: edited.summary,
       status: 'draft',
     }, { db });
+    let resultChild = persistPlanAudioFields(child.body, {
+      dialogue: edited.dialogue,
+      soundDesign: edited.soundDesign,
+    });
     if (payload.autoApprove === true) {
       const approved = await projectApi('PUT', `/api/plans/${child.body.id}`, { status: 'approved' }, { db });
-      return reply({ ...approved.body, editSummary: edited.summary }, 201);
+      resultChild = approved.body;
     }
-    return reply({ ...child.body, editSummary: edited.summary }, 201);
+    return reply({ ...resultChild, editSummary: edited.summary }, 201);
+  }
+
+  const planAudioCheckMatch = /^\/api\/plans\/([a-f0-9-]{36})\/(check-audio|extend-for-audio)$/.exec(path);
+  if (planAudioCheckMatch && method === 'POST') {
+    const [, planId, audioAction] = planAudioCheckMatch;
+    const plan = getRecord(db, 'plan_versions', planId);
+    if (!plan) throw fail(404, '方案版本不存在');
+    if (audioAction === 'check-audio') {
+      return reply(await measurePlanAudio(plan, payload));
+    }
+    if (!isDirectorPlanRecord(plan)) throw fail(400, '当前方案为旧版 DSL 格式，无法自动延长镜头');
+    let overflows = Array.isArray(payload.overflows) ? payload.overflows : null;
+    if (!overflows && payload.jobId) {
+      const savedAudioPlan = await readFile(join(runtime, 'jobs', String(payload.jobId), 'audio-plan.json'), 'utf8')
+        .then(text => JSON.parse(text))
+        .catch(() => null);
+      if (Array.isArray(savedAudioPlan?.overflows)) {
+        overflows = savedAudioPlan.overflows;
+      } else if (uuid.test(String(payload.jobId))) {
+        const job = loadJob(String(payload.jobId));
+        if (Array.isArray(job?.stages?.voice?.overflows)) overflows = job.stages.voice.overflows;
+      }
+    }
+    if (!overflows) {
+      const checked = await measurePlanAudio(plan, payload);
+      overflows = checked.overflows;
+    }
+    const timeline = timelineAnchorsFromPlan(plan.plan, plan.timeline, {
+      fps: plan.timeline?.fps ?? 30,
+      binding: plan.binding,
+    });
+    const extensions = computeRecommendedShotExtensions(overflows, timeline)
+      .filter(ext => ext.shotId && ext.recommendedFrames > (ext.currentFrames ?? 0));
+    if (!extensions.length) {
+      return reply({ ok: true, extended: false, message: '当前音频时长未超出镜头范围，无需延长', plan, extensions: [] });
+    }
+    const edited = applyManualPlanEdits(plan, {
+      shotExtensions: extensions.map(ext => ({ shotId: ext.shotId, durationFrames: ext.recommendedFrames })),
+    });
+    const [assetIndex, capabilities] = await Promise.all([readAssetIndexSafe(), readCapabilitiesSafe()]);
+    const geometry = await readSceneGeometry(assetIndex);
+    const check = validateDirectorPlan({
+      plan: edited.plan, binding: edited.binding, timeline: edited.timeline, assetIndex, capabilities, geometry,
+    });
+    if (check.status === 'blocked') {
+      const msg = check.findings.filter(f => f.severity === 'error').map(f => `${f.code}: ${f.message}`).join('；');
+      const err = fail(422, msg || '延长镜头后的方案校验未通过');
+      err.code = check.findings[0]?.code ?? 'PLAN_VALIDATION_FAILED';
+      throw err;
+    }
+    const child = await projectApi('POST', '/api/plans', {
+      projectId: plan.projectId,
+      scriptVersionId: plan.scriptVersionId ?? null,
+      parentId: plan.id,
+      source: 'manual',
+      planOrigin: 'manual',
+      plan: edited.plan,
+      binding: edited.binding,
+      timeline: edited.timeline,
+      directorInput: plan.directorInput ?? null,
+      dialogue: edited.dialogue,
+      validation: { status: check.status, counts: check.counts, totalFrames: check.totalFrames, fps: check.fps },
+      findings: check.findings,
+      reviewNotes: `音频溢出自动延长：${edited.summary}`,
+      status: 'draft',
+    }, { db });
+    let resultChild = persistPlanAudioFields(child.body, {
+      dialogue: edited.dialogue,
+      soundDesign: edited.soundDesign,
+    });
+    if (payload.setActive === true || payload.activate === true) {
+      await projectApi('PUT', `/api/projects/${plan.projectId}/active-version`, { versionId: resultChild.id }, { db });
+    }
+    if (payload.autoApprove === true) {
+      const approved = await projectApi('PUT', `/api/plans/${resultChild.id}`, { status: 'approved' }, { db });
+      resultChild = approved.body;
+    }
+    if (check.status !== 'blocked' && payload.autoPreview !== false) {
+      const queued = triggerAutoPreview(resultChild.id);
+      if (queued?.plan) resultChild = queued.plan;
+    }
+    return reply({
+      ok: true,
+      extended: true,
+      parentPlanId: plan.id,
+      plan: resultChild,
+      extensions,
+      editSummary: edited.summary,
+    }, 201);
+  }
+
+  if (method === 'POST' && path === '/api/plans') {
+    if (payload.dialogue?.voiceSample) resolveAuthorizedVoiceSample(payload.dialogue.voiceSample);
+    validateVoiceMapSamples(payload.dialogue?.voiceMap);
+  }
+  const putPlanMatch = method === 'PUT' ? /^\/api\/plans\/([a-f0-9-]{36})$/.exec(path) : null;
+  if (putPlanMatch && (payload.dialogue !== undefined || payload.soundDesign !== undefined)) {
+    const [, planId] = putPlanMatch;
+    const plan = getRecord(db, 'plan_versions', planId);
+    if (!plan) throw fail(404, '方案版本不存在');
+    if (payload.dialogue?.voiceSample) resolveAuthorizedVoiceSample(payload.dialogue.voiceSample);
+    validateVoiceMapSamples(payload.dialogue?.voiceMap);
+    const hasCorePutFields = payload.status !== undefined || payload.reviewNotes !== undefined || payload.jobId !== undefined || payload.preview !== undefined;
+    if (hasCorePutFields) {
+      const coreResult = await projectApi(method, path, payload, { db, search: new URL(requestIn.url, 'http://localhost').searchParams });
+      const updated = persistPlanAudioFields(coreResult.body, {
+        dialogue: payload.dialogue,
+        soundDesign: payload.soundDesign,
+      }, { expectedRev: coreResult.body.rev, eventType: 'plan.audio_updated' });
+      return reply(updated, coreResult.status);
+    }
+    const updated = persistPlanAudioFields(plan, {
+      dialogue: payload.dialogue,
+      soundDesign: payload.soundDesign,
+    }, { expectedRev: Number.isInteger(payload.rev) ? payload.rev : undefined, eventType: 'plan.audio_updated' });
+    return reply(updated, 200);
   }
 
   const projectResult = await projectApi(method, path, payload, { db, search: new URL(requestIn.url, 'http://localhost').searchParams });
-  if (projectResult) return reply(projectResult.body, projectResult.status);
+  if (projectResult) {
+    if (method === 'POST' && path === '/api/plans' && projectResult.status === 201 && (payload.dialogue?.voiceSample !== undefined || payload.soundDesign !== undefined)) {
+      const patched = persistPlanAudioFields(projectResult.body, {
+        dialogue: payload.dialogue !== undefined ? payload.dialogue : undefined,
+        soundDesign: payload.soundDesign !== undefined ? payload.soundDesign : undefined,
+      });
+      return reply(patched, 201);
+    }
+    return reply(projectResult.body, projectResult.status);
+  }
   const directorResult = await directorApi(method, path, payload);
   if (directorResult) return reply(directorResult.body, directorResult.status);
 
-  // ---- 音频工作台接口：支持音色、本地音频库、任务音频与字幕汇总 ----
+  // ---- 音频工作台接口：支持音色、试听合成、本地音频库、任务音频与字幕汇总 ----
   if (method === 'GET' && path === '/api/audio/voices') {
     return reply(getSupportedVoiceCapabilities());
+  }
+  if (method === 'POST' && path === '/api/audio/preview') {
+    const text = String(payload.text ?? '').trim();
+    if (!text || text.length > 500) throw fail(400, '试听文本长度必须在 1 至 500 字之间');
+    const preset = payload.voiceId ? VOICE_PRESETS.find(item => item.id === payload.voiceId) : null;
+    const instruction = String(payload.instruction ?? preset?.instruction ?? '请以自然的普通话叙述。').trim().slice(0, 250)
+      || '请以自然的普通话叙述。';
+    const speedRaw = payload.speed !== undefined && payload.speed !== null && payload.speed !== ''
+      ? Number(payload.speed)
+      : (preset?.defaultSpeed ?? 1);
+    if (!Number.isFinite(speedRaw) || speedRaw < TTS_DEFAULTS.minSpeed || speedRaw > TTS_DEFAULTS.maxSpeed) {
+      throw fail(400, `语速必须在 ${TTS_DEFAULTS.minSpeed} 至 ${TTS_DEFAULTS.maxSpeed} 之间`);
+    }
+    const speed = Number(speedRaw.toFixed(3));
+    const { url: ttsUrl, model: ttsModel } = resolveTtsEndpoint();
+    if (!ttsUrl) throw fail(503, 'TTS 配音服务未配置，请先配置 STUDIO_TTS 或系统设置中的配音节点');
+
+    let referenceBuffer = null;
+    let referenceHash = '';
+    if (payload.voiceSampleId) {
+      const sample = resolveAuthorizedVoiceSample(payload.voiceSampleId);
+      referenceBuffer = await readFile(join(runtime, 'uploads', `${sample.id}.wav`)).catch(err => {
+        if (err.code === 'ENOENT') throw fail(404, `授权音色样本文件 ${sample.id}.wav 不存在`);
+        throw err;
+      });
+      referenceHash = ttsSha256(referenceBuffer);
+    }
+
+    const cacheDir = join(runtime, 'video', 'audio', 'cache');
+    let synth;
+    try {
+      synth = await synthesizeLine({
+        url: ttsUrl,
+        text,
+        instruction,
+        speed,
+        model: ttsModel,
+        reference: referenceBuffer,
+        referenceHash,
+        cacheDir,
+        retries: 0,
+      });
+    } catch (error) {
+      const msg = String(error?.message ?? error);
+      const isUnreachable = /ECONNREFUSED|ENOTFOUND|ETIMEDOUT|fetch failed|TimeoutError|abort/i.test(msg);
+      const err = fail(isUnreachable ? 503 : 502, `音色试听失败：${msg}`);
+      err.code = isUnreachable ? 'TTS_UNAVAILABLE' : 'TTS_ERROR';
+      throw err;
+    }
+    if (payload.format === 'wav') {
+      response.writeHead(200, {
+        'Content-Type': 'audio/wav',
+        'Content-Length': synth.buffer.length,
+        'X-Audio-Duration': String(synth.duration),
+        'X-Audio-Sample-Rate': String(synth.rate),
+        'Cache-Control': 'no-store',
+      });
+      return response.end(synth.buffer);
+    }
+    return reply({
+      ok: true,
+      durationSec: synth.duration,
+      sampleRate: synth.rate,
+      bytes: synth.buffer.length,
+      mime: 'audio/wav',
+      audioBase64: synth.buffer.toString('base64'),
+      fromCache: synth.fromCache,
+      model: synth.model,
+    });
   }
   if (method === 'GET' && path === '/api/audio/library') {
     return reply({ items: await listLocalAudioLibrary(join(runtime, 'video')) });
@@ -1615,10 +2119,24 @@ function redactDirectorTask(body) {
       let latestConfigs = null;
       if (latest) {
         latestConfigs = {};
-        for (const [step, name] of [['direct', 'director'], ['review', 'reviewer']]) {
+        for (const [step, name] of [['direct', 'director'], ['review', 'reviewer'], ['quality', 'video_reviewer']]) {
           if (job.stages[step]?.status === 'succeeded') continue;
-          const bound = resolveAgentConfig(db, sealer, name, job.input.modelOverrides?.[name], { requireReady: true });
-          latestConfigs[name] = liveModelConfig(bound);
+          try {
+            const bound = resolveAgentConfig(db, sealer, name, job.input.modelOverrides?.[name], { requireReady: true });
+            const live = liveModelConfig(bound);
+            if (name === 'video_reviewer') {
+              const modelRec = bound.modelId ? getRecord(db, 'models', bound.modelId) : null;
+              const probeItems = Array.isArray(modelRec?.probe?.items) ? modelRec.probe.items : null;
+              const probedImage = probeItems?.some(item => (item?.id === 'imageInput' || item?.id === 'image') && item?.status === 'supported');
+              if (probeItems) live.probe = { ...(live.probe ?? {}), items: probeItems };
+              if (probedImage && live.capabilities?.imageInput === undefined) {
+                live.capabilities = { ...(live.capabilities ?? {}), imageInput: true };
+              }
+            }
+            latestConfigs[name] = live;
+          } catch (error) {
+            if (name !== 'video_reviewer') throw error;
+          }
         }
       }
       const retriedFrom = job.status;
@@ -1637,7 +2155,7 @@ function redactDirectorTask(body) {
       // 技术评审结论随质量阶段重建；未完成质量阶段时清空旧结论，避免重试后仍显示上一次失败/通过。
       delete job.review;
       if (latest) {
-        for (const [step, name] of [['direct', 'director'], ['review', 'reviewer']]) {
+        for (const [step, name] of [['direct', 'director'], ['review', 'reviewer'], ['quality', 'video_reviewer']]) {
           if (job.stages[step]?.status === 'succeeded') continue;
           const previous = job.config?.[name] ?? null;
           if (previous) {
@@ -1647,6 +2165,7 @@ function redactDirectorTask(body) {
             }].slice(-20);
           }
           if (latestConfigs[name]) job.config[name] = latestConfigs[name];
+          else if (name === 'video_reviewer') delete job.config[name];
         }
         // 配音不属于模型目录，继续沿用旧节点配置。
         if (job.stages.voice?.status !== 'succeeded') {
@@ -1903,5 +2422,6 @@ const server = http.createServer((request, response) => handle(request, response
   } else response.destroy();
 }));
 server.requestTimeout = 0;
+server.on('close', () => previewQueue.close());
 server.listen(Number(process.env.PORT ?? 8787), process.env.STUDIO_BIND ?? (process.env.STUDIO_PROJECT ? '0.0.0.0' : '127.0.0.1'));
 

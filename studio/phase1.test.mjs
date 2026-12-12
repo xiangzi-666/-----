@@ -363,7 +363,7 @@ test('Phase 1 HTTP 集成测试：P1-1 项目CRUD + P1-2 资产持久化/删除 
   assert.equal(bindings.body.reviewer.roleCategory, 'live');
   assert.equal(bindings.body.script_writer.wired, false);
   assert.equal(bindings.body.script_writer.roleCategory, 'extended');
-  assert.equal(bindings.body.video_reviewer.roleCategory, 'extended');
+  assert.equal(bindings.body.video_reviewer.roleCategory, 'live');
 
   const pool = await api(base, 'GET', '/api/model-pool');
   assert.equal(pool.status, 200);

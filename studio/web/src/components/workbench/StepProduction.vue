@@ -15,13 +15,17 @@ import {
 } from 'naive-ui';
 import {
   cancelJob,
+  extendPlanForAudio,
   fetchJobFiles,
   fetchJobState,
   retryJob,
+  type AudioOverflowItem,
   type JobRecord,
+  type PlanVersion,
 } from '../../api/client';
 import { useWorkbenchStore } from '../../stores/workbench';
 import ReviewDesk from '../review/ReviewDesk.vue';
+import AudioVoicePanel from './AudioVoicePanel.vue';
 
 const emit = defineEmits<{
   (e: 'go-step', step: 1 | 2 | 3): void;
@@ -54,6 +58,8 @@ const STATUS_TYPE: Record<string, 'default' | 'info' | 'success' | 'warning' | '
 };
 
 const actionBusy = ref(false);
+const extendingOverflow = ref(false);
+const extendedChildPlan = ref<PlanVersion | null>(null);
 const jobStateView = ref<Record<string, unknown> | null>(null);
 const jobFiles = ref<string[]>([]);
 let detailPollTimer: number | null = null;
@@ -131,10 +137,48 @@ const hasFinalArtifact = computed(() => {
   );
 });
 
-const voiceOverflows = computed(() => {
-  const ov = selectedJob.value?.stages?.voice?.overflows;
-  return Array.isArray(ov) ? ov : [];
+const voiceOverflows = computed<AudioOverflowItem[]>(() => {
+  const j = selectedJob.value as (JobRecord & { errorDetail?: { overflows?: AudioOverflowItem[] } }) | null;
+  const ov = j?.stages?.voice?.overflows ?? j?.errorDetail?.overflows;
+  return Array.isArray(ov) ? (ov as AudioOverflowItem[]) : [];
 });
+
+const overflowTargetPlanId = computed(
+  () => selectedJob.value?.input?.planVersionId ?? workbenchStore.currentPlan?.id ?? null,
+);
+
+async function handleExtendForOverflow() {
+  const planId = overflowTargetPlanId.value;
+  if (!planId) {
+    message.error('当前任务未关联导演方案版本，请返回 Step ② 调整镜头时长');
+    return;
+  }
+  extendingOverflow.value = true;
+  try {
+    const res = await extendPlanForAudio(planId, {
+      overflows: voiceOverflows.value,
+      jobId: selectedJob.value?.id,
+      setActive: true,
+    });
+    if (res.extended && res.plan) {
+      extendedChildPlan.value = res.plan;
+      workbenchStore.applyPlanInPlace(res.plan);
+      emit('plan-changed', res.plan.id);
+      message.success(`已自动延长镜头生成子版本 v${res.plan.versionNo}（${res.editSummary ?? ''}）`);
+    } else {
+      message.info(res.message ?? '无需延长镜头');
+    }
+  } catch (err: unknown) {
+    message.error(err instanceof Error ? err.message : String(err));
+  } finally {
+    extendingOverflow.value = false;
+  }
+}
+
+function handleAudioPanelPlanUpdated(plan: PlanVersion) {
+  workbenchStore.applyPlanInPlace(plan);
+  emit('plan-changed', plan.id);
+}
 
 async function handleCancel() {
   if (!selectedJob.value) return;
@@ -249,10 +293,37 @@ function handlePlanChanged(planId: string) {
             :bordered="false"
             style="padding: 8px 12px"
           >
-            <div><strong>检测到配音时长超出镜头帧长（{{ voiceOverflows.length }} 处）：</strong></div>
-            <div v-for="(ov, i) in voiceOverflows" :key="i" style="font-size: 12px; margin-top: 2px">
-              {{ JSON.stringify(ov) }}
-            </div>
+            <NSpace vertical :size="6">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap">
+                <strong>检测到配音时长超出镜头帧长（{{ voiceOverflows.length }} 处）：</strong>
+                <NSpace :size="6">
+                  <NButton
+                    v-if="overflowTargetPlanId"
+                    size="tiny"
+                    type="primary"
+                    :loading="extendingOverflow"
+                    @click="handleExtendForOverflow"
+                  >
+                    自动延长镜头生成子版本
+                  </NButton>
+                  <NButton
+                    v-if="extendedChildPlan"
+                    size="tiny"
+                    secondary
+                    @click="emit('go-step', 2)"
+                  >
+                    前往 Step ② 查看 v{{ extendedChildPlan.versionNo }}
+                  </NButton>
+                </NSpace>
+              </div>
+              <div v-for="(ov, i) in voiceOverflows" :key="i" style="font-size: 12px; margin-top: 2px">
+                第 {{ (ov.line ?? i) + 1 }} 句
+                <NTag v-if="ov.shotId" size="tiny" :bordered="false" style="margin: 0 4px">{{ ov.shotId }}</NTag>
+                ：实际 {{ ov.actualDuration }}s / 可用 {{ ov.available }}s
+                <span v-if="ov.recommendedFrames">（建议延长至 {{ ov.recommendedFrames }} 帧）</span>
+                <span v-if="ov.recommendations?.length"> — {{ ov.recommendations[0] }}</span>
+              </div>
+            </NSpace>
           </NAlert>
 
           <NCollapse v-if="jobFiles.length || jobStateView">
@@ -281,6 +352,18 @@ function handlePlanChanged(planId: string) {
           </NButton>
         </template>
       </NEmpty>
+    </NCard>
+
+    <!-- Audio & Voice Quick Panel -->
+    <NCard v-if="workbenchStore.currentPlan" size="small">
+      <NCollapse>
+        <NCollapseItem title="配音试听、音色绑定与 BGM / 音效配置" name="audio-voice">
+          <AudioVoicePanel
+            :plan="workbenchStore.currentPlan"
+            @plan-updated="handleAudioPanelPlanUpdated"
+          />
+        </NCollapseItem>
+      </NCollapse>
     </NCard>
 
     <!-- Native Dark Review Desk (inline when artifact exists) -->

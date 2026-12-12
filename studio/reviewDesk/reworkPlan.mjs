@@ -589,9 +589,13 @@ export function planDirectorShotRework(planRecord, input = {}) {
           .filter(cue => cue.start < dur)
           .map(cue => (cue.start + cue.duration > dur ? { ...cue, duration: dur - cue.start } : cue));
       }
+      let cursor = tlShot.endFrame;
       for (const later of nextTimeline.shots.slice(index + 1)) {
-        later.startFrame += delta;
-        later.endFrame += delta;
+        const laterDur = Number(later.durationFrames ?? (Number(later.endFrame ?? 0) - Number(later.startFrame ?? 0)));
+        later.startFrame = cursor;
+        later.durationFrames = laterDur;
+        later.endFrame = cursor + laterDur;
+        cursor = later.endFrame;
       }
       nextTimeline.totalFrames = nextTimeline.shots.at(-1)?.endFrame ?? 0;
       changes.push({ field: 'durationFrames', from: oldDur, to: dur });
@@ -639,6 +643,23 @@ export function planDirectorShotRework(planRecord, input = {}) {
     }
     if (moveChange.facing) ev.facing = String(moveChange.facing);
     if (canonical(before) !== canonical(ev)) changes.push({ field: 'move', eventId: ev.id, from: before, to: clone(ev) });
+  }
+
+  if (changesInput.pacing && typeof changesInput.pacing === 'object') {
+    const pacingChange = changesInput.pacing;
+    const ev = events.find(item => ['move', 'interact'].includes(item.type) && (!pacingChange.eventId || item.id === pacingChange.eventId));
+    if (!ev) throw reworkError(404, 'REWORK_EVENT_NOT_FOUND', `镜头 ${shotId} 里没有可调时长的动作事件`);
+    if (!isInt(pacingChange.durationFrames) || pacingChange.durationFrames < 1) {
+      throw reworkError(400, 'REWORK_EVENT_DURATION', `事件 ${ev.id} 的 durationFrames 必须是正整数`);
+    }
+    if (Number(ev.start_frame ?? 0) + pacingChange.durationFrames > tlShot.durationFrames) {
+      throw reworkError(422, 'EVENT_OUT_OF_SHOT', `事件 ${ev.id} 修改后会越出镜头 ${shotId}`);
+    }
+    const prevDur = Number(ev.duration_frames ?? 0);
+    if (prevDur !== pacingChange.durationFrames) {
+      ev.duration_frames = pacingChange.durationFrames;
+      changes.push({ field: 'eventDuration', eventId: ev.id, from: prevDur, to: pacingChange.durationFrames });
+    }
   }
 
   if (changesInput.propState && typeof changesInput.propState === 'object') {
@@ -697,10 +718,20 @@ export function planDirectorShotRework(planRecord, input = {}) {
       throw reworkError(422, 'ASSET_KIND_NOT_EXECUTABLE', `资产「${toRef}」属于尚未支持播放执行的类型`);
     }
     if (input.assetIndex && typeof input.assetIndex === 'object') {
-      const items = Object.values(input.assetIndex.assets ?? input.assetIndex ?? {});
-      const found = items.find(item => item?.ref === toRef || `${item?.asset_id}@${item?.version}` === toRef);
+      const items = Array.isArray(input.assetIndex.assets)
+        ? input.assetIndex.assets
+        : Array.isArray(input.assetIndex)
+          ? input.assetIndex
+          : Object.values(input.assetIndex.assets ?? input.assetIndex ?? {});
+      const found = items.find(item => item?.ref === toRef || item?.id === toRef || `${item?.asset_id}@${item?.version}` === toRef);
       if (!found) throw reworkError(422, 'ASSET_NOT_IN_INDEX', `替换资产「${toRef}」不在资产索引中`);
-      if (!found.production_eligible || found.descriptor_status !== 'approved' || found.quarantined) {
+      const status = found.descriptor_status ?? found.status ?? found.approvalStatus ?? (found.approved === true ? 'approved' : null);
+      const notApproved = found.production_eligible === false
+        || found.descriptorOnly === true
+        || found.producible === false
+        || found.quarantined === true
+        || (status && !['approved', 'ready'].includes(status));
+      if (notApproved) {
         throw reworkError(422, 'ASSET_NOT_APPROVED', `资产「${toRef}」未获生产批准`);
       }
     }

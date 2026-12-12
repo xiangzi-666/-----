@@ -117,10 +117,20 @@ export async function probeModel(config, { timeoutMs = 6000 } = {}) {
     const entry = (payload?.data ?? []).find(item => item?.id === config.model);
     const found = Boolean(entry);
     const declared = config.capabilities ?? {};
+    const probeItems = Array.isArray(config?.probe?.items) ? config.probe.items : [];
+    const probedImage = probeItems.some(item => (item?.id === 'imageInput' || item?.id === 'image') && item?.status === 'supported')
+      || config?.probe?.capabilities?.imageInput === true
+      || config?.probe?.capabilities?.imageInput === 'supported';
     const modelModalities = entry?.architecture?.input_modalities ?? entry?.capabilities ?? null;
-    const detectedImage = Array.isArray(modelModalities)
-      && modelModalities.some(item => /image|vision/i.test(String(item)));
-    const multimodal = Boolean(declared.image || declared.imageInput || declared.multimodal) || detectedImage;
+    const detectedImage = (Array.isArray(modelModalities)
+      && modelModalities.some(item => /image|vision/i.test(String(item))))
+      || (modelModalities && typeof modelModalities === 'object' && !Array.isArray(modelModalities)
+        && (modelModalities.image === true || modelModalities.imageInput === true
+          || modelModalities.imageInput === 'supported' || modelModalities.vision === true));
+    const declaredImage = declared.image === true || declared.image === 'supported'
+      || declared.imageInput === true || declared.imageInput === 'supported'
+      || declared.multimodal === true || declared.multimodal === 'supported';
+    const multimodal = Boolean(declaredImage || probedImage || detectedImage);
     return {
       configured: true, reachable: true, multimodal, reason: multimodal ? null : 'MODEL_TEXT_ONLY',
       detail: multimodal ? '模型声明或运行时清单支持图像输入' : '模型能力记录为纯文本（image/multimodal=false）',

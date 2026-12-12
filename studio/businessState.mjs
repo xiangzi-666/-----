@@ -28,6 +28,7 @@ export const PROJECT_STATUSES = ['empty', 'scripted', 'directing', 'plan_review'
 export const REVIEW_TECH = ['pending', 'pass', 'fail'];
 export const REVIEW_ART = ['blocked', 'pending', 'pass', 'fail'];
 export const REVIEW_HUMAN = ['pending', 'approved', 'rejected'];
+export const ALLOWED_HUMAN_AUTHORITIES = new Set(['ops.w5.confirm', 'studio.reviewDesk.local']);
 
 const STAGE_ORDER = ['direct', 'review', 'compile', 'render', 'voice', 'compose', 'quality'];
 
@@ -129,13 +130,22 @@ export function reviewView(job, artifacts = {}, options = {}) {
   let artStatus = 'pending';
   let artAuthority = 'none';
   if (studioReview && typeof studioReview.semantic === 'string') {
-    artStatus = studioReview.semantic === 'skipped' ? 'blocked' : studioReview.semantic;
-    if (!REVIEW_ART.includes(artStatus)) artStatus = 'pending';
+    if (studioReview.semantic === 'scored' || studioReview.semantic === 'pass') artStatus = 'pass';
+    else if (studioReview.semantic === 'fail') artStatus = 'fail';
+    else if (['blocked', 'skipped', 'text_only'].includes(studioReview.semantic)) artStatus = 'blocked';
+    else artStatus = REVIEW_ART.includes(studioReview.semantic) ? studioReview.semantic : 'pending';
     artAuthority = 'studio.job.review.semantic';
   }
   if (artAuthority === 'none') {
-    const reviewer = job?.config?.reviewer;
-    const hasVision = reviewer?.capabilities?.image === true;
+    const hasVisionFor = cfg => {
+      const caps = cfg?.capabilities ?? {};
+      if (caps.image === true || caps.image === 'supported') return true;
+      if (caps.imageInput === true || caps.imageInput === 'supported') return true;
+      if (caps.multimodal === true || caps.multimodal === 'supported') return true;
+      const items = Array.isArray(cfg?.probe?.items) ? cfg.probe.items : [];
+      return items.some(item => (item?.id === 'imageInput' || item?.id === 'image') && item?.status === 'supported');
+    };
+    const hasVision = hasVisionFor(job?.config?.video_reviewer) || hasVisionFor(job?.config?.reviewer);
     artStatus = hasVision ? 'pending' : 'blocked';
     artAuthority = hasVision ? 'binding.pending' : 'binding.no_vision_capability';
   }
@@ -144,19 +154,56 @@ export function reviewView(job, artifacts = {}, options = {}) {
   let humanAuthority = 'none';
   let humanNotes = null;
   let humanAt = null;
+  let humanBy = null;
   const opsBound = opsReview?.bound === true;
+  const normalizedStudioSha = typeof studioReview?.artifact_sha256 === 'string' && /^[a-f0-9]{64}$/i.test(studioReview.artifact_sha256.trim())
+    ? studioReview.artifact_sha256.trim().toLowerCase()
+    : null;
+  const normalizedFinalSha = typeof artifacts?.final?.sha256 === 'string'
+    ? artifacts.final.sha256.trim().toLowerCase()
+    : null;
+  const studioLocalClaimed = studioReview?.humanAuthority === 'studio.reviewDesk.local'
+    && ['approved', 'rejected'].includes(studioReview?.humanStatus);
+  const studioBatchMatches = studioReview?.batch == null || job?.batch == null
+    || Number(studioReview.batch) === Number(job.batch);
+  const studioShaMatches = Boolean(normalizedStudioSha)
+    && (!artifacts?.final?.exists || (Boolean(normalizedFinalSha) && normalizedStudioSha === normalizedFinalSha));
+  const localBound = Boolean(studioLocalClaimed && studioShaMatches && studioBatchMatches);
+
   if (opsReview && ['approved', 'rejected'].includes(opsReview.decision) && opsBound) {
     humanStatus = opsReview.decision;
     humanAuthority = 'ops.w5.confirm';
     humanNotes = opsReview.notes ?? null;
     humanAt = opsReview.decidedAt ?? null;
+    humanBy = opsReview.by ?? null;
+  } else if (localBound) {
+    humanStatus = studioReview.humanStatus;
+    humanAuthority = 'studio.reviewDesk.local';
+    humanNotes = studioReview.humanNotes ?? null;
+    humanAt = studioReview.humanAt ?? null;
+    humanBy = studioReview.humanBy ?? null;
   } else if (opsReview && Array.isArray(opsReview.conflicts) && opsReview.conflicts.length) {
     humanAuthority = 'ops.w5.unbound';
     for (const item of opsReview.conflicts) conflicts.push(item);
   }
+  if (humanAuthority === 'none' && studioLocalClaimed && !localBound) {
+    humanAuthority = 'studio.reviewDesk.unbound';
+    if (!studioShaMatches) {
+      conflicts.push(conflict('REVIEW_HUMAN_STALE_ARTIFACT', 'error', '本地工作台人工终审的成片 SHA256 与当前成片不一致，旧审核不得批准', {
+        job: job?.id, reviewedSha256: normalizedStudioSha, currentSha256: normalizedFinalSha,
+      }));
+    } else if (!studioBatchMatches) {
+      conflicts.push(conflict('REVIEW_HUMAN_BATCH_MISMATCH', 'error', '本地工作台人工终审的批次与当前任务批次不一致', {
+        job: job?.id, reviewedBatch: studioReview?.batch ?? null, currentBatch: job?.batch ?? null,
+      }));
+    }
+  }
   if (humanAuthority === 'none' && studioReview && REVIEW_HUMAN.includes(studioReview.humanStatus)) {
     humanStatus = studioReview.humanStatus;
-    humanAuthority = 'studio.job.review';
+    humanAuthority = studioReview.humanAuthority || 'studio.job.review';
+    humanNotes = studioReview.humanNotes ?? null;
+    humanAt = studioReview.humanAt ?? null;
+    humanBy = studioReview.humanBy ?? null;
   }
   if (humanAuthority === 'none' && REVIEW_HUMAN.includes(humanFile?.decision)) {
     humanStatus = humanFile.decision;
@@ -172,12 +219,13 @@ export function reviewView(job, artifacts = {}, options = {}) {
   }
 
   // 发布门禁：技术、艺术、人工、成片身份必须同时满足；人工通过不能单独发布。
+  const humanBound = (humanAuthority === 'ops.w5.confirm' && opsBound) || (humanAuthority === 'studio.reviewDesk.local' && localBound);
   const releaseBlockers = [];
   if (techStatus !== 'pass') releaseBlockers.push('REVIEW_RELEASE_TECH_NOT_PASS');
   if (artStatus === 'fail') releaseBlockers.push('REVIEW_RELEASE_ART_FAILED');
   if (humanStatus !== 'approved') releaseBlockers.push('REVIEW_RELEASE_HUMAN_NOT_APPROVED');
-  if (humanAuthority !== 'ops.w5.confirm') releaseBlockers.push('REVIEW_RELEASE_HUMAN_AUTHORITY_NOT_OPS');
-  if (!opsBound) releaseBlockers.push('REVIEW_RELEASE_HUMAN_UNBOUND');
+  if (!ALLOWED_HUMAN_AUTHORITIES.has(humanAuthority)) releaseBlockers.push('REVIEW_RELEASE_HUMAN_AUTHORITY_INVALID');
+  if (!humanBound) releaseBlockers.push('REVIEW_RELEASE_HUMAN_UNBOUND');
   if (!artifacts?.final?.exists) releaseBlockers.push('REVIEW_RELEASE_ARTIFACT_MISSING');
   const releaseEligible = releaseBlockers.length === 0;
   if (humanStatus === 'approved' && !releaseEligible) {
@@ -200,16 +248,28 @@ export function reviewView(job, artifacts = {}, options = {}) {
   return {
     techStatus, techAuthority, techDetail,
     artStatus, artAuthority,
-    humanStatus, humanAuthority, humanNotes, humanAt,
+    humanStatus, humanAuthority, humanNotes, humanAt, humanBy,
     overall,
     releaseEligible,
     releaseBlockers,
-    humanEvidence: opsReview ? {
-      taskId: opsReview.taskId ?? null,
-      bound: opsBound,
-      artifact: opsReview.artifact ?? null,
-      decidedAt: opsReview.decidedAt ?? null,
-    } : null,
+    humanEvidence: humanAuthority === 'studio.reviewDesk.local' && localBound
+      ? {
+          taskId: null,
+          bound: true,
+          artifact: {
+            sha256: studioReview.artifact_sha256,
+            batch: studioReview.batch ?? job?.batch ?? 1,
+          },
+          decidedAt: studioReview.humanAt ?? null,
+          by: studioReview.humanBy ?? null,
+        }
+      : (opsReview ? {
+          taskId: opsReview.taskId ?? null,
+          bound: opsBound,
+          artifact: opsReview.artifact ?? null,
+          decidedAt: opsReview.decidedAt ?? null,
+          by: opsReview.by ?? null,
+        } : null),
     verdict: studioReview?.verdict ?? l1?.verdict?.result ?? null,
     gateDecision: studioReview?.gate_decision ?? l1?.verdict?.gate_decision ?? null,
     blocking: studioReview?.blocking ?? (l1?.hard_fail?.items ?? []).map(item => item.basis) ?? [],

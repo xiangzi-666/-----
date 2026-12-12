@@ -10,10 +10,11 @@ import { createReadStream } from 'node:fs';
 import { copyFile, mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { getRecord, listRecords, appendEvent } from '../db.mjs';
-import { planShotRework, planDirectorShotRework, canonical, sha256, shotHashes, validateTimeline } from './reworkPlan.mjs';
+import { planShotRework, planDirectorShotRework, directorShotHashes, canonical, sha256, shotHashes, validateTimeline } from './reworkPlan.mjs';
+import { translateShotRework } from './nlRework.mjs';
 import { createOps } from './ops.mjs';
 import { directorApi, directorTask, directorResult } from '../directorClient.mjs';
-import { isDirectorPlanRecord, shotsFromDirectorPlan } from '../planSupport.mjs';
+import { isDirectorPlanRecord, shotsFromDirectorPlan, validateDirectorPlan } from '../planSupport.mjs';
 
 const SCHEMA = 'studio.review-desk/1';
 const CATEGORIES = new Set(['story', 'visual', 'audio', 'subtitle', 'pace', 'technical', 'other']);
@@ -133,7 +134,7 @@ function technicalSummary(job, plan, files, review) {
   };
 }
 
-export function createReviewDesk({ db, runtime, project, state, readJob, commitJob, startJob, projectApi }) {
+export function createReviewDesk({ db, runtime, project, state, readJob, commitJob, startJob, projectApi, sealer = null, chatFn = null, callModel = null }) {
   const ops = createOps({ project, runtime });
   const shaCache = new Map();
 
@@ -227,20 +228,53 @@ export function createReviewDesk({ db, runtime, project, state, readJob, commitJ
     }
     const opsTasks = (await ops.allTasks()).filter(task => task.input?.job_id === job.id).slice(0, 20);
     const humanTask = opsTasks.find(task => task.id === review.humanEvidence?.taskId) ?? null;
-    const humanBound = review.humanEvidence?.bound === true && Boolean(humanTask);
+    const isOpsAuthority = review.humanAuthority === 'ops.w5.confirm';
+    const isLocalAuthority = review.humanAuthority === 'studio.reviewDesk.local';
+    const humanBound = isOpsAuthority
+      ? (review.humanEvidence?.bound === true && Boolean(humanTask))
+      : isLocalAuthority
+        ? (review.humanEvidence?.bound === true
+          && Boolean(review.humanEvidence?.artifact?.sha256)
+          && (!finalValue || review.humanEvidence.artifact.sha256 === finalValue.sha256))
+        : false;
     const human = {
       status: review.humanStatus ?? 'pending',
       authority: review.humanAuthority ?? 'none',
-      // 只有严格绑定当前任务、且 Ops 任务确实属于当前 job 时才展示 taskId/结论时间。
-      // 同方案其他任务的 W5 只能作为冲突证据，不能出现在本任务的“人工终审”卡里。
-      taskId: humanBound ? humanTask.id : null,
+      // 只有严格绑定当前任务、且 Ops 任务确实属于当前 job 时才展示 taskId；本地离线终审展示本地绑定证据。
+      taskId: isOpsAuthority && humanBound ? humanTask.id : null,
       bound: humanBound,
-      decidedAt: humanBound ? (review.humanEvidence?.decidedAt ?? review.humanAt ?? null) : null,
-      by: humanBound ? (humanTask?.confirm?.by ?? null) : null,
-      notes: humanBound ? (review.humanNotes ?? null) : null,
+      decidedAt: humanBound ? (review.humanEvidence?.decidedAt ?? review.humanAt ?? job.review?.humanAt ?? null) : null,
+      by: humanBound ? (isOpsAuthority ? (humanTask?.confirm?.by ?? null) : (review.humanEvidence?.by ?? job.review?.humanBy ?? null)) : null,
+      notes: humanBound ? (review.humanNotes ?? job.review?.humanNotes ?? job.reviewDesk?.lastDecision?.notes ?? null) : null,
       artifact: humanBound ? (review.humanEvidence?.artifact ?? null) : null,
       conflicts: (view.conflicts ?? []).filter(item => String(item.code ?? '').startsWith('REVIEW_HUMAN')),
     };
+    const rawSemanticScores = productionReview?.layers?.semantic?.scores ?? productionReview?.aesthetic_scores ?? null;
+    const numericScores = {};
+    const scoreDetails = {};
+    if (rawSemanticScores && typeof rawSemanticScores === 'object') {
+      for (const [dim, val] of Object.entries(rawSemanticScores)) {
+        const num = typeof val === 'number' ? val : Number(val?.score);
+        if (Number.isFinite(num)) {
+          numericScores[dim] = num;
+          scoreDetails[dim] = typeof val === 'object' && val !== null
+            ? { score: num, comment: val.comment ?? '', anchor: val.anchor ?? '' }
+            : { score: num, comment: '', anchor: '' };
+        }
+      }
+    }
+    const semanticWeightedRaw = productionReview?.layers?.semantic?.weighted
+      ?? productionReview?.aesthetic_weighted
+      ?? job.review?.aesthetic_weighted
+      ?? null;
+    const semanticWeighted = Number.isFinite(Number(semanticWeightedRaw)) ? Number(semanticWeightedRaw) : null;
+    const semanticIssues = Array.isArray(productionReview?.layers?.semantic?.issues)
+      ? productionReview.layers.semantic.issues
+      : (Array.isArray(productionReview?.issues)
+          ? productionReview.issues.filter(item => item?.layer === 2)
+          : (Array.isArray(productionReview?.layers?.semantic?.text_only?.issues)
+              ? productionReview.layers.semantic.text_only.issues
+              : []));
     const blockers = [
       ...(Array.isArray(review.releaseBlockers) ? review.releaseBlockers : []),
       ...(technical.status === 'pass' ? [] : ['技术检查未明确通过']),
@@ -270,8 +304,14 @@ export function createReviewDesk({ db, runtime, project, state, readJob, commitJ
       artistic: {
         status: review.artStatus ?? 'unknown', label: ART_LABEL[review.artStatus] ?? '无法判断',
         authority: review.artAuthority ?? 'none',
-        summary: review.artStatus === 'blocked' ? technical.semantic.label : (review.verdict ?? null),
+        summary: review.artStatus === 'blocked'
+          ? technical.semantic.label
+          : (semanticWeighted !== null ? `九维加权 ${semanticWeighted}/5` : (review.verdict ?? null)),
         semantic: technical.semantic,
+        scores: Object.keys(numericScores).length ? numericScores : null,
+        scoreDetails: Object.keys(scoreDetails).length ? scoreDetails : null,
+        weighted: semanticWeighted,
+        issues: semanticIssues,
       },
       human,
       release: {
@@ -322,21 +362,25 @@ export function createReviewDesk({ db, runtime, project, state, readJob, commitJ
     const finalValue = await finalArtifact(job);
     if (!finalValue) throw fail(409, '没有真实成片，不能进入审片批注', 'NO_FINAL_ARTIFACT');
     const plan = job.input?.planVersionId ? getRecord(db, 'plan_versions', job.input.planVersionId) : null;
-    const fps = plan?.dsl?.project?.fps ?? 30;
-    const frames = plan?.dsl?.timeline?.at(-1)?.end ?? null;
+    const shots = plan ? shotList(plan) : [];
+    const fps = plan
+      ? (isDirectorPlanRecord(plan) ? (Number(plan.timeline?.fps) || 30) : (plan.dsl?.project?.fps ?? 30))
+      : 30;
+    const frames = shots.at(-1)?.endFrame
+      ?? (plan && isDirectorPlanRecord(plan) ? (Number(plan.timeline?.totalFrames) || null) : (plan?.dsl?.timeline?.at(-1)?.end ?? null));
     let frame = Number.isInteger(input.frame) ? input.frame : null;
     let timeSeconds = Number.isFinite(Number(input.timeSeconds)) ? Number(input.timeSeconds) : null;
     if (frame === null && timeSeconds !== null) frame = Math.round(timeSeconds * fps);
     if (timeSeconds === null && frame !== null) timeSeconds = frame / fps;
     if (frame === null && input.shotId) {
-      const shot = plan?.dsl?.timeline?.find(item => item.id === input.shotId);
+      const shot = shots.find(item => item.id === input.shotId);
       if (!shot) throw fail(400, '镜头不属于当前方案', 'SHOT_NOT_FOUND');
-      frame = shot.start; timeSeconds = shot.start / fps;
+      frame = shot.startFrame; timeSeconds = shot.startFrame / fps;
     }
     if (frame === null) throw fail(400, '请给出时间点（秒/帧）或镜头', 'ANNOTATION_TIME_REQUIRED');
     if (frame < 0 || (frames !== null && frame >= frames)) throw fail(400, '批注时间超出成片范围');
-    const shotId = input.shotId && plan?.dsl?.timeline?.some(item => item.id === input.shotId) ? input.shotId
-      : plan?.dsl?.timeline?.find(shot => frame >= shot.start && frame < shot.end)?.id ?? null;
+    const shotId = input.shotId && shots.some(item => item.id === input.shotId) ? input.shotId
+      : shots.find(shot => frame >= shot.startFrame && frame < shot.endFrame)?.id ?? null;
     const record = {
       id: randomUUID(), text, category, severity, timeSeconds: Number(timeSeconds.toFixed(3)),
       frame, shotId, author: clip(input.author ?? 'human.reviewer', 100), createdAt: now(),
@@ -421,65 +465,115 @@ export function createReviewDesk({ db, runtime, project, state, readJob, commitJ
     let opsTask = null;
     let confirmed = null;
     let attempted = false;
-    if (decision === 'approved' || technical.status === 'pass') {
+    let fallbackReason = null;
+    const localOfflineRequested = input.localOffline === true;
+    if (!localOfflineRequested && (decision === 'approved' || technical.status === 'pass')) {
       attempted = true;
-      if (input.opsTaskId) {
-        opsTask = await ops.readTask(String(input.opsTaskId));
-        if (!opsTask) throw fail(404, '指定的 Ops 任务不存在');
-        if (opsTask.input?.job_id !== job.id || opsTask.input?.artifact_sha256 !== finalValue.sha256 ||
-          Number(opsTask.input?.job_batch) !== Number(job.batch ?? 1)) {
-          throw fail(409, '指定的 Ops 任务与当前成片身份不一致', 'OPS_TASK_MISMATCH');
+      try {
+        if (input.opsTaskId) {
+          opsTask = await ops.readTask(String(input.opsTaskId));
+          if (!opsTask) throw fail(404, '指定的 Ops 任务不存在');
+          if (opsTask.input?.job_id !== job.id || opsTask.input?.artifact_sha256 !== finalValue.sha256 ||
+            Number(opsTask.input?.job_batch) !== Number(job.batch ?? 1)) {
+            throw fail(409, '指定的 Ops 任务与当前成片身份不一致', 'OPS_TASK_MISMATCH');
+          }
+        } else {
+          opsTask = (await ops.findWaiting({ jobId, sha256: finalValue.sha256, batch: job.batch ?? 1 })) ??
+            waits(await ops.findBound({ jobId, sha256: finalValue.sha256, batch: job.batch ?? 1 }));
+          if (!opsTask) {
+            const created = await ops.createReviewTask({ job, plan, artifact: finalValue, notes, actor: input.author ?? 'human.reviewer' });
+            await ops.runTask(created.id);
+            opsTask = await ops.readTask(created.id);
+          }
         }
-      } else {
-        opsTask = (await ops.findWaiting({ jobId, sha256: finalValue.sha256, batch: job.batch ?? 1 })) ??
-          waits(await ops.findBound({ jobId, sha256: finalValue.sha256, batch: job.batch ?? 1 }));
-        if (!opsTask) {
-          const created = await ops.createReviewTask({ job, plan, artifact: finalValue, notes, actor: input.author ?? 'human.reviewer' });
-          await ops.runTask(created.id);
-          opsTask = await ops.readTask(created.id);
+        if (opsTask?.status !== 'waiting_approval') {
+          const statusText = opsTask?.error ?? opsTask?.status ?? '未知';
+          throw fail(409, `Ops W5 尚未到达人工门（${statusText}）`, 'OPS_GATE_NOT_READY');
         }
-      }
-      if (opsTask?.status !== 'waiting_approval') {
-        const statusText = opsTask?.error ?? opsTask?.status ?? '未知';
-        throw fail(409, `Ops W5 尚未到达人工门（${statusText}）`, 'OPS_GATE_NOT_READY');
-      }
-      confirmed = await ops.confirmTask(opsTask.id, { approve: decision === 'approved', notes, by: clip(input.author ?? 'human.reviewer', 100) });
-      if (!confirmed?.task) throw fail(502, 'Ops 未返回确认结果', 'OPS_CONFIRM_MISSING');
-      const after = await ops.readTask(opsTask.id);
-      if (after?.confirm?.decision !== (decision === 'approved' ? 'approved' : 'rejected')) {
-        throw fail(502, 'Ops 确认结果未落库，拒绝伪造审核结论', 'OPS_CONFIRM_UNVERIFIED');
+        confirmed = await ops.confirmTask(opsTask.id, { approve: decision === 'approved', notes, by: clip(input.author ?? 'human.reviewer', 100) });
+        if (!confirmed?.task) throw fail(502, 'Ops 未返回确认结果', 'OPS_CONFIRM_MISSING');
+        const after = await ops.readTask(opsTask.id);
+        if (after?.confirm?.decision !== (decision === 'approved' ? 'approved' : 'rejected')) {
+          throw fail(502, 'Ops 确认结果未落库，拒绝伪造审核结论', 'OPS_CONFIRM_UNVERIFIED');
+        }
+      } catch (error) {
+        const shouldFallback = error.code !== 'OPS_TASK_MISMATCH'
+          && !(input.opsTaskId && error.status === 404)
+          && (
+            ['OPS_UNREACHABLE', 'OPS_TOKEN_MISSING', 'OPS_GATE_NOT_READY', 'OPS_TASK_MISSING', 'OPS_CONFIRM_MISSING', 'OPS_CONFIRM_UNVERIFIED'].includes(error.code)
+            || Number(error.status) >= 500
+            || String(error.code ?? '').startsWith('OPS_HTTP_5')
+          );
+        if (!shouldFallback) throw error;
+        opsTask = null;
+        confirmed = null;
+        fallbackReason = error.code ?? `OPS_HTTP_${error.status ?? 503}`;
       }
     }
 
+    const humanAuthority = opsTask?.id && confirmed ? 'ops.w5.confirm' : 'studio.reviewDesk.local';
+    const actor = clip(input.author ?? 'human.reviewer', 100);
+    const decidedAt = now();
     const decisionRecord = {
-      id: randomUUID(), decision, notes, author: clip(input.author ?? 'human.reviewer', 100), at: now(),
+      id: randomUUID(), decision, notes, author: actor, at: decidedAt,
       artifact: { sha256: finalValue.sha256, bytes: finalValue.bytes, batch: job.batch ?? 1, jobId, planVersionId: plan?.id ?? null },
       opsTaskId: opsTask?.id ?? null,
       opsAuthority: opsTask?.id ? 'ops.w5.confirm' : 'none',
+      humanAuthority,
+      localOffline: humanAuthority === 'studio.reviewDesk.local',
+      ...(fallbackReason ? { fallbackReason } : {}),
       technical: { status: technical.status, label: technical.label },
       artistic: { status: review.artStatus ?? 'unknown' },
       annotations: annotations(job).filter(item => item.artifact?.sha256 === finalValue.sha256).map(item => item.id),
-      note: attempted && !opsTask ? 'Ops W5 未建立人工门，结论仅作为审片记录' : null,
+      note: humanAuthority === 'studio.reviewDesk.local'
+        ? (fallbackReason ? `Ops W5 不可用（${fallbackReason}），已记录本地工作台离线终审` : '本地工作台离线终审（studio.reviewDesk.local）')
+        : null,
     };
+    const humanSnapshot = {
+      schema: 'studio.review-human/1',
+      decision,
+      authority: humanAuthority,
+      reviewer: actor,
+      by: actor,
+      reviewed_at: decidedAt,
+      artifact_sha256: finalValue.sha256,
+      batch: job.batch ?? 1,
+      job_id: jobId,
+      ops_task_id: opsTask?.id ?? null,
+      notes: notes.trim() ? [{ text: notes, at: decidedAt, by: actor }] : [],
+    };
+    await mkdir(folder, { recursive: true });
+    await writeFile(join(folder, 'review-human.json'), JSON.stringify(humanSnapshot, null, 2));
+
     let saved = null;
     for (let attempt = 0; attempt < 3; attempt += 1) {
       const fresh = readJob(jobId);
       fresh.reviewDesk = fresh.reviewDesk && typeof fresh.reviewDesk === 'object' ? fresh.reviewDesk : {};
       fresh.reviewDesk.decisions = [...(fresh.reviewDesk.decisions ?? []), decisionRecord].slice(-200);
       fresh.reviewDesk.lastDecision = decisionRecord;
-      if (opsTask?.id) {
-        fresh.review = {
-          ...(fresh.review ?? {}), humanStatus: decision, humanAt: decisionRecord.at, humanBy: decisionRecord.author,
-          humanAuthority: 'ops.w5.confirm', opsTaskId: opsTask.id, artifact_sha256: finalValue.sha256,
-        };
-      }
+      fresh.review = {
+        ...(fresh.review ?? {}),
+        humanStatus: decision,
+        humanAt: decidedAt,
+        humanBy: actor,
+        humanNotes: notes || null,
+        humanAuthority,
+        opsTaskId: opsTask?.id ?? null,
+        artifact_sha256: finalValue.sha256,
+        batch: fresh.batch ?? 1,
+      };
       try {
         commitJob(fresh, fresh.rev, [{
           type: 'review.decision.recorded', projectId: fresh.input?.projectId ?? null,
           planId: fresh.input?.planVersionId ?? null, versionId: fresh.input?.planVersionId ?? null, jobId,
-          status: fresh.status, actor: decisionRecord.author,
-          detail: { decision, opsTaskId: opsTask?.id ?? null, artifactSha256: finalValue.sha256, batch: fresh.batch ?? 1,
-            technical: technical.status, artistic: review.artStatus ?? 'unknown', notes: notes.slice(0, 500) },
+          status: fresh.status, actor,
+          detail: {
+            decision, humanAuthority, opsTaskId: opsTask?.id ?? null,
+            artifactSha256: finalValue.sha256, batch: fresh.batch ?? 1,
+            technical: technical.status, artistic: review.artStatus ?? 'unknown', notes: notes.slice(0, 500),
+            localOffline: humanAuthority === 'studio.reviewDesk.local',
+            ...(fallbackReason ? { fallbackReason } : {}),
+          },
         }]);
         saved = decisionRecord;
         break;
@@ -501,40 +595,95 @@ export function createReviewDesk({ db, runtime, project, state, readJob, commitJ
     const shotId = String(input.shotId ?? '').trim();
     if (!shotId) throw fail(400, '请选择要返工的镜头');
     const instruction = clip(input.instruction ?? '', 1000);
-    const mode = ['manual', 'director', 'auto'].includes(input.mode) ? input.mode : 'manual';
+    const mode = ['manual', 'director', 'auto', 'nl'].includes(input.mode) ? input.mode : 'manual';
     const changes = input.changes && typeof input.changes === 'object' ? input.changes : {};
     const audioChanges = input.audioChanges && typeof input.audioChanges === 'object' ? input.audioChanges : null;
+    const hasStructuredChanges = Object.keys(changes).length > 0;
 
-    if (mode !== 'manual') {
+    if (mode === 'director') {
       if (!plan.directorTaskId) {
-        if (mode === 'director') throw fail(409, '该方案不是导演任务产物，不能用导演 revise；请用结构化返工', 'NO_DIRECTOR_TASK');
-      } else if (Object.keys(changes).length) {
-        throw fail(400, '导演 revise 只接受自然语言 instruction，不接受结构化 changes；请用 manual 模式', 'DIRECTOR_MODE_STRUCTURED');
-      } else if (mode === 'director' || plan.directorTaskId) {
-        return requestDirectorRework({ job, plan, finalValue, shotId, instruction, input });
+        throw fail(409, '该方案不是导演任务产物，不能用导演 revise；请使用局部自然语言返工或结构化返工', 'NO_DIRECTOR_TASK');
       }
+      if (hasStructuredChanges) {
+        throw fail(400, '导演 revise 只接受自然语言 instruction，不接受结构化 changes；请用 manual 模式', 'DIRECTOR_MODE_STRUCTURED');
+      }
+      return requestDirectorRework({ job, plan, finalValue, shotId, instruction, input });
     }
-    const requestId = sha256(canonical({ parentPlanId: plan.id, shotId, changes, audioChanges, instruction })).slice(0, 24);
+    if (mode === 'auto' && plan.directorTaskId && !hasStructuredChanges && input.useLocalTranslator !== true) {
+      return requestDirectorRework({ job, plan, finalValue, shotId, instruction, input });
+    }
+
+    const useNlTranslator = !hasStructuredChanges && instruction.trim().length > 0;
+    const nlRequestId = useNlTranslator
+      ? sha256(canonical({ parentPlanId: plan.id, shotId, audioChanges, instruction })).slice(0, 24)
+      : null;
+    if (nlRequestId) {
+      const existingNl = listRecords(db, 'plan_versions').find(
+        item => item.projectId === plan.projectId && item.rework?.nlRequestId === nlRequestId,
+      );
+      if (existingNl) return { plan: existingNl, report: existingNl.rework?.report ?? null, rework: existingNl.rework, reused: true, desk: await desk(jobId) };
+    }
+
+    const assetIndex = await readJson(join(runtime, 'asset-index.json'));
+    const capabilities = await readJson(join(project, 'engine-capabilities.json'));
+    let effectiveChanges = changes;
+    let effectiveAudioChanges = audioChanges;
+    let nlTranslation = null;
+    let reworkSource = 'manual-structured';
+
+    if (useNlTranslator) {
+      const translated = await translateShotRework({
+        db,
+        runtime,
+        sealer,
+        job,
+        plan,
+        shotId,
+        instruction,
+        assetIndex,
+        capabilities,
+        modelOverride: input.modelOverride ?? null,
+        chatFn: input.chatFn ?? chatFn,
+        callModel: input.callModel ?? callModel,
+      });
+      effectiveChanges = translated.changes;
+      effectiveAudioChanges = audioChanges ?? translated.audioChanges ?? null;
+      nlTranslation = {
+        targetShotId: translated.targetShotId,
+        rationale: translated.rationale,
+        modelUsed: translated.modelUsed,
+        retried: translated.retried,
+        promptChars: translated.promptChars,
+      };
+      reworkSource = 'nl-translator';
+    }
+
+    const requestId = sha256(canonical({
+      parentPlanId: plan.id, shotId, changes: effectiveChanges, audioChanges: effectiveAudioChanges, instruction,
+    })).slice(0, 24);
     const existing = listRecords(db, 'plan_versions').find(item => item.projectId === plan.projectId && item.rework?.requestId === requestId);
-    if (existing) return { plan: existing, report: existing.rework?.report ?? null, reused: true, desk: await desk(jobId) };
+    if (existing) return { plan: existing, report: existing.rework?.report ?? null, rework: existing.rework, reused: true, desk: await desk(jobId) };
     let computed;
     const isDirPlan = isDirectorPlanRecord(plan);
-    const assetIndex = await readJson(join(runtime, 'asset-index.json'));
     try {
       computed = isDirPlan
-        ? planDirectorShotRework(plan, { shotId, changes, instruction, requestedBy: input.author ?? 'human.reviewer', assetIndex })
-        : planShotRework(plan.dsl, { shotId, changes, instruction, requestedBy: input.author ?? 'human.reviewer', assetIndex });
+        ? planDirectorShotRework(plan, { shotId, changes: effectiveChanges, instruction, requestedBy: input.author ?? 'human.reviewer', assetIndex, capabilities })
+        : planShotRework(plan.dsl, { shotId, changes: effectiveChanges, instruction, requestedBy: input.author ?? 'human.reviewer', assetIndex, capabilities });
     } catch (error) {
       if (error.status) throw error;
       throw fail(422, '返工参数无法应用到方案', 'REWORK_FAILED');
     }
     const requestedAt = now();
     const rework = {
-      schema: 'studio.rework/1', requestId, source: 'manual-structured',
+      schema: 'studio.rework/1', requestId, source: reworkSource,
+      ...(nlRequestId ? { nlRequestId } : {}),
+      ...(nlTranslation ? { nlTranslation } : {}),
       parentPlanId: plan.id, parentVersionNo: plan.versionNo, parentJobId: job.id,
       parentFinal: { sha256: finalValue.sha256, bytes: finalValue.bytes, batch: job.batch ?? 1 },
-      targetShotId: shotId, instruction, audioChanges,
+      targetShotId: shotId, instruction, audioChanges: effectiveAudioChanges,
       changes: computed.report.changes, impact: computed.report.impact,
+      renderScope: 'full-film',
+      voiceReuse: 'per-line',
       otherShotsUnchanged: computed.report.otherShotsUnchanged,
       parentUntouched: true,
       annotations: annotations(job).filter(item => item.artifact?.sha256 === finalValue.sha256).map(item => item.id),
@@ -611,9 +760,60 @@ export function createReviewDesk({ db, runtime, project, state, readJob, commitJ
       throw fail(409, `导演任务尚未完成（${task.state ?? 'unknown'}）`, 'DIRECTOR_NOT_DONE');
     }
     const result = await directorResult(taskId);
-    const dsl = result.result?.dsl ?? null;
+    const resPayload = result?.result ?? result ?? {};
+    const isDirResult = Boolean(
+      resPayload.plan && typeof resPayload.plan === 'object' &&
+      resPayload.binding && typeof resPayload.binding === 'object' &&
+      resPayload.timeline && typeof resPayload.timeline === 'object'
+    );
+    if (isDirResult) {
+      const assetIndex = await readJson(join(runtime, 'asset-index.json'));
+      const capabilities = await readJson(join(project, 'engine-capabilities.json'));
+      const check = validateDirectorPlan({
+        plan: resPayload.plan, binding: resPayload.binding, timeline: resPayload.timeline,
+        assetIndex, capabilities,
+      });
+      if (check.status === 'blocked') {
+        const errMsg = check.findings.filter(f => f.severity === 'error').map(f => f.message).join('；');
+        throw fail(422, errMsg || '导入的导演方案校验失败', check.findings[0]?.code ?? 'DIRECTOR_PLAN_INVALID');
+      }
+      const reworkInfo = resPayload.rework ?? null;
+      const targetShotId = reworkInfo?.targetShotId ?? input.shotId ?? null;
+      const beforeHashes = isDirectorPlanRecord(plan) ? directorShotHashes(plan) : null;
+      const afterHashes = directorShotHashes({ plan: resPayload.plan, binding: resPayload.binding, timeline: resPayload.timeline });
+      const otherShotsUnchanged = reworkInfo?.otherShotsUnchanged ?? (
+        beforeHashes
+          ? Object.keys(beforeHashes.content).every(id => id === targetShotId || beforeHashes.content[id] === afterHashes.content[id])
+          : null
+      );
+      const report = {
+        schema: 'studio.rework/1', algorithm: 'director-agent@director-plan', source: 'director-agent',
+        generatedAt: now(), targetShotId,
+        changes: reworkInfo?.changes ?? [], frameDelta: reworkInfo?.frameShift ?? reworkInfo?.frameDelta ?? 0,
+        otherShotsUnchanged, parentUntouched: reworkInfo?.parentUntouched ?? true,
+        shotHashes: beforeHashes
+          ? { before: beforeHashes.exact, after: afterHashes.exact, contentBefore: beforeHashes.content, contentAfter: afterHashes.content }
+          : afterHashes,
+        impact: null, instruction: task.instruction ?? '',
+      };
+      const child = await projectApi('POST', '/api/plans', {
+        projectId: plan.projectId, scriptVersionId: plan.scriptVersionId,
+        plan: { ...resPayload.plan, rework: report },
+        binding: resPayload.binding,
+        timeline: resPayload.timeline,
+        directorInput: resPayload.directorInput ?? plan.directorInput ?? null,
+        dialogue: resPayload.dialogue ?? plan.dialogue ?? null,
+        validation: { status: check.status, counts: check.counts },
+        findings: check.findings,
+        parentId: plan.id, status: 'draft', source: 'agent', planOrigin: 'ai', directorTaskId: taskId,
+        reviewNotes: `导演 revise：${task.instruction ?? ''}`,
+        rework: { ...report, parentPlanId: plan.id, parentJobId: input.parentJobId ?? null, parentFinal: input.parentFinal ?? null, requestId: taskId },
+      }, { db });
+      return { plan: child.body, report, task: { id: taskId, state: task.state } };
+    }
+    const dsl = resPayload.dsl ?? null;
     validateTimeline(dsl);
-    const reworkInfo = result.result?.rework ?? null;
+    const reworkInfo = resPayload.rework ?? null;
     const report = {
       schema: 'studio.rework/1', algorithm: 'director-agent@54d660e', source: 'director-agent',
       generatedAt: now(), targetShotId: reworkInfo?.targetShotId ?? input.shotId ?? null,
@@ -711,6 +911,25 @@ export function createReviewDesk({ db, runtime, project, state, readJob, commitJ
     const target = plan.rework?.targetShotId ?? null;
     const shots = after.map(item => {
       const previous = beforeMap.get(item.id);
+      const fieldDiffs = [];
+      if (previous) {
+        if (previous.durationFrames !== item.durationFrames) {
+          fieldDiffs.push({ field: 'durationFrames', before: previous.durationFrames, after: item.durationFrames });
+        }
+        if ((previous.scene ?? null) !== (item.scene ?? null)) {
+          fieldDiffs.push({ field: 'scene', before: previous.scene ?? null, after: item.scene ?? null });
+        }
+        const prevCam = (previous.camera ?? []).map(({ start, ...rest }) => rest);
+        const nextCam = (item.camera ?? []).map(({ start, ...rest }) => rest);
+        if (canonical(prevCam) !== canonical(nextCam)) {
+          fieldDiffs.push({ field: 'camera', before: prevCam, after: nextCam });
+        }
+        const prevEv = (previous.events ?? []).map(({ start_frame, startFrame, start, ...rest }) => rest);
+        const nextEv = (item.events ?? []).map(({ start_frame, startFrame, start, ...rest }) => rest);
+        if (canonical(prevEv) !== canonical(nextEv)) {
+          fieldDiffs.push({ field: 'events', before: prevEv, after: nextEv });
+        }
+      }
       return {
         id: item.id, index: item.index,
         parent: previous ? { startFrame: previous.startFrame, endFrame: previous.endFrame, durationFrames: previous.durationFrames, contentHash: previous.contentHash } : null,
@@ -718,6 +937,7 @@ export function createReviewDesk({ db, runtime, project, state, readJob, commitJ
         startDelta: previous ? item.startFrame - previous.startFrame : null,
         durationDelta: previous ? item.durationFrames - previous.durationFrames : null,
         contentChanged: previous ? previous.contentHash !== item.contentHash : true,
+        fieldDiffs,
         role: item.id === target ? 'target' : previous && previous.contentHash === item.contentHash ? (previous.startFrame !== item.startFrame ? 'shifted' : 'unchanged') : 'changed',
       };
     });
@@ -728,16 +948,21 @@ export function createReviewDesk({ db, runtime, project, state, readJob, commitJ
     };
     const parentJobs = listRecords(db, 'jobs').filter(job => job.input?.planVersionId === parent.id);
     const childJobs = listRecords(db, 'jobs').filter(job => job.input?.planVersionId === plan.id);
+    const otherShotsUnchanged = typeof plan.rework?.otherShotsUnchanged === 'boolean'
+      ? plan.rework.otherShotsUnchanged
+      : shots.every(item => item.id === target || !item.contentChanged);
     return {
       schema: 'studio.rework-compare/1', generatedAt: now(),
       parent: { id: parent.id, versionNo: parent.versionNo, status: parent.status, dslSha256: parent.dslSha256, jobs: parentJobs.map(job => latestJob(job.id)) },
       child: { id: plan.id, versionNo: plan.versionNo, status: plan.status, dslSha256: plan.dslSha256, jobs: childJobs.map(job => latestJob(job.id)) },
-      targetShotId: target, rework: plan.rework ?? null, shots,
+      targetShotId: target, rework: plan.rework ?? null, changes: plan.rework?.changes ?? [],
+      renderScope: 'full-film', voiceReuse: 'per-line',
+      shots,
       summary: {
         frameDelta: (after.at(-1)?.endFrame ?? 0) - (before.at(-1)?.endFrame ?? 0),
         contentChanged: shots.filter(item => item.contentChanged).map(item => item.id),
         shifted: shots.filter(item => item.role === 'shifted').map(item => item.id),
-        otherShotsUnchanged: plan.rework?.otherShotsUnchanged ?? null,
+        otherShotsUnchanged,
         parentUntouched: true,
       },
     };
@@ -777,19 +1002,27 @@ export function createReviewDesk({ db, runtime, project, state, readJob, commitJ
       }]);
       return { receipt, downloadUrl: `/api/review/exports/${exportId}/file`, desk: await desk(jobId) };
     }
-    if (deskValue.human.status !== 'approved' || deskValue.human.authority !== 'ops.w5.confirm' || !deskValue.human.bound) {
-      throw fail(409, '人工审核尚未通过 Ops W5 权威确认，不能导出', 'HUMAN_NOT_APPROVED');
+    const allowedAuthority = deskValue.human.authority === 'ops.w5.confirm'
+      || deskValue.human.authority === 'studio.reviewDesk.local';
+    if (deskValue.human.status !== 'approved' || !allowedAuthority || !deskValue.human.bound) {
+      throw fail(409, '人工审核尚未通过权威确认（Ops W5 或本地工作台终审），不能导出', 'HUMAN_NOT_APPROVED');
     }
     if (deskValue.technical.status !== 'pass') throw fail(409, '技术检查未通过，不能导出', 'TECH_NOT_PASS');
     if (deskValue.artistic.status === 'fail') throw fail(409, '艺术评审明确失败，不能导出', 'ART_FAILED');
     if (deskValue.release.eligible !== true) throw fail(409, `发布门禁未通过：${deskValue.release.blockers.join('；')}`, 'RELEASE_BLOCKED');
     const reviewedSha = deskValue.human.artifact?.sha256 ?? null;
-    if (!reviewedSha) throw fail(409, 'Ops W5 审核记录缺少成片 SHA，不能证明导出对象', 'REVIEW_SHA_MISSING');
+    if (!reviewedSha) throw fail(409, '审核记录缺少成片 SHA，不能证明导出对象', 'REVIEW_SHA_MISSING');
     const currentSha = deskValue.artifact.sha256;
     if (currentSha !== reviewedSha) {
       throw fail(409, `当前成片 SHA ${currentSha.slice(0, 12)} 与被审核 SHA ${reviewedSha.slice(0, 12)} 不一致`, 'SHA_MISMATCH');
     }
-    const reviewedBatch = Number(deskValue.human.artifact?.batch ?? deskValue.ops?.tasks?.find(task => task.decision === 'approved')?.batch ?? 0);
+    const reviewedBatch = Number(
+      deskValue.human.artifact?.batch
+      ?? (deskValue.human.authority === 'ops.w5.confirm'
+        ? deskValue.ops?.tasks?.find(task => task.decision === 'approved')?.batch
+        : 0)
+      ?? 0,
+    );
     if (reviewedBatch && reviewedBatch !== Number(deskValue.job.batch)) {
       throw fail(409, '审核批次与当前成片批次不一致，旧审核不能批准新批次', 'BATCH_MISMATCH');
     }
@@ -836,11 +1069,13 @@ export function createReviewDesk({ db, runtime, project, state, readJob, commitJ
       batch: deskValue.job.batch, file: `exports/${projectId}/${versionLabel}/${name}`,
       artifact: { sha256: currentSha, bytes: info.size, path: `video/videos/${jobId}.mp4`, mtime: deskValue.artifact.mtime },
       review: {
-        authority: 'ops.w5.confirm', opsTaskId: deskValue.human.taskId, decidedAt: deskValue.human.decidedAt,
+        authority: deskValue.human.authority, opsTaskId: deskValue.human.taskId ?? null, decidedAt: deskValue.human.decidedAt,
         decidedBy: deskValue.human.by, reviewedSha256: reviewedSha, technical: deskValue.technical.status,
         artistic: deskValue.artistic.status,
       },
-      note: '手动导出：文件与 W5 审核时的成片 SHA 逐字节一致；未触发自动发布。',
+      note: deskValue.human.authority === 'studio.reviewDesk.local'
+        ? '手动导出：文件与本地工作台离线终审时的成片 SHA 逐字节一致；未触发自动发布。'
+        : '手动导出：文件与 W5 审核时的成片 SHA 逐字节一致；未触发自动发布。',
     };
     receipt.receiptSha256 = createHash('sha256').update(canonical(receipt)).digest('hex');
     await writeFile(join(folder, `${name}.receipt.json`), JSON.stringify(receipt, null, 2));
@@ -902,14 +1137,38 @@ export function createReviewDesk({ db, runtime, project, state, readJob, commitJ
         { techStatus: job.review?.technical_pass === true ? 'pass' : job.review?.technical_pass === false ? 'fail' : 'pending' });
       const annotationsList = annotations(job).filter(entry => entry.artifact?.sha256 === finalValue.sha256);
       const latestDecision = decisions(job).filter(item => !isStale(item, finalValue, job)).at(-1) ?? null;
+      const reviewAuthority = job.review?.humanAuthority ?? 'none';
+      const reviewSha = job.review?.artifact_sha256 ?? null;
+      const reviewBatch = job.review?.batch ?? null;
+      const batchMatches = reviewBatch == null || Number(reviewBatch) === Number(job.batch ?? 1);
+      const humanBound = (reviewAuthority === 'ops.w5.confirm' || reviewAuthority === 'studio.reviewDesk.local')
+        && Boolean(reviewSha && reviewSha === finalValue.sha256 && batchMatches);
+      const artStatus = job.review?.semantic === 'scored' || job.review?.semantic === 'pass'
+        ? 'pass'
+        : job.review?.semantic === 'fail'
+          ? 'fail'
+          : (job.review?.semantic === 'blocked' || job.review?.semantic === 'skipped' || job.review?.semantic === 'text_only')
+            ? 'blocked'
+            : 'pending';
       items.push({
         jobId: job.id, projectId: job.input?.projectId ?? null, projectName: projectRecord?.name ?? null,
         versionId: plan?.id ?? null, versionLabel: plan ? `v${plan.versionNo}` : null,
         businessStatus: job.status, batch: job.batch ?? 1,
         techStatus: technical.status, technicalLabel: technical.label,
-        artStatus: job.review?.semantic === 'scored' ? 'pass' : job.review?.semantic === 'blocked' || job.review?.semantic === 'skipped' ? 'blocked' : 'pending',
-        humanStatus: job.review?.humanStatus ?? 'pending', humanAuthority: job.review?.humanAuthority ?? 'none',
-        releaseEligible: job.review?.humanStatus === 'approved' && technical.status === 'pass' && job.review?.semantic !== 'fail' && job.review?.artifact_sha256 === finalValue.sha256,
+        artStatus,
+        humanStatus: job.review?.humanStatus ?? 'pending', humanAuthority: reviewAuthority,
+        humanBound,
+        human: {
+          status: job.review?.humanStatus ?? 'pending',
+          authority: reviewAuthority,
+          bound: humanBound,
+          decidedAt: job.review?.humanAt ?? null,
+          by: job.review?.humanBy ?? null,
+          artifact: reviewSha ? { sha256: reviewSha, batch: reviewBatch ?? (job.batch ?? 1) } : null,
+        },
+        releaseEligible: job.review?.humanStatus === 'approved'
+          && (reviewAuthority === 'ops.w5.confirm' || reviewAuthority === 'studio.reviewDesk.local')
+          && humanBound && technical.status === 'pass' && artStatus !== 'fail',
         final: finalValue, annotationCount: annotationsList.length,
         blockerCount: annotationsList.filter(entry => entry.severity === 'blocker' && !entry.resolved).length,
         latestDecision: latestDecision ? { decision: latestDecision.decision, at: latestDecision.at } : null,

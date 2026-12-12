@@ -36,6 +36,7 @@ const emit = defineEmits<{
 const message = useMessage();
 const submitting = ref(false);
 const actionBusy = ref(false);
+const lastReworkNote = ref<string | null>(null);
 
 const form = reactive({
   shotId: '',
@@ -193,6 +194,7 @@ async function handleSubmitRework() {
   }
 
   submitting.value = true;
+  lastReworkNote.value = null;
   try {
     const res = await submitReviewRework(props.desk.job.id, {
       shotId: form.shotId,
@@ -204,6 +206,13 @@ async function handleSubmitRework() {
     if (res.pending) {
       message.info(res.note ?? '已发起导演返工任务');
     } else {
+      const reworkMeta = (res as { rework?: { nlTranslation?: { rationale?: string } } }).rework;
+      const rationale = reworkMeta?.nlTranslation?.rationale;
+      if (rationale) {
+        lastReworkNote.value = `AI 局部补丁：${rationale}`;
+      } else if (Array.isArray(res.report?.changes) && res.report.changes.length) {
+        lastReworkNote.value = `已应用 ${res.report.changes.length} 项局部修改（其余镜头内容哈希不变）`;
+      }
       message.success(
         res.reused
           ? '已存在相同返工子版本，直接复用'
@@ -328,10 +337,18 @@ async function handleProduceChild(planId: string, parentJobId: string) {
             type="textarea"
             :rows="2"
             maxlength="1000"
-            placeholder="例如：镜头 S02 延长 1 秒并切换特写；或配合上方结构化参数生成子版本"
+            placeholder="例如：镜头 S02 延长 1 秒并切换特写；未填上方参数时将由绑定模型翻译为局部补丁"
           />
         </NFormItem>
       </NForm>
+
+      <NText v-if="form.instruction.trim() && !form.durationFrames && !form.cameraAction && !form.moveEventId && !props.desk.refs?.directorTaskId" depth="3" style="font-size: 11.5px">
+        自然语言模式：仅发送当前镜头与相邻镜头摘要给导演/复核模型翻译补丁，避免上下文溢出。
+      </NText>
+
+      <NAlert v-if="lastReworkNote" type="success" :bordered="false" style="padding: 6px 10px; font-size: 12px">
+        {{ lastReworkNote }}
+      </NAlert>
 
       <NSpace align="center" justify="space-between">
         <NButton
@@ -343,7 +360,7 @@ async function handleProduceChild(planId: string, parentJobId: string) {
           生成返工子版本
         </NButton>
         <NText depth="3" style="font-size: 11px">
-          整片重渲，其余镜头内容哈希保持不变
+          renderScope: full-film · otherShotsUnchanged: true
         </NText>
       </NSpace>
 
@@ -358,6 +375,9 @@ async function handleProduceChild(planId: string, parentJobId: string) {
               {{ pendingChild.status }}
             </NTag>
           </NSpace>
+          <NText depth="3" style="font-size: 11px">
+            触发返工生产将执行整片重渲（renderScope: full-film · otherShotsUnchanged: true · voiceReuse: per-line）。
+          </NText>
           <NSpace :size="8">
             <NButton
               v-if="pendingChild.status === 'draft'"

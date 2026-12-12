@@ -51,6 +51,104 @@ function deepClone(value) {
   return JSON.parse(JSON.stringify(value));
 }
 
+export function normalizeVoiceMap(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const out = {};
+  for (const [speaker, cfg] of Object.entries(raw)) {
+    const key = String(speaker ?? '').trim().slice(0, 80);
+    if (!key || !cfg || typeof cfg !== 'object') continue;
+    const entry = {};
+    if (typeof cfg.presetId === 'string' && cfg.presetId.trim()) entry.presetId = cfg.presetId.trim().slice(0, 80);
+    if (typeof cfg.instruction === 'string') entry.instruction = cfg.instruction.trim().slice(0, 250);
+    if (cfg.speed !== undefined && Number.isFinite(Number(cfg.speed))) {
+      entry.speed = Math.max(0.7, Math.min(1.4, Number(Number(cfg.speed).toFixed(3))));
+    }
+    if (typeof cfg.voiceSampleId === 'string' && cfg.voiceSampleId.trim()) {
+      entry.voiceSampleId = cfg.voiceSampleId.trim().slice(0, 64);
+    }
+    if (Object.keys(entry).length) out[key] = entry;
+  }
+  return Object.keys(out).length ? out : null;
+}
+
+export function normalizeSoundDesign(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const out = {};
+  if (raw.bgm !== undefined) out.bgm = Boolean(raw.bgm);
+  if (raw.ambience !== undefined) out.ambience = Boolean(raw.ambience);
+  if (typeof raw.bgmAsset === 'string' && raw.bgmAsset.trim()) out.bgmAsset = raw.bgmAsset.trim().slice(0, 200);
+  else if (raw.bgmAsset === null) out.bgmAsset = null;
+  if (typeof raw.ambienceAsset === 'string' && raw.ambienceAsset.trim()) out.ambienceAsset = raw.ambienceAsset.trim().slice(0, 200);
+  else if (raw.ambienceAsset === null) out.ambienceAsset = null;
+  if (raw.sfxOverrides && typeof raw.sfxOverrides === 'object' && !Array.isArray(raw.sfxOverrides)) {
+    out.sfxOverrides = Object.fromEntries(
+      Object.entries(raw.sfxOverrides)
+        .filter(([k, v]) => typeof k === 'string' && k.trim() && typeof v === 'string' && v.trim())
+        .map(([k, v]) => [k.trim().slice(0, 120), v.trim().slice(0, 200)]),
+    );
+  }
+  for (const volKey of ['voiceVolume', 'bgmVolume', 'ambienceVolume', 'sfxVolume']) {
+    if (raw[volKey] !== undefined && raw[volKey] !== null && Number.isFinite(Number(raw[volKey]))) {
+      out[volKey] = Math.max(0, Math.min(2, Number(Number(raw[volKey]).toFixed(3))));
+    }
+  }
+  if (raw.voiceFirst !== undefined) out.voiceFirst = Boolean(raw.voiceFirst);
+  if (raw.stepSeconds !== undefined && Number.isFinite(Number(raw.stepSeconds)) && Number(raw.stepSeconds) > 0) {
+    out.stepSeconds = Number(raw.stepSeconds);
+  }
+  return Object.keys(out).length ? out : null;
+}
+
+export function normalizeDialogueConfig(raw, existing = null) {
+  if (!raw || typeof raw !== 'object') return existing ? deepClone(existing) : null;
+  const base = existing ? deepClone(existing) : { lines: [], starts: [], lineAnchors: [], voice: '请以自然的普通话叙述。' };
+  if (Array.isArray(raw.lines)) {
+    base.lines = raw.lines
+      .map(item => (item && typeof item === 'object'
+        ? { ...item, text: String(item.text ?? '').trim() }
+        : String(item ?? '').trim()))
+      .filter(item => (typeof item === 'string' ? item.length > 0 : (item.text.length > 0 || item.kind === 'designed_pause')));
+  } else if (!Array.isArray(base.lines)) {
+    base.lines = [];
+  }
+  if (Array.isArray(raw.starts)) {
+    base.starts = raw.starts.slice(0, base.lines.length)
+      .map(v => (v === '' || v === null || v === undefined ? undefined : Number(v)))
+      .filter(v => v === undefined || (Number.isFinite(v) && v >= 0));
+  }
+  if (Array.isArray(raw.lineAnchors)) {
+    base.lineAnchors = raw.lineAnchors.slice(0, base.lines.length)
+      .map(v => (v === null || v === '' ? null : String(v)));
+  }
+  if (typeof raw.voice === 'string') {
+    base.voice = raw.voice.trim().slice(0, 140) || '请以自然的普通话叙述。';
+  }
+  if (raw.voiceMap !== undefined) {
+    base.voiceMap = normalizeVoiceMap(raw.voiceMap);
+  }
+  if (raw.voiceSample !== undefined) {
+    if (!raw.voiceSample) {
+      base.voiceSample = null;
+    } else if (typeof raw.voiceSample === 'string') {
+      base.voiceSample = raw.voiceSample.trim().slice(0, 64) || null;
+    } else if (typeof raw.voiceSample === 'object' && raw.voiceSample.id) {
+      base.voiceSample = {
+        id: String(raw.voiceSample.id).trim().slice(0, 64),
+        ...(raw.voiceSample.name ? { name: String(raw.voiceSample.name).slice(0, 150) } : {}),
+        ...(raw.voiceSample.sha256 ? { sha256: String(raw.voiceSample.sha256).slice(0, 64) } : {}),
+      };
+    }
+  }
+  if (raw.subtitlePolicy !== undefined) {
+    if (typeof raw.subtitlePolicy === 'string' && ['full', 'dialogue_only', 'intent_only', 'off'].includes(raw.subtitlePolicy)) {
+      base.subtitlePolicy = raw.subtitlePolicy;
+    } else if (raw.subtitlePolicy === null || raw.subtitlePolicy === '') {
+      base.subtitlePolicy = null;
+    }
+  }
+  return base;
+}
+
 /** 从 director-plan/1 提取统一镜头列表（供 state.mjs、workbench.js、reviewDesk 共用）。 */
 export function shotsFromDirectorPlan(record) {
   const plan = record?.plan ?? {};
@@ -388,6 +486,7 @@ export function buildManualDirectorPlan({
   props = [],
   shots = [],
   dialogue = null,
+  soundDesign = null,
 } = {}) {  const fps = 30;
   const charList = characters.length ? characters : [{
     id: 'actor_1',
@@ -574,11 +673,60 @@ export function buildManualDirectorPlan({
     adjustments: [],
   };
 
-  return { plan, binding, timeline, directorInput, dialogue };
+  const normalizedDialogue = dialogue ? normalizeDialogueConfig(dialogue) : null;
+  const normalizedSoundDesign = soundDesign ? normalizeSoundDesign(soundDesign) : null;
+
+  return {
+    plan, binding, timeline, directorInput,
+    dialogue: normalizedDialogue,
+    soundDesign: normalizedSoundDesign,
+  };
+}
+
+function applyShotDurationEdit(timeline, plan, binding, fps, shotId, durationFrames, applied) {
+  const dur = Math.round(Number(durationFrames));
+  if (!Number.isInteger(dur) || dur < 15) {
+    const err = new Error('镜头时长必须为至少 15 帧的正整数');
+    err.status = 400;
+    throw err;
+  }
+  const idx = timeline.shots.findIndex(s => s.shotId === shotId);
+  if (idx < 0) {
+    const err = new Error(`找不到镜头 ${shotId}`);
+    err.status = 404;
+    throw err;
+  }
+  const oldDur = timeline.shots[idx].durationFrames;
+  const events = binding.event_map?.[shotId] ?? [];
+  const overflow = events.find(ev => Number(ev.start_frame ?? 0) + Number(ev.duration_frames ?? 0) > dur);
+  if (overflow) {
+    const err = new Error(`缩短到 ${dur} 帧后事件 ${overflow.id} 会越出镜头范围`);
+    err.status = 422;
+    throw err;
+  }
+  const delta = dur - oldDur;
+  timeline.shots[idx].durationFrames = dur;
+  timeline.shots[idx].endFrame = timeline.shots[idx].startFrame + dur;
+  for (let i = idx + 1; i < timeline.shots.length; i++) {
+    timeline.shots[i].startFrame += delta;
+    timeline.shots[i].endFrame += delta;
+  }
+  timeline.totalFrames = timeline.shots.at(-1)?.endFrame ?? 0;
+  const pShot = plan.shots.find(s => s.id === shotId);
+  if (pShot) pShot.durationSeconds = Number((dur / fps).toFixed(6));
+  const cues = binding.camera_map?.[shotId] ?? [];
+  if (cues.length) {
+    const last = cues.at(-1);
+    if (delta > 0 && last.start + last.duration === oldDur) last.duration += delta;
+    binding.camera_map[shotId] = cues
+      .filter(cue => cue.start < dur)
+      .map(cue => (cue.start + cue.duration > dur ? { ...cue, duration: dur - cue.start } : cue));
+  }
+  applied.push(`镜头 ${shotId} 时长 ${oldDur}→${dur} 帧`);
 }
 
 /**
- * 对 director-plan/1 应用结构化人工编辑，返回新的 { plan, binding, timeline, dialogue, summary }。
+ * 对 director-plan/1 应用结构化人工编辑，返回新的 { plan, binding, timeline, dialogue, soundDesign, summary }。
  * 不修改传入的 record（父版本不可变）。
  */
 export function applyManualPlanEdits(record, edits = {}) {
@@ -590,51 +738,20 @@ export function applyManualPlanEdits(record, edits = {}) {
   const plan = deepClone(record.plan);
   const binding = deepClone(record.binding);
   const timeline = deepClone(record.timeline);
-  const dialogue = deepClone(record.dialogue ?? { lines: [], starts: [], lineAnchors: [], voice: '请以自然的普通话叙述。' });
+  let dialogue = deepClone(record.dialogue ?? { lines: [], starts: [], lineAnchors: [], voice: '请以自然的普通话叙述。' });
+  let soundDesign = record.soundDesign ? deepClone(record.soundDesign) : null;
   const fps = Number(timeline.fps) || 30;
   const applied = [];
 
   // 1. 镜头时长调整（重算连续帧区间与相机 cue）
-  if (edits.shotId && edits.durationFrames !== undefined) {
-    const dur = Math.round(Number(edits.durationFrames));
-    if (!Number.isInteger(dur) || dur < 15) {
-      const err = new Error('镜头时长必须为至少 15 帧的正整数');
-      err.status = 400;
-      throw err;
+  if (Array.isArray(edits.shotExtensions) && edits.shotExtensions.length) {
+    for (const ext of edits.shotExtensions) {
+      if (ext?.shotId && ext.durationFrames !== undefined) {
+        applyShotDurationEdit(timeline, plan, binding, fps, ext.shotId, ext.durationFrames, applied);
+      }
     }
-    const idx = timeline.shots.findIndex(s => s.shotId === edits.shotId);
-    if (idx < 0) {
-      const err = new Error(`找不到镜头 ${edits.shotId}`);
-      err.status = 404;
-      throw err;
-    }
-    const oldDur = timeline.shots[idx].durationFrames;
-    const events = binding.event_map?.[edits.shotId] ?? [];
-    const overflow = events.find(ev => Number(ev.start_frame ?? 0) + Number(ev.duration_frames ?? 0) > dur);
-    if (overflow) {
-      const err = new Error(`缩短到 ${dur} 帧后事件 ${overflow.id} 会越出镜头范围`);
-      err.status = 422;
-      throw err;
-    }
-    const delta = dur - oldDur;
-    timeline.shots[idx].durationFrames = dur;
-    timeline.shots[idx].endFrame = timeline.shots[idx].startFrame + dur;
-    for (let i = idx + 1; i < timeline.shots.length; i++) {
-      timeline.shots[i].startFrame += delta;
-      timeline.shots[i].endFrame += delta;
-    }
-    timeline.totalFrames = timeline.shots.at(-1)?.endFrame ?? 0;
-    const pShot = plan.shots.find(s => s.id === edits.shotId);
-    if (pShot) pShot.durationSeconds = Number((dur / fps).toFixed(6));
-    const cues = binding.camera_map?.[edits.shotId] ?? [];
-    if (cues.length) {
-      const last = cues.at(-1);
-      if (delta > 0 && last.start + last.duration === oldDur) last.duration += delta;
-      binding.camera_map[edits.shotId] = cues
-        .filter(cue => cue.start < dur)
-        .map(cue => (cue.start + cue.duration > dur ? { ...cue, duration: dur - cue.start } : cue));
-    }
-    applied.push(`镜头 ${edits.shotId} 时长 ${oldDur}→${dur} 帧`);
+  } else if (edits.shotId && edits.durationFrames !== undefined) {
+    applyShotDurationEdit(timeline, plan, binding, fps, edits.shotId, edits.durationFrames, applied);
   }
 
   // 2. 相机参数调整（仅允许 verified: fixed / close_up + zoom 1|2）
@@ -735,24 +852,16 @@ export function applyManualPlanEdits(record, edits = {}) {
     }
   }
 
-  // 6. 台词、时间轴锚点与配音说明调整
+  // 6. 台词、时间轴锚点、角色音色与配音说明调整
   if (edits.dialogue && typeof edits.dialogue === 'object') {
-    if (Array.isArray(edits.dialogue.lines)) {
-      dialogue.lines = edits.dialogue.lines.map(l => String(l ?? '').trim()).filter(Boolean);
-    }
-    if (Array.isArray(edits.dialogue.starts)) {
-      dialogue.starts = edits.dialogue.starts.slice(0, dialogue.lines.length)
-        .map(v => (v === '' || v === null || v === undefined ? undefined : Number(v)))
-        .filter(v => v === undefined || (Number.isFinite(v) && v >= 0));
-    }
-    if (Array.isArray(edits.dialogue.lineAnchors)) {
-      dialogue.lineAnchors = edits.dialogue.lineAnchors.slice(0, dialogue.lines.length)
-        .map(v => (v === null || v === '' ? null : String(v)));
-    }
-    if (typeof edits.dialogue.voice === 'string') {
-      dialogue.voice = edits.dialogue.voice.trim().slice(0, 140);
-    }
-    applied.push(`更新台词与锚点（${dialogue.lines.length} 句）`);
+    dialogue = normalizeDialogueConfig(edits.dialogue, dialogue);
+    applied.push(`更新台词与音色配置（${dialogue.lines.length} 句）`);
+  }
+
+  // 7. 背景音乐 / 环境音 / 音效覆盖 / 混音音量调整
+  if (edits.soundDesign && typeof edits.soundDesign === 'object') {
+    soundDesign = normalizeSoundDesign({ ...(soundDesign ?? {}), ...edits.soundDesign });
+    applied.push('更新音轨与混音配置');
   }
 
   if (!applied.length) {
@@ -761,5 +870,5 @@ export function applyManualPlanEdits(record, edits = {}) {
     throw err;
   }
 
-  return { plan, binding, timeline, dialogue, summary: applied.join('；') };
+  return { plan, binding, timeline, dialogue, soundDesign, summary: applied.join('；') };
 }

@@ -117,7 +117,7 @@ export interface JobStageInfo {
   finishedAt?: string;
   error?: string;
   result?: { tokens?: number; [key: string]: unknown };
-  overflows?: unknown[];
+  overflows?: AudioOverflowItem[];
   [key: string]: unknown;
 }
 
@@ -636,14 +636,111 @@ export const fetchJobFiles = (jobId: string, signal?: AbortSignal) =>
 export const fetchPreviewManifest = (jobId: string, signal?: AbortSignal) =>
   apiGet<PreviewManifest>(`/api/preview/${encodeURIComponent(jobId)}/manifest`, signal);
 
+export interface VoicePresetItem {
+  id: string;
+  label: string;
+  instruction: string;
+  defaultSpeed?: number;
+}
+
+export interface AudioVoicesCapabilities {
+  engine: string;
+  endpoint: string;
+  speedRange: { min: number; max: number; step: number };
+  supportsInstruction: boolean;
+  supportsReferenceAudio: boolean;
+  perCharacterConsistent: boolean;
+  presets: VoicePresetItem[];
+  [key: string]: unknown;
+}
+
+export interface AudioPreviewRequest {
+  text: string;
+  instruction?: string;
+  speed?: number;
+  voiceId?: string;
+  voiceSampleId?: string | null;
+  format?: 'json' | 'wav';
+}
+
+export interface AudioPreviewResponse {
+  ok: boolean;
+  durationSec: number;
+  sampleRate: number;
+  bytes: number;
+  mime: string;
+  audioBase64: string;
+  fromCache?: boolean;
+  model?: string | null;
+}
+
+export interface AudioOverflowItem {
+  line: number;
+  position?: number;
+  kind: string;
+  speaker?: string | null;
+  shotId?: string | null;
+  recommendedFrames?: number | null;
+  positionDetail?: string;
+  actualDuration: number;
+  available: number;
+  recommendations: string[];
+}
+
+export interface RecommendedShotExtension {
+  shotId: string;
+  currentFrames: number | null;
+  recommendedFrames: number;
+  deltaFrames: number | null;
+  lines: number[];
+}
+
+export interface CheckPlanAudioResponse {
+  ok: boolean;
+  planId: string;
+  totalDurationSec: number;
+  fps: number;
+  lineCount: number;
+  cues: Array<Record<string, unknown>>;
+  takes: Array<Record<string, unknown>>;
+  overflows: AudioOverflowItem[];
+  recommendedExtensions: RecommendedShotExtension[];
+  issues: Array<Record<string, unknown>>;
+  recommendations: string[];
+}
+
+export interface ExtendPlanForAudioResponse {
+  ok: boolean;
+  extended: boolean;
+  parentPlanId?: string;
+  plan: PlanVersion;
+  extensions: RecommendedShotExtension[];
+  editSummary?: string;
+  message?: string;
+}
+
 export const fetchAudioVoices = (signal?: AbortSignal) =>
-  apiGet<Record<string, unknown>>('/api/audio/voices', signal);
+  apiGet<AudioVoicesCapabilities>('/api/audio/voices', signal);
 
 export const fetchAudioLibrary = (signal?: AbortSignal) =>
   apiGet<{ items: Array<Record<string, unknown>> }>('/api/audio/library', signal);
 
 export const fetchAudioJob = (jobId: string, signal?: AbortSignal) =>
   apiGet<AudioJobSummary>(`/api/audio/jobs/${encodeURIComponent(jobId)}`, signal);
+
+export const previewAudio = (payload: AudioPreviewRequest) =>
+  apiPost<AudioPreviewResponse>('/api/audio/preview', payload);
+
+export const checkPlanAudio = (planId: string, payload: Record<string, unknown> = {}) =>
+  apiPost<CheckPlanAudioResponse>(`/api/plans/${encodeURIComponent(planId)}/check-audio`, payload);
+
+export const extendPlanForAudio = (planId: string, payload: Record<string, unknown> = {}) =>
+  apiPost<ExtendPlanForAudioResponse>(`/api/plans/${encodeURIComponent(planId)}/extend-for-audio`, payload);
+
+export const savePlanAudio = (
+  planId: string,
+  payload: { dialogue?: Record<string, unknown>; soundDesign?: Record<string, unknown> | null; rev?: number },
+) => apiPut<PlanVersion>(`/api/plans/${encodeURIComponent(planId)}`, payload);
 
 export const fetchDirectorTasks = (limit = 10, signal?: AbortSignal) =>
   apiGet<{ tasks?: DirectorTaskEntry[]; items?: DirectorTaskEntry[] }>(
@@ -839,6 +936,7 @@ export interface ReviewQueueItem {
   artStatus: string;
   humanStatus: string;
   humanAuthority: string;
+  humanBound?: boolean;
   releaseEligible: boolean;
   final?: { sha256: string; bytes: number; url: string; [key: string]: unknown } | null;
   annotationCount: number;
@@ -898,7 +996,8 @@ export interface ReviewDeskData {
     authority: string;
     summary?: string | null;
     semantic?: { status?: string | null; countsAsMultimodal?: boolean; label?: string };
-    scores?: Record<string, number>;
+    scores?: Record<string, number | { score: number; comment?: string; anchor?: string }> | null;
+    scoreDetails?: Record<string, { score: number; comment?: string; anchor?: string }> | null;
     weighted?: number | null;
     issues?: Array<Record<string, unknown>>;
     [key: string]: unknown;

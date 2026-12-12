@@ -617,13 +617,58 @@ export function anchorLines({ lines, timeline }) {
  * @param {Array<{rate:number, samples:Buffer}>} args.takes 每句真实 WAV（designed_pause 位置传 null）
  * @returns {{cues, designedSilence, issues, overflows, mapping}}
  */
-export function scheduleTimeline({ lines, takes, timeline, duration, minGap = TIMELINE_DEFAULTS.minGap,
+function resolveOverflowTarget(anchor, start, end, seconds, span, timeline, fps, paddingSec) {
+  const shots = Array.isArray(timeline?.shots) ? timeline.shots : [];
+  const fallbackShot = shots.at(-1) ?? null;
+  const targetShot = anchor?.shotId
+    ? (shots.find(item => item.id === anchor.shotId) ?? fallbackShot)
+    : fallbackShot;
+  const shotId = targetShot?.id ?? null;
+  const currentFrames = targetShot
+    ? Math.max(15, Math.round(targetShot.endFrame - targetShot.startFrame))
+    : null;
+  const neededByEnd = targetShot
+    ? Math.ceil((Math.max(seconds, end - targetShot.start) + paddingSec) * fps)
+    : Math.ceil((seconds + paddingSec) * fps);
+  const neededByTotalDelta = targetShot
+    ? currentFrames + Math.ceil((Math.max(0, end - span) + paddingSec) * fps)
+    : Math.ceil((seconds + paddingSec) * fps);
+  const recommendedFrames = Math.max(15, currentFrames ?? 15, neededByEnd, neededByTotalDelta);
+  return { shotId, recommendedFrames };
+}
+
+export function computeRecommendedShotExtensions(overflows = [], timeline = null) {
+  const shots = Array.isArray(timeline?.shots) ? timeline.shots : [];
+  const byShot = new Map();
+  for (const ov of Array.isArray(overflows) ? overflows : []) {
+    const shotId = ov?.shotId ?? shots.at(-1)?.id ?? null;
+    const recFrames = Number(ov?.recommendedFrames);
+    if (!shotId || !Number.isFinite(recFrames) || recFrames < 15) continue;
+    const current = shots.find(s => s.id === shotId);
+    const currentFrames = current ? Math.round(current.endFrame - current.startFrame) : null;
+    const prev = byShot.get(shotId);
+    const nextRec = Math.max(prev?.recommendedFrames ?? 0, Math.ceil(recFrames));
+    const lines = prev ? [...prev.lines, ov.line] : (ov.line !== undefined ? [ov.line] : []);
+    byShot.set(shotId, {
+      shotId,
+      currentFrames,
+      recommendedFrames: nextRec,
+      deltaFrames: currentFrames != null ? Math.max(0, nextRec - currentFrames) : null,
+      lines,
+    });
+  }
+  return [...byShot.values()].filter(item => item.deltaFrames === null || item.deltaFrames > 0);
+}
+
+export function scheduleTimeline({ lines, takes, timeline, duration, minGap = DEFAULTS.minGap ?? TIMELINE_DEFAULTS.minGap,
   actionSyncToleranceMs = TIMELINE_DEFAULTS.actionSyncToleranceMs, shotToleranceMs = TIMELINE_DEFAULTS.shotToleranceMs }) {
   const normalized = anchorLines({ lines, timeline });
   if (normalized.length !== takes.length) throw new Error('台词数量与配音条数不一致');
   const spoken = normalized.filter(item => item.entry.kind !== 'designed_pause');
   const rate = spoken.length ? takes[normalized.findIndex(item => item.entry.kind !== 'designed_pause')]?.rate : takes.find(Boolean)?.rate;
   if (spoken.length && !Number.isFinite(rate)) throw new Error('配音缺少采样率');
+  const fps = Number(timeline?.fps) || DEFAULTS.fps;
+  const paddingSec = Math.max(0.1, Number.isFinite(minGap) ? minGap : TIMELINE_DEFAULTS.minGap);
   const span = Number.isFinite(duration) && duration > 0 ? duration : timeline.duration;
   const tolerance = actionSyncToleranceMs / 1000;
   const shotTolerance = shotToleranceMs / 1000;
@@ -642,7 +687,10 @@ export function scheduleTimeline({ lines, takes, timeline, duration, minGap = TI
       const start = Math.max(cursor, previousEnd === -Infinity ? 0 : previousEnd + minGap);
       const end = start + seconds;
       if (end > span + 0.001) {
-        overflows.push({ line: entry.index, position, kind: entry.kind, positionDetail: `设计停顿 ${round(start)}s 起`,
+        const target = resolveOverflowTarget(anchor, start, end, seconds, span, timeline, fps, paddingSec);
+        overflows.push({ line: entry.index, position, kind: entry.kind,
+          shotId: target.shotId, recommendedFrames: target.recommendedFrames,
+          positionDetail: `设计停顿 ${round(start)}s 起`,
           actualDuration: round(seconds), available: round(Math.max(0, span - start)),
           recommendations: [`缩短停顿至 ${round(Math.max(0, span - start))}s 以内`, '延长片长（修改镜头时长）'], speaker: entry.speaker });
         continue;
@@ -669,7 +717,9 @@ export function scheduleTimeline({ lines, takes, timeline, duration, minGap = TI
 
     // 时间兼容性：优先报告，不静默改写。
     if (end > span + 0.001) {
+      const target = resolveOverflowTarget(anchor, start, end, seconds, span, timeline, fps, paddingSec);
       overflows.push({ line: entry.index, position, kind: entry.kind, speaker: entry.speaker,
+        shotId: target.shotId, recommendedFrames: target.recommendedFrames,
         positionDetail: anchor ? `锚点 ${anchor.id}（${round(anchor.start)}s）` : `顺排 ${round(start)}s 起`,
         actualDuration: round(seconds), available: round(Math.max(0, span - start)),
         recommendations: overflowAdvice({ seconds, available: span - start, anchor, maxSpeedUp: TIMELINE_DEFAULTS.maxSpeedUp, kind: entry.kind }) });

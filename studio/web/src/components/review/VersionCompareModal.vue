@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import {
   NAlert,
   NDataTable,
@@ -14,6 +14,15 @@ import {
 } from 'naive-ui';
 import { compareReviewVersion, type ReviewCompareResult } from '../../api/client';
 
+type FieldDiffItem = { field: string; before: unknown; after: unknown };
+type CompareShotRow = ReviewCompareResult['shots'][number] & { fieldDiffs?: FieldDiffItem[] };
+type ExtendedCompareResult = ReviewCompareResult & {
+  renderScope?: string;
+  voiceReuse?: string;
+  changes?: Array<{ field?: string; [key: string]: unknown }>;
+  shots: CompareShotRow[];
+};
+
 const props = defineProps<{
   show: boolean;
   planId: string | null;
@@ -25,14 +34,14 @@ const emit = defineEmits<{
 
 const loading = ref(false);
 const error = ref<string | null>(null);
-const data = ref<ReviewCompareResult | null>(null);
+const data = ref<ExtendedCompareResult | null>(null);
 
 async function loadCompare() {
   if (!props.planId) return;
   loading.value = true;
   error.value = null;
   try {
-    data.value = await compareReviewVersion(props.planId);
+    data.value = (await compareReviewVersion(props.planId)) as ExtendedCompareResult;
   } catch (err: unknown) {
     error.value = err instanceof Error ? err.message : String(err);
     data.value = null;
@@ -40,6 +49,15 @@ async function loadCompare() {
     loading.value = false;
   }
 }
+
+const reworkMeta = computed(() => {
+  const rw = (data.value?.rework ?? null) as Record<string, unknown> | null;
+  if (!rw) return null;
+  const nl = (rw.nlTranslation ?? null) as { rationale?: string; modelUsed?: { model?: string; role?: string } } | null;
+  const changes = Array.isArray(rw.changes) ? (rw.changes as Array<{ field?: string; from?: unknown; to?: unknown }>) : [];
+  const instruction = typeof rw.instruction === 'string' ? rw.instruction : '';
+  return { nl, changes, instruction };
+});
 
 watch(
   () => [props.show, props.planId],
@@ -58,19 +76,38 @@ const roleLabel: Record<string, { text: string; type: 'warning' | 'info' | 'succ
   unchanged: { text: '完全不变', type: 'success' },
 };
 
-type ShotRow = ReviewCompareResult['shots'][number];
+type ShotRow = CompareShotRow;
+
+function formatFieldDiff(diff: FieldDiffItem): string {
+  if (diff.field === 'durationFrames') {
+    return `时长 ${String(diff.before)}→${String(diff.after)} 帧`;
+  }
+  if (diff.field === 'camera') {
+    const bArr = Array.isArray(diff.before) ? (diff.before as Array<{ action?: string; zoom?: number }>) : [];
+    const aArr = Array.isArray(diff.after) ? (diff.after as Array<{ action?: string; zoom?: number }>) : [];
+    const bStr = bArr.map((c) => `${c.action ?? 'fixed'}${c.zoom ? `(x${c.zoom})` : ''}`).join('+') || '—';
+    const aStr = aArr.map((c) => `${c.action ?? 'fixed'}${c.zoom ? `(x${c.zoom})` : ''}`).join('+') || '—';
+    return `机位 ${bStr}→${aStr}`;
+  }
+  if (diff.field === 'events') {
+    const bLen = Array.isArray(diff.before) ? diff.before.length : 0;
+    const aLen = Array.isArray(diff.after) ? diff.after.length : 0;
+    return `动作事件 (${bLen}→${aLen})`;
+  }
+  return `${diff.field} 已改`;
+}
 
 const columns: DataTableColumns<ShotRow> = [
   {
     title: '镜头',
     key: 'id',
-    width: 90,
+    width: 80,
     render: (row) => row.id,
   },
   {
     title: '变化角色',
     key: 'role',
-    width: 110,
+    width: 96,
     render: (row) => {
       const meta = roleLabel[row.role] ?? { text: row.role, type: 'default' as const };
       return meta.text;
@@ -93,7 +130,7 @@ const columns: DataTableColumns<ShotRow> = [
   {
     title: '时长变化',
     key: 'durationDelta',
-    width: 100,
+    width: 86,
     render: (row) => {
       if (row.durationDelta == null) return '—';
       if (row.durationDelta === 0) return '0 帧';
@@ -101,9 +138,15 @@ const columns: DataTableColumns<ShotRow> = [
     },
   },
   {
+    title: '字段差异',
+    key: 'fieldDiffs',
+    render: (row) =>
+      row.fieldDiffs?.length ? row.fieldDiffs.map(formatFieldDiff).join('；') : '无内容变更',
+  },
+  {
     title: '内容哈希',
     key: 'contentChanged',
-    width: 110,
+    width: 84,
     render: (row) => (row.contentChanged ? '已改变' : '一致'),
   },
 ];
@@ -159,8 +202,32 @@ const columns: DataTableColumns<ShotRow> = [
             </NDescriptionsItem>
           </NDescriptions>
 
+          <NAlert
+            v-if="reworkMeta && (reworkMeta.instruction || reworkMeta.nl?.rationale || reworkMeta.changes.length)"
+            type="info"
+            :bordered="false"
+            style="padding: 8px 12px"
+          >
+            <NSpace vertical :size="4">
+              <NText v-if="reworkMeta.instruction" style="font-size: 12px">
+                <strong>返工指令：</strong>{{ reworkMeta.instruction }}
+              </NText>
+              <NText v-if="reworkMeta.nl?.rationale" style="font-size: 12px">
+                <strong>AI 补丁说明：</strong>{{ reworkMeta.nl.rationale }}
+                <template v-if="reworkMeta.nl.modelUsed?.model">
+                  （{{ reworkMeta.nl.modelUsed.role }}: {{ reworkMeta.nl.modelUsed.model }}）
+                </template>
+              </NText>
+              <NSpace v-if="reworkMeta.changes.length" :size="6" wrap>
+                <NTag v-for="(chg, idx) in reworkMeta.changes" :key="idx" size="tiny" :bordered="false">
+                  {{ chg.field ?? 'change' }}
+                </NTag>
+              </NSpace>
+            </NSpace>
+          </NAlert>
+
           <NText depth="3" style="font-size: 12px">
-            当前引擎执行整片重新渲染；未受影响镜头的动作/机位内容哈希保持不变，起始帧随前方镜头时长自动顺延。
+            渲染范围：{{ data.renderScope ?? 'full-film' }} · 配音策略：{{ data.voiceReuse ?? 'per-line' }} · 未受影响镜头的动作/机位内容哈希保持不变，起始帧随前方镜头时长自动顺延。
           </NText>
 
           <NDataTable

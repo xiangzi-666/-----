@@ -66,6 +66,7 @@ const annotating = ref(false);
 
 const decisionNotes = ref('');
 const acknowledgeBlockers = ref(false);
+const localOffline = ref(false);
 const deciding = ref(false);
 const exporting = ref(false);
 
@@ -86,7 +87,11 @@ async function loadDesk(silent = false) {
         desk.value.artifact?.sha256,
         desk.value.technical.status,
         desk.value.artistic.status,
+        desk.value.artistic.weighted,
         desk.value.human.status,
+        desk.value.human.authority,
+        desk.value.human.bound,
+        desk.value.release.exportAllowed,
         desk.value.annotations.length,
         desk.value.exports.length,
       ]);
@@ -95,7 +100,11 @@ async function loadDesk(silent = false) {
         fresh.artifact?.sha256,
         fresh.technical.status,
         fresh.artistic.status,
+        fresh.artistic.weighted,
         fresh.human.status,
+        fresh.human.authority,
+        fresh.human.bound,
+        fresh.release.exportAllowed,
         fresh.annotations.length,
         fresh.exports.length,
       ]);
@@ -270,9 +279,22 @@ async function handleDecision(decision: 'approved' | 'rejected') {
       notes,
       author: 'human.reviewer',
       acknowledgeBlockers: acknowledgeBlockers.value,
+      localOffline: localOffline.value,
     });
     desk.value = res.desk;
-    message.success(decision === 'approved' ? '人工终审已通过' : '已记录人工驳回意见');
+    if (decision === 'approved') {
+      if (res.desk?.human?.authority === 'studio.reviewDesk.local') {
+        message.success(
+          localOffline.value
+            ? '本地离线终审已通过（studio.reviewDesk.local），可正式导出'
+            : 'Ops W5 不可用，已自动完成本地离线终审（studio.reviewDesk.local）',
+        );
+      } else {
+        message.success('人工终审已通过（Ops W5）');
+      }
+    } else {
+      message.success('已记录人工驳回意见');
+    }
   } catch (err: unknown) {
     message.error(err instanceof Error ? err.message : String(err));
   } finally {
@@ -334,11 +356,55 @@ function openCompare(planId: string) {
   compareModalOpen.value = true;
 }
 
+const DIMENSION_LABELS: Record<string, string> = {
+  visual_narrative: '视觉叙事',
+  plot_logic: '剧情逻辑',
+  character_performance: '角色表演',
+  action_plausibility: '动作合理性',
+  cinematography: '镜头语言',
+  visual_continuity: '画面连贯性',
+  rhythm_emotion: '节奏与情绪',
+  dubbing_sync: '配音与画面配合',
+  ai_originality: 'AI 味与原创性',
+};
+
 const semanticScores = computed(() => {
   const scores = desk.value?.artistic?.scores;
   if (!scores || typeof scores !== 'object') return [];
-  return Object.entries(scores);
+  const details = desk.value?.artistic?.scoreDetails ?? {};
+  return Object.entries(scores).map(([dim, raw]) => {
+    const score = typeof raw === 'number' ? raw : Number((raw as { score?: number })?.score ?? 0);
+    const detail = details[dim]
+      ?? (typeof raw === 'object' && raw !== null ? (raw as { comment?: string; anchor?: string }) : {});
+    return {
+      key: dim,
+      label: DIMENSION_LABELS[dim] ?? dim,
+      score,
+      comment: detail?.comment ?? '',
+      anchor: detail?.anchor ?? '',
+    };
+  });
 });
+
+const semanticIssues = computed(() =>
+  Array.isArray(desk.value?.artistic?.issues) ? desk.value.artistic.issues : [],
+);
+
+function humanAuthorityBadge(authority?: string, bound?: boolean): {
+  label: string;
+  type: 'success' | 'info' | 'warning' | 'default';
+} {
+  if (authority === 'ops.w5.confirm' && bound) {
+    return { label: 'Ops W5 (ops.w5.confirm)', type: 'info' };
+  }
+  if (authority === 'studio.reviewDesk.local' && bound) {
+    return { label: '本地工作台离线终审 (studio.reviewDesk.local)', type: 'success' };
+  }
+  if (authority === 'ops.w5.unbound' || authority === 'studio.reviewDesk.unbound') {
+    return { label: `未绑定 (${authority})`, type: 'warning' };
+  }
+  return { label: authority && authority !== 'none' ? authority : '待确认', type: 'default' };
+}
 </script>
 
 <template>
@@ -666,9 +732,19 @@ const semanticScores = computed(() => {
             <!-- Axis 2: Artistic -->
             <NCard size="small" title="2. 艺术评审（L2/L3 多模态语义）">
               <template #header-extra>
-                <NTag size="small" :type="artTagType(desk.artistic.status)" :bordered="false">
-                  {{ desk.artistic.label }}
-                </NTag>
+                <NSpace :size="6" align="center">
+                  <NTag
+                    v-if="desk.artistic.weighted != null"
+                    size="small"
+                    :type="desk.artistic.weighted >= 3.5 ? 'success' : 'warning'"
+                    :bordered="false"
+                  >
+                    加权 {{ Number(desk.artistic.weighted).toFixed(2) }} / 5
+                  </NTag>
+                  <NTag size="small" :type="artTagType(desk.artistic.status)" :bordered="false">
+                    {{ desk.artistic.label }}
+                  </NTag>
+                </NSpace>
               </template>
               <NSpace vertical :size="8">
                 <NText depth="2" style="font-size: 12px">
@@ -683,11 +759,43 @@ const semanticScores = computed(() => {
                   多模态艺术评审未执行（需在设置中绑定具备图片/视频理解能力的视频评审模型），界面不冒充通过。
                 </NAlert>
                 <div v-if="semanticScores.length" class="rd-scores-grid">
-                  <div v-for="[dim, val] in semanticScores" :key="dim" class="rd-score-pill">
-                    <span class="muted">{{ dim }}</span>
-                    <strong>{{ val }}</strong>
+                  <div
+                    v-for="item in semanticScores"
+                    :key="item.key"
+                    class="rd-score-pill"
+                    :title="[item.anchor, item.comment].filter(Boolean).join(' · ') || item.label"
+                  >
+                    <span class="muted">{{ item.label }}</span>
+                    <strong>{{ item.score }}</strong>
                   </div>
                 </div>
+                <NCollapse v-if="semanticIssues.length">
+                  <NCollapseItem :title="`查看语义评审问题（${semanticIssues.length} 项）`" name="semantic-issues">
+                    <div v-for="(iss, idx) in semanticIssues" :key="idx" class="rd-sem-issue">
+                      <NSpace :size="6" align="center">
+                        <NTag size="tiny" :type="severityType(String(iss.severity ?? 'major'))" :bordered="false">
+                          {{ String(iss.severity ?? 'major') }}
+                        </NTag>
+                        <NText v-if="(iss.location as Record<string, unknown> | undefined)?.shot_id" depth="3" style="font-size: 11px">
+                          {{ String((iss.location as Record<string, unknown>).shot_id) }}
+                        </NText>
+                        <NButton
+                          v-if="Number.isFinite(Number((iss.location as Record<string, unknown> | undefined)?.time_start_ms))"
+                          size="tiny"
+                          text
+                          type="primary"
+                          @click="seekTo(Number((iss.location as Record<string, unknown>).time_start_ms) / 1000)"
+                        >
+                          {{ fmtTime(Number((iss.location as Record<string, unknown>).time_start_ms) / 1000) }}
+                        </NButton>
+                      </NSpace>
+                      <div style="font-size: 12px; margin-top: 3px">{{ String(iss.description ?? '') }}</div>
+                      <div v-if="iss.suggestion" style="font-size: 11.5px; color: var(--text-3); margin-top: 2px">
+                        建议：{{ String(iss.suggestion) }}
+                      </div>
+                    </div>
+                  </NCollapseItem>
+                </NCollapse>
               </NSpace>
             </NCard>
 
@@ -706,9 +814,29 @@ const semanticScores = computed(() => {
               </template>
               <NSpace vertical :size="8">
                 <NDescriptions :column="1" size="small" label-placement="left">
-                  <NDescriptionsItem label="权威写入点">{{ desk.human.authority }}</NDescriptionsItem>
+                  <NDescriptionsItem label="权威写入点">
+                    <NTag
+                      size="tiny"
+                      :type="humanAuthorityBadge(desk.human.authority, desk.human.bound).type"
+                      :bordered="false"
+                    >
+                      {{ humanAuthorityBadge(desk.human.authority, desk.human.bound).label }}
+                    </NTag>
+                  </NDescriptionsItem>
                   <NDescriptionsItem v-if="desk.human.taskId" label="Ops W5 任务">
                     <code class="mono">{{ desk.human.taskId.slice(0, 12) }}</code>
+                  </NDescriptionsItem>
+                  <NDescriptionsItem v-if="desk.human.artifact?.sha256" label="成片绑定">
+                    <code class="mono">{{ desk.human.artifact.sha256.slice(0, 12) }}</code>
+                    <NTag
+                      v-if="desk.artifact?.matchesReview === true"
+                      size="tiny"
+                      type="success"
+                      :bordered="false"
+                      style="margin-left: 6px"
+                    >
+                      SHA 一致
+                    </NTag>
                   </NDescriptionsItem>
                   <NDescriptionsItem v-if="desk.human.by" label="审核人">
                     {{ desk.human.by }}
@@ -734,6 +862,9 @@ const semanticScores = computed(() => {
                   :rows="2"
                   placeholder="填写终审意见（驳回时必填）"
                 />
+                <NCheckbox v-model:checked="localOffline" size="small">
+                  离线本地终审（不依赖 Ops W5；Ops 离线时也会自动回退本地终审）
+                </NCheckbox>
                 <NCheckbox v-model:checked="acknowledgeBlockers" size="small">
                   已知晓并确认未解决的阻断批注（若存在）
                 </NCheckbox>
@@ -1119,6 +1250,14 @@ const semanticScores = computed(() => {
   display: flex;
   justify-content: space-between;
   font-size: 12px;
+}
+
+.rd-sem-issue {
+  padding: 6px 8px;
+  background: var(--raised);
+  border: 1px solid var(--line-soft);
+  border-radius: 6px;
+  margin-bottom: 6px;
 }
 
 .rd-blocker-list {

@@ -6,6 +6,7 @@ import {
   timelineAnchors, timelineAnchorsFromPlan, inferLineAnchors, scheduleDialogue, formatSrt, dialogueCoverage,
   planInfoCues, validateDesignSilence, planSound, auditAudio, keyTimes, classifySilence, DEFAULTS,
   normalizeLines, scheduleTimeline, buildSubtitles, auditTimelineAudio, TimelineOverflowError, LINE_ANCHOR_SCHEMA,
+  computeRecommendedShotExtensions,
 } from './audio.mjs';
 import { requestPlan } from './directorClient.mjs';
 import { planBundleSha256 } from './planSupport.mjs';
@@ -336,9 +337,32 @@ export function createPipeline({ runtime, project, urls, key, lookup, telemetry 
       }
     }
 
+    const uploadsDir = join(runtime, 'uploads');
+    const referenceCache = new Map();
+    const loadSampleBuffer = async (sampleId) => {
+      if (!sampleId) return null;
+      if (referenceCache.has(sampleId)) return referenceCache.get(sampleId);
+      const buf = await readFile(join(uploadsDir, `${sampleId}.wav`)).catch(error => {
+        if (error.code === 'ENOENT') throw new Error(`找不到授权音色参考文件 ${sampleId}.wav`);
+        throw error;
+      });
+      referenceCache.set(sampleId, buf);
+      return buf;
+    };
+    const globalSampleId = typeof job.input.voiceSample === 'string'
+      ? job.input.voiceSample
+      : (job.input.voiceSample?.id ?? null);
+    const referenceResolver = async (entry) => {
+      const speakerSampleId = entry.speaker ? job.input.voiceMap?.[entry.speaker]?.voiceSampleId : null;
+      const targetId = speakerSampleId || globalSampleId;
+      if (!targetId) return null;
+      return loadSampleBuffer(targetId);
+    };
+
     const { takes, report: takesReport, model: voiceModel } = await synthesizeAll({
       entries, url: speechUrl, voiceMap: job.input.voiceMap ?? null,
       defaultVoice: { instruction: job.input.voice ?? undefined },
+      referenceResolver,
       cacheDir, signal,
       existing,
     });
@@ -348,35 +372,82 @@ export function createPipeline({ runtime, project, urls, key, lookup, telemetry 
     }
     const calls = takesReport.filter(item => item.origin === 'generated').length;
 
+    const overflowPolicy = job.input.audioOverflowPolicy
+      ?? (job.input.audioPolicy === 'report' ? 'report' : 'fail');
     const designedLegacy = validateDesignSilence(job.input.designSilence ?? [], { duration });
     const scheduled = scheduleTimeline({ lines: entries, takes, timeline, duration });
-    // 时间轴不兼容：明确输出超出位置/实际时长/可用时间/推荐处理；report 模式只记录不阻断。
-    if (scheduled.overflows.length && job.input.audioPolicy !== 'report') {
-      throw new TimelineOverflowError(scheduled.overflows);
-    }
     const designedIntervals = [...designedLegacy.intervals, ...scheduled.designedSilence]
       .sort((left, right) => left.start - right.start);
     const library = await ensureAudioAssets({ directory: join(runtime, 'video'), duration, gaps: designedIntervals });
 
-    const subtitlePolicy = job.input.subtitlePolicy ?? 'full';
-    const subtitle = buildSubtitles({ cues: scheduled.cues, policy: subtitlePolicy, duration });
+    const subtitlePolicy = job.input.subtitlePolicy ?? (entries.length ? 'full' : 'off');
+    const subtitle = entries.length
+      ? buildSubtitles({ cues: scheduled.cues, policy: subtitlePolicy, duration })
+      : { policy: subtitlePolicy, cues: [], parts: [], requiredChecks: [], orphans: [], denominator: 0, notes: [] };
 
-    // 人声轨：按排程起点逐句放置（真实样本数，不按字数估算）。report 模式下溢出句截到片尾。
+    const spokenIndexes = entries.map(entry => entry.index).filter(index => entries[index].kind !== 'designed_pause');
+    const spokenCues = scheduled.cues.filter(cue => cue.kind !== 'designed_pause');
     const rate = scheduled.rate ?? 24000;
-    const track = Buffer.alloc(Math.floor(duration * rate) * 2);
-    for (const cue of scheduled.cues) {
-      const take = takes[scheduled.mapping.findIndex(item => item.line === cue.line)];
-      if (!take) continue;
-      const offset = Math.round(cue.start * rate) * 2;
-      take.samples.copy(track, offset, 0, Math.max(0, Math.min(take.samples.length, track.length - offset)));
-    }
-    const voiceTrack = wave(track, rate);
-    await writeFile(join(audioFolder, `${job.id}.wav`), voiceTrack);
+    const coverage = spokenIndexes.length
+      ? dialogueCoverage({ lines: spokenIndexes.map(index => entries[index].text),
+        cues: spokenCues, takes: spokenIndexes.map(index => takes[index]).filter(Boolean), rate })
+      : null;
 
     const sound = planSound({ timeline, duration, library, designedSilence: designedIntervals,
       stepSeconds: job.input.soundDesign?.stepSeconds ?? DEFAULTS.stepSeconds });
-    const mixConfig = voiceFirstMixConfig(job.input.soundDesign, entries.some(entry => entry.kind !== 'designed_pause'));
-    const inputs = [{ path: `audio/${job.id}.wav`, volume: mixConfig.voiceVolume, offset: 0 }];
+    const mixConfig = voiceFirstMixConfig(job.input.soundDesign, spokenIndexes.length > 0);
+    const recommendedExtensions = scheduled.overflows.length
+      ? computeRecommendedShotExtensions(scheduled.overflows, timeline)
+      : [];
+    const audit = auditTimelineAudio({ lines: entries, takes, timeline, duration,
+      cues: scheduled.cues, designedSilence: designedIntervals, issues: scheduled.issues,
+      overflows: scheduled.overflows, subtitle, subtitlePolicy, timestamp: new Date().toISOString() });
+
+    const buildPlanReport = ({ mixPath = null, inputs = [] } = {}) => ({
+      schema: 'audio-plan/1', lineAnchor: LINE_ANCHOR_SCHEMA, job: job.id,
+      duration, fps: plan.fps, frames: plan.frames,
+      subtitlePolicy, overflowPolicy, voiceModel: voiceModel ?? null,
+      soundDesign: job.input.soundDesign ?? null,
+      lines: entries.map(({ text, kind, speaker, required, eventId, shotId, startFrame, reason, durationFrames }) =>
+        ({ text, kind, speaker, required, eventId, shotId, startFrame, reason, durationFrames })),
+      anchors: [
+        ...timeline.events.map(anchor => ({ id: anchor.id, kind: anchor.kind, shot: anchor.shotId, frame: anchor.startFrame, time: anchor.start })),
+        ...timeline.shots.map(shot => ({ id: shot.id, kind: 'shot', shot: shot.id, frame: shot.startFrame, time: shot.start })),
+      ],
+      mapping: scheduled.mapping, takes: takesReport,
+      cues: scheduled.cues, infoCues: [],
+      subtitle: { policy: subtitlePolicy, parts: subtitle.parts, denominator: subtitle.denominator, notes: subtitle.notes ?? [] },
+      designedSilence: { intervals: designedIntervals, totalSeconds: Number(designedIntervals.reduce((sum, item) => sum + item.duration, 0).toFixed(3)) },
+      mix: { path: mixPath, voiceFirst: mixConfig.voiceFirst, volumes: mixConfig, layers: inputs, library: Object.fromEntries(Object.entries(library).map(([id, entry]) =>
+        [id, { path: entry.path, sha256: entry.sha256, source: entry.source, license: entry.license, duration: entry.duration }])) },
+      keyTimes: keyTimes({ timeline, cues: scheduled.cues, library, sound }),
+      issues: scheduled.issues, overflows: scheduled.overflows, recommendedExtensions, coverage, audit,
+    });
+
+    // 时间轴不兼容：先把 audio-plan.json 与 audio-audit.json（含 overflows）落盘，再按策略决定是否抛错。
+    if (scheduled.overflows.length && overflowPolicy !== 'report') {
+      await save(job.id, 'audio-plan.json', buildPlanReport());
+      await save(job.id, 'audio-audit.json', audit);
+      const err = new TimelineOverflowError(scheduled.overflows);
+      err.overflows = scheduled.overflows;
+      err.recommendedExtensions = recommendedExtensions;
+      throw err;
+    }
+
+    // 人声轨：按排程起点逐句放置（真实样本数，不按字数估算）。report 模式下溢出句截到片尾。
+    const inputs = [];
+    if (spokenIndexes.length > 0) {
+      const track = Buffer.alloc(Math.floor(duration * rate) * 2);
+      for (const cue of scheduled.cues) {
+        const take = takes[scheduled.mapping.findIndex(item => item.line === cue.line)];
+        if (!take) continue;
+        const offset = Math.round(cue.start * rate) * 2;
+        take.samples.copy(track, offset, 0, Math.max(0, Math.min(take.samples.length, track.length - offset)));
+      }
+      const voiceTrack = wave(track, rate);
+      await writeFile(join(audioFolder, `${job.id}.wav`), voiceTrack);
+      inputs.push({ path: `audio/${job.id}.wav`, volume: mixConfig.voiceVolume, offset: 0 });
+    }
     for (const layer of sound.layers) {
       const overrideRef = job.input.soundDesign?.sfxOverrides?.[layer.asset] ?? null;
       const asset = overrideRef ? await resolveLocalAudioAsset(join(runtime, 'video'), overrideRef, library) : library[layer.asset];
@@ -404,57 +475,29 @@ export function createPipeline({ runtime, project, urls, key, lookup, telemetry 
         normalize: true, target_lufs: -16, overwrite: true }, signal);
     }
 
-    const spokenIndexes = entries.map(entry => entry.index).filter(index => entries[index].kind !== 'designed_pause');
-    const spokenCues = scheduled.cues.filter(cue => cue.kind !== 'designed_pause');
-    const coverage = spokenIndexes.length
-      ? dialogueCoverage({ lines: spokenIndexes.map(index => entries[index].text),
-        cues: spokenCues, takes: spokenIndexes.map(index => takes[index]).filter(Boolean), rate })
-      : null;
-    const audit = auditTimelineAudio({ lines: entries, takes, timeline, duration,
-      cues: scheduled.cues, designedSilence: designedIntervals, issues: scheduled.issues,
-      overflows: scheduled.overflows, subtitle, subtitlePolicy, timestamp: new Date().toISOString() });
-
     const srt = subtitle.parts.length ? formatSrt(subtitle.parts) : '';
     if (srt) {
       await writeFile(join(subtitleFolder, `${job.id}.srt`), srt);
       await writeFile(pathFor(job.id, 'subtitles.srt'), srt);
     }
 
-    const planReport = {
-      schema: 'audio-plan/1', lineAnchor: LINE_ANCHOR_SCHEMA, job: job.id,
-      duration, fps: plan.fps, frames: plan.frames,
-      subtitlePolicy, voiceModel: voiceModel ?? null,
-      lines: entries.map(({ text, kind, speaker, required, eventId, shotId, startFrame, reason, durationFrames }) =>
-        ({ text, kind, speaker, required, eventId, shotId, startFrame, reason, durationFrames })),
-      anchors: [
-        ...timeline.events.map(anchor => ({ id: anchor.id, kind: anchor.kind, shot: anchor.shotId, frame: anchor.startFrame, time: anchor.start })),
-        ...timeline.shots.map(shot => ({ id: shot.id, kind: 'shot', shot: shot.id, frame: shot.startFrame, time: shot.start })),
-      ],
-      mapping: scheduled.mapping, takes: takesReport,
-      cues: scheduled.cues, infoCues: [],
-      subtitle: { policy: subtitlePolicy, parts: subtitle.parts, denominator: subtitle.denominator, notes: subtitle.notes ?? [] },
-      designedSilence: { intervals: designedIntervals, totalSeconds: Number(designedIntervals.reduce((sum, item) => sum + item.duration, 0).toFixed(3)) },
-      mix: { path: mixPath, voiceFirst: mixConfig.voiceFirst, volumes: mixConfig, layers: inputs, library: Object.fromEntries(Object.entries(library).map(([id, entry]) =>
-        [id, { path: entry.path, sha256: entry.sha256, source: entry.source, license: entry.license, duration: entry.duration }])) },
-      keyTimes: keyTimes({ timeline, cues: scheduled.cues, library, sound }),
-      issues: scheduled.issues, overflows: scheduled.overflows, coverage, audit,
-    };
+    const planReport = buildPlanReport({ mixPath, inputs });
     await save(job.id, 'audio-plan.json', planReport);
     await save(job.id, 'audio-audit.json', audit);
 
-    if (job.input.audioPolicy !== 'report' && audit.verdict === 'fail') {
+    if (overflowPolicy !== 'report' && job.input.audioPolicy !== 'report' && audit.verdict === 'fail') {
       const failed = audit.checks.filter(check => check.status === 'fail').map(check => `${check.name}：${check.detail}`);
       throw new Error(`音频自检未通过（${failed.length} 项）：${failed.join('；')}`);
     }
     return {
-      cues: scheduled.cues, audio: mixPath ?? `audio/${job.id}.wav`,
-      voiceTrack: `audio/${job.id}.wav`,
+      cues: scheduled.cues, audio: mixPath ?? (spokenIndexes.length ? `audio/${job.id}.wav` : null),
+      voiceTrack: spokenIndexes.length ? `audio/${job.id}.wav` : null,
       subtitle: srt ? `subtitles/${job.id}.srt` : null,
-      subtitlePolicy, voiceModel: voiceModel ?? null,
+      subtitlePolicy, overflowPolicy, voiceModel: voiceModel ?? null,
       model: voiceModel ?? config.model ?? undefined, calls,
       cache: { hits: takesReport.filter(item => item.origin === 'cache' || item.origin === 'reused').length, calls },
       mix: mixPath ? { path: mixPath, layers: inputs.length, library: planReport.mix.library } : null,
-      designedSilence: designedIntervals, audit: { verdict: audit.verdict, report: 'audio-audit.json', coverage, issues: scheduled.issues, overflows: scheduled.overflows },
+      designedSilence: designedIntervals, audit: { verdict: audit.verdict, report: 'audio-audit.json', coverage, issues: scheduled.issues, overflows: scheduled.overflows, recommendedExtensions },
       anchors: planReport.anchors,
     };
   }
@@ -696,11 +739,14 @@ export function createPipeline({ runtime, project, urls, key, lookup, telemetry 
       // 时间锚点一律取自已确认方案的镜头边界与关键事件帧，不接受人工口头时刻。
       const timeline = await timelineFor(job, plan);
 
-      // line-anchor/1 结构化路径：台词带对象条目、角色音色映射或字幕策略时，
-      // 走四类台词时间轴（真实 WAV 时长、按类型容差、subtitle_policy）。旧字符串路径保持原样。
+      // line-anchor/1 结构化路径：所有 director-plan/1 / story 任务及带结构化配置的任务统一走 voiceTimeline()，
+      // 保留 legacy DSL 无结构化字段路径（如 verify-pipeline-audio.test.mjs）不变。
+      const isDirectorPlanJob = job.input.mode === 'plan' || job.input.planFormat === 'director-plan/1' || Boolean(job.input.confirmedPlan);
+      const hasSoundDesign = Boolean(job.input.soundDesign && typeof job.input.soundDesign === 'object' && Object.keys(job.input.soundDesign).length);
       const structuredLines = Array.isArray(job.input.lines) &&
-        (job.input.lines.some(item => item && typeof item === 'object') ||
-          job.input.voiceMap || job.input.subtitlePolicy);
+        (isDirectorPlanJob ||
+          job.input.lines.some(item => item && typeof item === 'object') ||
+          job.input.voiceMap || job.input.subtitlePolicy || job.input.audioOverflowPolicy || hasSoundDesign);
       if (structuredLines) {
         const plan = job.stages.compile.result;
         return voiceTimeline(job, signal, {
@@ -862,11 +908,25 @@ export function createPipeline({ runtime, project, urls, key, lookup, telemetry 
     async quality(job, signal) {
       // 生产终审（D/D-07/QA-01）：L1 技术门 + 字幕/锚点对齐 + 语义评审；无多模态模型时记录受阻，不伪造通过。
       // 任一环节不可用都 fail-closed：L1 缺失直接失败，语义缺失记 blocked，最终仍需人工终审。
+      const videoReviewer = lookup(job, 'video_reviewer');
+      const reviewer = lookup(job, 'reviewer');
+      const selectedModel = videoReviewer?.url ? videoReviewer : (reviewer?.url ? reviewer : null);
+      const reviewModel = selectedModel ? {
+        ...selectedModel,
+        ...(selectedModel.capabilities ? {
+          capabilities: {
+            ...selectedModel.capabilities,
+            ...(selectedModel.capabilities.imageInput === undefined && selectedModel.capabilities.image !== undefined
+              ? { imageInput: selectedModel.capabilities.image }
+              : {}),
+          },
+        } : {}),
+      } : null;
       const reviewRequest = buildReviewRequest(job, {
         runtimeDir: runtime,
         outDir: join(runtime, 'jobs', job.id, 'review'),
         mirrorDir: join(runtime, 'jobs', job.id),
-        model: lookup(job, 'reviewer') ?? null,
+        model: reviewModel,
       });
       const review = await runReview(reviewRequest, runtime, signal);
       const report = review.report;

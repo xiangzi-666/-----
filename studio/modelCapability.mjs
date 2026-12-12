@@ -95,7 +95,7 @@ export const ROLE_PROFILES = {
   },
   video_reviewer: {
     label: '视频内容评审', required: ['text', 'imageInput'], optional: ['videoInput'],
-    wired: false, wiring: 'configured-but-not-wired：视频内容评审链路未接入',
+    wired: true, wiring: 'wired:quality-semantic-review',
   },
   optimizer: {
     label: '导演优化', required: ['text'], optional: ['structuredOutput'],

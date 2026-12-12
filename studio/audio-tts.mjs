@@ -33,15 +33,17 @@ export function resolveVoice({ voiceMap = null, defaultVoice = null, speaker = n
   const base = { instruction: '请以自然的普通话叙述。', speed: 1 };
   const registered = Boolean(voiceMap && speaker != null && voiceMap[speaker]);
   const config = registered ? voiceMap[speaker] : (voiceMap && speaker != null ? defaultVoice : defaultVoice) ?? {};
-  const speed = Number(config?.speed ?? base.speed);
+  const preset = config?.presetId ? VOICE_PRESETS.find(item => item.id === config.presetId) : null;
+  const speed = Number(config?.speed ?? preset?.defaultSpeed ?? base.speed);
   if (!Number.isFinite(speed) || speed < TTS_DEFAULTS.minSpeed || speed > TTS_DEFAULTS.maxSpeed) {
     throw new Error(`角色「${speaker ?? '默认'}」的语速 ${config?.speed} 无效（${TTS_DEFAULTS.minSpeed}–${TTS_DEFAULTS.maxSpeed}）`);
   }
   return {
     speaker,
-    instruction: String(config?.instruction ?? base.instruction),
+    instruction: String(config?.instruction || preset?.instruction || base.instruction),
     speed: Number(speed.toFixed(3)),
     registered,
+    ...(config?.voiceSampleId ? { voiceSampleId: String(config.voiceSampleId) } : {}),
   };
 }
 
@@ -104,6 +106,7 @@ export async function synthesizeLine({
   let lastError = null;
   for (let attempt = 1; attempt <= retries + 1; attempt += 1) {
     try {
+      const requestSignal = signal ?? (Number.isFinite(timeoutMs) && timeoutMs > 0 ? AbortSignal.timeout(timeoutMs) : undefined);
       const response = await doFetch(`${String(url).replace(/\/+$/, '')}/speech`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
@@ -112,7 +115,7 @@ export async function synthesizeLine({
           ...(reference ? { reference: Buffer.isBuffer(reference) ? reference.toString('base64') : String(reference) } : {}),
           ...(model ? { model } : {}),
         }),
-        signal,
+        signal: requestSignal,
       });
       if (!response.ok) {
         const detail = await response.text().catch(() => '');
