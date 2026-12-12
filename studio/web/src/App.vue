@@ -385,6 +385,7 @@ onUnmounted(() => {
 .app-content {
   flex: 1;
   min-width: 0;
+  min-height: 0;
   background: var(--bg);
   height: 100%;
   overflow: hidden;
