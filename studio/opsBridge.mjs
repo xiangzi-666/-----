@@ -5,6 +5,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { dirname, join } from 'node:path';
 import {
   appendEvent,
+  deleteRecord,
   fail,
   getRecord,
   listRecords,
@@ -802,11 +803,42 @@ export function createOpsBridge({
     return record;
   }
 
+  function deleteTopicLead(id) {
+    const existing = getRecord(db, 'ops_topic_leads', String(id));
+    if (!existing) throw coded(404, 'TOPIC_LEAD_NOT_FOUND', '选题线索不存在');
+    transaction(db, () => {
+      deleteRecord(db, 'ops_topic_leads', existing.id);
+      appendEvent(db, { type: 'ops.w0.lead_deleted', actor: 'studio.opsBridge', detail: { leadId: existing.id } });
+    });
+    return { ok: true, deleted: true, id: existing.id };
+  }
+
+  function deletePublishRecord(id) {
+    const existing = getRecord(db, 'ops_publish_ledger', String(id));
+    if (!existing) throw coded(404, 'PUBLISH_RECORD_NOT_FOUND', '发布台账记录不存在');
+    transaction(db, () => {
+      deleteRecord(db, 'ops_publish_ledger', existing.id);
+      appendEvent(db, { type: 'ops.w7.deleted', actor: 'studio.opsBridge', detail: { ledgerId: existing.id } });
+    });
+    return { ok: true, deleted: true, id: existing.id };
+  }
+
+  function deleteMetricsRecord(id) {
+    const existing = getRecord(db, 'ops_metrics_feedback', String(id));
+    if (!existing) throw coded(404, 'METRICS_RECORD_NOT_FOUND', '运营数据记录不存在');
+    transaction(db, () => {
+      deleteRecord(db, 'ops_metrics_feedback', existing.id);
+      appendEvent(db, { type: 'ops.w8.deleted', actor: 'studio.opsBridge', detail: { metricsId: existing.id } });
+    });
+    return { ok: true, deleted: true, id: existing.id };
+  }
+
   return {
     douyinStatus,
     overview,
     listTopicLeads,
     addTopicLead,
+    deleteTopicLead,
     triggerW0Collection,
     adoptTopicLead,
     listSchedules,
@@ -814,8 +846,10 @@ export function createOpsBridge({
     controlSchedule,
     listPublishLedger,
     recordManualPublish,
+    deletePublishRecord,
     triggerW7Preflight,
     listMetrics,
     recordMetrics,
+    deleteMetricsRecord,
   };
 }

@@ -5,6 +5,9 @@ import {
   fetchPlan,
   fetchJobs,
   fetchJob,
+  deleteScriptVersion,
+  deletePlanVersion,
+  deleteJob,
   type ProjectDetail,
   type PlanVersion,
   type ScriptVersion,
@@ -285,6 +288,43 @@ export const useWorkbenchStore = defineStore('workbench', () => {
     activeJobId.value = jobId;
   }
 
+  async function removeScript(projectId: string, scriptId: string) {
+    await deleteScriptVersion(projectId, scriptId);
+    if (project.value) {
+      project.value = {
+        ...project.value,
+        scripts: (project.value.scripts ?? []).filter((s) => s.id !== scriptId),
+      };
+    }
+  }
+
+  async function removePlan(planId: string) {
+    const res = await deletePlanVersion(planId);
+    if (project.value) {
+      const nextPlans = (project.value.plans ?? []).filter((p) => p.id !== planId);
+      const nextActive = res.nextActiveVersionId ?? nextPlans[0]?.id ?? null;
+      project.value = {
+        ...project.value,
+        plans: nextPlans,
+        activeVersionId: nextActive,
+      };
+      if (currentPlan.value?.id === planId) {
+        const fallback = nextPlans.find((p) => p.id === nextActive) ?? nextPlans[0] ?? null;
+        currentPlan.value = fallback ? await fetchPlan(fallback.id).catch(() => fallback) : null;
+        const extracted = extractShotsFromPlan(currentPlan.value);
+        selectedShotId.value = extracted.shots[0]?.id ?? null;
+      }
+    }
+  }
+
+  async function removeJob(jobId: string) {
+    await deleteJob(jobId);
+    jobs.value = jobs.value.filter((j) => j.id !== jobId);
+    if (activeJobId.value === jobId) {
+      activeJobId.value = jobs.value[0]?.id ?? null;
+    }
+  }
+
   async function pollSilent() {
     if (!activeProjectId) return;
     try {
@@ -374,6 +414,9 @@ export const useWorkbenchStore = defineStore('workbench', () => {
     prependJob,
     selectShot,
     selectJob,
+    removeScript,
+    removePlan,
+    removeJob,
     pollSilent,
     startPolling,
     stopPolling,

@@ -13,6 +13,7 @@ import {
   NInput,
   NInputNumber,
   NModal,
+  NPopconfirm,
   NSelect,
   NSpace,
   NSpin,
@@ -28,6 +29,9 @@ import {
   adoptOpsTopicLead,
   controlOpsSchedule,
   createOpsSchedule,
+  deleteOpsMetricsRecord,
+  deleteOpsPublishRecord,
+  deleteOpsTopicLead,
   fetchJobs,
   fetchOpsOverview,
   fetchOpsSchedules,
@@ -432,10 +436,47 @@ function publishTagType(status: string): 'default' | 'success' | 'warning' | 'er
   if (status === 'failed' || status === 'cancelled') return 'error';
   return 'default';
 }
+
+async function handleDeleteLead(id: string) {
+  try {
+    await deleteOpsTopicLead(id);
+    if (w0Data.value) {
+      w0Data.value = { ...w0Data.value, leads: w0Data.value.leads.filter((x) => x.id !== id) };
+    }
+    message.success('选题线索已删除');
+  } catch (err: unknown) {
+    message.error(err instanceof Error ? err.message : String(err));
+  }
+}
+
+async function handleDeletePublish(id: string) {
+  try {
+    await deleteOpsPublishRecord(id);
+    if (w7Data.value) {
+      w7Data.value = { ...w7Data.value, entries: w7Data.value.entries.filter((x) => x.id !== id) };
+    }
+    message.success('发布台账记录已删除');
+  } catch (err: unknown) {
+    message.error(err instanceof Error ? err.message : String(err));
+  }
+}
+
+async function handleDeleteMetrics(id: string) {
+  try {
+    await deleteOpsMetricsRecord(id);
+    if (w8Data.value) {
+      w8Data.value = { ...w8Data.value, entries: w8Data.value.entries.filter((x) => x.id !== id) };
+    }
+    message.success('运营指标记录已删除');
+  } catch (err: unknown) {
+    message.error(err instanceof Error ? err.message : String(err));
+  }
+}
 </script>
 
 <template>
   <div class="page-shell">
+    <div class="fixed-page-header">
     <div class="page-head">
       <div>
         <h2 class="page-title">选题线索 · 定时调度 · 人工发布与运营反馈</h2>
@@ -508,9 +549,10 @@ function publishTagType(status: string): 'default' | 'success' | 'warning' | 'er
         {{ overview?.douyin?.limitationNote || 'douyin-open-cli 1.0.12 不支持 upload/publish 与全网 search（返回 501 UNSUPPORTED_CAPABILITY），发布须人工完成并回填台账' }}
       </NAlert>
     </NCard>
+    </div>
 
-    <NSpin :show="loading">
-      <NTabs v-model:value="activeTab" type="line" animated>
+    <NSpin :show="loading" class="fixed-spin">
+      <NTabs v-model:value="activeTab" type="line" class="fixed-tabs">
         <!-- ==================== Tab 1: W0 选题线索池 ==================== -->
         <NTabPane name="w0" tab="W0 选题线索池">
           <div class="toolbar-row">
@@ -551,6 +593,12 @@ function publishTagType(status: string): 'default' | 'success' | 'warning' | 'er
                   <NButton v-else size="tiny" type="primary" secondary @click="openAdoptFromLead(lead)">
                     采纳立项
                   </NButton>
+                  <NPopconfirm @positive-click="handleDeleteLead(lead.id)">
+                    <template #trigger>
+                      <NButton size="tiny" quaternary type="error">删除</NButton>
+                    </template>
+                    确定删除此选题线索？
+                  </NPopconfirm>
                 </NSpace>
               </template>
               <div class="meta-line">
@@ -703,6 +751,12 @@ function publishTagType(status: string): 'default' | 'success' | 'warning' | 'er
                     cliAutoPublish={{ entry.cliAutoPublish }}
                   </NTag>
                   <NTag v-if="entry.aiLabel" size="tiny" type="info" :bordered="false">AI 生成内容标识</NTag>
+                  <NPopconfirm @positive-click="handleDeletePublish(entry.id)">
+                    <template #trigger>
+                      <NButton size="tiny" quaternary type="error">删除</NButton>
+                    </template>
+                    确定删除此发布台账记录？
+                  </NPopconfirm>
                 </NSpace>
               </template>
               <div class="meta-line">
@@ -753,6 +807,12 @@ function publishTagType(status: string): 'default' | 'success' | 'warning' | 'er
                 <NSpace :size="6">
                   <NTag size="tiny" :bordered="false" type="info">{{ item.source }}</NTag>
                   <NText depth="3" style="font-size: 11.5px">{{ formatTime(item.recordedAt) }}</NText>
+                  <NPopconfirm @positive-click="handleDeleteMetrics(item.id)">
+                    <template #trigger>
+                      <NButton size="tiny" quaternary type="error">删除</NButton>
+                    </template>
+                    确定删除此条运营指标记录？
+                  </NPopconfirm>
                 </NSpace>
               </template>
               <div class="metrics-grid">
@@ -1031,14 +1091,6 @@ function publishTagType(status: string): 'default' | 'success' | 'warning' | 'er
 </template>
 
 <style scoped>
-.page-shell {
-  max-width: 1180px;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
 .page-head {
   display: flex;
   justify-content: space-between;

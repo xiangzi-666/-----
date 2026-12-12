@@ -6,7 +6,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { request } from '../pipeline.mjs';
 import { stages } from '../workflow.mjs';
 import {
-  fail, getRecord, appendEvent, insertVersioned, saveVersioned, transaction,
+  fail, getRecord, deleteRecord, appendEvent, insertVersioned, saveVersioned, transaction,
 } from '../db.mjs';
 import { resolveAgentConfig, freezeModelSnapshot } from '../models.mjs';
 import { productionPlanInput, productionPlanBundle } from '../projects.mjs';
@@ -802,6 +802,24 @@ export async function handleReviewAndJobRoutes(ctx, { method, path, payload, req
     const [, id, action, file] = jobMatch;
     const job = loadJob(id);
     if (method === 'GET' && !action) return reply(clean(job));
+    if (method === 'DELETE' && !action) {
+      if (['queued', 'running'].includes(job.status) || active.has(id)) {
+        throw fail(409, '任务正在排队或运行中，请先取消后再删除');
+      }
+      transaction(db, () => {
+        deleteRecord(db, 'jobs', id);
+        appendEvent(db, {
+          type: 'job.deleted',
+          projectId: job.input?.projectId ?? null,
+          planId: job.input?.planVersionId ?? null,
+          versionId: job.input?.planVersionId ?? null,
+          jobId: id,
+          actor: 'studio.workbench',
+          detail: { previousStatus: job.status },
+        });
+      });
+      return reply({ ok: true, deleted: true, id });
+    }
     if (method === 'POST' && action === 'cancel') {
       if (!['queued', 'running'].includes(job.status)) throw fail(409, '任务已结束');
       const ownedGpu = getGpuOwner() === id;

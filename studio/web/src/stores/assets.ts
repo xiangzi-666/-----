@@ -101,13 +101,35 @@ export const useAssetsStore = defineStore('assets', () => {
     return saved;
   }
 
-  async function remove(id: string) {
-    const res = await deleteResource(id);
-    items.value = items.value.filter((x) => x.id !== id);
-    if (selectedDetail.value?.id === id) {
-      selectedDetail.value = null;
+  async function remove(id: string, options: { soft?: boolean } = {}) {
+    const res = await deleteResource(id, options);
+    if (res.softDeleted || res.archived) {
+      const idx = items.value.findIndex((x) => x.id === id);
+      if (idx >= 0) {
+        items.value[idx] = {
+          ...items.value[idx],
+          archived: true,
+          availability: {
+            ...(items.value[idx].availability ?? {}),
+            state: 'archived',
+            canUseInProduction: false,
+          },
+        };
+      }
+      if (selectedDetail.value?.id === id) {
+        selectedDetail.value = { ...selectedDetail.value, archived: true };
+      }
+    } else {
+      items.value = items.value.filter((x) => x.id !== id);
+      if (selectedDetail.value?.id === id) {
+        selectedDetail.value = null;
+      }
     }
     return res;
+  }
+
+  async function restore(id: string) {
+    return await saveMeta(id, { archived: false });
   }
 
   return {
@@ -122,5 +144,6 @@ export const useAssetsStore = defineStore('assets', () => {
     saveMeta,
     markForReview,
     remove,
+    restore,
   };
 });

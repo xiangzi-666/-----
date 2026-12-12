@@ -488,11 +488,59 @@ export async function projectApi(method, path, body, deps) {
     return { status: 201, body: record };
   }
 
+  const scriptDeleteMatch = /^\/api\/projects\/([a-f0-9-]{36})\/scripts\/([a-f0-9-]{36})$/.exec(path);
+  if (scriptDeleteMatch && method === 'DELETE') {
+    const [, projectId, scriptId] = scriptDeleteMatch;
+    const project = getRecord(db, 'projects', projectId);
+    if (!project) throw fail(404, '项目不存在');
+    const script = getRecord(db, 'script_versions', scriptId);
+    if (!script || script.projectId !== projectId) throw fail(404, '剧本版本不存在');
+    transaction(db, () => {
+      deleteRecord(db, 'script_versions', scriptId);
+      appendEvent(db, {
+        type: 'script.deleted',
+        projectId,
+        actor: 'studio.projectApi',
+        detail: { scriptVersionId: scriptId, versionNo: script.versionNo },
+      });
+    });
+    return { status: 200, body: { ok: true, deleted: true, id: scriptId } };
+  }
+
   const planMatch = /^\/api\/plans\/([a-f0-9-]{36})(\/diff)?$/.exec(path);
   if (planMatch) {
     const [, id, diffAction] = planMatch;
     const plan = getRecord(db, 'plan_versions', id);
     if (!plan) throw fail(404, '方案版本不存在');
+    if (method === 'DELETE' && !diffAction) {
+      const activeJob = db.prepare('SELECT id, record FROM jobs').all()
+        .map(row => ({ id: row.id, ...JSON.parse(row.record) }))
+        .find(job => job.input?.planVersionId === id && ['queued', 'running'].includes(job.status));
+      if (activeJob) {
+        throw linkError('PLAN_HAS_ACTIVE_JOBS', '该方案版本有正在运行的制作任务，请先取消任务后再删除', { planId: id, jobId: activeJob.id });
+      }
+      const project = getRecord(db, 'projects', plan.projectId);
+      let nextActiveVersionId = project?.activeVersionId ?? null;
+      transaction(db, () => {
+        deleteRecord(db, 'plan_versions', id);
+        if (project && project.activeVersionId === id) {
+          const remaining = listRecords(db, 'plan_versions')
+            .filter(p => p.projectId === plan.projectId && p.id !== id)
+            .sort((a, b) => Number(b.versionNo ?? 0) - Number(a.versionNo ?? 0));
+          nextActiveVersionId = remaining[0]?.id ?? null;
+          saveVersioned(db, 'projects', project.id, { ...project, activeVersionId: nextActiveVersionId, updatedAt: now() });
+        }
+        appendEvent(db, {
+          type: 'plan.deleted',
+          projectId: plan.projectId,
+          planId: id,
+          versionId: id,
+          actor: 'studio.projectApi',
+          detail: { versionNo: plan.versionNo, nextActiveVersionId },
+        });
+      });
+      return { status: 200, body: { ok: true, deleted: true, id, nextActiveVersionId } };
+    }
     if (method === 'GET' && !diffAction) return { status: 200, body: plan };
     if (method === 'GET' && diffAction) {
       const parent = plan.parentId ? getRecord(db, 'plan_versions', plan.parentId) : null;

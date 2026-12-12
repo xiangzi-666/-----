@@ -11,6 +11,7 @@ import {
   NFormItem,
   NInput,
   NInputNumber,
+  NPopconfirm,
   NRadioButton,
   NRadioGroup,
   NSelect,
@@ -170,6 +171,19 @@ function loadScriptIntoEditor(item: ScriptVersion) {
   scriptTitle.value = item.title ?? '';
   scriptBody.value = item.body ?? '';
   message.info(`已载入剧本 v${item.versionNo}`);
+}
+
+async function handleDeleteScript(item: ScriptVersion) {
+  if (!workbenchStore.project) return;
+  try {
+    await workbenchStore.removeScript(workbenchStore.project.id, item.id);
+    if (selectedScriptId.value === item.id) {
+      selectedScriptId.value = null;
+    }
+    message.success(`剧本版本 v${item.versionNo} 已删除`);
+  } catch (err: unknown) {
+    message.error(err instanceof Error ? err.message : String(err));
+  }
 }
 
 async function handleSaveScript() {
@@ -485,20 +499,27 @@ async function handleImportDirector(taskId: string) {
         </template>
 
         <div v-if="scripts.length" class="ss-history-list">
-          <button
+          <div
             v-for="item in scripts"
             :key="item.id"
-            type="button"
             class="ss-history-item"
             :class="{ active: selectedScriptId === item.id }"
             @click="loadScriptIntoEditor(item)"
           >
             <div class="ss-history-top">
               <strong>v{{ item.versionNo }} · {{ item.title || '未命名' }}</strong>
-              <NTag size="tiny" :bordered="false">{{ item.source || 'manual' }}</NTag>
+              <NSpace align="center" :size="4" @click.stop>
+                <NTag size="tiny" :bordered="false">{{ item.source || 'manual' }}</NTag>
+                <NPopconfirm @positive-click="handleDeleteScript(item)">
+                  <template #trigger>
+                    <NButton size="tiny" quaternary type="error">删除</NButton>
+                  </template>
+                  确定删除剧本版本 v{{ item.versionNo }}？
+                </NPopconfirm>
+              </NSpace>
             </div>
             <div class="ss-history-snippet">{{ item.body }}</div>
-          </button>
+          </div>
         </div>
         <NEmpty v-else size="small" description="尚未保存剧本版本" />
       </NCard>

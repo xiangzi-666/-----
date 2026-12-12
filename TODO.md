@@ -94,3 +94,20 @@
 - [ ] **P3-4 本地服务收敛与仓库目录最终规范化（Vision §11）**：
   - [x] 模块化拆分与路径参数化：`studio/server.mjs` 拆分为 `studio/routes/*.mjs`（6 模块），`studio/models.mjs` 拆分为 `studio/models/*.mjs`（5 模块）并保持门面向后兼容；`studio/renderer.mjs` 完成 `ANIMATION_LAB` / `STUDIO_DSL_COMPILER` / `STUDIO_PYTHON` / `STUDIO_RENDER_HARNESS` / `STUDIO_ASSET_INDEX` 环境变量参数化。
   - [ ] 进程/库合并、`06_n8n调度` & `02_模块交付` 目录迁移与历史 `n8n` JWT 轮换：**未执行（受安全边界约束）** — 上述目录被 `compose.yaml`、`stack.ps1`、`ops`（8788）与 `n8n`（5678）直接引用，且本轮 `n8n` 容器离线，不能擅自迁移或轮换密钥。
+
+---
+
+## Phase 4：全栈部署、删除闭环、布局防跳动与 Gemini 拆解归档系统
+
+> 目标：完整部署全部服务栈，彻底修复删除断点与页面切换布局跳动，并落地外部 Gemini 视频拆解研究包（20 文件）的归档分类与导演规则一键优化闭环。
+
+- [x] **P4-1 全链路实体删除与内置索引软归档闭环**：
+  - 自定义资产物理删除（`studio/resourceMeta.mjs` `deleteCustomAsset` + `DELETE /api/resources/:id`）；内置索引资产保留无 `?soft=1` 的 `409 ASSET_INDEX_PROTECTED` 保护并支持 `?soft=1` 软移出活跃库与恢复（`AssetsView.vue` / `stores/assets.ts`）。
+  - 新增剧本版本 `DELETE /api/projects/:id/scripts/:scriptId`、方案版本 `DELETE /api/plans/:id`（删除活跃版本时自动回退 `activeVersionId`）、终态任务 `DELETE /api/jobs/:id`（运行/排队中拦截 `409`）与运营台账 `DELETE /api/ops/w0|w7|w8/:id`，工作台（`WorkbenchView.vue` / `StepScript.vue` / `StepProduction.vue` / `OperationsView.vue`）均补齐 `NPopconfirm` 删除操作。
+- [x] **P4-2 视口锁定与固定顶栏不跳动布局（全视图统一）**：
+  - `App.vue` 改用 `100vh x 100vw` `overflow: hidden` 固定顶栏与左侧导航，移除 `wide` 路由切宽跳动。
+  - `style.css` 统一 `.page-shell` / `.page-shell-wide`、`.fixed-page-header`、`.fixed-page-scroll`（`overflow-y: scroll; scrollbar-gutter: stable`）、`.fixed-spin` 与 `.fixed-tabs`；应用至 `ProjectsView.vue`、`AssetsView.vue`、`WorkbenchView.vue`、`ReviewView.vue`、`KnowledgeView.vue`、`OperationsView.vue`、`SettingsView.vue`。
+- [x] **P4-3 Gemini 视频拆解归档分类与导演优化工作流**：
+  - 新增 `studio/knowledgePack.mjs`（零依赖 ZIP 解压、7 大归档分类 / 4 档状态 / 7 大模块维度、20 文件落盘与防路径穿越读取、18号文件候选知识批量晋升激活为导演规则并写入案例库）。
+  - `KnowledgeView.vue` 升级「拆解归档库」筛选与评级、支持 `.zip/.md/.json`/文本导入弹窗及 840px 详情抽屉（分类/状态/评级编辑 + 导演候选批量激活 + 20 模块文件浏览器 + 14 维创作指纹与反例对比）。
+  - 验证备注：`npm --prefix studio/web run build`（`vue-tsc --noEmit && vite build`）0 错误通过；全量回归 `node --experimental-vm-modules --test studio/*.test.mjs studio/test/public-syntax.test.mjs` **160/160 通过**（含 `studio/phase4-delete-pack.test.mjs`）；`douyin-studio-studio-1` 已重启并验证 `stack-health.mjs --require-tts` 全绿，实机 `http://127.0.0.1:8787` 已导入样本包 `拆解素材/video_1_pixel_animation_research_pack.zip`（20 文件、16 条候选知识）。

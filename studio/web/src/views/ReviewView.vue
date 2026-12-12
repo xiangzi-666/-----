@@ -207,22 +207,30 @@ function humanType(status: string): 'success' | 'error' | 'warning' {
   display: grid;
   grid-template-columns: 310px minmax(0, 1fr);
   gap: 14px;
-  align-items: start;
+  align-items: stretch;
+  height: 100%;
+  overflow: hidden;
+  padding-bottom: 14px;
 }
 
 @media (max-width: 980px) {
   .rv-layout {
     grid-template-columns: 1fr;
+    overflow-y: auto;
   }
 }
 
 .rv-queue-card {
-  position: sticky;
-  top: 0;
+  height: 100%;
+  overflow-y: scroll;
+  scrollbar-gutter: stable;
 }
 
 .rv-desk-col {
   min-width: 0;
+  height: 100%;
+  overflow-y: scroll;
+  scrollbar-gutter: stable;
 }
 
 .rv-list {

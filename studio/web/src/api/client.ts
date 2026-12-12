@@ -327,6 +327,7 @@ export interface ResourceItem {
   tags?: string[];
   archived?: boolean;
   production?: boolean;
+  customAsset?: boolean;
   uploaded?: boolean;
   voiceAllowed?: boolean;
   reviewStatus?: string;
@@ -580,6 +581,11 @@ export const createScriptVersion = (
   payload: { title: string; body: string; source?: string; parentId?: string | null },
 ) => apiPost<ScriptVersion>(`/api/projects/${encodeURIComponent(projectId)}/scripts`, payload);
 
+export const deleteScriptVersion = (projectId: string, scriptId: string) =>
+  apiDelete<{ ok: boolean; deleted: boolean; id: string }>(
+    `/api/projects/${encodeURIComponent(projectId)}/scripts/${encodeURIComponent(scriptId)}`,
+  );
+
 export const setActiveProjectVersion = (projectId: string, versionId: string) =>
   apiPut(`/api/projects/${encodeURIComponent(projectId)}/active-version`, { versionId });
 
@@ -593,6 +599,11 @@ export const fetchPlan = (planId: string, signal?: AbortSignal) =>
 
 export const updatePlan = (planId: string, payload: Record<string, unknown>) =>
   apiPut<PlanVersion>(`/api/plans/${encodeURIComponent(planId)}`, payload);
+
+export const deletePlanVersion = (planId: string) =>
+  apiDelete<{ ok: boolean; deleted: boolean; id: string; nextActiveVersionId?: string | null }>(
+    `/api/plans/${encodeURIComponent(planId)}`,
+  );
 
 export const validatePlan = (planId: string) =>
   apiPost<{ status: string; counts?: { error?: number; warning?: number }; findings?: PlanFinding[] }>(
@@ -632,6 +643,9 @@ export const cancelJob = (jobId: string) =>
 
 export const retryJob = (jobId: string) =>
   apiPost(`/api/jobs/${encodeURIComponent(jobId)}/retry`, {});
+
+export const deleteJob = (jobId: string) =>
+  apiDelete<{ ok: boolean; deleted: boolean; id: string }>(`/api/jobs/${encodeURIComponent(jobId)}`);
 
 export const fetchReviewQueue = (projectId?: string, signal?: AbortSignal) =>
   apiGet<{ items: ReviewQueueItem[]; count?: number; generatedAt?: string }>(
@@ -1140,8 +1154,10 @@ export const registerResource = (
   payload: { reviewStatus?: string; category?: string; notes?: string; name?: string } = {},
 ) => apiPost<ResourceItem>(`/api/resources/${encodeURIComponent(id)}/register`, payload);
 
-export const deleteResource = (id: string) =>
-  apiDelete<{ ok: boolean; deleted: boolean; id: string }>(`/api/resources/${encodeURIComponent(id)}`);
+export const deleteResource = (id: string, options: { soft?: boolean } = {}) =>
+  apiDelete<{ ok: boolean; deleted?: boolean; archived?: boolean; softDeleted?: boolean; id: string }>(
+    `/api/resources/${encodeURIComponent(id)}${options.soft ? '?soft=1' : ''}`,
+  );
 
 export interface EngineCapabilityEntry {
   id: string;
@@ -1349,12 +1365,46 @@ export type KnowledgeStage = 'script' | 'director' | 'visual' | 'audio' | 'revie
 export type KnowledgeCaseStatus = 'draft' | 'verified' | 'archived';
 export type KnowledgeRuleStatus = 'draft' | 'active' | 'rolled_back';
 
+export interface PackFileItem {
+  filename: string;
+  dimension: string;
+  format: 'json' | 'markdown' | 'text' | string;
+  sizeBytes: number;
+  description?: string;
+}
+
+export interface PackCandidateItem {
+  knowledgeId: string;
+  name: string;
+  category: string;
+  targetModule: string;
+  stage: KnowledgeStage;
+  principle: string;
+  applicableWhen?: string;
+  reviewCriteria?: string[];
+  antiPatterns?: string[];
+  validationExperiment?: string;
+  confidence?: string;
+  status: string;
+  promotedCaseId?: string | null;
+  promotedRuleId?: string | null;
+}
+
+export interface KnowledgeTaxonomyPayload {
+  categories: Array<{ id: string; label: string }>;
+  statuses: string[];
+  dimensions: Array<{ id: string; label: string; prefixes: string[] }>;
+}
+
 export interface ReferenceAnalysisItem {
   id: string;
   title: string;
   sourceUrl?: string | null;
   sourceLabel?: string;
   genre?: string;
+  archiveCategory?: string;
+  archiveStatus?: string;
+  rating?: number | null;
   timeRange?: string | null;
   tags?: string[];
   resourceIds?: string[];
@@ -1365,7 +1415,7 @@ export interface ReferenceAnalysisItem {
   suggestedCases?: Array<Record<string, unknown>>;
   rawNotes?: string | null;
   modality?: string;
-  analysisSource: 'manual_import' | 'model_dissection' | string;
+  analysisSource: 'manual_import' | 'model_dissection' | 'gemini_pack_import' | 'gemini_files_import' | 'gemini_text_import' | string;
   modelEvaluated: boolean;
   modelInfo?: {
     agentRole?: string;
@@ -1373,6 +1423,18 @@ export interface ReferenceAnalysisItem {
     modelName?: string | null;
     providerName?: string | null;
   } | null;
+  packSummary?: {
+    filename?: string | null;
+    fileCount?: number;
+    videoAlias?: string | null;
+    measuredSpecs?: Record<string, unknown> | null;
+    confidence?: string | null;
+    fingerprint?: Record<string, string> | null;
+    safeReuse?: string[];
+    negativeCases?: string[];
+  } | null;
+  packFiles?: PackFileItem[];
+  candidates?: PackCandidateItem[];
   createdAt?: string;
   updatedAt?: string;
 }
@@ -1489,11 +1551,71 @@ export interface OptimizationSuggestionPayload {
 export const fetchKnowledgeSummary = (signal?: AbortSignal) =>
   apiGet<KnowledgeSummaryPayload>('/api/knowledge/summary', signal);
 
+export const fetchKnowledgeTaxonomy = (signal?: AbortSignal) =>
+  apiGet<KnowledgeTaxonomyPayload>('/api/knowledge/taxonomy', signal);
+
 export const fetchKnowledgeReferences = (signal?: AbortSignal) =>
   apiGet<ReferenceAnalysisItem[]>('/api/knowledge/references', signal);
 
 export const createManualKnowledgeReference = (payload: Record<string, unknown>) =>
   apiPost<ReferenceAnalysisItem>('/api/knowledge/references', payload);
+
+export const importKnowledgePack = (payload: {
+  filename?: string;
+  zipBase64?: string;
+  files?: Array<{ filename: string; content?: string; base64?: string }>;
+  rawText?: string;
+  title?: string;
+  genre?: string;
+  archiveCategory?: string;
+  archiveStatus?: string;
+  rating?: number | null;
+  sourceUrl?: string;
+  tags?: string | string[];
+  notes?: string;
+}) => apiPost<ReferenceAnalysisItem>('/api/knowledge/references/import-pack', payload);
+
+export const updateKnowledgeReference = (
+  id: string,
+  payload: {
+    title?: string;
+    genre?: string;
+    sourceUrl?: string | null;
+    archiveCategory?: string;
+    archiveStatus?: string;
+    rating?: number | null;
+    tags?: string | string[];
+    rawNotes?: string | null;
+  },
+) => apiPatch<ReferenceAnalysisItem>(`/api/knowledge/references/${encodeURIComponent(id)}`, payload);
+
+export const fetchKnowledgePackFile = (refId: string, filename: string, signal?: AbortSignal) =>
+  apiGet<{
+    referenceId: string;
+    filename: string;
+    dimension: string;
+    format: string;
+    sizeBytes: number;
+    description?: string;
+    content: string;
+    parsedJson?: unknown;
+  }>(`/api/knowledge/references/${encodeURIComponent(refId)}/files/${encodeURIComponent(filename)}`, signal);
+
+export const promoteKnowledgeCandidates = (
+  refId: string,
+  payload: {
+    candidateIds?: string[];
+    saveAsCases?: boolean;
+    createRules?: boolean;
+    activateRules?: boolean;
+  } = {},
+) =>
+  apiPost<{
+    reference: ReferenceAnalysisItem;
+    createdCases: KnowledgeCaseItem[];
+    createdRules: KnowledgeRuleItem[];
+    skipped: string[];
+  }>(`/api/knowledge/references/${encodeURIComponent(refId)}/promote-candidates`, payload);
 
 export const analyzeKnowledgeReference = (payload: Record<string, unknown>) =>
   apiPost<ReferenceAnalysisItem>('/api/knowledge/analyze', payload);
@@ -1808,3 +1930,12 @@ export const recordOpsMetrics = (payload: {
   shareCount?: number | null;
   note?: string;
 }) => apiPost<OpsMetricsEntry>('/api/ops/w8', payload);
+
+export const deleteOpsTopicLead = (id: string) =>
+  apiDelete<{ ok: boolean; deleted: boolean; id: string }>(`/api/ops/w0/${encodeURIComponent(id)}`);
+
+export const deleteOpsPublishRecord = (id: string) =>
+  apiDelete<{ ok: boolean; deleted: boolean; id: string }>(`/api/ops/w7/${encodeURIComponent(id)}`);
+
+export const deleteOpsMetricsRecord = (id: string) =>
+  apiDelete<{ ok: boolean; deleted: boolean; id: string }>(`/api/ops/w8/${encodeURIComponent(id)}`);

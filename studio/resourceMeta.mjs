@@ -315,6 +315,7 @@ export async function assetView(item, { descriptor, override = null } = {}) {
     versionLabel: item.version === undefined || item.version === null ? null : String(item.version),
     production: availability.canUseInProduction,
     executable: availability.executable ?? availability.canUseInProduction,
+    customAsset: Boolean(item.custom_asset),
     archived,
     notes,
     sha256: hash.content,
@@ -848,6 +849,44 @@ export async function registerCustomAsset({
       descriptorPath,
       spritePath,
     };
+  });
+}
+
+/**
+ * 物理删除用户通过工作台注册的自定义资产（仅限 custom-assets/catalog.json 里的条目）。
+ */
+export async function deleteCustomAsset({ runtimeDir, id } = {}) {
+  if (!runtimeDir) throw descriptorError(500, 'RUNTIME_DIR_REQUIRED', '缺少 runtimeDir');
+  const key = String(id ?? '').trim();
+  if (!key) throw descriptorError(400, 'ASSET_ID_REQUIRED', '缺少资产 ID');
+  return withCustomCatalogLock(runtimeDir, async () => {
+    const customDir = join(runtimeDir, 'custom-assets');
+    const existingCatalog = await loadCustomAssetCatalog(runtimeDir);
+    const assets = { ...(existingCatalog.assets ?? {}) };
+    const matchedKey = Object.keys(assets).find(k => k === key || assets[k]?.ref === key || assets[k]?.asset_id === key);
+    if (!matchedKey) return { ok: false, deleted: false, id: key };
+    const entry = assets[matchedKey];
+    delete assets[matchedKey];
+    const nextCatalog = {
+      schema: 'custom-asset-catalog/1',
+      updated_at: new Date().toISOString(),
+      assets,
+    };
+    const catalogPath = join(customDir, 'catalog.json');
+    const tmpCatalogPath = join(customDir, `.catalog.${process.pid}.${randomUUID()}.tmp`);
+    await writeFile(tmpCatalogPath, JSON.stringify(nextCatalog, null, 2) + '\n', 'utf8');
+    try {
+      await rename(tmpCatalogPath, catalogPath);
+    } catch (error) {
+      await unlink(tmpCatalogPath).catch(() => {});
+      throw error;
+    }
+    for (const filePath of [entry?.descriptor_path, entry?.sheet_png]) {
+      if (typeof filePath === 'string' && filePath.includes('custom-assets')) {
+        await unlink(filePath).catch(() => {});
+      }
+    }
+    return { ok: true, deleted: true, customAsset: true, id: matchedKey };
   });
 }
 

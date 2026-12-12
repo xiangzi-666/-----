@@ -358,53 +358,56 @@ onMounted(() => {
 
 <template>
   <div class="page-shell">
-    <NCard size="small">
-      <div class="projects-header">
-        <div>
-          <h2 style="margin: 0; font-size: 18px">项目中心</h2>
+    <div class="fixed-page-header">
+      <NCard size="small">
+        <div class="projects-header">
+          <div>
+            <h2 style="margin: 0; font-size: 18px">项目中心</h2>
+            <NText depth="3" style="font-size: 12px">
+              贴一段故事即可自动匹配生产资产并拆镜进入制作台，或创建空白项目逐步编排。
+            </NText>
+          </div>
+          <NSpace>
+            <NButton @click="projectsStore.load()">刷新</NButton>
+            <NButton type="primary" @click="openCreateModal('story')">
+              新建作品 / 贴故事自动创建
+            </NButton>
+          </NSpace>
+        </div>
+
+        <div class="projects-filters">
+          <NInput
+            v-model:value="keyword"
+            clearable
+            placeholder="搜索项目名称、简介或 ID"
+            style="max-width: 280px"
+          />
+          <NSelect
+            v-model:value="statusFilter"
+            :options="statusOptions"
+            style="width: 180px"
+          />
+          <NSpace align="center" :size="6">
+            <NSwitch v-model:value="showArchived" size="small" />
+            <NText depth="2" style="font-size: 12.5px">显示已归档</NText>
+          </NSpace>
+          <div style="flex: 1" />
           <NText depth="3" style="font-size: 12px">
-            贴一段故事即可自动匹配生产资产并拆镜进入制作台，或创建空白项目逐步编排。
+            共 {{ projectsStore.projects.length }} 个，当前显示 {{ filteredProjects.length }} 个
           </NText>
         </div>
-        <NSpace>
-          <NButton @click="projectsStore.load()">刷新</NButton>
-          <NButton type="primary" @click="openCreateModal('story')">
-            新建作品 / 贴故事自动创建
-          </NButton>
-        </NSpace>
-      </div>
+      </NCard>
 
-      <div class="projects-filters">
-        <NInput
-          v-model:value="keyword"
-          clearable
-          placeholder="搜索项目名称、简介或 ID"
-          style="max-width: 280px"
-        />
-        <NSelect
-          v-model:value="statusFilter"
-          :options="statusOptions"
-          style="width: 180px"
-        />
-        <NSpace align="center" :size="6">
-          <NSwitch v-model:value="showArchived" size="small" />
-          <NText depth="2" style="font-size: 12.5px">显示已归档</NText>
-        </NSpace>
-        <div style="flex: 1" />
-        <NText depth="3" style="font-size: 12px">
-          共 {{ projectsStore.projects.length }} 个，当前显示 {{ filteredProjects.length }} 个
-        </NText>
-      </div>
-    </NCard>
+      <NAlert v-if="projectsStore.error" type="error" :title="projectsStore.error" closable />
 
-    <NAlert v-if="projectsStore.error" type="error" :title="projectsStore.error" closable />
+      <NAlert v-if="!projectsStore.usingState" type="warning" size="small">
+        当前后端处于兼容模式（状态读模型未启用），部分统计数字使用基础项目接口估算。
+      </NAlert>
+    </div>
 
-    <NAlert v-if="!projectsStore.usingState" type="warning" size="small">
-      当前后端处于兼容模式（状态读模型未启用），部分统计数字使用基础项目接口估算。
-    </NAlert>
-
-    <NSpin :show="projectsStore.loading">
-      <div v-if="filteredProjects.length" class="card-grid">
+    <div class="fixed-page-scroll">
+      <NSpin :show="projectsStore.loading">
+        <div v-if="filteredProjects.length" class="card-grid">
         <NCard
           v-for="project in filteredProjects"
           :key="project.id"
@@ -504,6 +507,7 @@ onMounted(() => {
         </NEmpty>
       </NCard>
     </NSpin>
+    </div>
 
     <!-- 新建作品 / 贴故事自动创建 Modal -->
     <NModal

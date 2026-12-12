@@ -8,6 +8,7 @@ import {
   referenceView,
   validateAssetDescriptor,
   registerCustomAsset,
+  deleteCustomAsset,
   generateCustomDescriptorDraft,
 } from '../resourceMeta.mjs';
 
@@ -258,8 +259,27 @@ export async function handleResourceRoutes(ctx, { method, path, payload, request
       return reply(referenceView(record));
     }
     if (method === 'DELETE') {
+      const reqSearch = new URL(requestIn.url, 'http://localhost').searchParams;
+      const soft = ['1', 'true'].includes(String(reqSearch.get('soft') ?? '').toLowerCase());
+      if (entry.customAsset) {
+        await deleteCustomAsset({ runtimeDir: runtime, id: entry.ref ?? entry.id });
+        db.prepare('DELETE FROM resources WHERE id=?').run(entry.id);
+        return reply({ ok: true, deleted: true, customAsset: true, id: entry.id });
+      }
       if (entry.ref) {
-        const err = fail(409, '资产索引条目不支持物理删除，请使用归档（archived: true）');
+        if (soft) {
+          const stored = JSON.parse(db.prepare('SELECT record FROM resources WHERE id=?').get(entry.id)?.record ?? '{}');
+          const record = {
+            ...stored,
+            id: entry.id,
+            name: stored.name ?? entry.name,
+            archived: true,
+            updatedAt: new Date().toISOString(),
+          };
+          saveResource(record);
+          return reply({ ok: true, archived: true, softDeleted: true, id: entry.id });
+        }
+        const err = fail(409, '资产索引条目不支持物理删除，请使用归档（archived: true）或传入 ?soft=1 移出活跃库');
         err.code = 'ASSET_INDEX_PROTECTED';
         throw err;
       }

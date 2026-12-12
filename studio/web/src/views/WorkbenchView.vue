@@ -5,6 +5,7 @@ import {
   NAlert,
   NButton,
   NCard,
+  NPopconfirm,
   NResult,
   NSelect,
   NSpace,
@@ -13,6 +14,7 @@ import {
   NSteps,
   NTag,
   NText,
+  useMessage,
 } from 'naive-ui';
 import { setActiveProjectVersion, type PlanVersion } from '../api/client';
 import { useAppStore } from '../stores/app';
@@ -25,6 +27,7 @@ const route = useRoute();
 const router = useRouter();
 const appStore = useAppStore();
 const workbenchStore = useWorkbenchStore();
+const message = useMessage();
 
 function parseStep(val: unknown): 1 | 2 | 3 {
   const n = Number(val);
@@ -173,6 +176,25 @@ function handlePlanChangedFromReview(planId: string) {
   });
 }
 
+async function handleDeleteCurrentPlan() {
+  const plan = workbenchStore.currentPlan;
+  if (!plan) return;
+  try {
+    await workbenchStore.removePlan(plan.id);
+    message.success(`方案 v${plan.versionNo} 已删除`);
+    await router.replace({
+      query: {
+        ...route.query,
+        step: String(currentStep.value),
+        ...(workbenchStore.currentPlan?.id ? { plan: workbenchStore.currentPlan.id } : {}),
+      },
+    });
+    syncAppBreadcrumb();
+  } catch (err: unknown) {
+    message.error(err instanceof Error ? err.message : String(err));
+  }
+}
+
 const planOptions = computed(() =>
   (workbenchStore.project?.plans ?? []).map((p) => ({
     label: `v${p.versionNo} · ${p.status} (${p.planOrigin ?? p.source ?? 'manual'})`,
@@ -232,10 +254,17 @@ function planStatusType(status?: string): 'success' | 'warning' | 'info' | 'defa
             placeholder="暂无方案版本"
             @update:value="handleSelectPlan"
           />
+          <NPopconfirm v-if="workbenchStore.currentPlan" @positive-click="handleDeleteCurrentPlan">
+            <template #trigger>
+              <NButton size="small" quaternary type="error">删除版本</NButton>
+            </template>
+            确定删除方案版本 v{{ workbenchStore.currentPlan.versionNo }}？
+          </NPopconfirm>
         </NSpace>
       </div>
     </NCard>
 
+    <div class="fixed-page-scroll">
     <NResult
       v-if="workbenchStore.error"
       status="error"
@@ -247,7 +276,7 @@ function planStatusType(status?: string): 'success' | 'warning' | 'info' | 'defa
       </template>
     </NResult>
 
-    <NSpin v-else :show="workbenchStore.loading" style="flex: 1; min-height: 0">
+    <NSpin v-else :show="workbenchStore.loading" style="min-height: 100%">
       <NAlert
         v-if="workbenchStore.activeJobs.length > 0 && currentStep !== 3"
         type="info"
@@ -284,6 +313,7 @@ function planStatusType(status?: string): 'success' | 'warning' | 'info' | 'defa
         />
       </div>
     </NSpin>
+    </div>
   </div>
 </template>
 

@@ -7,6 +7,7 @@ import {
   NCollapse,
   NCollapseItem,
   NEmpty,
+  NPopconfirm,
   NSelect,
   NSpace,
   NTag,
@@ -208,6 +209,19 @@ async function handleRetry() {
   }
 }
 
+async function handleDeleteJob() {
+  if (!selectedJob.value) return;
+  actionBusy.value = true;
+  try {
+    await workbenchStore.removeJob(selectedJob.value.id);
+    message.success('任务记录已删除');
+  } catch (err: unknown) {
+    message.error(err instanceof Error ? err.message : String(err));
+  } finally {
+    actionBusy.value = false;
+  }
+}
+
 function handleJobCreated(newJobId: string) {
   if (newJobId) {
     workbenchStore.selectJob(newJobId);
@@ -254,6 +268,17 @@ function handlePlanChanged(planId: string) {
           >
             断点重试
           </NButton>
+          <NPopconfirm
+            v-if="selectedJob && !['queued', 'running'].includes(selectedJob.status)"
+            @positive-click="handleDeleteJob"
+          >
+            <template #trigger>
+              <NButton size="small" quaternary type="error" :loading="actionBusy">
+                删除任务
+              </NButton>
+            </template>
+            确定删除任务 {{ selectedJob.id.slice(0, 8) }} 的记录？
+          </NPopconfirm>
         </NSpace>
       </template>
 

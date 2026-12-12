@@ -738,6 +738,7 @@ onMounted(async () => {
 <template>
   <div class="page-shell">
     <!-- 顶部模型池总览 -->
+    <div class="fixed-page-header">
     <NCard size="small">
       <NSpace vertical :size="12">
         <div class="settings-head">
@@ -800,9 +801,10 @@ onMounted(async () => {
     </NCard>
 
     <NAlert v-if="settingsStore.error" type="error" :title="settingsStore.error" closable />
+    </div>
 
-    <NSpin :show="settingsStore.loading">
-      <NTabs v-model:value="activeTab" type="line" animated>
+    <NSpin :show="settingsStore.loading" class="fixed-spin">
+      <NTabs v-model:value="activeTab" type="line" class="fixed-tabs">
         <!-- 1. 供应商管理 -->
         <NTabPane name="providers" tab="供应商管理">
           <NSpace vertical :size="12">

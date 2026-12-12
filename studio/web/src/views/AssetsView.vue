@@ -162,11 +162,11 @@ function openDetail(item: ResourceItem) {
 }
 
 const activeItem = computed(() => assetsStore.selectedDetail);
-const canDeleteActive = computed(() => {
-  const item = activeItem.value;
+function canHardDeleteItem(item: ResourceItem | null): boolean {
   if (!item) return false;
-  return !item.ref || Boolean(item.uploaded);
-});
+  return !item.ref || Boolean(item.uploaded) || Boolean(item.customAsset);
+}
+const canDeleteActive = computed(() => canHardDeleteItem(activeItem.value));
 
 async function submitEditMeta() {
   if (!editForm.id || !editForm.name.trim()) {
@@ -210,10 +210,36 @@ async function handleRegisterReview() {
 
 async function handleDeleteActive() {
   if (!activeItem.value) return;
+  const isHard = canHardDeleteItem(activeItem.value);
   try {
-    await assetsStore.remove(activeItem.value.id);
-    drawerOpen.value = false;
-    message.success('参考资产已删除');
+    await assetsStore.remove(activeItem.value.id, { soft: !isHard });
+    if (isHard) {
+      drawerOpen.value = false;
+      message.success('资产已永久删除');
+    } else {
+      editForm.archived = true;
+      message.success('已移出活跃资产库（可在「显示已归档」中恢复）');
+    }
+  } catch (err: unknown) {
+    message.error(err instanceof Error ? err.message : String(err));
+  }
+}
+
+async function handleCardRemove(item: ResourceItem) {
+  const isHard = canHardDeleteItem(item);
+  try {
+    await assetsStore.remove(item.id, { soft: !isHard });
+    message.success(isHard ? `已删除「${item.name}」` : `已将「${item.name}」移出活跃资产库`);
+  } catch (err: unknown) {
+    message.error(err instanceof Error ? err.message : String(err));
+  }
+}
+
+async function handleCardRestore(item: ResourceItem) {
+  try {
+    await assetsStore.restore(item.id);
+    if (editForm.id === item.id) editForm.archived = false;
+    message.success(`已恢复「${item.name}」到活跃库`);
   } catch (err: unknown) {
     message.error(err instanceof Error ? err.message : String(err));
   }
@@ -570,47 +596,50 @@ onMounted(() => {
 
 <template>
   <div class="page-shell">
-    <NCard size="small">
-      <div class="assets-header">
-        <div>
-          <h2 style="margin: 0; font-size: 18px">统一资产库</h2>
+    <div class="fixed-page-header">
+      <NCard size="small">
+        <div class="assets-header">
+          <div>
+            <h2 style="margin: 0; font-size: 18px">统一资产库</h2>
+            <NText depth="3" style="font-size: 12px">
+              区分「可执行生产」资产与「仅参考」上传素材；点击任意卡片在右侧抽屉查看/编辑、移出或删除。
+            </NText>
+          </div>
+          <NSpace>
+            <NButton @click="assetsStore.load()">刷新</NButton>
+            <NButton secondary type="info" @click="openCustomModal">自建生产资产描述符</NButton>
+            <NButton type="primary" @click="uploadModalOpen = true">上传参考素材</NButton>
+          </NSpace>
+        </div>
+
+        <div class="assets-filters">
+          <NInput
+            v-model:value="keyword"
+            clearable
+            placeholder="搜索资产名称、类别或备注"
+            style="max-width: 260px"
+          />
+          <NSelect v-model:value="kindFilter" :options="kindOptions" style="width: 170px" />
+          <NSpace align="center" :size="6">
+            <NSwitch v-model:value="onlyExecutable" size="small" />
+            <NText depth="2" style="font-size: 12.5px">只看可执行生产</NText>
+          </NSpace>
+          <NSpace align="center" :size="6">
+            <NSwitch v-model:value="showArchived" size="small" />
+            <NText depth="2" style="font-size: 12.5px">显示已归档</NText>
+          </NSpace>
+          <div style="flex: 1" />
           <NText depth="3" style="font-size: 12px">
-            区分「可执行生产」资产与「仅参考」上传素材；点击任意卡片在右侧抽屉查看/编辑或归档。
+            共 {{ assetsStore.items.length }} 项，显示 {{ filteredItems.length }} 项
           </NText>
         </div>
-        <NSpace>
-          <NButton @click="assetsStore.load()">刷新</NButton>
-          <NButton secondary type="info" @click="openCustomModal">自建生产资产描述符</NButton>
-          <NButton type="primary" @click="uploadModalOpen = true">上传参考素材</NButton>
-        </NSpace>
-      </div>
+      </NCard>
 
-      <div class="assets-filters">
-        <NInput
-          v-model:value="keyword"
-          clearable
-          placeholder="搜索资产名称、类别或备注"
-          style="max-width: 260px"
-        />
-        <NSelect v-model:value="kindFilter" :options="kindOptions" style="width: 170px" />
-        <NSpace align="center" :size="6">
-          <NSwitch v-model:value="onlyExecutable" size="small" />
-          <NText depth="2" style="font-size: 12.5px">只看可执行生产</NText>
-        </NSpace>
-        <NSpace align="center" :size="6">
-          <NSwitch v-model:value="showArchived" size="small" />
-          <NText depth="2" style="font-size: 12.5px">显示已归档</NText>
-        </NSpace>
-        <div style="flex: 1" />
-        <NText depth="3" style="font-size: 12px">
-          共 {{ assetsStore.items.length }} 项，显示 {{ filteredItems.length }} 项
-        </NText>
-      </div>
-    </NCard>
+      <NAlert v-if="assetsStore.error" type="error" :title="assetsStore.error" closable />
+    </div>
 
-    <NAlert v-if="assetsStore.error" type="error" :title="assetsStore.error" closable />
-
-    <NCard v-if="engineCapabilities" size="small">
+    <div class="fixed-page-scroll">
+      <NCard v-if="engineCapabilities" size="small" style="margin-bottom: 12px">
       <NCollapse>
         <NCollapseItem
           :title="`引擎能力边界（${engineCapabilities.schema ?? 'engine-capabilities'} v${engineCapabilities.contractVersion ?? '—'} · ${engineCapabilities.unsupported.length} 项不支持）`"
@@ -702,6 +731,25 @@ onMounted(() => {
             <NText v-if="item.notes" depth="3" class="asset-note">
               {{ item.notes }}
             </NText>
+
+            <div class="asset-card-actions" @click.stop>
+              <NButton size="tiny" quaternary @click="openDetail(item)">详情</NButton>
+              <NPopconfirm v-if="canHardDeleteItem(item)" @positive-click="handleCardRemove(item)">
+                <template #trigger>
+                  <NButton size="tiny" quaternary type="error">删除</NButton>
+                </template>
+                确定永久删除资产「{{ item.name }}」？
+              </NPopconfirm>
+              <NPopconfirm v-else-if="!isArchivedItem(item)" @positive-click="handleCardRemove(item)">
+                <template #trigger>
+                  <NButton size="tiny" quaternary type="warning">移出</NButton>
+                </template>
+                将内置资产「{{ item.name }}」移出活跃生产库？（可在「显示已归档」中恢复）
+              </NPopconfirm>
+              <NButton v-else size="tiny" quaternary type="success" @click="handleCardRestore(item)">
+                恢复
+              </NButton>
+            </div>
           </div>
         </NCard>
       </div>
@@ -716,6 +764,7 @@ onMounted(() => {
         </NEmpty>
       </NCard>
     </NSpin>
+    </div>
 
     <!-- 右侧详情与编辑抽屉 -->
     <NDrawer v-model:show="drawerOpen" :width="480" placement="right">
@@ -813,11 +862,17 @@ onMounted(() => {
                     <template #trigger>
                       <NButton type="error" quaternary>物理删除</NButton>
                     </template>
-                    确定从磁盘和数据库删除此上传素材？
+                    确定从磁盘和数据库删除此资产？
                   </NPopconfirm>
-                  <NText v-else depth="3" style="font-size: 11.5px">
-                    生产索引资产请使用「归档」
-                  </NText>
+                  <NPopconfirm v-else-if="!isArchivedItem(activeItem)" @positive-click="handleDeleteActive">
+                    <template #trigger>
+                      <NButton type="warning" quaternary>移出活跃库</NButton>
+                    </template>
+                    内置引擎索引资产将归档移出活跃选择，随时可恢复。
+                  </NPopconfirm>
+                  <NButton v-else type="success" quaternary @click="handleCardRestore(activeItem)">
+                    恢复到活跃库
+                  </NButton>
                 </NSpace>
               </NForm>
             </NCard>
@@ -1188,5 +1243,14 @@ onMounted(() => {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.asset-card-actions {
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line-soft);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 </style>

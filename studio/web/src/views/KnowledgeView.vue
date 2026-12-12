@@ -5,8 +5,11 @@ import {
   NAlert,
   NButton,
   NCard,
+  NCheckbox,
   NCollapse,
   NCollapseItem,
+  NDrawer,
+  NDrawerContent,
   NEmpty,
   NForm,
   NFormItem,
@@ -14,6 +17,7 @@ import {
   NInputNumber,
   NModal,
   NPopconfirm,
+  NRate,
   NSelect,
   NSpace,
   NSpin,
@@ -38,15 +42,20 @@ import {
   fetchJobs,
   fetchKnowledgeCases,
   fetchKnowledgeExperiments,
+  fetchKnowledgePackFile,
   fetchKnowledgeReferences,
   fetchKnowledgeRules,
   fetchKnowledgeSummary,
+  fetchKnowledgeTaxonomy,
   fetchProjects,
   fetchResources,
+  importKnowledgePack,
   optimizeKnowledge,
+  promoteKnowledgeCandidates,
   retrieveKnowledge,
   rollbackKnowledgeRule,
   updateKnowledgeCase,
+  updateKnowledgeReference,
   type JobRecord,
   type KnowledgeCaseItem,
   type KnowledgeExperimentItem,
@@ -54,7 +63,10 @@ import {
   type KnowledgeRuleItem,
   type KnowledgeStage,
   type KnowledgeSummaryPayload,
+  type KnowledgeTaxonomyPayload,
   type OptimizationSuggestionPayload,
+  type PackCandidateItem,
+  type PackFileItem,
   type ProjectSummary,
   type ReferenceAnalysisItem,
   type ResourceItem,
@@ -132,11 +144,34 @@ const modelBannerDetail = computed(() => {
   return `${reason}。注意：本工作台不会在无模型时伪造 AI 拆解结论，您仍可人工导入外部拆解、沉淀案例与规则并运行 A/B 对照实验。`;
 });
 
+const taxonomy = ref<KnowledgeTaxonomyPayload>({
+  categories: [
+    { id: 'comedy_sketch', label: '喜剧/吐槽短剧' },
+    { id: 'story_drama', label: '剧情/故事短片' },
+    { id: 'knowledge_explainer', label: '科普/知识演绎' },
+    { id: 'pixel_craft', label: '像素美术与动画工艺' },
+    { id: 'cinematography', label: '导演运镜与分镜节奏' },
+    { id: 'audio_rhythm', label: '声音/拟音与节拍设计' },
+    { id: 'general', label: '综合参考' },
+  ],
+  statuses: ['inbox', 'curated', 'verified', 'archived'],
+  dimensions: [
+    { id: 'profile', label: '作品画像与指纹', prefixes: ['01_', '15_', '20_'] },
+    { id: 'narrative', label: '编剧与叙事结构', prefixes: ['02_'] },
+    { id: 'director', label: '导演与逐镜头拆解', prefixes: ['09_', '10_', '12_'] },
+    { id: 'animation', label: '动作表演与视觉特效', prefixes: ['06_', '08_'] },
+    { id: 'art_assets', label: '美术风格与资产规范', prefixes: ['03_', '04_', '05_', '07_'] },
+    { id: 'audio', label: '声音设计与后期', prefixes: ['11_'] },
+    { id: 'quality_engine', label: '候选知识 / 反例 / 引擎', prefixes: ['13_', '14_', '16_', '17_', '18_', '19_'] },
+  ],
+});
+
 async function loadAll() {
   loading.value = true;
   try {
-    const [sum, refs, cs, rls, exps, resList, jobList, projList] = await Promise.all([
+    const [sum, tax, refs, cs, rls, exps, resList, jobList, projList] = await Promise.all([
       fetchKnowledgeSummary(),
+      fetchKnowledgeTaxonomy().catch(() => null),
       fetchKnowledgeReferences(),
       fetchKnowledgeCases(),
       fetchKnowledgeRules(),
@@ -146,6 +181,7 @@ async function loadAll() {
       fetchProjects().catch(() => [] as ProjectSummary[]),
     ]);
     summary.value = sum;
+    if (tax) taxonomy.value = tax;
     references.value = refs;
     cases.value = cs;
     rules.value = rls;
@@ -166,7 +202,375 @@ onMounted(() => {
   void loadAll();
 });
 
-/* ==================== Tab 1: 参考拆解 ==================== */
+/* ==================== Tab 1: 参考拆解与 Gemini 拆解归档库 ==================== */
+const refKeyword = ref('');
+const refFilterCategory = ref('all');
+const refFilterStatus = ref('all');
+const refFilterGenre = ref('all');
+
+const refCategoryValueOptions = computed(() =>
+  taxonomy.value.categories.map((c) => ({ label: c.label, value: c.id })),
+);
+const refCategoryFilterOptions = computed(() => [
+  { label: '全部分类', value: 'all' },
+  ...refCategoryValueOptions.value,
+]);
+function archiveStatusLabel(status?: string | null) {
+  if (status === 'inbox') return '待整理';
+  if (status === 'curated') return '已分类整理';
+  if (status === 'verified') return '已用于优化导演';
+  if (status === 'archived') return '已封存归档';
+  return status || '待整理';
+}
+
+const refStatusValueOptions = computed(() =>
+  taxonomy.value.statuses.map((s) => ({ label: archiveStatusLabel(s), value: s })),
+);
+const refStatusFilterOptions = computed(() => [
+  { label: '全部状态', value: 'all' },
+  ...refStatusValueOptions.value,
+]);
+const refGenreFilterOptions = computed(() => {
+  const genres = Array.from(
+    new Set(references.value.map((r) => (r.genre || '').trim()).filter(Boolean)),
+  );
+  return [{ label: '全部题材', value: 'all' }, ...genres.map((g) => ({ label: g, value: g }))];
+});
+
+const filteredReferences = computed(() => {
+  const kw = refKeyword.value.trim().toLowerCase();
+  return references.value.filter((item) => {
+    if (refFilterCategory.value !== 'all' && (item.archiveCategory || 'general') !== refFilterCategory.value) {
+      return false;
+    }
+    if (refFilterStatus.value !== 'all' && (item.archiveStatus || 'inbox') !== refFilterStatus.value) {
+      return false;
+    }
+    if (refFilterGenre.value !== 'all' && (item.genre || '').trim() !== refFilterGenre.value) {
+      return false;
+    }
+    if (!kw) return true;
+    const hay = [
+      item.title,
+      item.genre,
+      item.sourceLabel,
+      item.packSummary?.filename,
+      item.packSummary?.videoAlias,
+      ...(item.tags || []),
+      ...item.observations.slice(0, 4),
+      ...item.transferableMethods.slice(0, 4),
+    ]
+      .filter(Boolean)
+      .join(' ')
+      .toLowerCase();
+    return hay.includes(kw);
+  });
+});
+
+function categoryLabel(id?: string | null) {
+  if (!id) return '综合参考';
+  return taxonomy.value.categories.find((c) => c.id === id)?.label || id;
+}
+
+function archiveStatusTagType(status?: string | null): 'default' | 'success' | 'warning' | 'info' {
+  if (status === 'verified') return 'success';
+  if (status === 'curated') return 'info';
+  if (status === 'archived') return 'default';
+  return 'warning';
+}
+
+/* ---------- Gemini 拆解包导入 ---------- */
+const packModal = ref(false);
+const importingPack = ref(false);
+const packFileInput = ref<HTMLInputElement | null>(null);
+const packForm = reactive({
+  filename: '',
+  zipBase64: '',
+  files: [] as Array<{ filename: string; content: string }>,
+  rawText: '',
+  title: '',
+  genre: '',
+  archiveCategory: 'pixel_craft',
+  archiveStatus: 'inbox',
+  rating: 4 as number,
+  sourceUrl: '',
+  tagsText: '',
+  notes: '',
+});
+
+function resetPackForm() {
+  packForm.filename = '';
+  packForm.zipBase64 = '';
+  packForm.files = [];
+  packForm.rawText = '';
+  packForm.title = '';
+  packForm.genre = '';
+  packForm.archiveCategory = 'pixel_craft';
+  packForm.archiveStatus = 'inbox';
+  packForm.rating = 4;
+  packForm.sourceUrl = '';
+  packForm.tagsText = '';
+  packForm.notes = '';
+  if (packFileInput.value) packFileInput.value.value = '';
+}
+
+function readAsBase64(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const res = String(reader.result || '');
+      const comma = res.indexOf(',');
+      resolve(comma >= 0 ? res.slice(comma + 1) : res);
+    };
+    reader.onerror = () => reject(reader.error || new Error('读取文件失败'));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function onPackFileChange(e: Event) {
+  const input = e.target as HTMLInputElement;
+  const list = Array.from(input.files || []);
+  if (!list.length) return;
+  try {
+    const zipFile = list.find((f) => f.name.toLowerCase().endsWith('.zip'));
+    if (zipFile) {
+      packForm.filename = zipFile.name;
+      packForm.zipBase64 = await readAsBase64(zipFile);
+      packForm.files = [];
+      if (!packForm.title) {
+        packForm.title = zipFile.name.replace(/\.zip$/i, '');
+      }
+      return;
+    }
+    const textFiles: Array<{ filename: string; content: string }> = [];
+    for (const f of list) {
+      textFiles.push({
+        filename: f.name,
+        content: await f.text(),
+      });
+    }
+    packForm.zipBase64 = '';
+    packForm.files = textFiles;
+    packForm.filename = textFiles.length === 1 ? textFiles[0].filename : `${textFiles.length} 个拆解文件`;
+    if (!packForm.title && textFiles[0]) {
+      packForm.title = textFiles[0].filename.replace(/\.(md|txt|json)$/i, '');
+    }
+  } catch (err: unknown) {
+    message.error(err instanceof Error ? err.message : String(err));
+  }
+}
+
+async function submitImportPack() {
+  if (!packForm.zipBase64 && !packForm.files.length && !packForm.rawText.trim()) {
+    message.warning('请选择 .zip / .md / .json 拆解包文件，或粘贴 Gemini 拆解文本');
+    return;
+  }
+  importingPack.value = true;
+  try {
+    const created = await importKnowledgePack({
+      filename: packForm.filename || undefined,
+      zipBase64: packForm.zipBase64 || undefined,
+      files: packForm.files.length ? packForm.files : undefined,
+      rawText: packForm.rawText.trim() || undefined,
+      title: packForm.title.trim() || undefined,
+      genre: packForm.genre.trim() || undefined,
+      archiveCategory: packForm.archiveCategory,
+      archiveStatus: packForm.archiveStatus,
+      rating: packForm.rating,
+      sourceUrl: packForm.sourceUrl.trim() || undefined,
+      tags: packForm.tagsText,
+      notes: packForm.notes.trim() || undefined,
+    });
+    packModal.value = false;
+    resetPackForm();
+    const fc = created.packFiles?.length || 0;
+    const cc = created.candidates?.length || 0;
+    message.success(`拆解包已导入归档（${fc} 个文件，识别 ${cc} 条知识候选）`);
+    await loadAll();
+    openRefDrawer(created);
+  } catch (err: unknown) {
+    message.error(err instanceof Error ? err.message : String(err));
+  } finally {
+    importingPack.value = false;
+  }
+}
+
+/* ---------- 拆解归档详情抽屉 & 导演批量晋升 ---------- */
+const refDrawerOpen = ref(false);
+const activeRefId = ref<string | null>(null);
+const drawerSubTab = ref<'candidates' | 'files' | 'fingerprint'>('candidates');
+const activeRef = computed(
+  () => references.value.find((r) => r.id === activeRefId.value) || null,
+);
+
+const drawerEditForm = reactive({
+  archiveCategory: 'general',
+  archiveStatus: 'inbox',
+  genre: '',
+  rating: 0,
+  tagsText: '',
+});
+const savingArchiveMeta = ref(false);
+
+const candidateStageFilter = ref<'all' | KnowledgeStage>('all');
+const selectedCandidateIds = ref<string[]>([]);
+const promoteSaveCases = ref(true);
+const promoteActivateRules = ref(true);
+const promotingCandidates = ref(false);
+
+const selectedFileName = ref<string | null>(null);
+const fileContentLoading = ref(false);
+const fileContentCache = reactive<Record<string, { content: string; format: string; sizeBytes: number }>>({});
+
+function openRefDrawer(item: ReferenceAnalysisItem) {
+  activeRefId.value = item.id;
+  drawerEditForm.archiveCategory = item.archiveCategory || 'general';
+  drawerEditForm.archiveStatus = item.archiveStatus || 'inbox';
+  drawerEditForm.genre = item.genre || '';
+  drawerEditForm.rating = Number(item.rating || 0);
+  drawerEditForm.tagsText = (item.tags || []).join(', ');
+  candidateStageFilter.value = 'all';
+  const directorUnpromoted = (item.candidates || [])
+    .filter((c) => c.stage === 'director' && !c.promotedRuleId)
+    .map((c) => c.knowledgeId);
+  selectedCandidateIds.value = directorUnpromoted.length
+    ? directorUnpromoted
+    : (item.candidates || []).filter((c) => !c.promotedRuleId).map((c) => c.knowledgeId);
+  drawerSubTab.value = (item.candidates?.length || 0) > 0 ? 'candidates' : (item.packFiles?.length || 0) > 0 ? 'files' : 'fingerprint';
+  selectedFileName.value = null;
+  refDrawerOpen.value = true;
+  if (item.packFiles?.length) {
+    void selectPackFile(item.id, item.packFiles[0].filename);
+  }
+}
+
+async function saveArchiveMeta() {
+  if (!activeRef.value) return;
+  savingArchiveMeta.value = true;
+  try {
+    await updateKnowledgeReference(activeRef.value.id, {
+      archiveCategory: drawerEditForm.archiveCategory,
+      archiveStatus: drawerEditForm.archiveStatus,
+      genre: drawerEditForm.genre,
+      rating: drawerEditForm.rating || null,
+      tags: drawerEditForm.tagsText,
+    });
+    message.success('归档分类与状态已更新');
+    await loadAll();
+  } catch (err: unknown) {
+    message.error(err instanceof Error ? err.message : String(err));
+  } finally {
+    savingArchiveMeta.value = false;
+  }
+}
+
+const filteredDrawerCandidates = computed(() => {
+  const list = activeRef.value?.candidates || [];
+  if (candidateStageFilter.value === 'all') return list;
+  return list.filter((c) => c.stage === candidateStageFilter.value);
+});
+
+const groupedDrawerFiles = computed(() => {
+  const files = activeRef.value?.packFiles || [];
+  const groups: Array<{ id: string; label: string; files: PackFileItem[] }> = [];
+  const dims = taxonomy.value.dimensions || [];
+  const placed = new Set<string>();
+  for (const dim of dims) {
+    const items = files.filter((f) => f.dimension === dim.id);
+    if (items.length) {
+      items.forEach((f) => placed.add(f.filename));
+      groups.push({ id: dim.id, label: dim.label, files: items });
+    }
+  }
+  const rest = files.filter((f) => !placed.has(f.filename));
+  if (rest.length) {
+    groups.push({ id: 'other', label: '其他归档文件', files: rest });
+  }
+  return groups;
+});
+
+function toggleCandidate(id: string, checked: boolean) {
+  if (checked) {
+    if (!selectedCandidateIds.value.includes(id)) {
+      selectedCandidateIds.value = [...selectedCandidateIds.value, id];
+    }
+  } else {
+    selectedCandidateIds.value = selectedCandidateIds.value.filter((x) => x !== id);
+  }
+}
+
+function selectDirectorCandidates() {
+  if (!activeRef.value) return;
+  candidateStageFilter.value = 'director';
+  selectedCandidateIds.value = (activeRef.value.candidates || [])
+    .filter((c) => c.stage === 'director' && !c.promotedRuleId)
+    .map((c) => c.knowledgeId);
+}
+
+function selectAllUnpromotedCandidates() {
+  if (!activeRef.value) return;
+  selectedCandidateIds.value = filteredDrawerCandidates.value
+    .filter((c) => !c.promotedRuleId)
+    .map((c) => c.knowledgeId);
+}
+
+async function handlePromoteSelectedCandidates() {
+  if (!activeRef.value) return;
+  if (!selectedCandidateIds.value.length) {
+    message.warning('请先勾选要转化为规则的候选知识条');
+    return;
+  }
+  promotingCandidates.value = true;
+  try {
+    const res = await promoteKnowledgeCandidates(activeRef.value.id, {
+      candidateIds: selectedCandidateIds.value,
+      saveAsCases: promoteSaveCases.value,
+      createRules: true,
+      activateRules: promoteActivateRules.value,
+    });
+    message.success(
+      `已写入 ${res.createdCases.length} 个案例、${res.createdRules.length} 条规则` +
+        (promoteActivateRules.value ? '（已激活生效，导演阶段将自动按需检索）' : ''),
+    );
+    await loadAll();
+    const updated = references.value.find((r) => r.id === activeRef.value?.id);
+    if (updated) {
+      drawerEditForm.archiveStatus = updated.archiveStatus || drawerEditForm.archiveStatus;
+      selectedCandidateIds.value = (updated.candidates || [])
+        .filter((c) => !c.promotedRuleId)
+        .map((c) => c.knowledgeId);
+    }
+  } catch (err: unknown) {
+    message.error(err instanceof Error ? err.message : String(err));
+  } finally {
+    promotingCandidates.value = false;
+  }
+}
+
+async function selectPackFile(refId: string, filename: string) {
+  selectedFileName.value = filename;
+  const cacheKey = `${refId}::${filename}`;
+  if (fileContentCache[cacheKey]) return;
+  fileContentLoading.value = true;
+  try {
+    const data = await fetchKnowledgePackFile(refId, filename);
+    fileContentCache[cacheKey] = {
+      content: data.content,
+      format: data.format,
+      sizeBytes: data.sizeBytes,
+    };
+  } catch (err: unknown) {
+    message.error(err instanceof Error ? err.message : String(err));
+  } finally {
+    fileContentLoading.value = false;
+  }
+}
+
+const activePackFileContent = computed(() => {
+  if (!activeRef.value || !selectedFileName.value) return null;
+  return fileContentCache[`${activeRef.value.id}::${selectedFileName.value}`] || null;
+});
+
 const manualRefModal = ref(false);
 const savingRef = ref(false);
 const manualRefForm = reactive({
@@ -702,77 +1106,106 @@ function formatTime(iso?: string | null) {
 
 <template>
   <div class="page-shell">
-    <div class="page-head">
-      <div>
-        <h2 class="page-title">创作知识与进化工作区</h2>
-        <NText depth="3" style="font-size: 12.5px">
-          参考视频结构化拆解（观察 vs 推断）→ 案例沉淀 → 导演规则按需注入（预算可控）→ A/B 对照与回滚
-        </NText>
+    <div class="fixed-page-header">
+      <div class="page-head">
+        <div>
+          <h2 class="page-title">创作知识与导演进化工作区</h2>
+          <NText depth="3" style="font-size: 12.5px">
+            Gemini 多维拆解归档分类 → 候选知识批量晋升导演规则 → 按需检索注入 → A/B 对照与回滚
+          </NText>
+        </div>
+        <NSpace>
+          <NTag size="small" :bordered="false" type="info">
+            项目 {{ projects.length }} · 归档 {{ summary?.counts.references ?? references.length }}
+          </NTag>
+          <NTag size="small" :bordered="false" type="success">
+            已激活规则 {{ summary?.counts.activeRules ?? 0 }} / {{ summary?.counts.rules ?? 0 }}
+          </NTag>
+          <NButton size="small" secondary :loading="loading" @click="loadAll">刷新</NButton>
+        </NSpace>
       </div>
-      <NSpace>
-        <NTag size="small" :bordered="false" type="info">
-          项目 {{ projects.length }} · 参考 {{ summary?.counts.references ?? references.length }}
-        </NTag>
-        <NTag size="small" :bordered="false" type="success">
-          已激活规则 {{ summary?.counts.activeRules ?? 0 }} / {{ summary?.counts.rules ?? 0 }}
-        </NTag>
-        <NButton size="small" secondary :loading="loading" @click="loadAll">刷新</NButton>
-      </NSpace>
+
+      <NAlert :type="modelBannerType" :title="modelBannerTitle">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap">
+          <span>{{ modelBannerDetail }}</span>
+          <NButton size="tiny" secondary @click="router.push('/settings')">前往模型与角色绑定</NButton>
+        </div>
+      </NAlert>
     </div>
 
-    <NAlert :type="modelBannerType" :title="modelBannerTitle">
-      <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap">
-        <span>{{ modelBannerDetail }}</span>
-        <NButton size="tiny" secondary @click="router.push('/settings')">前往模型与角色绑定</NButton>
-      </div>
-    </NAlert>
-
-    <NSpin :show="loading">
-      <NTabs v-model:value="activeTab" type="line" animated>
-        <!-- ==================== Tab 1: 参考拆解 ==================== -->
-        <NTabPane name="references" tab="参考拆解">
+    <NSpin :show="loading" class="fixed-spin">
+      <NTabs v-model:value="activeTab" type="line" animated class="fixed-tabs">
+        <!-- ==================== Tab 1: 拆解归档库 ==================== -->
+        <NTabPane name="references" tab="拆解归档库">
           <div class="toolbar-row">
-            <NSpace>
-              <NButton type="primary" size="small" @click="manualRefModal = true">
-                + 导入外部 Gemini / 人工拆解
+            <NSpace align="center" :wrap="true">
+              <NButton type="primary" size="small" @click="packModal = true">
+                + 导入 Gemini 拆解包 (.zip / .md / .json)
+              </NButton>
+              <NButton size="small" secondary @click="manualRefModal = true">
+                + 导入文本笔记
               </NButton>
               <NButton size="small" secondary @click="analyzeModal = true">
-                调用模型拆解关键帧 / 文本
+                调用模型拆解关键帧
               </NButton>
             </NSpace>
-            <NText depth="3" style="font-size: 12px">
-              所有参考资料仅供研究方法，不会直接作为成片素材；AI 拆解严格标注 modelEvaluated 与输入模态。
-            </NText>
+            <NSpace align="center" :wrap="true" :size="8">
+              <NInput
+                v-model:value="refKeyword"
+                size="small"
+                placeholder="搜索作品/别名/标签/手法…"
+                clearable
+                style="width: 190px"
+              />
+              <NSelect v-model:value="refFilterCategory" size="small" :options="refCategoryFilterOptions" style="width: 148px" />
+              <NSelect v-model:value="refFilterStatus" size="small" :options="refStatusFilterOptions" style="width: 132px" />
+              <NSelect v-model:value="refFilterGenre" size="small" :options="refGenreFilterOptions" style="width: 126px" />
+            </NSpace>
           </div>
 
           <NEmpty
-            v-if="!references.length"
-            description="暂无参考拆解记录 — 可导入外部 Gemini 拆解笔记，或使用已绑定多模态模型分析关键帧"
+            v-if="!filteredReferences.length"
+            description="暂无匹配的拆解归档记录 — 可上传 Gemini 拆解包 (.zip / .md / .json) 并一键沉淀导演规则"
             style="margin: 36px 0"
           />
 
           <div v-else class="card-stack">
-            <NCard v-for="item in references" :key="item.id" size="small" :title="item.title">
+            <NCard v-for="item in filteredReferences" :key="item.id" size="small" :title="item.title">
               <template #header-extra>
-                <NSpace :size="6">
-                  <NTag size="tiny" :type="item.modelEvaluated ? 'success' : 'warning'" :bordered="false">
-                    {{ item.analysisSource === 'model_dissection' ? 'AI 模型拆解' : '人工外部导入' }}
+                <NSpace :size="6" align="center" :wrap="true">
+                  <NTag size="tiny" type="info" :bordered="false">
+                    {{ categoryLabel(item.archiveCategory) }}
                   </NTag>
-                  <NTag v-if="item.modality" size="tiny" :bordered="false">{{ item.modality }}</NTag>
-                  <NTag v-if="item.genre" size="tiny" type="info" :bordered="false">{{ item.genre }}</NTag>
-                  <NButton size="tiny" type="primary" secondary @click="promoteReferenceToCase(item)">
-                    提炼为案例
+                  <NTag size="tiny" :type="archiveStatusTagType(item.archiveStatus)" :bordered="false">
+                    {{ archiveStatusLabel(item.archiveStatus) }}
+                  </NTag>
+                  <NTag v-if="item.rating" size="tiny" type="warning" :bordered="false">
+                    ★ {{ item.rating }}
+                  </NTag>
+                  <NTag v-if="item.packFiles?.length" size="tiny" :bordered="false">
+                    归档 {{ item.packFiles.length }} 文件
+                  </NTag>
+                  <NTag v-if="item.candidates?.length" size="tiny" type="success" :bordered="false">
+                    候选知识 {{ item.candidates.length }} 条
+                  </NTag>
+                  <NTag v-if="item.genre" size="tiny" :bordered="false">{{ item.genre }}</NTag>
+                  <NButton size="tiny" type="primary" secondary @click="openRefDrawer(item)">
+                    查看归档 / 优化导演
+                  </NButton>
+                  <NButton size="tiny" secondary @click="promoteReferenceToCase(item)">
+                    提炼案例
                   </NButton>
                   <NPopconfirm @positive-click="handleDeleteReference(item.id)">
                     <template #trigger>
                       <NButton size="tiny" quaternary type="error">删除</NButton>
                     </template>
-                    确定删除该参考拆解？
+                    确定删除该参考拆解及其归档文件？
                   </NPopconfirm>
                 </NSpace>
               </template>
 
               <div class="ref-meta">
+                <span v-if="item.packSummary?.filename">拆解包：{{ item.packSummary.filename }}</span>
                 <span v-if="item.sourceLabel">来源：{{ item.sourceLabel }}</span>
                 <span v-if="item.timeRange">时段：{{ item.timeRange }}</span>
                 <span v-if="item.modelInfo?.modelName">模型：{{ item.modelInfo.modelName }}（{{ item.modelInfo.agentRole }}）</span>
@@ -783,7 +1216,7 @@ function formatTime(iso?: string | null) {
                 <div class="ref-col">
                   <div class="ref-col-title">实际观察（Observations）</div>
                   <ul v-if="item.observations.length" class="ref-list">
-                    <li v-for="(obs, idx) in item.observations" :key="idx">{{ obs }}</li>
+                    <li v-for="(obs, idx) in item.observations.slice(0, 6)" :key="idx">{{ obs }}</li>
                   </ul>
                   <NText v-else depth="3" style="font-size: 12px">未填写观察条目</NText>
                 </div>
@@ -791,7 +1224,7 @@ function formatTime(iso?: string | null) {
                 <div class="ref-col">
                   <div class="ref-col-title">推断解释（Inferences）</div>
                   <ul v-if="item.inferences.length" class="ref-list">
-                    <li v-for="(inf, idx) in item.inferences" :key="idx">{{ inf }}</li>
+                    <li v-for="(inf, idx) in item.inferences.slice(0, 6)" :key="idx">{{ inf }}</li>
                   </ul>
                   <NText v-else depth="3" style="font-size: 12px">未填写推断条目</NText>
                 </div>
@@ -799,7 +1232,7 @@ function formatTime(iso?: string | null) {
                 <div class="ref-col">
                   <div class="ref-col-title">可迁移方法（Transferable）</div>
                   <ul v-if="item.transferableMethods.length" class="ref-list">
-                    <li v-for="(m, idx) in item.transferableMethods" :key="idx">{{ m }}</li>
+                    <li v-for="(m, idx) in item.transferableMethods.slice(0, 6)" :key="idx">{{ m }}</li>
                   </ul>
                   <NText v-else depth="3" style="font-size: 12px">未填写可迁移方法</NText>
                 </div>
@@ -807,13 +1240,17 @@ function formatTime(iso?: string | null) {
                 <div class="ref-col">
                   <div class="ref-col-title">原作特有要素（避免照搬）</div>
                   <ul v-if="item.sourceSpecifics.length" class="ref-list">
-                    <li v-for="(sp, idx) in item.sourceSpecifics" :key="idx">{{ sp }}</li>
+                    <li v-for="(sp, idx) in item.sourceSpecifics.slice(0, 6)" :key="idx">{{ sp }}</li>
                   </ul>
                   <NText v-else depth="3" style="font-size: 12px">未标注原作特有要素</NText>
                 </div>
               </div>
 
-              <NCollapse v-if="item.rawNotes" style="margin-top: 8px">
+              <NSpace v-if="item.tags?.length" :size="4" style="margin-top: 8px">
+                <NTag v-for="t in item.tags" :key="t" size="tiny" :bordered="false">#{{ t }}</NTag>
+              </NSpace>
+
+              <NCollapse v-if="item.rawNotes && !item.packFiles?.length" style="margin-top: 8px">
                 <NCollapseItem title="查看原始拆解笔记" name="raw">
                   <pre>{{ item.rawNotes }}</pre>
                 </NCollapseItem>
@@ -1306,6 +1743,253 @@ function formatTime(iso?: string | null) {
         </NSpace>
       </template>
     </NModal>
+
+    <!-- Gemini 拆解包导入弹窗 -->
+    <NModal v-model:show="packModal" preset="card" title="导入 Gemini 视频拆解研究包 (.zip / .md / .json)" style="width: 680px; max-width: 95vw">
+      <NForm label-placement="top" size="small">
+        <NFormItem label="选择拆解文件（支持 Gemini 导出的 20 文件 research_pack.zip 或多个 .md/.json 文件）">
+          <div class="pack-dropzone">
+            <input
+              ref="packFileInput"
+              type="file"
+              accept=".zip,.md,.txt,.json"
+              multiple
+              @change="onPackFileChange"
+            />
+            <div class="muted" style="font-size: 12px; margin-top: 6px">
+              <span v-if="packForm.zipBase64">已加载 ZIP 包：<b>{{ packForm.filename }}</b>（将自动解压 01-20 模块文件并提取知识候选）</span>
+              <span v-else-if="packForm.files.length">已选择 {{ packForm.files.length }} 个文件：{{ packForm.files.map((f) => f.filename).join(', ') }}</span>
+              <span v-else>未选择文件时，也可在下方直接粘贴 Gemini 拆解正文（Markdown / JSON）</span>
+            </div>
+          </div>
+        </NFormItem>
+
+        <div class="modal-two-col">
+          <NFormItem label="归档标题（留空则自动从拆解包识别）">
+            <NInput v-model:value="packForm.title" placeholder="例如：像素动作短片《火把走廊》拆解包" />
+          </NFormItem>
+          <NFormItem label="题材 / 类型">
+            <NInput v-model:value="packForm.genre" placeholder="像素动作 / 悬疑 / 科普" />
+          </NFormItem>
+        </div>
+
+        <div class="modal-two-col">
+          <NFormItem label="归档分类">
+            <NSelect v-model:value="packForm.archiveCategory" :options="refCategoryValueOptions" />
+          </NFormItem>
+          <NFormItem label="处理状态">
+            <NSelect v-model:value="packForm.archiveStatus" :options="refStatusValueOptions" />
+          </NFormItem>
+        </div>
+
+        <div class="modal-two-col">
+          <NFormItem label="参考价值评分">
+            <NRate v-model:value="packForm.rating" />
+          </NFormItem>
+          <NFormItem label="标签（逗号分隔）">
+            <NInput v-model:value="packForm.tagsText" placeholder="pixel, torch, pacing, hook" />
+          </NFormItem>
+        </div>
+
+        <NFormItem label="来源链接 / 视频出处（可选）">
+          <NInput v-model:value="packForm.sourceUrl" placeholder="抖音链接或本地拆解目录说明" />
+        </NFormItem>
+
+        <NFormItem label="直接粘贴 Gemini 拆解文本 / JSON（可选）">
+          <NInput
+            v-model:value="packForm.rawText"
+            type="textarea"
+            :rows="3"
+            placeholder="如果未选择文件，可直接粘贴 Gemini 的结构化拆解文本或 knowledge_candidates JSON…"
+          />
+        </NFormItem>
+
+        <NFormItem label="个人拆解备注（可选）">
+          <NInput v-model:value="packForm.notes" placeholder="记录为什么拆这个视频、准备复用哪一点" />
+        </NFormItem>
+      </NForm>
+      <template #footer>
+        <NSpace justify="end">
+          <NButton @click="packModal = false">取消</NButton>
+          <NButton type="primary" :loading="importingPack" @click="submitImportPack">导入并归档拆解包</NButton>
+        </NSpace>
+      </template>
+    </NModal>
+
+    <!-- 拆解归档详情与导演优化抽屉 -->
+    <NDrawer v-model:show="refDrawerOpen" width="840" style="max-width: 96vw">
+      <NDrawerContent v-if="activeRef" :title="activeRef.title" closable>
+        <div class="drawer-meta-bar">
+          <div class="drawer-meta-grid">
+            <NSelect v-model:value="drawerEditForm.archiveCategory" size="small" :options="refCategoryValueOptions" />
+            <NSelect v-model:value="drawerEditForm.archiveStatus" size="small" :options="refStatusValueOptions" />
+            <NInput v-model:value="drawerEditForm.genre" size="small" placeholder="题材" />
+            <NRate v-model:value="drawerEditForm.rating" size="small" />
+            <NInput v-model:value="drawerEditForm.tagsText" size="small" placeholder="标签（逗号分隔）" />
+            <NButton size="small" type="primary" secondary :loading="savingArchiveMeta" @click="saveArchiveMeta">
+              保存归档分类
+            </NButton>
+          </div>
+          <div v-if="activeRef.packSummary?.filename" class="muted" style="font-size: 12px; margin-top: 6px">
+            归档包：{{ activeRef.packSummary.filename }}
+            <span v-if="activeRef.packSummary.videoAlias"> · 别名：{{ activeRef.packSummary.videoAlias }}</span>
+            <span v-if="activeRef.packSummary.confidence"> · 置信度：{{ activeRef.packSummary.confidence }}</span>
+          </div>
+        </div>
+
+        <NTabs v-model:value="drawerSubTab" type="line" animated style="margin-top: 8px">
+          <NTabPane name="candidates" :tab="`候选知识与导演优化 (${activeRef.candidates?.length || 0})`">
+            <div class="toolbar-row">
+              <NSpace align="center" :wrap="true" :size="6">
+                <NSelect
+                  v-model:value="candidateStageFilter"
+                  size="small"
+                  :options="[
+                    { label: '全部阶段', value: 'all' },
+                    { label: '导演 (director)', value: 'director' },
+                    { label: '编剧 (script)', value: 'script' },
+                    { label: '美术 (visual)', value: 'visual' },
+                    { label: '声音 (audio)', value: 'audio' },
+                    { label: '评审 (review)', value: 'review' },
+                  ]"
+                  style="width: 145px"
+                />
+                <NButton size="tiny" secondary @click="selectDirectorCandidates">仅选导演类</NButton>
+                <NButton size="tiny" secondary @click="selectAllUnpromotedCandidates">全选未晋升</NButton>
+                <NButton size="tiny" quaternary @click="selectedCandidateIds = []">清空</NButton>
+              </NSpace>
+              <NSpace align="center" :size="8">
+                <span style="font-size: 12px">入案例库</span>
+                <NSwitch v-model:value="promoteSaveCases" size="small" />
+                <span style="font-size: 12px">立即激活规则</span>
+                <NSwitch v-model:value="promoteActivateRules" size="small" />
+                <NButton
+                  size="small"
+                  type="primary"
+                  :loading="promotingCandidates"
+                  :disabled="!selectedCandidateIds.length"
+                  @click="handlePromoteSelectedCandidates"
+                >
+                  批量晋升为导演规则并激活 ({{ selectedCandidateIds.length }})
+                </NButton>
+              </NSpace>
+            </div>
+
+            <NEmpty
+              v-if="!filteredDrawerCandidates.length"
+              description="当前筛选条件下没有知识候选条"
+              style="margin: 24px 0"
+            />
+            <div v-else class="card-stack">
+              <div v-for="cand in filteredDrawerCandidates" :key="cand.knowledgeId" class="cand-card">
+                <div class="cand-head">
+                  <NCheckbox
+                    :checked="selectedCandidateIds.includes(cand.knowledgeId)"
+                    @update:checked="(val) => toggleCandidate(cand.knowledgeId, val)"
+                  >
+                    <b>{{ cand.knowledgeId }} · {{ cand.name }}</b>
+                  </NCheckbox>
+                  <NSpace :size="4">
+                    <NTag size="tiny" type="info" :bordered="false">{{ cand.stage }}</NTag>
+                    <NTag size="tiny" :bordered="false">{{ cand.targetModule || cand.category }}</NTag>
+                    <NTag v-if="cand.confidence" size="tiny" :bordered="false">{{ cand.confidence }}</NTag>
+                    <NTag v-if="cand.promotedRuleId" size="tiny" type="success" :bordered="false">已激活/入规则</NTag>
+                  </NSpace>
+                </div>
+                <div class="cand-body">
+                  <div><b>核心原则：</b>{{ cand.principle }}</div>
+                  <div v-if="cand.applicableWhen" class="muted"><b>适用条件：</b>{{ cand.applicableWhen }}</div>
+                  <div v-if="cand.reviewCriteria?.length" class="muted">
+                    <b>验收标准：</b>{{ cand.reviewCriteria.join('；') }}
+                  </div>
+                  <div v-if="cand.antiPatterns?.length" class="muted">
+                    <b>反例警示：</b>{{ cand.antiPatterns.join('；') }}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </NTabPane>
+
+          <NTabPane name="files" :tab="`20模块文件归档 (${activeRef.packFiles?.length || 0})`">
+            <NEmpty
+              v-if="!activeRef.packFiles?.length"
+              description="该记录未包含附加的多文件拆解包"
+              style="margin: 24px 0"
+            />
+            <div v-else class="pack-files-layout">
+              <div class="pack-files-nav">
+                <div v-for="grp in groupedDrawerFiles" :key="grp.id" class="pack-file-group">
+                  <div class="pack-file-group-title">{{ grp.label }}</div>
+                  <button
+                    v-for="f in grp.files"
+                    :key="f.filename"
+                    type="button"
+                    class="pack-file-btn"
+                    :class="{ active: selectedFileName === f.filename }"
+                    @click="selectPackFile(activeRef.id, f.filename)"
+                  >
+                    <span>{{ f.filename }}</span>
+                    <span class="muted">{{ Math.max(1, Math.round(f.sizeBytes / 1024)) }}KB</span>
+                  </button>
+                </div>
+              </div>
+              <div class="pack-file-viewer">
+                <NSpin :show="fileContentLoading">
+                  <div v-if="selectedFileName" class="pack-file-header">
+                    <b>{{ selectedFileName }}</b>
+                    <NTag v-if="activePackFileContent" size="tiny" :bordered="false">
+                      {{ activePackFileContent.format }} · {{ activePackFileContent.sizeBytes }} B
+                    </NTag>
+                  </div>
+                  <pre v-if="activePackFileContent" class="pack-file-pre">{{ activePackFileContent.content }}</pre>
+                  <NEmpty v-else description="点击左侧任意拆解文件查看正文" style="margin: 32px 0" />
+                </NSpin>
+              </div>
+            </div>
+          </NTabPane>
+
+          <NTabPane name="fingerprint" tab="创作指纹与反例">
+            <div v-if="activeRef.packSummary?.fingerprint" style="margin-bottom: 14px">
+              <div class="ref-col-title">14 维视频创作指纹</div>
+              <div class="fingerprint-grid">
+                <div v-for="(val, key) in activeRef.packSummary.fingerprint" :key="key" class="fp-item">
+                  <span class="muted">{{ key }}</span>
+                  <span>{{ val }}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="ref-grid" style="margin-bottom: 14px">
+              <div class="ref-col">
+                <div class="ref-col-title">可安全复用方法（Safe Reuse）</div>
+                <ul v-if="activeRef.packSummary?.safeReuse?.length" class="ref-list">
+                  <li v-for="(s, idx) in activeRef.packSummary.safeReuse" :key="idx">{{ s }}</li>
+                </ul>
+                <ul v-else-if="activeRef.transferableMethods.length" class="ref-list">
+                  <li v-for="(m, idx) in activeRef.transferableMethods" :key="idx">{{ m }}</li>
+                </ul>
+                <NText v-else depth="3" style="font-size: 12px">暂无记录</NText>
+              </div>
+              <div class="ref-col">
+                <div class="ref-col-title">严禁照搬 / 反例（Negative Cases）</div>
+                <ul v-if="activeRef.packSummary?.negativeCases?.length" class="ref-list">
+                  <li v-for="(n, idx) in activeRef.packSummary.negativeCases" :key="idx">{{ n }}</li>
+                </ul>
+                <ul v-else-if="activeRef.sourceSpecifics.length" class="ref-list">
+                  <li v-for="(sp, idx) in activeRef.sourceSpecifics" :key="idx">{{ sp }}</li>
+                </ul>
+                <NText v-else depth="3" style="font-size: 12px">暂无记录</NText>
+              </div>
+            </div>
+
+            <div v-if="activeRef.rawNotes">
+              <div class="ref-col-title">原始拆解摘要</div>
+              <pre>{{ activeRef.rawNotes }}</pre>
+            </div>
+          </NTabPane>
+        </NTabs>
+      </NDrawerContent>
+    </NDrawer>
   </div>
 </template>
 
@@ -1408,5 +2092,147 @@ function formatTime(iso?: string | null) {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
+}
+
+.pack-dropzone {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px dashed var(--line-soft);
+  border-radius: 6px;
+  background: var(--raised);
+}
+
+.drawer-meta-bar {
+  padding: 10px 12px;
+  background: var(--raised);
+  border: 1px solid var(--line-soft);
+  border-radius: 6px;
+}
+
+.drawer-meta-grid {
+  display: grid;
+  grid-template-columns: 150px 135px 110px auto 1fr auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.cand-card {
+  padding: 10px 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: 6px;
+  background: var(--raised);
+}
+
+.cand-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.cand-body {
+  font-size: 12.5px;
+  color: var(--text-2);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.pack-files-layout {
+  display: grid;
+  grid-template-columns: 230px 1fr;
+  gap: 12px;
+  min-height: 420px;
+}
+
+.pack-files-nav {
+  border: 1px solid var(--line-soft);
+  border-radius: 6px;
+  background: var(--raised);
+  padding: 8px;
+  max-height: 540px;
+  overflow-y: auto;
+}
+
+.pack-file-group + .pack-file-group {
+  margin-top: 10px;
+}
+
+.pack-file-group-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+
+.pack-file-btn {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 7px;
+  margin-bottom: 2px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-2);
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pack-file-btn:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.pack-file-btn.active {
+  border-color: var(--accent);
+  background: rgba(124, 92, 255, 0.12);
+  color: var(--text-1);
+}
+
+.pack-file-viewer {
+  border: 1px solid var(--line-soft);
+  border-radius: 6px;
+  background: var(--raised);
+  padding: 10px;
+  min-width: 0;
+}
+
+.pack-file-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.pack-file-pre {
+  max-height: 490px;
+  overflow: auto;
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.fingerprint-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 8px;
+}
+
+.fp-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 9px;
+  border-radius: 6px;
+  border: 1px solid var(--line-soft);
+  background: var(--raised);
+  font-size: 12px;
 }
 </style>

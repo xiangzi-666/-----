@@ -5,10 +5,6 @@ import {
   NConfigProvider,
   NMessageProvider,
   NDialogProvider,
-  NLayout,
-  NLayoutHeader,
-  NLayoutSider,
-  NLayoutContent,
   NTag,
   NBadge,
   NButton,
@@ -85,8 +81,6 @@ const activeNav = computed(() => {
   return 'projects';
 });
 
-const isWide = computed(() => Boolean(route.meta?.wide));
-
 const targetWorkbenchProjectId = computed(() => {
   if (typeof route.params.id === 'string' && route.params.id) return route.params.id;
   if (appStore.context.projectId) return appStore.context.projectId;
@@ -156,8 +150,8 @@ onUnmounted(() => {
   <NConfigProvider :theme="darkTheme" :theme-overrides="themeOverrides">
     <NMessageProvider>
       <NDialogProvider>
-        <NLayout class="app-shell">
-          <NLayoutHeader bordered class="app-topbar">
+        <div class="app-shell">
+          <header class="app-topbar">
             <div class="topbar-brand" @click="goNav('projects')">
               <span class="brand-dot" />
               <span>像素动画创作工作台</span>
@@ -187,38 +181,36 @@ onUnmounted(() => {
               </NText>
             </div>
 
-            <NSpace align="center" :size="10" :wrap="false">
-              <NButton
-                v-if="appStore.activeJobCount > 0"
-                size="tiny"
-                type="primary"
-                secondary
-                round
-                @click="goNav(targetWorkbenchProjectId ? 'workbench' : 'review')"
-              >
-                <NBadge :value="appStore.activeJobCount" type="warning" :offset="[6, -2]">
-                  <span style="padding-right: 4px">后台制作中</span>
-                </NBadge>
-              </NButton>
+            <div class="topbar-right">
+              <NSpace align="center" :size="10" :wrap="false">
+                <NButton
+                  v-if="appStore.activeJobCount > 0"
+                  size="tiny"
+                  type="primary"
+                  secondary
+                  round
+                  @click="goNav(targetWorkbenchProjectId ? 'workbench' : 'review')"
+                >
+                  <NBadge :value="appStore.activeJobCount" type="warning" :offset="[6, -2]">
+                    <span style="padding-right: 4px">后台制作中</span>
+                  </NBadge>
+                </NButton>
 
-              <NTag
-                size="small"
-                round
-                :type="healthTagType"
-                style="cursor: pointer"
-                @click="goNav('settings')"
-              >
-                {{ healthLabel }}
-              </NTag>
-            </NSpace>
-          </NLayoutHeader>
+                <NTag
+                  size="small"
+                  round
+                  :type="healthTagType"
+                  style="cursor: pointer"
+                  @click="goNav('settings')"
+                >
+                  {{ healthLabel }}
+                </NTag>
+              </NSpace>
+            </div>
+          </header>
 
-          <NLayout has-sider class="app-body">
-            <NLayoutSider
-              bordered
-              :width="156"
-              content-style="padding: 10px 8px; display: flex; flex-direction: column; gap: 4px;"
-            >
+          <div class="app-body">
+            <aside class="app-sider">
               <button
                 type="button"
                 class="rail-item"
@@ -290,16 +282,13 @@ onUnmounted(() => {
                 <b>系统设置</b>
                 <span>模型 · 角色 · 健康</span>
               </button>
-            </NLayoutSider>
+            </aside>
 
-            <NLayoutContent
-              class="app-content"
-              :content-style="isWide ? 'padding: 14px 16px; height: 100%;' : 'padding: 18px 22px 32px;'"
-            >
+            <main class="app-content">
               <router-view />
-            </NLayoutContent>
-          </NLayout>
-        </NLayout>
+            </main>
+          </div>
+        </div>
       </NDialogProvider>
     </NMessageProvider>
   </NConfigProvider>
@@ -308,8 +297,11 @@ onUnmounted(() => {
 <style scoped>
 .app-shell {
   height: 100vh;
+  width: 100vw;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
+  background: var(--bg);
 }
 
 .app-topbar {
@@ -319,6 +311,8 @@ onUnmounted(() => {
   align-items: center;
   gap: 16px;
   flex-shrink: 0;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line-soft);
 }
 
 .topbar-brand {
@@ -361,15 +355,41 @@ onUnmounted(() => {
   color: var(--text-3);
 }
 
+.topbar-right {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 220px;
+}
+
 .app-body {
   flex: 1;
   min-height: 0;
+  display: flex;
+  overflow: hidden;
+}
+
+.app-sider {
+  width: 164px;
+  flex-shrink: 0;
+  background: var(--panel);
+  border-right: 1px solid var(--line-soft);
+  padding: 10px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow-y: auto;
 }
 
 .app-content {
+  flex: 1;
+  min-width: 0;
   background: var(--bg);
   height: 100%;
-  overflow: auto;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
 .rail-item {

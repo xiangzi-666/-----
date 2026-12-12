@@ -11,6 +11,16 @@ import {
   listExperiments, createExperiment, decideExperiment,
   suggestOptimizations,
 } from '../knowledge.mjs';
+import {
+  ARCHIVE_CATEGORIES,
+  ARCHIVE_STATUSES,
+  PACK_DIMENSIONS,
+  importGeminiPack,
+  updateReferenceArchive,
+  readPackFile,
+  cleanupPackFiles,
+  promotePackCandidates,
+} from '../knowledgePack.mjs';
 
 export function createOpsHelpers({ runtime, project }) {
   const OPS_BASE = process.env.STUDIO_OPS ?? 'http://host.docker.internal:8788';
@@ -98,6 +108,10 @@ export async function handleOpsRoutes(ctx, { method, path, payload, requestIn, r
     }
     throw fail(400, 'action 必须为 lead 或 collect');
   }
+  const w0ItemMatch = /^\/api\/ops\/w0\/([^/]+)$/.exec(path);
+  if (w0ItemMatch && method === 'DELETE') {
+    return reply(opsBridge.deleteTopicLead(decodeURIComponent(w0ItemMatch[1])));
+  }
   if (method === 'POST' && path === '/api/ops/w0/adopt') {
     const result = await opsBridge.adoptTopicLead(payload);
     if (result?.plan?.id && result.plan.validation?.status !== 'blocked' && payload?.autoPreview === true) {
@@ -124,6 +138,10 @@ export async function handleOpsRoutes(ctx, { method, path, payload, requestIn, r
   if (method === 'POST' && path === '/api/ops/w7') {
     return reply(opsBridge.recordManualPublish(payload), 201);
   }
+  const w7ItemMatch = /^\/api\/ops\/w7\/([^/]+)$/.exec(path);
+  if (w7ItemMatch && method === 'DELETE') {
+    return reply(opsBridge.deletePublishRecord(decodeURIComponent(w7ItemMatch[1])));
+  }
   if (method === 'POST' && path === '/api/ops/w7/preflight') {
     return reply(await opsBridge.triggerW7Preflight(payload), 202);
   }
@@ -132,6 +150,10 @@ export async function handleOpsRoutes(ctx, { method, path, payload, requestIn, r
   }
   if (method === 'POST' && path === '/api/ops/w8') {
     return reply(opsBridge.recordMetrics(payload), 201);
+  }
+  const w8ItemMatch = /^\/api\/ops\/w8\/([^/]+)$/.exec(path);
+  if (w8ItemMatch && method === 'DELETE') {
+    return reply(opsBridge.deleteMetricsRecord(decodeURIComponent(w8ItemMatch[1])));
   }
 
   return undefined;
@@ -155,11 +177,34 @@ export async function handleKnowledgeRoutes(ctx, { method, path, payload, reques
     } : null;
     return reply(await knowledgeSummary(db, sealer, previewParams));
   }
+  if (method === 'GET' && path === '/api/knowledge/taxonomy') {
+    return reply({
+      categories: ARCHIVE_CATEGORIES,
+      statuses: ARCHIVE_STATUSES,
+      dimensions: PACK_DIMENSIONS,
+    });
+  }
   if (method === 'GET' && path === '/api/knowledge/references') {
     return reply(listReferences(db));
   }
   if (method === 'POST' && path === '/api/knowledge/references') {
     return reply(createManualReference(db, payload), 201);
+  }
+  if (method === 'POST' && path === '/api/knowledge/references/import-pack') {
+    return reply(await importGeminiPack({ db, runtime, payload }), 201);
+  }
+  const refFileMatch = /^\/api\/knowledge\/references\/([^/]+)\/files\/([^/]+)$/.exec(path);
+  if (refFileMatch && method === 'GET') {
+    return reply(await readPackFile({
+      db,
+      runtime,
+      refId: decodeURIComponent(refFileMatch[1]),
+      filename: decodeURIComponent(refFileMatch[2]),
+    }));
+  }
+  const refPromoteMatch = /^\/api\/knowledge\/references\/([^/]+)\/promote-candidates$/.exec(path);
+  if (refPromoteMatch && method === 'POST') {
+    return reply(promotePackCandidates(db, decodeURIComponent(refPromoteMatch[1]), payload));
   }
   const refMatch = /^\/api\/knowledge\/references\/([^/]+)$/.exec(path);
   if (refMatch) {
@@ -169,7 +214,14 @@ export async function handleKnowledgeRoutes(ctx, { method, path, payload, reques
       if (!rec) throw fail(404, '参考拆解记录不存在');
       return reply(rec);
     }
-    if (method === 'DELETE') return reply(deleteReference(db, refId));
+    if (['PUT', 'PATCH'].includes(method)) {
+      return reply(updateReferenceArchive(db, refId, payload));
+    }
+    if (method === 'DELETE') {
+      const deleted = deleteReference(db, refId);
+      await cleanupPackFiles(runtime, refId);
+      return reply(deleted);
+    }
   }
   if (method === 'POST' && path === '/api/knowledge/analyze') {
     return reply(await analyzeReferenceWithModel({ db, runtime, sealer, payload }), 201);
